@@ -423,32 +423,38 @@ export class GameAudio {
     this.playOneShot('lane_tick', 'ui', 0.30, dir > 0 ? 1.04 : 0.96, dir * 0.25);
   }
 
-  playCoin() {
+  playCoin(value = 1) {
     const now = performance.now();
     this.coinChain = now - this.lastCoinTime < 4500 ? Math.min(6, this.coinChain + 1) : 0;
     this.lastCoinTime = now;
-    const rate = Math.pow(2, (this.coinChain * 0.65) / 12);
-    this.playOneShot('coin', 'sfx', 0.56, rate);
+    const bonusSemis = value >= 5 ? 3.5 : value >= 3 ? 2.0 : 0;
+    const rate = Math.pow(2, (this.coinChain * 0.55 + bonusSemis) / 12);
+    this.playOneShot('coin', 'sfx', value >= 5 ? 0.68 : value >= 3 ? 0.62 : 0.54, rate);
+    if (value >= 5) {
+      // Второй гармонический отзвук для ценной золотой монеты «5»
+      window.setTimeout(() => this.playOneShot('coin', 'sfx', 0.46, rate * 1.25), 65);
+    }
   }
 
   playBattery() {
     this.playOneShot('battery', 'sfx', 0.62, 1.0);
   }
 
-  playNearMiss(combo: number, pan: number) {
-    const rate = Math.pow(2, (Math.min(4, combo - 1) * 0.85) / 12);
-    this.playOneShot('near_miss', 'sfx', 0.62, rate, pan * 0.55);
+  /** Спокойный позитивный аккорд за серию безаварийных дней (60 / 120 / 180…). */
+  playSafeStreak() {
+    this.playOneShot('coin', 'ui', 0.46, 1.06);
+    window.setTimeout(() => this.playOneShot('coin', 'ui', 0.42, 1.33), 85);
   }
 
-  playPassBy(side: number, relSpeedMs: number, close: boolean) {
+  playPassBy(side: number, relSpeedMs: number) {
     const now = performance.now();
     if (now - this.lastWhooshTime < 140) return;
     this.lastWhooshTime = now;
     const key: SoundKey = Math.random() < 0.5 ? 'whoosh_1' : 'whoosh_2';
-    const intensity = Math.max(0.24, Math.min(1, relSpeedMs / 30));
-    const vol = (close ? 0.68 : 0.38) * intensity;
-    const rate = 0.88 + intensity * 0.32 + (Math.random() - 0.5) * 0.06;
-    this.playOneShot(key, 'sfx', vol, rate, side * 0.72);
+    const intensity = Math.max(0.22, Math.min(1, relSpeedMs / 32));
+    const vol = 0.40 * intensity;
+    const rate = 0.88 + intensity * 0.28 + (Math.random() - 0.5) * 0.06;
+    this.playOneShot(key, 'sfx', vol, rate, side * 0.70);
   }
 
   playCrash(severity: number, side: boolean, pan = 0) {

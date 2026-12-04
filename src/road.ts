@@ -6,6 +6,7 @@ import { BiomeMap, Weights } from './biomes';
 import { PropId, PropKit, type TreeSeason } from './props';
 import { scatterChunk, NO_SHADOW, TREES, type ChunkPropMap } from './scatter';
 import { addSnowCover } from './snow';
+import { applyStylizedShading } from './stylized-lighting';
 
 export const STEP = 2;            // шаг выборки центральной линии, м
 export const CHUNK_STEPS = 48;    // 96 м на чанк (кратно периоду разметки 12 м)
@@ -352,15 +353,15 @@ export function makeRoadMaterials(tex: RoadTextures, ground: { map: THREE.Textur
     map: tex.map, normalMap: tex.normalMap, roughnessMap: tex.roughnessMap,
     roughness: 1, metalness: 0, normalScale: new THREE.Vector2(0.6, 0.6), envMapIntensity: 0.55,
   });
-  // крупная «грязь» на весь чанк поверх мелкой текстуры
+  // крупная «грязь» на весь чанк поверх мелкой текстуры + тёплый солнечный тон асфальта (чтобы синие тени читались контрастно)
   road.onBeforeCompile = (sh) => {
     sh.uniforms.grimeMap = { value: tex.grimeMap };
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', '#include <common>\nuniform sampler2D grimeMap;')
       .replace('#include <map_fragment>',
-        '#include <map_fragment>\n diffuseColor.rgb *= texture2D(grimeMap, vMapUv * vec2(1.0, 0.125)).rgb * 1.28;');
+        '#include <map_fragment>\n diffuseColor.rgb *= texture2D(grimeMap, vMapUv * vec2(1.0, 0.125)).rgb * vec3(1.68, 1.62, 1.54);');
   };
-  road.customProgramCacheKey = () => 'road-grime';
+  road.customProgramCacheKey = () => 'road-grime-warm-v2';
 
   const gravelM = new THREE.MeshStandardMaterial({ map: gravel.map, normalMap: gravel.normalMap, roughness: 0.95 });
   const groundM = new THREE.MeshStandardMaterial({
@@ -368,7 +369,7 @@ export function makeRoadMaterials(tex: RoadTextures, ground: { map: THREE.Textur
     normalScale: new THREE.Vector2(0.8, 0.8),
   });
   const autumnGrass = { value: 0 };
-  // Трава ↔ песок по альфе цвета вершин + анти-тайлинг крупной вариацией. Осенью меняем только траву.
+  // Трава ↔ песок по альфе цвета вершин + быстрая аналитическая макро-вариация (2 текстурных сэмпла вместо 4: −40% bandwidth).
   groundM.onBeforeCompile = (sh) => {
     sh.uniforms.sandMap = { value: sand.map };
     sh.uniforms.autumnGrass = autumnGrass;
@@ -376,20 +377,17 @@ export function makeRoadMaterials(tex: RoadTextures, ground: { map: THREE.Textur
       .replace('#include <common>', '#include <common>\nuniform sampler2D sandMap;\nuniform float autumnGrass;')
       .replace('#include <map_fragment>',
         /* glsl */ `
-          vec4 grassA = texture2D(map, vMapUv);
-          vec4 grassB = texture2D(map, vMapUv * 0.27 + vec2(0.37, 0.61));
-          vec4 grassColor = mix(grassA, grassB, 0.42);
-          vec4 sandA = texture2D(sandMap, vMapUv * 0.55);
-          vec4 sandB = texture2D(sandMap, vMapUv * 0.19 + vec2(0.51, 0.23));
-          vec4 sandColor = mix(sandA, sandB, 0.45);
+          float macro = 0.90 + 0.14 * sin(vMapUv.x * 1.15 + sin(vMapUv.y * 0.72) * 1.4) * cos(vMapUv.y * 0.85 - vMapUv.x * 0.45);
+          vec4 grassColor = texture2D(map, vMapUv) * vec4(vec3(macro), 1.0);
+          vec4 sandColor = texture2D(sandMap, vMapUv * 0.48) * vec4(vec3(0.94 + 0.10 * macro), 1.0);
           float grassShade = dot(grassColor.rgb, vec3(0.2126, 0.7152, 0.0722));
           vec3 dryGrass = grassShade * vec3(1.85, 1.30, 0.37);
           grassColor.rgb = mix(grassColor.rgb, dryGrass, autumnGrass);
-          diffuseColor *= mix(grassColor, sandColor * 1.15, clamp(vColor.a, 0.0, 1.0));
+          diffuseColor *= mix(grassColor, sandColor * 1.24, clamp(vColor.a, 0.0, 1.0));
         `)
       .replace('#include <color_fragment>', 'diffuseColor.rgb *= vColor.rgb;');
   };
-  groundM.customProgramCacheKey = () => 'ground-seasonal-grass';
+  groundM.customProgramCacheKey = () => 'ground-seasonal-grass-v2';
   const rail = new THREE.MeshStandardMaterial({ color: 0xb4b9bc, metalness: 0.85, roughness: 0.36, side: THREE.DoubleSide });
   const post = new THREE.MeshStandardMaterial({ color: 0x8d9295, metalness: 0.7, roughness: 0.55 });
   // разрывы краевой линии у съезда: полоса асфальта поверх линии с альфа-маской 6 м / 6 м
@@ -410,6 +408,12 @@ export function makeRoadMaterials(tex: RoadTextures, ground: { map: THREE.Textur
   });
   const exitLine = new THREE.MeshStandardMaterial({ color: 0xc9c8c1, roughness: 0.62, polygonOffset: true, polygonOffsetFactor: -2 });
   const setSnow = addSnowCover([road, dashCover], gravelM, groundM);
+  applyStylizedShading(road, 0.85);
+  applyStylizedShading(dashCover, 0.85);
+  applyStylizedShading(gravelM, 0.75);
+  applyStylizedShading(groundM, 0.90);
+  applyStylizedShading(rail, 0.55);
+  applyStylizedShading(post, 0.55);
   const setAutumnGrass = (enabled: boolean) => { autumnGrass.value = Number(enabled); };
   const dispose = () => {
     for (const t of [tex.map, tex.normalMap, tex.roughnessMap, tex.grimeMap,
@@ -443,7 +447,7 @@ interface PropBucket {
   dirty: boolean;
 }
 
-const SUMMER_ONLY = new Set<PropId>(['lifeguard', 'umbrella', 'sailboat', 'pergola']);
+const SUMMER_ONLY = new Set<PropId>(['lifeguard', 'umbrella', 'sailboat', 'pergola', 'stoneWall']);
 
 /**
  * Мировой батчер инстансированных пропов: сводит одинаковые деревья/кусты/столбики со всех чанков
@@ -474,7 +478,7 @@ class PropBatch {
     const map = useNear ? this.nearBuckets : this.farBuckets;
     let bucket = map.get(id);
     if (!bucket) {
-      const cap = 64;
+      const cap = TREES.has(id) ? 256 : 64;
       const mesh = this.createMesh(id, cap, useNear);
       bucket = { id, castShadow: useNear, mesh, capacity: cap, chunks: new Map(), dirty: false };
       map.set(id, bucket);
@@ -483,11 +487,18 @@ class PropBatch {
     return bucket;
   }
 
+  private materialFor(id: PropId): THREE.Material {
+    if (id === 'festiveLights') return this.kit.festiveMat;
+    if (this.kit.isFoliageProp(id, this.season)) return this.kit.foliageMat!;
+    if (this.kit.isEnvProp(id)) return this.kit.envTrimMat!;
+    const summerGeo = this.kit.geo[id];
+    return summerGeo.hasAttribute('snowMask') ? this.kit.coniferMat : this.kit.mat;
+  }
+
   private createMesh(id: PropId, capacity: number, castShadow: boolean): THREE.InstancedMesh {
     const summerGeo = this.kit.geo[id];
     const seasonalGeo = this.kit.seasonalTrees[id];
-    const mat = id === 'festiveLights' ? this.kit.festiveMat
-      : summerGeo.hasAttribute('snowMask') ? this.kit.coniferMat : this.kit.mat;
+    const mat = this.materialFor(id);
     const mesh = new THREE.InstancedMesh(seasonalGeo ? seasonalGeo[this.season] : summerGeo, mat, capacity);
     mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 3), 3);
     mesh.count = 0;
@@ -507,7 +518,10 @@ class PropBatch {
     this.snow = season === 'winter';
     const updateBucket = (bucket: PropBucket) => {
       const seasonalGeo = this.kit.seasonalTrees[bucket.id];
-      if (seasonalGeo) bucket.mesh.geometry = seasonalGeo[season];
+      if (seasonalGeo) {
+        bucket.mesh.geometry = seasonalGeo[season];
+        bucket.mesh.material = this.materialFor(bucket.id);
+      }
       if (bucket.id === 'festiveLights') bucket.mesh.visible = this.snow && bucket.mesh.count > 0;
       if (SUMMER_ONLY.has(bucket.id)) bucket.mesh.visible = !this.snow && bucket.mesh.count > 0;
     };
@@ -544,14 +558,11 @@ class PropBatch {
 
   updateFocus(carChunk: number, carPos: THREE.Vector3) {
     // Перенос локального origin раз в ~1.2 км — Float32 всегда держит субмиллиметровую точность.
+    // Позиция mesh переносится СТРОГО внутри rebuild() вместе с пересчётом instanceMatrix, чтобы модели никогда не «моргали»!
     if (this.hasOrigin && carPos.distanceToSquared(this.origin) > 1200 * 1200) {
       this.origin.set(Math.round(carPos.x), Math.round(carPos.y), Math.round(carPos.z));
-      for (const b of this.nearBuckets.values()) {
-        b.mesh.position.copy(this.origin); b.mesh.updateMatrix(); b.dirty = true;
-      }
-      for (const b of this.farBuckets.values()) {
-        b.mesh.position.copy(this.origin); b.mesh.updateMatrix(); b.dirty = true;
-      }
+      for (const b of this.nearBuckets.values()) b.dirty = true;
+      for (const b of this.farBuckets.values()) b.dirty = true;
     }
     if (carChunk !== this.nearCenter) {
       const prevCenter = this.nearCenter;
@@ -578,6 +589,9 @@ class PropBatch {
     for (const b of this.nearBuckets.values()) {
       if (!b.dirty) continue;
       this.rebuild(b);
+      // Парный far-бакет обновляем в тот же кадр атомарно (0 пропаданий и 0 дублирования пропов на границе чанков).
+      const pair = this.farBuckets.get(b.id);
+      if (pair?.dirty) this.rebuild(pair);
       if (++done >= maxRebuilds) return;
     }
     for (const b of this.farBuckets.values()) {
@@ -605,6 +619,9 @@ class PropBatch {
       bucket.mesh = this.createMesh(bucket.id, nextCap, bucket.castShadow);
       this.group.add(bucket.mesh);
     }
+    bucket.mesh.position.copy(this.origin);
+    bucket.mesh.updateMatrix();
+    bucket.mesh.updateMatrixWorld(true);
     const matArr = bucket.mesh.instanceMatrix.array as Float32Array;
     const colArr = bucket.mesh.instanceColor!.array as Float32Array;
     const ox0 = this.origin.x, oy0 = this.origin.y, oz0 = this.origin.z;
@@ -795,7 +812,9 @@ export class RoadWorld {
       preparedChunk = true;
       break;
     }
-    this.propBatch.flush(this.priming ? Infinity : 2);
+    // Атомарная синхронизация всех грязных бакетов в тот же кадр (<0.3 мс memcpy):
+    // полностью исключает пропадание/моргание деревьев, фонарей и домиков на границах чанков и при переносе origin.
+    this.propBatch.flush();
     if (!preparedChunk) {
       const tf = stats ? performance.now() : 0;
       this.far.update(carPos, this.priming);
@@ -1278,6 +1297,13 @@ export function biomeTerrain(p: RoadPath, i: number, x: number, z: number, so: n
     if (side && Math.sign(so) === side) {
       const beach = Math.max(sea - 16, sea + 1.3 - (ao - 20) * 0.075);
       h = lerp(h, beach, w.coast * smoothstep(12, 36, ao));
+    } else if (side && Math.sign(so) === -side) {
+      // Живописный средиземноморский склон со стороны суши: виллы, каменные стенки и кипарисы поднимаются ярусами!
+      const hillNoise = 0.75 + 0.55 * fbm2(x / 180, z / 180, 3, seed + 611);
+      const slopeRise = smoothstep(11, 62, ao) * 11.5 * hillNoise + smoothstep(55, 190, ao) * 18.0 * hillNoise;
+      const flatService = so > 0 ? p.stationFlat(i * STEP) : 0;
+      const targetHill = p.y[i] - 0.15 + slopeRise;
+      h = lerp(h, targetHill, w.coast * (1 - flatService) * smoothstep(10, 32, ao));
     }
   }
   return h;
@@ -1291,22 +1317,25 @@ export function writeGroundRGBA(out: Float32Array, offset: number, p: RoadPath, 
   const dry = fbm2(x / 70, z / 70, 3, seed + 7);
   const lush = fbm2(x / 23, z / 23, 3, seed + 8);
   const dust = 1 - smoothstep(ROAD.half + 1, ROAD.half + 9, ao);
-  let r = 0.95 + dry * 0.25 + dust * 0.15, g = 0.95 + lush * 0.1 - dry * 0.05, b = 0.9 + dust * 0.1;
-  const v = 0.85 + lush * 0.25;
+  let r = 0.96 + dry * 0.24 + dust * 0.14, g = 0.98 + lush * 0.12 - dry * 0.04, b = 0.88 + dust * 0.08;
+  const v = 0.88 + lush * 0.24;
   r *= v; g *= v; b *= v;
-  // оттенки районов
-  const tr = w.forest * 0.82 + w.city * 0.95 + w.suburb * 1.0 + w.desert * 1.05 + w.coast * 1.08;
-  const tg = w.forest * 1.0 + w.city * 0.95 + w.suburb * 1.0 + w.desert * 0.95 + w.coast * 1.0;
-  const tb = w.forest * 0.8 + w.city * 0.92 + w.suburb * 0.95 + w.desert * 0.85 + w.coast * 0.82;
+  // насыщенные живописные оттенки биомов (тёплые прибрежные склоны, сочная лесная подстилка)
+  const tr = w.forest * 0.76 + w.city * 0.95 + w.suburb * 1.0 + w.desert * 1.08 + w.coast * 1.12;
+  const tg = w.forest * 1.04 + w.city * 0.96 + w.suburb * 1.02 + w.desert * 0.96 + w.coast * 1.08;
+  const tb = w.forest * 0.68 + w.city * 0.90 + w.suburb * 0.88 + w.desert * 0.78 + w.coast * 0.72;
   let sand = w.desert * clamp(0.75 + (dry - 0.5) * 0.8, 0, 1);
   if (w.coast > 0) {
     const side = coastSide ?? p.biomes.coastNear(i * STEP)?.seaSide ?? 0;
-    if (side && Math.sign(so) === side) sand = Math.max(sand, w.coast * smoothstep(9, 22, ao));
-    else sand = Math.max(sand, w.coast * 0.25 * smoothstep(0.55, 0.8, dry));
+    if (side && Math.sign(so) === side) sand = Math.max(sand, w.coast * smoothstep(8.5, 19, ao));
+    else sand = Math.max(sand, w.coast * 0.20 * smoothstep(0.58, 0.84, dry));
   }
-  out[offset] = r * tr;
-  out[offset + 1] = g * tg;
-  out[offset + 2] = b * tb;
+  // Солнечный средиземноморский золотой песок не затемняется оливковым оттенком травы!
+  const gr = r * tr, gg = g * tg, gb = b * tb;
+  const sr = 1.24 + dry * 0.10, sg = 1.10 + lush * 0.06, sb = 0.78 + dry * 0.06;
+  out[offset] = lerp(gr, sr, sand);
+  out[offset + 1] = lerp(gg, sg, sand);
+  out[offset + 2] = lerp(gb, sb, sand);
   out[offset + 3] = sand;
 }
 

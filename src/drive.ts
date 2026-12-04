@@ -1,12 +1,12 @@
 import * as THREE from 'three';
 import { disposeObject } from './dispose';
-import { Sky } from 'three/examples/jsm/objects/Sky.js';
 import { RoadWorld, RoadFrame, makeRoadMaterials, EXIT_W, Exit, ExitKind } from './road';
 import { ROAD, makeRoadTextures, makeGroundTextures, makeGravelTextures, makeSandTextures, makeWaterNormal, type DriveTextures } from './textures';
 import { CarModel, CarConfig } from './loft';
 import { Traffic, PlayerState, CrashEvent, PassByEvent } from './traffic';
 import { TrafficAssets } from './traffic-models';
-import { mountainPanorama, cloudDome, type MountainUniforms, type CloudUniforms } from './props';
+import { mountainPanorama, cloudDome, stylizedSkyDome, type MountainUniforms, type CloudUniforms, type SkyDomeUniforms } from './props';
+import { updateStylizedSeason } from './stylized-lighting';
 import { clamp, damp, lerp, smoothstep } from './noise';
 import { RoadCoins, type RoadPickup, type RoadPickupKind } from './road-coins';
 import { DriveVfx, type VfxQuality } from './vfx';
@@ -19,15 +19,16 @@ export interface DriveInput {
   laneShift: number;
 }
 
-const SUN_ELEVATION = 14.0;  // градусы — тёплый боковой «золотой час» без слепящего засвета дороги
-const SUN_AZIMUTH = 78;
+const SUN_ELEVATION = 16.5;  // градусы — золотой час: длинные выразительные тени поперёк дороги и чистый свет на склонах
+const SUN_AZIMUTH = -100;    // боковой золотой свет справа-чуть-сзади: освещает корму, белые виллы слева и тянет тени вперёд-влево!
+const SKY_SUN_AZIMUTH = -52; // закатный ореол неба и солнечная дорожка на море — спереди-справа над горизонтом (как на концептах)
 const CRUISE = 25;           // м/с = 90 км/ч
 const MIN_SPEED = 11;
 // Одна секунда заезда соответствует одному дню невисокосного года.
 const MONTH_SECONDS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 const INSURANCE_YEAR_DAYS = 365;
 const POLICE_APPROACH_RATE = 1.7;
-const POLICE_STOP_GAP_M = 10;
+const POLICE_STOP_GAP_M = 12.5;
 const LEFT_SHOULDER = -2;
 const RIGHT_SHOULDER = 4;
 const SHOULDER_OFFSET = ROAD.half - 0.85;
@@ -35,7 +36,7 @@ const SHOULDER_SPEED = 15; // м/с = 54 км/ч
 /** Стартовая позиция с запасом 210 м дороги позади — без обрыва земли в заставке. */
 export const DEFAULT_START_S = 210;
 
-export interface NearMissEvent { combo: number; bonus: number; side: -1 | 1; }
+export interface SafeStreakEvent { days: number; bonus: number; }
 
 export class DriveScene {
   readonly scene = new THREE.Scene();
@@ -46,7 +47,7 @@ export class DriveScene {
   crashes = 0;
   onCrash?: (e: CrashEvent) => void;
   onPassBy?: (e: PassByEvent) => void;
-  onNearMiss?: (e: NearMissEvent) => void;
+  onSafeStreak?: (e: SafeStreakEvent) => void;
   onLaneShift?: (dir: number) => void;
   private shakeAmp = 0;
   private shakeScale = 1;
@@ -56,9 +57,8 @@ export class DriveScene {
   private shoulderRoughness = 0;
   private blinkerMode: -1 | 0 | 1 | 2 = 0;
   private blinkerTimer = 0;
-  nearMissCombo = 0;
-  nearMissTotal = 0;
-  private nearMissTimer = 0;
+  private safeStreakDays = 0;
+  private safeStreakStep = 0;
   private camLift = 0;
   private mountains = new THREE.Group();
   private mountainUniforms: MountainUniforms[] = [];
@@ -69,13 +69,15 @@ export class DriveScene {
     uSeaSnow: { value: 0 },
     uSeaSunDir: { value: new THREE.Vector3(0.7, 0.25, 0.65) },
   };
-  private readonly warmFog = new THREE.Color(0xcabca9);
-  private readonly winterFog = new THREE.Color(0xc5d5e6);
+  private readonly warmFog = new THREE.Color(0xdec7a6);
+  private readonly winterFog = new THREE.Color(0xc4d8ee);
+  private readonly bioWeights = { coast: 0, city: 0, suburb: 0, desert: 0, forest: 0 };
   private sea: THREE.Mesh;
   private waterNormal: THREE.Texture;
   private player: PlayerState = { s: 0, v: 0, d: 0, lane: 0, length: 4.5, width: 1.9 };
-  private sky: Sky;
-  private sun = new THREE.DirectionalLight(0xffd6a8, 4.4);
+  private sky!: THREE.Mesh;
+  private skyUniforms!: SkyDomeUniforms;
+  private sun = new THREE.DirectionalLight(0xffd49e, 4.6);
   private sunDir = new THREE.Vector3();
   private car!: CarModel;
   private cfg!: CarConfig;
@@ -160,7 +162,21 @@ export class DriveScene {
 
   private advanceCalendar(elapsed: number) {
     const oldDay = Math.floor(this.insuranceDays);
-    this.insuranceDays = Math.min(INSURANCE_YEAR_DAYS, this.insuranceDays + elapsed * DAYS_PER_SECOND);
+    const deltaDays = elapsed * DAYS_PER_SECOND;
+    this.insuranceDays = Math.min(INSURANCE_YEAR_DAYS, this.insuranceDays + deltaDays);
+    // Безаварийная серия: каждые 60 дней спокойной езды без ДТП — бонус (обучает логике КБМ прямо в пути!)
+    if (this.phase === 'drive') {
+      this.safeStreakDays += deltaDays;
+      const step = Math.floor(this.safeStreakDays / 60);
+      if (step > this.safeStreakStep) {
+        this.safeStreakStep = step;
+        const days = step * 60;
+        const bonus = step >= 5 ? 5 : step >= 3 ? 4 : step >= 2 ? 3 : 2;
+        this.coins += bonus;
+        this.coinsCollected += bonus;
+        this.onSafeStreak?.({ days, bonus });
+      }
+    }
     const newDay = Math.floor(this.insuranceDays);
     if (oldDay === newDay) return;
     let day = (this.insuranceStartDay + newDay) % INSURANCE_YEAR_DAYS;
@@ -239,7 +255,7 @@ export class DriveScene {
   /** Скорость в момент проверки: после «Поехать дальше» её не теряем. */
   private checkSpeed = 0;
   private chaseCar?: { vis: { root: THREE.Group }; red: THREE.MeshStandardMaterial; blue: THREE.MeshStandardMaterial };
-  private police!: { vis: { root: THREE.Group }; red: THREE.MeshStandardMaterial; blue: THREE.MeshStandardMaterial };
+  private police!: { vis: { root: THREE.Group }; red: THREE.MeshStandardMaterial; blue: THREE.MeshStandardMaterial; officer?: THREE.Group };
   // заряд и деньги
   /** Заряд батареи, 0–100 %. */
   fuel = 0;
@@ -261,51 +277,43 @@ export class DriveScene {
 
   constructor(envGen: THREE.PMREMGenerator, textureSize: number, anisotropy: number, seed: number, precomputed?: DriveTextures) {
     this.scene.name = 'drive';
-    // небо и солнце
-    this.sky = new Sky();
-    this.sky.scale.setScalar(12000);
-    const u = this.sky.material.uniforms;
-    u.turbidity.value = 3.2;
-    u.rayleigh.value = 2.2;
-    u.mieCoefficient.value = 0.0045;
-    u.mieDirectionalG.value = 0.84;
-    // Отключаем тяжёлый 5-октавный Perlin-облачный шейдер в Sky.js — облака рисует лёгкий cloudDome (-70% ALU неба!)
-    u.cloudCoverage.value = 0;
-    u.cloudDensity.value = 0;
-    u.cloudScale.value = 0.00022;
-    u.cloudElevation.value = 0.45;
+    // живописный быстрый купол неба + солнце (экономия ~1.5 мс/кадр по сравнению с Rayleigh/Mie Sky.js)
     const phi = THREE.MathUtils.degToRad(90 - SUN_ELEVATION);
     const theta = THREE.MathUtils.degToRad(SUN_AZIMUTH);
     this.sunDir.setFromSphericalCoords(1, phi, theta);
-    u.sunPosition.value.copy(this.sunDir);
+    const skySunDir = new THREE.Vector3().setFromSphericalCoords(
+      1,
+      THREE.MathUtils.degToRad(90 - 11.5),
+      THREE.MathUtils.degToRad(SKY_SUN_AZIMUTH),
+    );
+    this.sky = stylizedSkyDome(skySunDir, 8500);
+    this.skyUniforms = this.sky.userData.skyUniforms as SkyDomeUniforms;
     this.scene.add(this.sky);
 
-    // окружение для отражений и рассеянного света — из того же неба
+    // окружение для отражений и рассеянного света — яркий купол неба для чистого перламутра кузова
     const envScene = new THREE.Scene();
-    const envSky = new Sky();
-    envSky.scale.setScalar(1000);
-    for (const k of Object.keys(u)) (envSky.material.uniforms as any)[k].value = (u as any)[k].value;
-    envSky.material.uniforms.showSunDisc.value = 0;
+    const envSky = stylizedSkyDome(skySunDir, 1000);
     envScene.add(envSky);
-    // тёплая «земля» + мягкий горизонт в отражениях для чистого глянца кузова
-    const groundHemi = new THREE.Mesh(new THREE.SphereGeometry(900, 32, 16, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2),
-      new THREE.MeshBasicMaterial({ color: 0x5c5548, side: THREE.BackSide }));
-    envScene.add(groundHemi);
-    const horizonRing = new THREE.Mesh(
-      new THREE.CylinderGeometry(880, 880, 120, 48, 1, true),
-      new THREE.MeshBasicMaterial({ color: 0xffe4c4, side: THREE.BackSide, transparent: true, opacity: 0.45 }),
+    const skyFillDome = new THREE.Mesh(
+      new THREE.SphereGeometry(920, 24, 12, 0, Math.PI * 2, 0, Math.PI * 0.55),
+      new THREE.MeshBasicMaterial({ color: 0xdcecff, side: THREE.BackSide, transparent: true, opacity: 0.42 }),
     );
-    horizonRing.position.y = 25;
+    envScene.add(skyFillDome);
+    const horizonRing = new THREE.Mesh(
+      new THREE.CylinderGeometry(880, 880, 180, 48, 1, true),
+      new THREE.MeshBasicMaterial({ color: 0xffe8c8, side: THREE.BackSide, transparent: true, opacity: 0.58 }),
+    );
+    horizonRing.position.y = 32;
     envScene.add(horizonRing);
     this.scene.environment = envGen.fromScene(envScene, 0.025).texture;
-    this.scene.environmentIntensity = 0.94;
+    this.scene.environmentIntensity = 1.22;
     disposeObject(envScene);
 
     const fogColor = this.warmFog.clone();
-    this.scene.fog = new THREE.FogExp2(fogColor, 0.00142);
+    this.scene.fog = new THREE.FogExp2(fogColor, 0.00124);
 
     // стилизованный слой закатных и зимних облаков (1 draw call)
-    this.clouds = cloudDome(this.sunDir);
+    this.clouds = cloudDome(skySunDir);
     this.cloudUniforms = this.clouds.userData.cloudUniforms as CloudUniforms;
     this.scene.add(this.clouds);
 
@@ -320,14 +328,15 @@ export class DriveScene {
 
     this.sun.castShadow = true;
     const sh = this.sun.shadow;
-    sh.mapSize.set(2048, 2048);
-    sh.camera.left = -28; sh.camera.right = 28; sh.camera.top = 28; sh.camera.bottom = -28;
-    sh.camera.near = 1; sh.camera.far = 400;
-    sh.bias = -0.00025;
-    sh.normalBias = 0.025;
+    sh.mapSize.set(1536, 1536);
+    // Смещённый вперёд фрустум: покрывает 52×88 м впереди по дороге — длинные резкие тени без увеличения shadowMap!
+    sh.camera.left = -26; sh.camera.right = 26; sh.camera.top = 44; sh.camera.bottom = -44;
+    sh.camera.near = 1; sh.camera.far = 420;
+    sh.bias = -0.00028;
+    sh.normalBias = 0.028;
     this.scene.add(this.sun, this.sun.target);
-    // чистая небесная подсветка теней — кроны и обочины не проваливаются в чёрный
-    this.scene.add(new THREE.HemisphereLight(0xb2d2f8, 0x5c5344, 0.96));
+    // чистая небесная подсветка теней — яркое голубое небо + тёплый солнечный отскок земли (никаких провалов в чёрный!)
+    this.scene.add(new THREE.HemisphereLight(0xb8dcff, 0x9b8662, 1.52));
 
     const roadTex = precomputed?.road ?? makeRoadTextures(textureSize);
     const groundTex = precomputed?.ground ?? makeGroundTextures(textureSize >= 1024 ? 512 : 256);
@@ -348,7 +357,7 @@ export class DriveScene {
     this.waterNormal = precomputed?.waterNormal ?? makeWaterNormal(512);
     const far = this.world.far;
     this.waterNormal.repeat.set(far.gridSize / 24, far.gridSize / 24);
-    this.seaUniforms.uSeaSunDir.value.copy(this.sunDir).normalize();
+    this.seaUniforms.uSeaSunDir.value.copy(skySunDir).normalize();
     const seaMat = new THREE.MeshStandardMaterial({
       color: 0x09548c,
       roughness: 0.48,
@@ -436,16 +445,18 @@ export class DriveScene {
 
   private applySnow(amount: number) {
     this.snowAmount = amount;
+    updateStylizedSeason(amount);
     this.world.mats.setSnow(amount);
     this.world.kit.setTreeSnow(amount);
     this.sun.color.copy(this.warmSun).lerp(this.coldSun, amount);
-    this.sun.intensity = lerp(4.4, 3.8, amount);
+    this.sun.intensity = lerp(4.6, 3.9, amount);
     const fog = this.scene.fog as THREE.FogExp2 | null;
     if (fog) fog.color.copy(this.warmFog).lerp(this.winterFog, amount);
     for (const u of this.mountainUniforms) {
       u.uSnow.value = amount;
       if (fog) u.uFogColor.value.copy(fog.color);
     }
+    this.skyUniforms.uSnow.value = amount;
     this.cloudUniforms.uSnow.value = amount;
     this.seaUniforms.uSeaSnow.value = amount;
   }
@@ -636,9 +647,8 @@ export class DriveScene {
     this.camKick = 0;
     this.blinkerMode = skipIntro ? 0 : -1;
     this.blinkerTimer = skipIntro ? 0 : 2.6;
-    this.nearMissCombo = 0;
-    this.nearMissTotal = 0;
-    this.nearMissTimer = 0;
+    this.safeStreakDays = 0;
+    this.safeStreakStep = 0;
     this.vfx.reset();
     this.car.setBlinker?.(0, false);
     this.introT = skipIntro ? this.introDur : 0;
@@ -712,10 +722,6 @@ export class DriveScene {
         this.v, this.snowAmount, this.shoulderRoughness, this.health, true);
       return;
     }
-    if (this.nearMissTimer > 0) {
-      this.nearMissTimer = Math.max(0, this.nearMissTimer - dt);
-      if (this.nearMissTimer === 0) this.nearMissCombo = 0;
-    }
     const policeLeft = this.policeS === null ? Infinity : this.policeS - POLICE_STOP_GAP_M - this.s;
     if (this.phase === 'drive' && this.policeS !== null && this.policeFine === 0 &&
       this.health > 0 && this.fuel > 0 && this.v > 0 && policeLeft > 0) {
@@ -748,6 +754,7 @@ export class DriveScene {
         this.policeIndex++;
         // Проверка бывает и с полисом: инспектор просто сверяет документы.
         this.policeS = this.s + 240 + Math.random() * 80;
+        this.chase.offered = false;
       }
     }
     if (this.snowAmount !== this.snowTarget) {
@@ -796,9 +803,10 @@ export class DriveScene {
         brake = 1;
       } else {
         a = clamp((CRUISE - this.v) * 0.85 + 3.2, 0, 6.2);
-        const mergeV = this.phase === 'policeOut' ? 5.8 : 8.5;
+        const mergeV = this.phase === 'policeOut' ? 1.2 : 8.5;
         if (this.lane !== 1 && this.v >= mergeV) this.lane = 1;
-        if (this.lane === 1 && Math.abs(this.d - ROAD.laneWidth) < 0.25) {
+        const clearedPolice = this.phase !== 'policeOut' || this.policeS === null || this.s > this.policeS + 3.5;
+        if (this.lane === 1 && Math.abs(this.d - ROAD.laneWidth) < 0.25 && clearedPolice) {
           this.phase = 'drive';
           this.blinkerTimer = 0.5;
         }
@@ -882,13 +890,17 @@ export class DriveScene {
     const speedScale = this.phase === 'intro' || this.leavingStop
       ? 0.58
       : lerp(0.92, 1.06, smoothstep(14, 55, this.v));
-    const maxLatA = this.phase === 'intro' || this.leavingStop ? 4.8 : 78.0 * agility * grip * speedScale;
-    const baseMaxLatV = this.phase === 'intro' || this.leavingStop ? 2.5 : 16.5 * agility * Math.sqrt(grip) * speedScale;
-    // При медленном выезде с обочины/сервиса ограничиваем боковую скорость пропорционально продольной, чтобы угол выезда был естественным (~12°)
-    const maxLatV = this.leavingStop || this.phase === 'intro'
-      ? Math.min(baseMaxLatV, Math.max(0.25, this.v * 0.23))
-      : baseMaxLatV;
-    const wLat = (this.phase === 'intro' ? 3.2 : this.leavingStop ? 3.6 : 15.2) * Math.sqrt(agility * grip);
+    const isPoliceOut = this.phase === 'policeOut';
+    const maxLatA = isPoliceOut ? 7.5 : (this.phase === 'intro' || this.leavingStop ? 4.8 : 78.0 * agility * grip * speedScale);
+    const baseMaxLatV = isPoliceOut ? 3.6 : (this.phase === 'intro' || this.leavingStop ? 2.5 : 16.5 * agility * Math.sqrt(grip) * speedScale);
+    // При медленном выезде с обочины/сервиса ограничиваем боковую скорость пропорционально продольной;
+    // при объезде патруля ДПС угол выезда чуть круче (~23°), чтобы чисто уйти в правую полосу ДО бампера патруля!
+    const maxLatV = isPoliceOut
+      ? Math.min(baseMaxLatV, Math.max(0.55, this.v * 0.44))
+      : this.leavingStop || this.phase === 'intro'
+        ? Math.min(baseMaxLatV, Math.max(0.25, this.v * 0.23))
+        : baseMaxLatV;
+    const wLat = (this.phase === 'intro' ? 3.2 : isPoliceOut ? 5.2 : this.leavingStop ? 3.6 : 15.2) * Math.sqrt(agility * grip);
     const zeta = 1.12;
     const steps = 4;
     const step = motionDt / steps;
@@ -982,12 +994,11 @@ export class DriveScene {
         this.latAcc *= -0.35;
       }
     }
-    this.updatePolice(time);
+    this.updatePolice(time, dt);
     this.updateChase(dt, time);
     const pickup = this.roadCoins.update(fromS, this.s, this.d, time, this.phase === 'drive');
     if (pickup) this.collectPickup(pickup);
     this.shakeAmp = Math.max(0, this.shakeAmp - dt * 1.6);
-    this.sky.material.uniforms.time.value = time;
     this.updateCamera(dt, time);
     this.updateFar(time);
     const activeVfx = this.phase === 'drive' || this.phase === 'intro' || this.phase === 'pitOut' || this.phase === 'policeOut' || this.phase === 'empty' || this.phase === 'wrecked';
@@ -1019,10 +1030,10 @@ export class DriveScene {
   }
 
   private collectPickup(pickup: RoadPickup) {
-    this.vfx.emitPickup(this.car.root.position, this.frame.fwd, this.frame.right, pickup.kind, this.v);
+    this.vfx.emitPickup(this.car.root.position, this.frame.fwd, this.frame.right, pickup.kind, this.v, pickup.amount);
     if (pickup.kind === 'coin') {
       this.coins += pickup.amount;
-      this.coinsCollected++;
+      this.coinsCollected += pickup.amount;
       this.onPickup?.(pickup.kind, pickup.amount);
       return;
     }
@@ -1032,15 +1043,6 @@ export class DriveScene {
 
   private handlePassBy(e: PassByEvent) {
     this.onPassBy?.(e);
-    if (e.nearMiss && this.phase === 'drive' && !this.traffic.overlapping) {
-      this.nearMissCombo = Math.min(5, this.nearMissCombo + 1);
-      this.nearMissTotal++;
-      this.nearMissTimer = 4.5;
-      const bonus = this.nearMissCombo >= 5 ? 3 : this.nearMissCombo >= 3 ? 2 : 1;
-      this.coins += bonus;
-      this.coinsCollected += bonus;
-      this.onNearMiss?.({ combo: this.nearMissCombo, bonus, side: e.side });
-    }
   }
 
   private shiftLane(direction: number) {
@@ -1089,14 +1091,18 @@ export class DriveScene {
   }
 
   private updateSun(p = this.car.root.position) {
-    this.sun.position.copy(p).addScaledVector(this.sunDir, 200);
-    this.sun.target.position.copy(p);
+    // Смещаем центр теней на +24 м вперёд по трассе, чтобы длинные тени деревьев и машин тянулись по всей видимой дороге!
+    const leadX = p.x + this.frame.fwd.x * 24;
+    const leadZ = p.z + this.frame.fwd.z * 24;
     // привязка к текселям теневой карты — без «дрожания» теней
     const sh = this.sun.shadow;
-    const texel = (sh.camera.right - sh.camera.left) / sh.mapSize.x;
-    this.sun.target.position.x = Math.round(p.x / texel) * texel;
-    this.sun.target.position.z = Math.round(p.z / texel) * texel;
-    this.sun.position.copy(this.sun.target.position).addScaledVector(this.sunDir, 200);
+    const texel = (sh.camera.right - sh.camera.left) / Math.max(1, sh.mapSize.x);
+    this.sun.target.position.set(
+      Math.round(leadX / texel) * texel,
+      p.y,
+      Math.round(leadZ / texel) * texel,
+    );
+    this.sun.position.copy(this.sun.target.position).addScaledVector(this.sunDir, 210);
   }
 
   private chaseOffset(out: THREE.Vector3, look: THREE.Vector3) {
@@ -1108,9 +1114,9 @@ export class DriveScene {
       return;
     }
     if (this.phase === 'protocol') {
-      // Остановка ДПС: сзади-слева 3/4 — красиво видно и Комету GT, и патрульную машину ДПС с инспектором впереди
-      out.copy(f.fwd).multiplyScalar(-5.4).addScaledVector(f.right, -3.4).addScaledVector(f.up, 2.05);
-      look.copy(f.fwd).multiplyScalar(5.5).addScaledVector(f.right, 0.35).addScaledVector(f.up, 1.05);
+      // Остановка ДПС: сзади-слева 3/4 — красиво видно Комету GT (без наложения антикрыла на отбойник), скульптурного инспектора ДПС и патрульный седан
+      out.copy(f.fwd).multiplyScalar(-5.8).addScaledVector(f.right, -3.55).addScaledVector(f.up, 2.30);
+      look.copy(f.fwd).multiplyScalar(7.2).addScaledVector(f.right, 0.72).addScaledVector(f.up, 1.12);
       return;
     }
     const k = smoothstep(CRUISE * 0.6, 58, this.v);
@@ -1187,9 +1193,14 @@ export class DriveScene {
   private updateFar(time: number, groundY = this.car.root.position.y) {
     const c = this.camera.position;
     this.sky.position.copy(c);
+    const wBio = this.world.path.biomes.weights(this.s, this.bioWeights);
+    const forestAmt = clamp(wBio.forest + wBio.city * 0.55, 0, 1);
+    this.skyUniforms.uForest.value = forestAmt;
+    for (const u of this.mountainUniforms) u.uForest.value = forestAmt;
     this.clouds.position.set(c.x, groundY - 40, c.z);
     this.cloudUniforms.uTime.value = time;
     this.seaUniforms.uSeaTime.value = time;
+    this.world.kit.setFoliageTime(time);
     this.mountains.position.set(c.x, groundY - 30, c.z);
     const far = this.world.far;
     this.sea.visible = !Number.isNaN(far.seaLevel);
@@ -1202,8 +1213,8 @@ export class DriveScene {
     }
   }
 
-  /** Патрульная машина стоит на обочине, мигалка мигает. */
-  private updatePolice(time: number) {
+  /** Патрульная машина стоит на обочине, мигалка мигает, инспектор безопасно отступает к краю обочины при отъезде. */
+  private updatePolice(time: number, dt = 1 / 60) {
     if (this.policeS !== null && this.phase === 'drive' && this.s > this.policeS + 80) {
       this.policeS = null;
     }
@@ -1225,6 +1236,15 @@ export class DriveScene {
     const on = Math.floor(time * 6) % 2 === 0;
     this.police.red.emissiveIntensity = on ? 6 : 0.2;
     this.police.blue.emissiveIntensity = on ? 0.2 : 6;
+    const officer = this.police.officer;
+    if (officer) {
+      // При выезде игрока (policeOut или проезд мимо) инспектор вежливо отступает на 16 см к обочине (без касания отбойника) и провожает машину взглядом
+      const departing = this.phase === 'policeOut' || this.s > ps! - 9.0;
+      const targetX = departing ? -1.40 : -1.24;
+      const targetRotY = departing ? Math.PI + 0.88 : Math.PI + 0.36;
+      officer.position.x = damp(officer.position.x, targetX, 3.2, dt);
+      officer.rotation.y = damp(officer.rotation.y, targetRotY, 3.6, dt);
+    }
   }
 
   /** Подписать протокол и уехать. */
@@ -1458,8 +1478,8 @@ export class DriveScene {
   private crash(e: CrashEvent) {
     if (this.phase !== 'drive' && this.phase !== 'pitOut' && this.phase !== 'policeOut') return;
     this.crashes++;
-    this.nearMissCombo = 0;
-    this.nearMissTimer = 0;
+    this.safeStreakDays = 0;
+    this.safeStreakStep = 0;
     if (this.chase.active) this.chaseCrashes++;
     this.shakeAmp = 0.35 + e.severity * 0.65;
     this.pitchV += (e.side ? 0 : 0.5) * e.severity;

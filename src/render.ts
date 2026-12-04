@@ -1,12 +1,13 @@
 import * as THREE from 'three';
 import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js';
-import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 
 export type QualityName = 'low' | 'medium' | 'high';
 
 export interface Quality {
   name: QualityName;
   pixelRatio: number;
+  /** Жёсткий лимит пикселей рендера — уравнивает 60 FPS на 4K/Retina ПК и смартфонах. */
+  maxPixels: number;
   shadowMap: number;
   bloom: boolean;
   msaa: number;
@@ -14,9 +15,9 @@ export interface Quality {
 }
 
 export const QUALITY: Record<QualityName, Quality> = {
-  low: { name: 'low', pixelRatio: 1.15, shadowMap: 512, bloom: false, msaa: 0, textureSize: 512 },
-  medium: { name: 'medium', pixelRatio: 1.5, shadowMap: 1024, bloom: false, msaa: 0, textureSize: 1024 },
-  high: { name: 'high', pixelRatio: 1.5, shadowMap: 2048, bloom: true, msaa: 2, textureSize: 1024 },
+  low: { name: 'low', pixelRatio: 1.35, maxPixels: 780_000, shadowMap: 768, bloom: false, msaa: 0, textureSize: 512 },
+  medium: { name: 'medium', pixelRatio: 1.5, maxPixels: 1_220_000, shadowMap: 1024, bloom: false, msaa: 0, textureSize: 1024 },
+  high: { name: 'high', pixelRatio: 1.5, maxPixels: 2_080_000, shadowMap: 1536, bloom: true, msaa: 2, textureSize: 1024 },
 };
 
 export function detectQuality(): QualityName {
@@ -40,9 +41,48 @@ const fullscreenVertex = /* glsl */ `
   varying vec2 vUv;
   void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
 
-/** Финальная цветокоррекция + ACESFilmic tone mapping + sRGB в один проход прямо в экран. */
+/** Префильтр Dual-Kawase Bloom (1/4 разрешения): выделяет только честные emissive-акценты выше порога. */
+const BloomPrefilterFragment = /* glsl */ `
+  uniform sampler2D tDiffuse;
+  uniform float uThreshold;
+  uniform vec2 uTexel;
+  varying vec2 vUv;
+  ${sanitizeColor}
+  vec3 sampleSafe(vec2 uv) { return sanitizeColor(texture2D(tDiffuse, uv)).rgb; }
+  void main() {
+    vec3 c = (
+      sampleSafe(vUv + uTexel * vec2(-0.5, -0.5)) +
+      sampleSafe(vUv + uTexel * vec2( 0.5, -0.5)) +
+      sampleSafe(vUv + uTexel * vec2(-0.5,  0.5)) +
+      sampleSafe(vUv + uTexel * vec2( 0.5,  0.5))
+    ) * 0.25;
+    float br = max(c.r, max(c.g, c.b));
+    float soft = clamp((br - uThreshold * 0.85) / max(0.001, uThreshold * 0.35), 0.0, 1.0);
+    float contrib = max(br - uThreshold, soft * soft * 0.15) / max(br, 0.0001);
+    gl_FragColor = vec4(c * max(contrib, 0.0), 1.0);
+  }`;
+
+/** 5-выборочный Dual-Kawase blur (downsample/upsample — в 4× быстрее 5-мипового UnrealBloomPass). */
+const KawaseBlurFragment = /* glsl */ `
+  uniform sampler2D tDiffuse;
+  uniform vec2 uTexel;
+  uniform float uSpread;
+  varying vec2 vUv;
+  void main() {
+    vec2 o = uTexel * uSpread;
+    vec3 sum = texture2D(tDiffuse, vUv).rgb * 4.0;
+    sum += texture2D(tDiffuse, vUv + vec2(-o.x, -o.y)).rgb;
+    sum += texture2D(tDiffuse, vUv + vec2( o.x, -o.y)).rgb;
+    sum += texture2D(tDiffuse, vUv + vec2(-o.x,  o.y)).rgb;
+    sum += texture2D(tDiffuse, vUv + vec2( o.x,  o.y)).rgb;
+    gl_FragColor = vec4(sum * 0.125, 1.0);
+  }`;
+
+/** Финальная цветокоррекция + мягкий Dual-Kawase Bloom + ACESFilmic + sRGB в один проход прямо в экран. */
 const GradeOutputFragment = /* glsl */ `
   uniform sampler2D tDiffuse;
+  uniform sampler2D tBloom;
+  uniform float uBloomStrength;
   uniform float uTime;
   uniform float uVignette;
   uniform float uAspect;
@@ -54,38 +94,58 @@ const GradeOutputFragment = /* glsl */ `
   void main() {
     vec4 c = texture2D(tDiffuse, vUv);
     if (uSanitize) c = sanitizeColor(c);
+    if (uBloomStrength > 0.001) {
+      c.rgb += texture2D(tBloom, vUv).rgb * uBloomStrength;
+    }
     vec2 d = (vUv - 0.5) * vec2(uAspect, 1.0);
-    float v = 1.0 - uVignette * smoothstep(0.35, 1.05, length(d));
+    float v = 1.0 - uVignette * smoothstep(0.42, 1.12, length(d));
     c.rgb *= v;
     float l = dot(c.rgb, vec3(0.2126, 0.7152, 0.0722));
-    // тени — чуть холоднее, света — теплее
-    c.rgb = mix(c.rgb * vec3(0.96, 0.99, 1.05), c.rgb * vec3(1.04, 1.0, 0.95), smoothstep(0.05, 0.8, l));
-    c.rgb += (hash(vUv * 1000.0 + uTime) - 0.5) * 0.012 * (0.3 + l);
+    // деликатное разделение теней (холоднее) и светов (теплее)
+    c.rgb = mix(c.rgb * vec3(0.95, 0.99, 1.05), c.rgb * vec3(1.04, 1.01, 0.95), smoothstep(0.06, 0.78, l));
+    c.rgb += (hash(vUv * 1000.0 + uTime) - 0.5) * 0.010 * (0.3 + l);
     c.rgb = ACESFilmicToneMapping(c.rgb);
     gl_FragColor = sRGBTransferOETF(c);
   }`;
 
+export interface RenderPerfStats {
+  quality: QualityName;
+  width: number;
+  height: number;
+  pixelRatio: number;
+  drsScale: number;
+  drawCalls: number;
+  triangles: number;
+}
+
 export class Renderer {
   readonly gl: THREE.WebGLRenderer;
   private sceneTarget!: THREE.WebGLRenderTarget;
-  private hdrTarget: THREE.WebGLRenderTarget | null = null;
-  private bloom: UnrealBloomPass | null = null;
-  private sanitizeQuad: FullScreenQuad;
-  private sanitizeMat: THREE.ShaderMaterial;
+  private bloomTargetA: THREE.WebGLRenderTarget | null = null;
+  private bloomTargetB: THREE.WebGLRenderTarget | null = null;
+  private prefilterQuad: FullScreenQuad;
+  private prefilterMat: THREE.ShaderMaterial;
+  private blurQuad: FullScreenQuad;
+  private blurMat: THREE.ShaderMaterial;
   private gradeQuad: FullScreenQuad;
   private gradeMat: THREE.ShaderMaterial;
-  private bloomStrength = 0.32;
-  private bloomThreshold = 1.6;
-  private bloomRadius = 0.55;
+  private bloomStrength = 0.22;
+  private bloomThreshold = 1.8;
+  private bloomRadius = 1.35;
   private targetWidth = 1;
   private targetHeight = 1;
+  private drsScale = 1.0;
+  private lastSceneCalls = 0;
+  private lastSceneTris = 0;
   quality: Quality;
   exposure = 0.95;
+
   setExposure(e: number) {
     this.exposure = e;
     this.gl.toneMappingExposure = e;
     this.gradeMat.uniforms.toneMappingExposure.value = e;
   }
+
   /** Вызываются при потере/восстановлении WebGL-контекста (драйвер, сон, переключение GPU). */
   onContextLost?: () => void;
   onContextRestored?: () => void;
@@ -102,35 +162,51 @@ export class Renderer {
     canvas.addEventListener('webglcontextrestored', this.restored, false);
     this.quality = QUALITY[q];
     this.gl = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', stencil: false });
-    // В продакшене отключаем синхронную проверку getProgramInfoLog() — убирает 50+ мс фризы компиляции шейдеров посреди заезда!
     this.gl.debug.checkShaderErrors = import.meta.env.DEV;
     this.gl.outputColorSpace = THREE.SRGBColorSpace;
     this.gl.toneMapping = THREE.ACESFilmicToneMapping;
     this.gl.toneMappingExposure = 0.95;
     this.exposure = 0.95;
     this.gl.shadowMap.enabled = true;
-    this.gl.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.gl.shadowMap.type = THREE.PCFShadowMap;
 
-    // страховка: NaN/Inf в HDR-кадре не должны попадать в свечение (оно размывает их в чёрные прямоугольники)
-    this.sanitizeMat = new THREE.ShaderMaterial({
-      uniforms: { tDiffuse: { value: null as THREE.Texture | null } },
+    this.prefilterMat = new THREE.ShaderMaterial({
+      uniforms: {
+        tDiffuse: { value: null as THREE.Texture | null },
+        uThreshold: { value: this.bloomThreshold },
+        uTexel: { value: new THREE.Vector2(1 / 320, 1 / 180) },
+      },
       vertexShader: fullscreenVertex,
-      fragmentShader: `uniform sampler2D tDiffuse; varying vec2 vUv;
-        ${sanitizeColor}
-        void main() { gl_FragColor = sanitizeColor(texture2D(tDiffuse, vUv)); }`,
+      fragmentShader: BloomPrefilterFragment,
       depthTest: false,
       depthWrite: false,
       toneMapped: false,
     });
-    this.sanitizeQuad = new FullScreenQuad(this.sanitizeMat);
+    this.prefilterQuad = new FullScreenQuad(this.prefilterMat);
+
+    this.blurMat = new THREE.ShaderMaterial({
+      uniforms: {
+        tDiffuse: { value: null as THREE.Texture | null },
+        uTexel: { value: new THREE.Vector2(1 / 320, 1 / 180) },
+        uSpread: { value: 1.5 },
+      },
+      vertexShader: fullscreenVertex,
+      fragmentShader: KawaseBlurFragment,
+      depthTest: false,
+      depthWrite: false,
+      toneMapped: false,
+    });
+    this.blurQuad = new FullScreenQuad(this.blurMat);
 
     this.gradeMat = new THREE.ShaderMaterial({
       uniforms: {
         tDiffuse: { value: null as THREE.Texture | null },
+        tBloom: { value: null as THREE.Texture | null },
+        uBloomStrength: { value: 0 },
         uTime: { value: 0 },
-        uVignette: { value: 0.32 },
+        uVignette: { value: 0.24 },
         uAspect: { value: 1 },
-        uSanitize: { value: false },
+        uSanitize: { value: true },
         toneMappingExposure: { value: 0.95 },
       },
       vertexShader: fullscreenVertex,
@@ -155,76 +231,95 @@ export class Renderer {
     });
   }
 
-  get anisotropy() { return Math.min(16, this.gl.capabilities.getMaxAnisotropy()); }
+  private createBloomTarget(w: number, h: number) {
+    return new THREE.WebGLRenderTarget(w, h, {
+      type: THREE.HalfFloatType,
+      samples: 0,
+      depthBuffer: false,
+      stencilBuffer: false,
+    });
+  }
+
+  get anisotropy() {
+    // 8× на ПК и 4× на мобильном визуально неотличимо от 16×, но заметно экономит полосу памяти текстур.
+    const cap = this.quality.name === 'low' ? 4 : 8;
+    return Math.min(cap, this.gl.capabilities.getMaxAnisotropy());
+  }
+
+  getDrsScale() { return this.drsScale; }
+
+  /** Плавное динамическое масштабирование разрешения (DRS) без скачка пресета качества. */
+  setDrsScale(scale: number) {
+    const clamped = Math.max(0.68, Math.min(1.0, scale));
+    if (Math.abs(clamped - this.drsScale) < 0.01) return;
+    this.drsScale = clamped;
+    this.resize();
+  }
+
+  getStats(): RenderPerfStats {
+    return {
+      quality: this.quality.name,
+      width: this.targetWidth,
+      height: this.targetHeight,
+      pixelRatio: Number(this.gl.getPixelRatio().toFixed(2)),
+      drsScale: Number(this.drsScale.toFixed(2)),
+      drawCalls: this.lastSceneCalls,
+      triangles: this.lastSceneTris,
+    };
+  }
 
   /** persist=false — авто-понижение по FPS, выбор игрока не перезаписываем. */
   setQuality(q: QualityName, persist = true) {
     this.quality = QUALITY[q];
+    this.drsScale = 1.0;
     if (persist) try { localStorage.setItem('doroga.quality', q); } catch { /* нет хранилища */ }
     this.applyQuality();
     this.resize();
   }
 
   private applyQuality() {
-    this.gl.setPixelRatio(Math.min(devicePixelRatio || 1, this.quality.pixelRatio));
     this.gl.shadowMap.type = this.quality.name === 'high' ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
-    this.gradeMat.uniforms.uSanitize.value = !this.quality.bloom;
+    this.gradeMat.uniforms.uSanitize.value = true;
     if (this.sceneTarget.samples !== this.quality.msaa) {
       this.sceneTarget.dispose();
       this.sceneTarget = this.createSceneTarget(this.targetWidth, this.targetHeight, this.quality.msaa);
     }
     if (this.quality.bloom) {
-      if (!this.hdrTarget) {
-        // Постобработка работает без MSAA и буфера глубины — MSAA резолвится ровно один раз из sceneTarget.
-        this.hdrTarget = new THREE.WebGLRenderTarget(this.targetWidth, this.targetHeight, {
-          type: THREE.HalfFloatType,
-          samples: 0,
-          depthBuffer: false,
-          stencilBuffer: false,
-        });
-      }
-      if (!this.bloom) {
-        // Половинное разрешение bloom экономит ~75% fill-rate при мягком свечении.
-        this.bloom = new UnrealBloomPass(
-          new THREE.Vector2(Math.max(1, this.targetWidth >> 1), Math.max(1, this.targetHeight >> 1)),
-          this.bloomStrength, this.bloomRadius, this.bloomThreshold,
-        );
-      }
+      const bw = Math.max(1, this.targetWidth >> 2);
+      const bh = Math.max(1, this.targetHeight >> 2);
+      if (!this.bloomTargetA) this.bloomTargetA = this.createBloomTarget(bw, bh);
+      if (!this.bloomTargetB) this.bloomTargetB = this.createBloomTarget(Math.max(1, bw >> 1), Math.max(1, bh >> 1));
     } else {
-      if (this.hdrTarget) {
-        this.hdrTarget.dispose();
-        this.hdrTarget = null;
-      }
-      if (this.bloom) {
-        this.bloom.dispose();
-        this.bloom = null;
-      }
+      if (this.bloomTargetA) { this.bloomTargetA.dispose(); this.bloomTargetA = null; }
+      if (this.bloomTargetB) { this.bloomTargetB.dispose(); this.bloomTargetB = null; }
     }
   }
 
   resize() {
-    const w = innerWidth, h = innerHeight;
+    const w = Math.max(1, innerWidth);
+    const h = Math.max(1, innerHeight);
+    const budgetPr = Math.sqrt(this.quality.maxPixels / (w * h));
+    const pr = Math.max(0.55, Math.min(devicePixelRatio || 1, this.quality.pixelRatio, budgetPr) * this.drsScale);
+    this.gl.setPixelRatio(pr);
     this.gl.setSize(w, h, false);
-    const pr = this.gl.getPixelRatio();
     const pw = Math.max(1, Math.floor(w * pr));
     const ph = Math.max(1, Math.floor(h * pr));
     this.targetWidth = pw;
     this.targetHeight = ph;
     this.sceneTarget.setSize(pw, ph);
-    this.hdrTarget?.setSize(pw, ph);
-    this.bloom?.setSize(Math.max(1, pw >> 1), Math.max(1, ph >> 1));
+    const bw = Math.max(1, pw >> 2);
+    const bh = Math.max(1, ph >> 2);
+    this.bloomTargetA?.setSize(bw, bh);
+    this.bloomTargetB?.setSize(Math.max(1, bw >> 1), Math.max(1, bh >> 1));
+    this.prefilterMat.uniforms.uTexel.value.set(1 / Math.max(1, pw), 1 / Math.max(1, ph));
     this.gradeMat.uniforms.uAspect.value = w / h;
   }
 
   setBloom(strength: number, threshold: number, radius = 0.55) {
-    this.bloomStrength = strength;
-    this.bloomThreshold = threshold;
-    this.bloomRadius = radius;
-    if (this.bloom) {
-      this.bloom.strength = strength;
-      this.bloom.threshold = threshold;
-      this.bloom.radius = radius;
-    }
+    this.bloomStrength = Math.min(strength, 0.35);
+    this.bloomThreshold = Math.max(1.4, threshold);
+    this.bloomRadius = Math.max(0.6, radius * 2.2);
+    this.prefilterMat.uniforms.uThreshold.value = this.bloomThreshold;
   }
 
   setVignette(v: number) { this.gradeMat.uniforms.uVignette.value = v; }
@@ -234,12 +329,14 @@ export class Renderer {
     this.canvas.removeEventListener('webglcontextlost', this.lost, false);
     this.canvas.removeEventListener('webglcontextrestored', this.restored, false);
     this.sceneTarget.dispose();
-    this.hdrTarget?.dispose();
-    this.hdrTarget = null;
-    this.bloom?.dispose();
-    this.bloom = null;
-    this.sanitizeMat.dispose();
-    this.sanitizeQuad.dispose();
+    this.bloomTargetA?.dispose();
+    this.bloomTargetA = null;
+    this.bloomTargetB?.dispose();
+    this.bloomTargetB = null;
+    this.prefilterMat.dispose();
+    this.prefilterQuad.dispose();
+    this.blurMat.dispose();
+    this.blurQuad.dispose();
     this.gradeMat.dispose();
     this.gradeQuad.dispose();
     this.gl.dispose();
@@ -247,29 +344,49 @@ export class Renderer {
 
   render(scene: THREE.Scene, camera: THREE.Camera, time: number) {
     const gl = this.gl;
-    // На низком качестве (мобильные) рендерим напрямую в аппаратно-сглаженный backbuffer:
-    // это даёт нативный MSAA без лесенок и экономит 2 полноэкранных прохода для стабильных 60 FPS.
-    if (!this.bloom && this.quality.msaa === 0) {
+    // На low/medium рендерим напрямую в аппаратно-сглаженный backbuffer (1 проход, нативный MSAA).
+    // Художественный тёпло-холодный split-tone встроен в материалы через stylized-lighting.ts!
+    if (!this.quality.bloom && this.quality.msaa === 0) {
       gl.setRenderTarget(null);
       gl.render(scene, camera);
+      this.lastSceneCalls = gl.info.render.calls;
+      this.lastSceneTris = gl.info.render.triangles;
       return;
     }
-    // 1. Рендер 3D-сцены в единственный HDR-буфер (с MSAA и глубиной).
+
+    // 1. Рендер 3D-сцены в единственный HDR-буфер с MSAA и глубиной.
     gl.setRenderTarget(this.sceneTarget);
     gl.render(scene, camera);
+    this.lastSceneCalls = gl.info.render.calls;
+    this.lastSceneTris = gl.info.render.triangles;
 
-    let finalTexture = this.sceneTarget.texture;
-    // 2. Если включён bloom — один резолв MSAA в не-MSAA HDR-буфер без глубины + свечение.
-    if (this.bloom && this.hdrTarget) {
-      this.sanitizeMat.uniforms.tDiffuse.value = this.sceneTarget.texture;
-      gl.setRenderTarget(this.hdrTarget);
-      this.sanitizeQuad.render(gl);
-      this.bloom.render(gl, this.hdrTarget, this.hdrTarget, 0, false);
-      finalTexture = this.hdrTarget.texture;
+    // 2. Сверхбыстрый 3-проходный Dual-Kawase Bloom (1/4 → 1/8 → 1/4 разрешения) только для emissive-акцентов.
+    let bloomActive = false;
+    if (this.quality.bloom && this.bloomTargetA && this.bloomTargetB && this.bloomStrength > 0.005) {
+      const bw = this.bloomTargetA.width, bh = this.bloomTargetA.height;
+      const hw = this.bloomTargetB.width, hh = this.bloomTargetB.height;
+      this.prefilterMat.uniforms.tDiffuse.value = this.sceneTarget.texture;
+      gl.setRenderTarget(this.bloomTargetA);
+      this.prefilterQuad.render(gl);
+
+      this.blurMat.uniforms.tDiffuse.value = this.bloomTargetA.texture;
+      this.blurMat.uniforms.uTexel.value.set(1 / Math.max(1, bw), 1 / Math.max(1, bh));
+      this.blurMat.uniforms.uSpread.value = this.bloomRadius;
+      gl.setRenderTarget(this.bloomTargetB);
+      this.blurQuad.render(gl);
+
+      this.blurMat.uniforms.tDiffuse.value = this.bloomTargetB.texture;
+      this.blurMat.uniforms.uTexel.value.set(1 / Math.max(1, hw), 1 / Math.max(1, hh));
+      this.blurMat.uniforms.uSpread.value = this.bloomRadius * 1.45;
+      gl.setRenderTarget(this.bloomTargetA);
+      this.blurQuad.render(gl);
+      bloomActive = true;
     }
 
-    // 3. Финальный грейдинг + ACESFilmic + sRGB прямо на экран.
-    this.gradeMat.uniforms.tDiffuse.value = finalTexture;
+    // 3. Финальный грейдинг + Dual-Kawase Bloom + ACESFilmic + sRGB прямо на экран.
+    this.gradeMat.uniforms.tDiffuse.value = this.sceneTarget.texture;
+    this.gradeMat.uniforms.tBloom.value = bloomActive ? this.bloomTargetA!.texture : null;
+    this.gradeMat.uniforms.uBloomStrength.value = bloomActive ? this.bloomStrength : 0;
     this.gradeMat.uniforms.uTime.value = time % 100;
     this.gradeMat.uniforms.toneMappingExposure.value = gl.toneMappingExposure;
     gl.setRenderTarget(null);

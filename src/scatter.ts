@@ -20,13 +20,16 @@ interface Rule {
 const forestTrees: ForestSpecies[] = ['pine', 'spruce', 'birch', 'oak'];
 const RULES: Record<BiomeId, Rule[]> = {
   forest: [
-    ...forestTrees.flatMap((species): Rule[] => [
-      { id: species, species, d: 0.68, o: [11, 68], s: [0.68, 1.38] },
-      { id: `${species}Lo`, species, d: 0.36, o: [68, 245], s: [0.85, 1.5] },
-    ]),
-    { id: 'bush', d: 0.22, o: [9.5, 47], s: [0.65, 1.4] },
-    { id: 'grassTuft', d: 0.65, o: [9.4, 22], s: [0.8, 1.45] },
-    { id: 'rock', d: 0.03, o: [12.5, 48], s: [0.55, 1.55] },
+    // В северном лесу (Концепт #2 «Новоград») доминируют высокие пушистые ели и белоствольные берёзы + дубы (зонтичные пинии только на южном побережье!)
+    { id: 'spruce', species: 'spruce', d: 1.45, o: [10.5, 68], s: [0.95, 1.62] },
+    { id: 'spruceLo', species: 'spruce', d: 0.75, o: [68, 245], s: [1.10, 1.85] },
+    { id: 'birch', species: 'birch', d: 0.95, o: [10.2, 58], s: [0.88, 1.42] },
+    { id: 'birchLo', species: 'birch', d: 0.35, o: [58, 210], s: [0.95, 1.50] },
+    { id: 'oak', species: 'oak', d: 0.38, o: [12, 62], s: [0.85, 1.38] },
+    { id: 'oakLo', species: 'oak', d: 0.22, o: [62, 220], s: [0.95, 1.45] },
+    { id: 'bush', d: 0.36, o: [9.4, 44], s: [0.75, 1.45] },
+    { id: 'grassTuft', d: 0.78, o: [9.4, 22], s: [0.88, 1.50] },
+    { id: 'rock', d: 0.055, o: [11.2, 42], s: [0.72, 1.65] },
   ],
   suburb: [
     { id: 'oak', d: 0.065, o: [11, 80], s: [0.8, 1.3] },
@@ -48,16 +51,16 @@ const RULES: Record<BiomeId, Rule[]> = {
     { id: 'redRock', d: 0.006, o: [40, 245], s: [3, 9] },
   ],
   coast: [
-    { id: 'cypress', d: 0.19, o: [10.5, 38], s: [0.82, 1.28], sea: 'land' },
-    { id: 'spruce', d: 0.09, o: [12.5, 58], s: [0.65, 1.05], sea: 'land' },
-    { id: 'pine', d: 0.21, o: [13, 68], s: [0.7, 1.25], sea: 'land' },
-    { id: 'pineLo', d: 0.16, o: [68, 220], s: [0.8, 1.4], sea: 'land' },
-    { id: 'bush', d: 0.16, o: [9.5, 55], s: [0.65, 1.2], sea: 'land' },
-    { id: 'grassTuft', d: 0.56, o: [9.4, 18], s: [0.75, 1.3], sea: 'land' },
-    { id: 'grassTuft', d: 0.45, o: [9.4, 18], s: [0.7, 1.2], sea: 'beach' },
-    { id: 'dryBush', d: 0.08, o: [9.8, 19], s: [0.5, 0.88], sea: 'beach' },
-    { id: 'rock', d: 0.035, o: [12.5, 29], s: [0.5, 1.45], sea: 'beach' },
-    { id: 'rock', d: 0.024, o: [12.5, 42], s: [0.45, 1.45], sea: 'land' },
+    { id: 'cypress', d: 0.22, o: [10.5, 42], s: [0.84, 1.32], sea: 'land' },
+    { id: 'spruce', d: 0.14, o: [12.0, 56], s: [0.78, 1.24], sea: 'land' },
+    { id: 'pine', d: 0.24, o: [13, 68], s: [0.75, 1.28], sea: 'land' },
+    { id: 'pineLo', d: 0.16, o: [68, 220], s: [0.85, 1.45], sea: 'land' },
+    { id: 'bush', d: 0.42, o: [9.2, 34], s: [0.76, 1.34], sea: 'land' },
+    { id: 'grassTuft', d: 0.62, o: [9.3, 18], s: [0.85, 1.38], sea: 'land' },
+    { id: 'grassTuft', d: 0.56, o: [9.4, 20], s: [0.82, 1.36], sea: 'beach' },
+    { id: 'dryBush', d: 0.06, o: [10.2, 19], s: [0.55, 0.88], sea: 'beach' },
+    { id: 'rock', d: 0.048, o: [12.0, 30], s: [0.68, 1.55], sea: 'beach' },
+    { id: 'rock', d: 0.032, o: [12.0, 40], s: [0.58, 1.45], sea: 'land' },
   ],
 };
 export const NO_SHADOW = new Set<PropId>([
@@ -71,14 +74,13 @@ export const TREES = new Set<PropId>([
 export type ChunkPropMap = Map<PropId, { matrices: Float32Array; colors: Float32Array; count: number }>;
 
 function forestShare(species: ForestSpecies, s: number, offset: number, seed: number) {
-  // Состав леса меняется по обе стороны дороги и в глубину плавно, независимо от границ чанков.
-  const deciduous = smoothstep(0.34, 0.67, vnoise2(s / 360, offset / 155, seed + 41));
-  const light = smoothstep(0.33, 0.67, vnoise2(s / 285, offset / 130, seed + 67));
-  const cover = 0.22 + 0.78 * smoothstep(0.24, 0.57, vnoise2(s / 115, offset / 70, seed + 91));
-  if (species === 'birch') return cover * deciduous * light;
-  if (species === 'oak') return cover * deciduous * (1 - light);
-  if (species === 'pine') return cover * (1 - deciduous) * light;
-  return cover * (1 - deciduous) * (1 - light);
+  // Богатый смешанный хвойно-берёзовый лес с естественными просветами (ели + берёзы всегда присутствуют рядом с дорогой!)
+  const deciduous = smoothstep(0.28, 0.72, vnoise2(s / 340, offset / 145, seed + 41));
+  const cover = 0.36 + 0.64 * smoothstep(0.22, 0.56, vnoise2(s / 115, offset / 70, seed + 91));
+  if (species === 'spruce') return cover * (0.45 + 0.55 * (1 - deciduous));
+  if (species === 'birch') return cover * (0.35 + 0.65 * deciduous);
+  if (species === 'oak') return cover * deciduous * 0.65;
+  return cover * (1 - deciduous) * 0.45;
 }
 
 const UP = new THREE.Vector3(0, 1, 0);
@@ -153,12 +155,13 @@ export function scatterChunk(
       const ss = seaSideAt(i);
       const w = p.weightsAt(i);
       if (ss && w.coast > 0.55 && !Number.isNaN(p.sea[i])) {
-        const o = 66 + rnd() * 8;
+        // Живописный мыс с маяком вдали в бухте (масштаб как в Концептах #1 и #3 — не нависает над пляжем!)
+        const o = 112 + rnd() * 14;
         p.point(i, ss * o, 0, _tmp);
-        _tmp.y = p.sea[i] - 0.65;
+        _tmp.y = p.sea[i] - 0.75;
         _q2.setFromAxisAngle(UP, p.h[i] + 0.6);
-        put('lighthouse', _tmp, _q2, 1.08);
-        foot.push({ side: ss, s0: s - 30, s1: s + 30, o0: o - 30, o1: o + 30 });
+        put('lighthouse', _tmp, _q2, 0.96);
+        foot.push({ side: ss, s0: s - 32, s1: s + 32, o0: o - 32, o1: o + 32 });
       }
     }
   }
@@ -361,9 +364,8 @@ export function scatterChunk(
   };
   for (let s = Math.ceil(s0c / 50) * 50; s < s1c; s += 50) {
     const seg = p.biomes.segmentAt(s);
-    // въезд в населённый пункт — у начала района
+    // въезд в населённый пункт — у начала района (знак ограничения скорости убран под требования бренда ОСАГО)
     if (Math.abs(s - seg.start - 50) < 25 && seg.id !== 'desert' && seg.id !== 'forest') sign(s, `town:${seg.town}`, 2.2, 0.82, 1.8);
-    if (s % 2000 === 400) sign(s, 'speed:90', 0.9, 0.9, 2.0);
     if (s % 3000 === 1600) {
       const next = p.biomes.segmentAt(seg.end + 1);
       sign(s, `dir:${next.town}|${Math.max(1, Math.round((next.start - s) / 1000))} км`, 2.6, 0.95, 1.9);
@@ -446,9 +448,18 @@ export function scatterChunk(
           const c = ground(i, side * o, _v1, tw ? 0.3 : 0.5);
           if (Number.isNaN(p.sea[i]) || c.y > p.sea[i] + 0.8) {
             _v2.copy(_r).multiplyScalar(-side);
-            _m.compose(_pos.copy(c).sub(origin), quatZ(_v2), _sc.set(1, 1, 1));
-            if (tw) tower(parts, _m, rnd, row.hMax * (0.55 + 0.45 * w.city), along, depth);
-            else house(parts, _m, rnd, along, depth);
+            if (tw) {
+              _m.compose(_pos.copy(c).sub(origin), quatZ(_v2), _sc.set(1, 1, 1));
+              tower(parts, _m, rnd, row.hMax * (0.55 + 0.45 * w.city), along, depth);
+            } else if (kit.isEnvProp('villa')) {
+              // Скульптурная средиземноморская вилла летом ↔ уютный зимний сруб со светящимися окнами зимой (1 draw call!)
+              const vScale = 0.86 + rnd() * 0.28;
+              const tint = 0.95 + rnd() * 0.08;
+              put('villa', c, quatZ(_v2), vScale, tint, tint, tint);
+            } else {
+              _m.compose(_pos.copy(c).sub(origin), quatZ(_v2), _sc.set(1, 1, 1));
+              house(parts, _m, rnd, along, depth);
+            }
             foot.push({ side, s0: s, s1: s + along, o0: setback - 1, o1: setback + depth + 1 });
           }
         }

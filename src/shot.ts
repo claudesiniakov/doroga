@@ -130,6 +130,90 @@ export async function runShot(kind: string, ctx: {
     for (let i = 0; i < 60 * 30; i++) step();
     log.push(`повторно в том же заезде: phase=${d.phase}, списано ${c1 - d.coins}`);
     console.warn('POLICE ' + log.join(' | '));
+  } else if (kind === 'policedemo') {
+    const d = ctx.drive;
+    await ctx.startDrive(true, 420);
+    d.setSnow(false);
+    d.traffic.clear();
+    const ps = d.s + 78;
+    d.policeS = ps;
+    d.v = 26;
+    d.lane = 1;
+    d.d = 3.5;
+    d.stopAtPolice();
+    // Подогреем пару кадров, чтобы патруль и инспектор точно встали в сцену
+    for (let i = 0; i < 6; i++) ctx.frame(1 / 60);
+    if (p.get('closeup') === '1') {
+      // Доводим до полной остановки protocol и наводим камеру крупно на инспектора ДПС у патрульного седана
+      let guard = 0;
+      while (d.phase !== 'protocol' && guard++ < 600) ctx.frame(1 / 60);
+      for (let i = 0; i < 40; i++) ctx.frame(1 / 60);
+      const policeRoot = (d as any).police?.vis?.root as THREE.Object3D | undefined;
+      const officer = (d as any).police?.officer as THREE.Object3D | undefined;
+      if (policeRoot && officer) {
+        policeRoot.updateMatrixWorld(true);
+        const op = new THREE.Vector3();
+        officer.getWorldPosition(op);
+        const pf = d.world.path.frame(ps);
+        d.camera.position.copy(op).addScaledVector(pf.fwd, -3.1).addScaledVector(pf.right, -1.65).addScaledVector(pf.up, 1.38);
+        d.camera.lookAt(op.x, op.y + 1.08, op.z);
+        d.camera.fov = 40;
+        d.camera.updateProjectionMatrix();
+        for (const id of ['protocol', 'policeCheck', 'policeOk', 'hud']) document.getElementById(id)?.classList.remove('show');
+        ctx.renderer.render(d.scene, d.camera, 1.0);
+      }
+      (window as any).__ready = true;
+      return;
+    }
+    const stats = {
+      minOfficerClearanceM: 999,
+      minPatrolClearanceM: 999,
+      dAtPatrolRearM: 999,
+      dAtOfficerM: 999,
+      leftProtocol: false,
+      done: false,
+    };
+    (window as any).__policeStats = stats;
+    (window as any).__policePhase = () => d.phase;
+    (window as any).__leavePoliceNow = () => {
+      const btn = document.getElementById('prSign') as HTMLElement | null;
+      if (btn && document.getElementById('protocol')?.classList.contains('show')) {
+        btn.click();
+      } else {
+        for (const id of ['protocol', 'policeCheck', 'policeOk']) document.getElementById(id)?.classList.remove('show');
+        d.leavePolice();
+      }
+      stats.leftProtocol = true;
+    };
+    const carObj = d.scene.getObjectByName('car') as THREE.Object3D;
+    const carPos = new THREE.Vector3();
+    const offPos = new THREE.Vector3();
+    const patPos = new THREE.Vector3();
+    const loop = () => {
+      // Держим дорогу чистой от случайного трафика во время демо-выезда, чтобы не мешать замеру объезда патруля
+      if (d.phase === 'policeOut') d.traffic.clear();
+      ctx.frame(1 / 60);
+      if (d.phase === 'protocol' && p.get('hideui') === '1') {
+        for (const id of ['protocol', 'policeCheck', 'policeOk']) document.getElementById(id)?.classList.remove('show');
+      }
+      const pol = (d as any).police;
+      if (stats.leftProtocol && pol?.vis?.root && pol?.officer && carObj) {
+        carObj.getWorldPosition(carPos);
+        pol.officer.getWorldPosition(offPos);
+        pol.vis.root.getWorldPosition(patPos);
+        const dOff = Math.hypot(carPos.x - offPos.x, carPos.z - offPos.z);
+        const dPat = Math.hypot(carPos.x - patPos.x, carPos.z - patPos.z);
+        if (dOff < stats.minOfficerClearanceM) stats.minOfficerClearanceM = Number(dOff.toFixed(2));
+        if (dPat < stats.minPatrolClearanceM) stats.minPatrolClearanceM = Number(dPat.toFixed(2));
+        if (Math.abs(d.s - (ps - 4.15)) < 0.8) stats.dAtOfficerM = Number(d.d.toFixed(2));
+        if (Math.abs(d.s - (ps - 2.48)) < 0.8) stats.dAtPatrolRearM = Number(d.d.toFixed(2));
+        if (d.s > ps + 28) stats.done = true;
+      }
+      requestAnimationFrame(loop);
+    };
+    (window as any).__ready = true;
+    requestAnimationFrame(loop);
+    return;
   } else if (kind === 'kbmtest') {
     // Досрочный перезапуск: без ДТП с ОСАГО → с 2 ДТП с ОСАГО → с 3 ДТП без ОСАГО.
     localStorage.removeItem('doroga.kbm');
@@ -348,7 +432,23 @@ export async function runShot(kind: string, ctx: {
     }
   } else {
     const intro = kind === 'intro';
-    await ctx.startDrive(!intro, Number(p.get('s') || 200));
+    if (p.get('livery') === '1') {
+      const kaskoBtn = document.getElementById('insKasko');
+      if (kaskoBtn && !kaskoBtn.classList.contains('on')) kaskoBtn.click();
+    }
+    let startAt = Number(p.get('s') || 200);
+    const biomeReq = p.get('biome');
+    if (biomeReq) {
+      const bm = ctx.drive.world.path.biomes;
+      for (let probe = 0; probe < 30000; probe += 400) {
+        const seg = bm.segmentAt(probe);
+        if (seg.id === biomeReq) {
+          startAt = Math.round(seg.start + Math.min(480, (seg.end - seg.start) * 0.35));
+          break;
+        }
+      }
+    }
+    await ctx.startDrive(!intro, startAt);
     if (p.get('cam') === 'far') ctx.drive.toggleCamera();
     const lane = Number(p.get('lane') || 1);
     ctx.drive.lane = lane;

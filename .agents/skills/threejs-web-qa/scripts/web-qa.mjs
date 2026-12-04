@@ -146,7 +146,49 @@ const glArgs = forceSoftware
 
 const browser = await chromium.launch({ executablePath: findBrowser(), args: glArgs });
 const ffmpegBin = findFfmpeg();
-const report = { shots: [], videos: [], overlaps: [], tests: [], errors: [], pass: true };
+const report = { shots: [], videos: [], perf: [], overlaps: [], tests: [], errors: [], pass: true };
+
+async function measureFps(name, url, opts, { season = 'summer' } = {}) {
+  const ctx = await browser.newContext(opts);
+  if (season === 'summer') await ctx.addInitScript(SUMMER_INIT);
+  else if (season === 'winter') await ctx.addInitScript(WINTER_INIT);
+  const page = await ctx.newPage();
+  await page.goto(url, { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => document.querySelector('#garage')?.classList.contains('show'), null, { timeout: 60000 });
+  await page.click('#go');
+  await page.waitForFunction(() => document.querySelector('#hud')?.classList.contains('show'), null, { timeout: 60000 });
+  await page.waitForTimeout(4800); // wait through intro into live highway cruise
+  const sample = await page.evaluate(() => new Promise((resolve) => {
+    const dts = [];
+    let last = performance.now();
+    const start = last;
+    const step = (now) => {
+      const dt = now - last;
+      last = now;
+      if (dt > 0 && dt < 250) dts.push(dt);
+      if (now - start >= 3500) {
+        dts.sort((a, b) => a - b);
+        const avg = dts.reduce((a, b) => a + b, 0) / Math.max(1, dts.length);
+        const p95 = dts[Math.min(dts.length - 1, Math.floor(dts.length * 0.95))] || avg;
+        const stats = typeof window.__perfStats === 'function' ? window.__perfStats() : null;
+        resolve({
+          frames: dts.length,
+          avgMs: Number(avg.toFixed(2)),
+          p95Ms: Number(p95.toFixed(2)),
+          fps: Number((1000 / Math.max(0.1, avg)).toFixed(1)),
+          stats,
+        });
+        return;
+      }
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }));
+  await ctx.close();
+  report.perf.push({ name, ...sample });
+  const st = sample.stats;
+  console.log(`QA PERF ${name}: ${sample.fps} FPS (avg ${sample.avgMs}ms, p95 ${sample.p95Ms}ms)${st ? ` [dc=${st.drawCalls} tris=${st.triangles} ${st.width}x${st.height} pr=${st.pixelRatio} drs=${st.drsScale}]` : ''}`);
+}
 
 async function capture(name, url, opts, { season = 'summer', waitFn, afterLoad, checkHud = false } = {}) {
   const ctx = await browser.newContext(opts);
@@ -162,13 +204,15 @@ async function capture(name, url, opts, { season = 'summer', waitFn, afterLoad, 
   if (waitFn) await page.waitForFunction(waitFn, null, { timeout: 60000 });
   if (afterLoad) await afterLoad(page);
   const hudOverlaps = checkHud ? await checkHudOverlaps(page) : [];
+  const perfStats = await page.evaluate(() => (typeof window.__perfStats === 'function' ? window.__perfStats() : null));
   const file = join(outDir, `${name}.png`);
   await page.screenshot({ path: file, timeout: 60000 });
   await ctx.close();
-  report.shots.push({ name, file, errors: errs, hudOverlaps });
+  report.shots.push({ name, file, errors: errs, hudOverlaps, perfStats });
   if (errs.length) { report.errors.push(...errs.map((e) => `${name}: ${e}`)); report.pass = false; }
   if (hudOverlaps.length) { report.overlaps.push({ name, hudOverlaps }); report.pass = false; }
-  console.log(`QA SHOT ${name} -> ${file}${hudOverlaps.length ? ' [OVERLAP FAIL: ' + JSON.stringify(hudOverlaps) + ']' : ''}${errs.length ? ' [ERR: ' + errs.join('; ') + ']' : ''}`);
+  const perfTag = perfStats ? ` [dc=${perfStats.drawCalls} tris=${perfStats.triangles} ${perfStats.width}x${perfStats.height} pr=${perfStats.pixelRatio}]` : '';
+  console.log(`QA SHOT ${name} -> ${file}${perfTag}${hudOverlaps.length ? ' [OVERLAP FAIL: ' + JSON.stringify(hudOverlaps) + ']' : ''}${errs.length ? ' [ERR: ' + errs.join('; ') + ']' : ''}`);
 }
 
 async function recordClip(name, url, { season = 'summer', width = 1280, height = 720 }, scenario) {
@@ -219,16 +263,21 @@ try {
       { season: 'summer', waitFn: waitHome, afterLoad: (p) => p.waitForTimeout(800) });
     await capture('home_mobile_portrait', `${base}/?seed=1337&q=low`, { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true },
       { season: 'summer', waitFn: waitHome, afterLoad: (p) => p.waitForTimeout(800) });
-    await capture('drive_desktop_summer', `${base}/?shot=drive&s=260&steps=60&seed=1337&q=high&snow=0`, { viewport: { width: 1280, height: 720 } },
+    await capture('drive_desktop_summer', `${base}/?shot=drive&s=260&livery=1&steps=60&seed=1337&q=high&snow=0`, { viewport: { width: 1280, height: 720 } },
       { season: 'summer', waitFn: waitReady, checkHud: true });
-    await capture('drive_desktop_winter', `${base}/?shot=drive&s=1200&steps=60&seed=1337&q=high&snow=1`, { viewport: { width: 1280, height: 720 } },
+    await capture('drive_desktop_forest', `${base}/?shot=drive&biome=forest&livery=1&steps=60&seed=1337&q=high&snow=0`, { viewport: { width: 1280, height: 720 } },
+      { season: 'summer', waitFn: waitReady, checkHud: true });
+    await capture('drive_desktop_winter', `${base}/?shot=drive&s=1200&livery=1&steps=60&seed=1337&q=high&snow=1`, { viewport: { width: 1280, height: 720 } },
       { season: 'winter', waitFn: waitReady, checkHud: true });
-    await capture('drive_mobile_portrait', `${base}/?shot=drive&s=260&steps=60&seed=1337&q=low&snow=0`,
+    await capture('drive_mobile_portrait', `${base}/?shot=drive&s=260&livery=1&steps=60&seed=1337&q=low&snow=0`,
       { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }, { season: 'summer', waitFn: waitReady, checkHud: true });
-    await capture('drive_mobile_landscape', `${base}/?shot=drive&s=260&steps=60&seed=1337&q=low&snow=0`,
+    await capture('drive_mobile_landscape', `${base}/?shot=drive&s=260&livery=1&steps=60&seed=1337&q=low&snow=0`,
       { viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true }, { season: 'summer', waitFn: waitReady, checkHud: true });
     await capture('proto_kometa', `${base}/proto.html?car=kometa&yaw=0.6&livery=1`, { viewport: { width: 1280, height: 720 } },
       { afterLoad: (p) => p.waitForTimeout(1200) });
+    await measureFps('desktop_high_1280x720', `${base}/?seed=1337&q=high`, { viewport: { width: 1280, height: 720 } });
+    await measureFps('desktop_medium_1920x1080', `${base}/?seed=1337&q=medium`, { viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 2 });
+    await measureFps('mobile_low_390x844', `${base}/?seed=1337&q=low`, { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, hasTouch: true, isMobile: true });
   }
 
   if (doVideo) {

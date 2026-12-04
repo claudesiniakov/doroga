@@ -21,7 +21,7 @@
 </head>
 <body>
   <h1>Wall of Shame vs Gold Standard — Выученные уроки (doroga)</h1>
-  <p>Всего уроков: 10. Обновлено: 2026-12-03T20:11:28.210Z</p>
+  <p>Всего уроков: 13. Обновлено: 2026-12-04T10:37:16.893Z</p>
   
       <section class="card status-proven">
         <header>
@@ -170,6 +170,51 @@
         <div class="pair">
           <div class="col bad"><h4>BAD (Забраковано)</h4><img src="L-010_bad.jpg" alt="BAD"></div>
           <div class="col good"><h4>GOOD (Эталон)</h4><img src="L-010_good.png" alt="GOOD"></div>
+        </div>
+      </section>
+
+      <section class="card status-proven">
+        <header>
+          <span class="id">L-011</span>
+          <span class="domain">vehicle / no-stick-figure-police-or-clipping-departure</span>
+          <span class="badge">PROVEN (x1)</span>
+        </header>
+        <p><strong>Симптом:</strong> DPS officer built from primitive capsule/sticks looks awful next to GLB cars, and player car drives straight through the officer when leaving a police stop</p>
+        <p><strong>Правило:</strong> Use a sculpted high-detail Blender GLB character (dps-officer.glb) for the DPS inspector, place him safely on the outer right shoulder side of the patrol car (never on the traffic-merge side), animate a polite wave-off step back, and pull out cleanly into lane 1 before overtaking the patrol car with zero clipping</p>
+        <p><strong>Гейт:</strong> <code>capture_police_qa.mjs + Unprimed Police Critic R2 SHIP (8.9/10, 0 blockers, 0 majors, 3.61m officer clearance, 0 clipping)</code></p>
+        <div class="pair">
+          <div class="col bad"><h4>BAD (Забраковано)</h4><img src="L-011_bad.jpg" alt="BAD"></div>
+          <div class="col good"><h4>GOOD (Эталон)</h4><img src="L-011_good.png" alt="GOOD"></div>
+        </div>
+      </section>
+
+      <section class="card status-proven">
+        <header>
+          <span class="id">L-012</span>
+          <span class="domain">world / no-snowy-mediterranean-umbrella-pines-in-winter</span>
+          <span class="badge">PROVEN (x1)</span>
+        </header>
+        <p><strong>Симптом:</strong> Winter Coast retains Mediterranean umbrella pines and cypresses coated in solid white snow caps reading as cotton-swab/mushroom blobs on sticks, plus a boxy Mediterranean dry-stone wall sitting in front of rustic log cabins.</p>
+        <p><strong>Правило:</strong> Swap Mediterranean pine/pineLo/cypress to tiered alpine spruce/spruceLo in winter with crisp dark-evergreen-beneath-snow contrast (never solid white mushroom caps), and hide Mediterranean dry-stone walls in winter (SUMMER_ONLY) so alpine timber cabins sit cleanly on snow slopes.</p>
+        <p><strong>Гейт:</strong> <code>web-qa.mjs --video + Unprimed Blind World Critic R2 SHIP (8.9/10, 0 blockers, 0 majors, Winter 8.9/10, Mobile 110 FPS)</code></p>
+        <div class="pair">
+          <div class="col bad"><h4>BAD (Забраковано)</h4><img src="L-012_bad.png" alt="BAD"></div>
+          <div class="col good"><h4>GOOD (Эталон)</h4><img src="L-012_good.png" alt="GOOD"></div>
+        </div>
+      </section>
+
+      <section class="card status-proven">
+        <header>
+          <span class="id">L-013</span>
+          <span class="domain">perf / bent-normal-foliage-and-pixel-budget-drs</span>
+          <span class="badge">PROVEN (x1)</span>
+        </header>
+        <p><strong>Симптом:</strong> Desktop 4K/Retina renders 10x more pixels than mobile (tanked PC FPS) and DoubleSide bent-normal foliage cards showed dark backface smudges.</p>
+        <p><strong>Правило:</strong> Cap render resolution via maxPixels budget + smooth DRS (low&lt;=0.78MP, med&lt;=1.22MP, high&lt;=2.08MP), use 3-pass quarter-res Dual-Kawase bloom, cast traffic shadows only from car body shells, and lock faceDirection=1.0 on DoubleSide bent-normal foliage cards.</p>
+        <p><strong>Гейт:</strong> <code>web-qa.mjs --video (Mobile low 110 FPS, Desktop high 61 FPS, Forest 8.8/10, Critic R2 SHIP 8.9/10)</code></p>
+        <div class="pair">
+          <div class="col bad"><h4>BAD (Забраковано)</h4><img src="L-013_bad.png" alt="BAD"></div>
+          <div class="col good"><h4>GOOD (Эталон)</h4><img src="L-013_good.png" alt="GOOD"></div>
         </div>
       </section>
 </body>

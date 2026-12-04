@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { mulberry32, vnoise2, tfbm2, tnoise2, clamp, smoothstep } from './noise';
+import { applyStylizedShading } from './stylized-lighting';
 
 // ——— утилиты геометрии с цветом в вершинах ———
 type Paint = number | ((p: THREE.Vector3, n: THREE.Vector3) => THREE.Color);
@@ -516,7 +518,7 @@ function stoneWall() {
 
 export type PropId =
   | 'pine' | 'pineLo' | 'spruce' | 'spruceLo' | 'festiveLights' | 'oak' | 'oakLo' | 'birch' | 'birchLo' | 'bush' | 'dryBush'
-  | 'cypress' | 'grassTuft' | 'umbrella' | 'pergola' | 'sailboat' | 'lighthouse' | 'stoneWall'
+  | 'cypress' | 'grassTuft' | 'umbrella' | 'pergola' | 'sailboat' | 'lighthouse' | 'stoneWall' | 'villa'
   | 'rock' | 'rockLo' | 'redRock' | 'elk' | 'bear' | 'delineator' | 'lamp' | 'powerPole' | 'lifeguard' | 'fence';
 
 // ——— текстуры фасадов ———
@@ -741,17 +743,205 @@ export function repairShop(out: BuildingParts, m: THREE.Matrix4) {
 export type TreeSeason = 'spring' | 'summer' | 'autumn' | 'winter';
 type SeasonalTree = Record<TreeSeason, THREE.BufferGeometry>;
 
+const FOLIAGE_PROP_IDS = new Set<PropId>([
+  'pine', 'pineLo', 'spruce', 'spruceLo', 'cypress',
+  'birch', 'birchLo', 'oak', 'oakLo', 'bush', 'dryBush', 'grassTuft',
+]);
+
+const ENV_TRIM_PROP_IDS = new Set<PropId>([
+  'villa', 'stoneWall', 'rock', 'rockLo', 'redRock', 'pergola', 'lifeguard', 'lighthouse',
+]);
+
+let cachedFoliageGeos: Partial<Record<PropId, THREE.BufferGeometry>> | null = null;
+let cachedFoliageAtlas: THREE.Texture | null = null;
+let foliagePreloadPromise: Promise<void> | null = null;
+
+let cachedEnvGeos: Partial<Record<PropId | 'cabin', THREE.BufferGeometry>> | null = null;
+let cachedEnvTrimTex: THREE.Texture | null = null;
+let envPreloadPromise: Promise<void> | null = null;
+
+function extractEnvGeo(src: THREE.BufferGeometry): THREE.BufferGeometry {
+  const g = src.clone();
+  const col = g.getAttribute('color');
+  const pos = g.getAttribute('position');
+  const fx = new Float32Array(pos.count);
+  if (col) {
+    const rgb = new Float32Array(pos.count * 3);
+    const hasAlpha = col.itemSize >= 4;
+    for (let i = 0; i < pos.count; i++) {
+      rgb[i * 3] = col.getX(i);
+      rgb[i * 3 + 1] = col.getY(i);
+      rgb[i * 3 + 2] = col.getZ(i);
+      fx[i] = hasAlpha ? col.getW(i) : 0;
+    }
+    g.setAttribute('color', new THREE.BufferAttribute(rgb, 3));
+  } else {
+    g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(pos.count * 3).fill(1), 3));
+  }
+  g.setAttribute('envFxMask', new THREE.BufferAttribute(fx, 1));
+  const nor = g.getAttribute('normal');
+  if (nor) {
+    for (let i = 0; i < nor.count; i++) {
+      const q = nor.getX(i) ** 2 + nor.getY(i) ** 2 + nor.getZ(i) ** 2;
+      if (!Number.isFinite(q) || q < 1e-10) nor.setXYZ(i, 0, 1, 0);
+    }
+  } else {
+    g.computeVertexNormals();
+  }
+  g.computeBoundingSphere();
+  return g;
+}
+
+/** Предзагрузка Blender-набора архитектуры, скал и береговых пропов (env-kit.glb + arch-trim-sheet.webp). */
+export function preloadEnvKit(): Promise<void> {
+  if (!envPreloadPromise) {
+    const gltfLoader = new GLTFLoader();
+    const texLoader = new THREE.TextureLoader();
+    envPreloadPromise = Promise.all([
+      gltfLoader.loadAsync('./models/env-kit.glb'),
+      texLoader.loadAsync('./env/arch-trim-sheet.webp'),
+    ]).then(([gltf, tex]) => {
+      tex.flipY = false;
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.minFilter = THREE.LinearMipmapLinearFilter;
+      tex.magFilter = THREE.LinearFilter;
+      tex.anisotropy = 4;
+      tex.needsUpdate = true;
+      cachedEnvTrimTex = tex;
+
+      const map: Partial<Record<PropId | 'cabin', THREE.BufferGeometry>> = {};
+      gltf.scene.traverse((obj) => {
+        const mesh = obj as THREE.Mesh;
+        if (!mesh.isMesh || !mesh.geometry) return;
+        const key = mesh.name as PropId | 'cabin';
+        if (key === 'cabin' || ENV_TRIM_PROP_IDS.has(key as PropId)) {
+          map[key] = extractEnvGeo(mesh.geometry);
+        }
+      });
+      cachedEnvGeos = map;
+    }).catch((err) => {
+      console.warn('env-kit preload fallback:', err);
+    });
+  }
+  return envPreloadPromise;
+}
+
+function extractFoliageGeo(src: THREE.BufferGeometry): THREE.BufferGeometry {
+  const g = src.clone();
+  // Разделяем 4-компонентный цвет Blender (RGBA) на RGB vertexColors + отдельный атрибут snowMask (A),
+  // чтобы Three.js не включал USE_COLOR_ALPHA и не делал стволы (A=0) прозрачными!
+  const col = g.getAttribute('color');
+  const pos = g.getAttribute('position');
+  const snow = new Float32Array(pos.count);
+  if (col) {
+    const rgb = new Float32Array(pos.count * 3);
+    const hasAlpha = col.itemSize >= 4;
+    for (let i = 0; i < pos.count; i++) {
+      rgb[i * 3] = col.getX(i);
+      rgb[i * 3 + 1] = col.getY(i);
+      rgb[i * 3 + 2] = col.getZ(i);
+      snow[i] = hasAlpha ? col.getW(i) : 0;
+    }
+    g.setAttribute('color', new THREE.BufferAttribute(rgb, 3));
+  } else {
+    const rgb = new Float32Array(pos.count * 3).fill(1);
+    g.setAttribute('color', new THREE.BufferAttribute(rgb, 3));
+  }
+  g.setAttribute('snowMask', new THREE.BufferAttribute(snow, 1));
+  const nor = g.getAttribute('normal');
+  if (nor) {
+    for (let i = 0; i < nor.count; i++) {
+      const q = nor.getX(i) ** 2 + nor.getY(i) ** 2 + nor.getZ(i) ** 2;
+      if (!Number.isFinite(q) || q < 1e-10) nor.setXYZ(i, 0, 1, 0);
+    }
+  } else {
+    g.computeVertexNormals();
+  }
+  g.computeBoundingSphere();
+  return g;
+}
+
+function recolorFoliageLeaves(base: THREE.BufferGeometry, tintHex: number): THREE.BufferGeometry {
+  const out = base.clone();
+  const col = out.getAttribute('color');
+  const uv = out.getAttribute('uv');
+  if (!col || !uv) return out;
+  const arr = new Float32Array(col.array as Float32Array);
+  const tint = new THREE.Color(tintHex);
+  for (let i = 0; i < col.count; i++) {
+    // Стволы лежат в белом уголке UV (u < 0.02, v < 0.02 при flipY=false) — их не перекрашиваем!
+    if (uv.getX(i) < 0.025 && uv.getY(i) < 0.025) continue;
+    arr[i * 3] *= tint.r;
+    arr[i * 3 + 1] *= tint.g;
+    arr[i * 3 + 2] *= tint.b;
+  }
+  out.setAttribute('color', new THREE.BufferAttribute(arr, 3));
+  out.computeBoundingSphere();
+  return out;
+}
+
+/** Предзагрузка Blender-набора живописной растительности и атласа листвы (0 поп-ина на 1-м кадре). */
+export function preloadFoliageKit(): Promise<void> {
+  if (!foliagePreloadPromise) {
+    const gltfLoader = new GLTFLoader();
+    const texLoader = new THREE.TextureLoader();
+    foliagePreloadPromise = Promise.all([
+      gltfLoader.loadAsync('./models/foliage-kit.glb'),
+      texLoader.loadAsync('./env/foliage-atlas.webp'),
+    ]).then(([gltf, tex]) => {
+      tex.flipY = false;
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.minFilter = THREE.LinearMipmapLinearFilter;
+      tex.magFilter = THREE.LinearFilter;
+      tex.anisotropy = 4;
+      tex.needsUpdate = true;
+      cachedFoliageAtlas = tex;
+
+      const map: Partial<Record<PropId, THREE.BufferGeometry>> = {};
+      gltf.scene.traverse((obj) => {
+        const mesh = obj as THREE.Mesh;
+        if (!mesh.isMesh || !mesh.geometry) return;
+        const key = mesh.name as PropId;
+        if (FOLIAGE_PROP_IDS.has(key)) {
+          map[key] = extractFoliageGeo(mesh.geometry);
+        }
+      });
+      cachedFoliageGeos = map;
+    }).catch((err) => {
+      console.warn('foliage-kit preload fallback:', err);
+    });
+  }
+  return foliagePreloadPromise;
+}
+
 export class PropKit {
   readonly geo: Record<PropId, THREE.BufferGeometry>;
   readonly mat: THREE.MeshStandardMaterial;
   readonly coniferMat: THREE.MeshStandardMaterial;
+  readonly foliageMat: THREE.MeshStandardMaterial | null;
+  readonly envTrimMat: THREE.MeshStandardMaterial | null;
   readonly seasonalTrees: Partial<Record<PropId, SeasonalTree>>;
   private readonly snowOnBranches = { value: 0 };
+  private readonly foliageTime = { value: 0 };
   private readonly windowGlow = { value: 0.42 };
 
   setTreeSnow(amount: number) {
     this.snowOnBranches.value = amount;
     this.windowGlow.value = 0.42 + amount * 0.68;
+  }
+
+  setFoliageTime(t: number) {
+    this.foliageTime.value = t;
+  }
+
+  isFoliageProp(id: PropId, season: TreeSeason): boolean {
+    if (!this.foliageMat || !cachedFoliageGeos?.[id]) return false;
+    if (season === 'winter' && (id === 'oak' || id === 'oakLo' || id === 'birch' || id === 'birchLo')) return false;
+    return true;
+  }
+
+  isEnvProp(id: PropId): boolean {
+    return Boolean(this.envTrimMat && cachedEnvGeos?.[id]);
   }
   readonly festiveMat = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide });
   readonly houseMat: THREE.MeshStandardMaterial;
@@ -770,26 +960,72 @@ export class PropKit {
       spring: [0xafd268, 0xc1da76, 0x96bd53, 0xaecb5d],
       autumn: [0xcc9c30, 0xe2b94c, 0xc38a26, 0xbfa644],
     };
-    const oak = blobTree(0x5a4633, 0x52823b, oakPalette, false);
-    const oakLo = blobTree(0x5a4633, 0x52823b, oakPalette, true);
-    const birch = blobTree(0xedeae2, 0x7cb048, birchPalette, false, true);
-    const birchLo = blobTree(0xedeae2, 0x7cb048, birchPalette, true, true);
+    const fg = cachedFoliageGeos;
+    const oakFallback = fg?.oak ? null : blobTree(0x5a4633, 0x52823b, oakPalette, false);
+    const oakLoFallback = fg?.oakLo ? null : blobTree(0x5a4633, 0x52823b, oakPalette, true);
+    const birchFallback = fg?.birch ? null : blobTree(0xedeae2, 0x7cb048, birchPalette, false, true);
+    const birchLoFallback = fg?.birchLo ? null : blobTree(0xedeae2, 0x7cb048, birchPalette, true, true);
+
+    const makeSeasonal = (
+      id: 'oak' | 'oakLo' | 'birch' | 'birchLo',
+      fallback: ReturnType<typeof blobTree> | null,
+      springTint: number,
+      autumnTint: number,
+      lo: boolean,
+      isBirch: boolean,
+    ): SeasonalTree => {
+      const base = fg?.[id];
+      if (base) {
+        return {
+          summer: base,
+          spring: recolorFoliageLeaves(base, springTint),
+          autumn: recolorFoliageLeaves(base, autumnTint),
+          winter: bareTree(lo, isBirch),
+        };
+      }
+      return { ...fallback!, winter: bareTree(lo, isBirch) };
+    };
+
+    const oak = makeSeasonal('oak', oakFallback, 0xc8e882, 0xe5963e, false, false);
+    const oakLo = makeSeasonal('oakLo', oakLoFallback, 0xc8e882, 0xe5963e, true, false);
+    const birch = makeSeasonal('birch', birchFallback, 0xd4f08c, 0xf2bf42, false, true);
+    const birchLo = makeSeasonal('birchLo', birchLoFallback, 0xd4f08c, 0xf2bf42, true, true);
+
+    const eg = cachedEnvGeos;
+    const villaFallback = prep(at(new THREE.BoxGeometry(8, 5, 6), 0, 2.5, 0), 0xf4eee0);
+    const villaGeo = eg?.villa ?? villaFallback;
+    const cabinGeo = eg?.cabin ?? villaGeo;
+
+    const pineGeo = fg?.pine ?? pine(false);
+    const pineLoGeo = fg?.pineLo ?? pine(true);
+    const spruceGeo = fg?.spruce ?? spruce(false);
+    const spruceLoGeo = fg?.spruceLo ?? spruce(true);
+    const cypressGeo = fg?.cypress ?? cypress();
+
     this.seasonalTrees = {
-      oak: { ...oak, winter: bareTree(false, false) },
-      oakLo: { ...oakLo, winter: bareTree(true, false) },
-      birch: { ...birch, winter: bareTree(false, true) },
-      birchLo: { ...birchLo, winter: bareTree(true, true) },
+      oak, oakLo, birch, birchLo,
+      // Зимой средиземноморские зонтичные сосны и кипарисы автоматически сменяются на ярусные заснеженные альпийские ели (Концепт #3)!
+      pine: { spring: pineGeo, summer: pineGeo, autumn: pineGeo, winter: spruceGeo },
+      pineLo: { spring: pineLoGeo, summer: pineLoGeo, autumn: pineLoGeo, winter: spruceLoGeo },
+      cypress: { spring: cypressGeo, summer: cypressGeo, autumn: cypressGeo, winter: spruceGeo },
+      villa: { spring: villaGeo, summer: villaGeo, autumn: villaGeo, winter: cabinGeo },
     };
     this.geo = {
-      pine: pine(false), pineLo: pine(true),
+      pine: pineGeo, pineLo: pineLoGeo,
       oak: oak.summer, oakLo: oakLo.summer, birch: birch.summer, birchLo: birchLo.summer,
-      bush: bush(0x527d3b, false), dryBush: bush(0x9a895d, true),
-      cypress: cypress(), grassTuft: grassTuft(), umbrella: umbrella(),
-      pergola: pergola(), sailboat: sailboat(), lighthouse: lighthouse(), stoneWall: stoneWall(),
-      spruce: spruce(false), spruceLo: spruce(true), festiveLights: festiveLights(),
-      rock: rock(0x8d8478, false, 3), rockLo: rock(0x8d8478, true, 3), redRock: rock(0xa8633e, false, 9),
+      bush: fg?.bush ?? bush(0x527d3b, false), dryBush: fg?.dryBush ?? bush(0x9a895d, true),
+      cypress: cypressGeo, grassTuft: fg?.grassTuft ?? grassTuft(), umbrella: umbrella(),
+      pergola: eg?.pergola ?? pergola(), sailboat: sailboat(),
+      lighthouse: eg?.lighthouse ?? lighthouse(),
+      stoneWall: eg?.stoneWall ?? stoneWall(),
+      villa: villaGeo,
+      spruce: spruceGeo, spruceLo: spruceLoGeo, festiveLights: festiveLights(),
+      rock: eg?.rock ?? rock(0x8d8478, false, 3),
+      rockLo: eg?.rockLo ?? rock(0x8d8478, true, 3),
+      redRock: eg?.redRock ?? rock(0xa8633e, false, 9),
       elk: elk(), bear: bear(),
-      delineator: delineator(), lamp: lamp(), powerPole: powerPole(), lifeguard: lifeguard(), fence: fence(),
+      delineator: delineator(), lamp: lamp(), powerPole: powerPole(),
+      lifeguard: eg?.lifeguard ?? lifeguard(), fence: fence(),
     };
     this.mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.86, metalness: 0 });
     // Общая сфера гарантирует корректное отсечение после смены сезона у готовых инстансов.
@@ -808,10 +1044,107 @@ export class PropKit {
         .replace('#include <common>', '#include <common>\nuniform float branchSnow;\nvarying float branchMask;')
         .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.79, 0.86, 0.94), branchSnow * branchMask);');
     };
+    if (cachedFoliageAtlas) {
+      const fm = new THREE.MeshStandardMaterial({
+        map: cachedFoliageAtlas,
+        alphaTest: 0.42,
+        side: THREE.DoubleSide,
+        vertexColors: true,
+        roughness: 0.88,
+        metalness: 0.0,
+        envMapIntensity: 0.55,
+      });
+      fm.customProgramCacheKey = () => 'painterly-foliage-cards-v1';
+      fm.onBeforeCompile = (shader) => {
+        shader.uniforms.branchSnow = this.snowOnBranches;
+        shader.uniforms.uWindTime = this.foliageTime;
+        shader.vertexShader = shader.vertexShader
+          .replace(
+            '#include <common>',
+            '#include <common>\nattribute float snowMask;\nuniform float uWindTime;\nvarying float branchMask;',
+          )
+          .replace(
+            '#include <begin_vertex>',
+            `#include <begin_vertex>
+            branchMask = snowMask;
+            float swayW = smoothstep(1.2, 8.0, position.y) * step(0.03, uv.x + uv.y);
+            #ifdef USE_INSTANCING
+              float instPhase = instanceMatrix[3][0] * 0.17 + instanceMatrix[3][2] * 0.13;
+            #else
+              float instPhase = 0.0;
+            #endif
+            float gust = sin(uWindTime * 1.45 + instPhase + position.y * 0.45) * 0.11 * swayW;
+            transformed.x += gust;
+            transformed.z += gust * 0.45;`,
+          );
+        shader.fragmentShader = shader.fragmentShader
+          .replace('#include <common>', '#include <common>\nuniform float branchSnow;\nvarying float branchMask;')
+          // КРИТИЧНО для DoubleSide bent-normal карточек листвы (метод Zelda BotW / Genshin):
+          // запрещаем Three.js переворачивать гнутую нормаль вверх ногами на обратной стороне карточки (убирает тёмные пятна на кронах!).
+          .replace(
+            '#include <normal_fragment_begin>',
+            THREE.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0'),
+          )
+          .replace(
+            '#include <color_fragment>',
+            `#include <color_fragment>
+            // Ярусный альпийский снег на елях (Концепт #3): сохраняет глубокую тёмно-зелёную хвою под белыми снежными лапами!
+            float texLuma = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
+            float boughLedge = smoothstep(0.18, 0.58, branchMask) * smoothstep(0.10, 0.34, texLuma);
+            // Нижние затенённые лапы остаются сочно-хвойными, верхние залитые светом ветви покрываются пушистым белым снегом
+            float snowCap = clamp(boughLedge * 1.15 + smoothstep(0.62, 0.92, branchMask) * 0.55, 0.0, 0.88) * branchSnow;
+            diffuseColor.rgb = mix(diffuseColor.rgb * mix(1.0, 0.78, branchSnow), vec3(0.95, 0.98, 1.00), snowCap);`,
+          );
+      };
+      applyStylizedShading(fm, 0.82);
+      this.foliageMat = fm;
+    } else {
+      this.foliageMat = null;
+    }
+    if (cachedEnvTrimTex) {
+      const em = new THREE.MeshStandardMaterial({
+        map: cachedEnvTrimTex,
+        vertexColors: true,
+        roughness: 0.84,
+        metalness: 0.0,
+        envMapIntensity: 0.60,
+      });
+      em.customProgramCacheKey = () => 'env-trim-sheet-v1';
+      em.onBeforeCompile = (shader) => {
+        shader.uniforms.branchSnow = this.snowOnBranches;
+        shader.vertexShader = shader.vertexShader
+          .replace('#include <common>', '#include <common>\nattribute float envFxMask;\nvarying float vEnvFx;\nvarying float vEnvUp;')
+          .replace('#include <begin_vertex>', '#include <begin_vertex>\nvEnvFx = envFxMask;\nvEnvUp = normal.y;');
+        shader.fragmentShader = shader.fragmentShader
+          .replace('#include <common>', '#include <common>\nuniform float branchSnow;\nvarying float vEnvFx;\nvarying float vEnvUp;')
+          .replace(
+            '#include <color_fragment>',
+            `#include <color_fragment>
+            // Снежная шапка ложится СТРОГО на верхние грани камней и подпорных стенок (vEnvUp > 0.55) — вертикальная кладка остаётся камнем!
+            float rockSnow = smoothstep(0.08, 0.36, vEnvFx) * (1.0 - step(0.65, vEnvFx)) * smoothstep(0.42, 0.78, vEnvUp) * branchSnow;
+            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.94, 0.97, 1.00), rockSnow * 0.92);`,
+          )
+          .replace(
+            '#include <emissivemap_fragment>',
+            `#include <emissivemap_fragment>
+            // Тёплое уютное золотое свечение окон зимних срубов и фонаря маяка (vEnvFx > 0.70)
+            float glowMask = smoothstep(0.72, 0.92, vEnvFx);
+            totalEmissiveRadiance += diffuseColor.rgb * vec3(1.55, 1.05, 0.42) * glowMask;`,
+          );
+      };
+      applyStylizedShading(em, 0.78);
+      this.envTrimMat = em;
+    } else {
+      this.envTrimMat = null;
+    }
     this.houseMat = facadeMaterial(houseTile(), 0, 0.6, this.windowGlow);
     this.towerMat = facadeMaterial(towerTile(5), 0.25, 1.3);
     this.solidMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8 });
     this.wireMat = new THREE.MeshStandardMaterial({ color: 0x151515, roughness: 0.6 });
+    applyStylizedShading(this.mat, 0.85);
+    applyStylizedShading(this.coniferMat, 0.85);
+    applyStylizedShading(this.houseMat, 0.75);
+    applyStylizedShading(this.solidMat, 0.80);
     this.ads = [
       ['ЛЕТО', 'кефир «Облако»', '#ff8a3d', '#1b2a4a'],
       ['ШИНЫ ГРИП', 'держат дорогу', '#111', '#f5c518'],
@@ -904,6 +1237,8 @@ export class PropKit {
     };
     disposeMat(this.mat);
     disposeMat(this.coniferMat);
+    if (this.foliageMat) this.foliageMat.dispose();
+    if (this.envTrimMat) this.envTrimMat.dispose();
     disposeMat(this.festiveMat);
     disposeMat(this.houseMat);
     disposeMat(this.towerMat);
@@ -916,8 +1251,10 @@ export class PropKit {
 
 export interface MountainUniforms {
   uSummerMap: { value: THREE.Texture };
+  uForestMap: { value: THREE.Texture };
   uWinterMap: { value: THREE.Texture };
   uSnow: { value: number };
+  uForest: { value: number };
   uFogColor: { value: THREE.Color };
   uRepeatX: { value: number };
   uHaze: { value: number };
@@ -929,7 +1266,97 @@ export interface CloudUniforms {
   uTime: { value: number };
 }
 
-let cachedMountainMaps: { summer: THREE.Texture; winter: THREE.Texture } | null = null;
+export interface SkyDomeUniforms {
+  uSunDir: { value: THREE.Vector3 };
+  uSnow: { value: number };
+  uForest: { value: number };
+}
+
+/**
+ * Сверхбыстрый живописный купол неба (заменяет тяжёлый физический Rayleigh/Mie Sky.js — экономия ~1.5 мс/кадр).
+ * Даёт чистый лазурный зенит, тёплый золотисто-персиковый горизонт, мягкий солнечный ореол и зимнюю альпийскую палитру.
+ */
+export function stylizedSkyDome(sunDir: THREE.Vector3, radius = 8500) {
+  const geo = new THREE.SphereGeometry(radius, 32, 18);
+  const uniforms: SkyDomeUniforms = {
+    uSunDir: { value: sunDir.clone().normalize() },
+    uSnow: { value: 0 },
+    uForest: { value: 0 },
+  };
+  const mat = new THREE.ShaderMaterial({
+    uniforms: uniforms as unknown as Record<string, THREE.IUniform>,
+    side: THREE.BackSide,
+    depthWrite: false,
+    fog: false,
+    vertexShader: /* glsl */ `
+      varying vec3 vDir;
+      void main() {
+        vDir = normalize(position);
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform vec3 uSunDir;
+      uniform float uSnow;
+      uniform float uForest;
+      varying vec3 vDir;
+
+      void main() {
+        vec3 d = normalize(vDir);
+        float h = clamp(d.y, 0.0, 1.0);
+        float sunCos = max(dot(d, normalize(uSunDir)), 0.0);
+
+        // Лето побережье: глубокое чистое средиземноморское небо + тёплый золотой горизонт
+        vec3 sumZenith  = vec3(0.10, 0.36, 0.72);
+        vec3 sumMid     = vec3(0.32, 0.62, 0.88);
+        vec3 sumHoriz   = vec3(1.18, 0.82, 0.50);
+
+        // Лес закат: чуть мягче бирюза + янтарно-кремовый горизонт
+        vec3 forZenith  = vec3(0.14, 0.38, 0.64);
+        vec3 forMid     = vec3(0.42, 0.64, 0.78);
+        vec3 forHoriz   = vec3(1.25, 0.84, 0.48);
+
+        // Зима Альпы: кристально-голубой верх + чистый нежно-персиковый рассветный горизонт
+        vec3 winZenith  = vec3(0.13, 0.38, 0.74);
+        vec3 winMid     = vec3(0.45, 0.69, 0.92);
+        vec3 winHoriz   = vec3(1.06, 0.88, 0.76);
+
+        vec3 zenith = mix(mix(sumZenith, forZenith, uForest), winZenith, uSnow);
+        vec3 midSky = mix(mix(sumMid, forMid, uForest), winMid, uSnow);
+        vec3 horiz  = mix(mix(sumHoriz, forHoriz, uForest), winHoriz, uSnow);
+
+        vec3 col = mix(horiz, midSky, smoothstep(0.0, 0.24, h));
+        col = mix(col, zenith, smoothstep(0.18, 0.78, h));
+
+        // Тёплое закатное сияние со стороны солнца (не слепит дорогу, красиво обрамляет горизонт)
+        float glowWide = pow(sunCos, 4.0) * smoothstep(0.55, 0.0, h);
+        float glowCore = pow(sunCos, 36.0) * smoothstep(0.45, 0.0, h);
+        float sunDisc  = smoothstep(0.9991, 0.9997, sunCos) * smoothstep(0.0, 0.03, d.y);
+        vec3 glowCol = mix(vec3(1.15, 0.68, 0.28), vec3(1.05, 0.76, 0.58), uSnow);
+        col += glowCol * glowWide * 0.48;
+        col += vec3(1.45, 1.08, 0.66) * glowCore * 0.65;
+        col += vec3(2.2, 1.85, 1.25) * sunDisc;
+
+        // Нижняя полусфера для корректных отражений PMREM
+        if (d.y < 0.0) {
+          vec3 groundBounce = mix(vec3(0.32, 0.28, 0.22), vec3(0.46, 0.56, 0.68), uSnow);
+          col = mix(horiz * 0.85, groundBounce, smoothstep(0.0, -0.25, d.y));
+        }
+
+        gl_FragColor = vec4(col, 1.0);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }
+    `,
+  });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.frustumCulled = false;
+  mesh.renderOrder = -6;
+  mesh.userData.skyUniforms = uniforms;
+  return mesh;
+}
+
+let cachedMountainMaps: { summer: THREE.Texture; forest: THREE.Texture; winter: THREE.Texture } | null = null;
 let mountainPreloadPromise: Promise<void> | null = null;
 
 function configurePanoramaTex(tex: THREE.Texture) {
@@ -948,22 +1375,25 @@ function getMountainMaps() {
     const loader = new THREE.TextureLoader();
     cachedMountainMaps = {
       summer: configurePanoramaTex(loader.load('./env/mountains-summer.webp')),
+      forest: configurePanoramaTex(loader.load('./env/mountains-forest.webp')),
       winter: configurePanoramaTex(loader.load('./env/mountains-winter.webp')),
     };
   }
   return cachedMountainMaps;
 }
 
-/** Предзагрузка 360° панорам гор на экране загрузки (0 поп-ина на первом кадре). */
+/** Предзагрузка 360° панорам гор и лесов на экране загрузки (0 поп-ина на первом кадре). */
 export function preloadMountainPanoramas(): Promise<void> {
   if (!mountainPreloadPromise) {
     const loader = new THREE.TextureLoader();
     mountainPreloadPromise = Promise.all([
       loader.loadAsync('./env/mountains-summer.webp'),
+      loader.loadAsync('./env/mountains-forest.webp'),
       loader.loadAsync('./env/mountains-winter.webp'),
-    ]).then(([summer, winter]) => {
+    ]).then(([summer, forest, winter]) => {
       cachedMountainMaps = {
         summer: configurePanoramaTex(summer),
+        forest: configurePanoramaTex(forest),
         winter: configurePanoramaTex(winter),
       };
     }).catch(() => undefined);
@@ -972,8 +1402,8 @@ export function preloadMountainPanoramas(): Promise<void> {
 }
 
 /**
- * Дальний пояс: детализированная бесшовная 360° альпийская панорама (Лето ↔ Зима).
- * 1 draw call, 144 треугольника, 0 процедурного шума — в 10× быстрее и детальнее шейдерного цилиндра.
+ * Дальний пояс: детализированная бесшовная 360° панорама (Средиземноморское побережье ↔ Лес+Город ↔ Зимние Альпы).
+ * 1 draw call, 144 треугольника, 0 процедурного шума!
  */
 export function mountainPanorama(
   radius: number,
@@ -989,8 +1419,10 @@ export function mountainPanorama(
 
   const uniforms: MountainUniforms = {
     uSummerMap: { value: maps.summer },
+    uForestMap: { value: maps.forest },
     uWinterMap: { value: maps.winter },
     uSnow: { value: 0 },
+    uForest: { value: 0 },
     uFogColor: { value: fog.clone() },
     uRepeatX: { value: repeatX },
     uHaze: { value: haze },
@@ -1011,8 +1443,10 @@ export function mountainPanorama(
     `,
     fragmentShader: /* glsl */ `
       uniform sampler2D uSummerMap;
+      uniform sampler2D uForestMap;
       uniform sampler2D uWinterMap;
       uniform float uSnow;
+      uniform float uForest;
       uniform vec3 uFogColor;
       uniform float uRepeatX;
       uniform float uHaze;
@@ -1020,19 +1454,24 @@ export function mountainPanorama(
 
       void main() {
         vec2 uv = vec2(vUv.x * uRepeatX, clamp(vUv.y, 0.002, 0.998));
+        vec2 uvForest = vec2(vUv.x * 2.0 + 0.18, clamp(vUv.y, 0.002, 0.998));
         vec4 sTex = texture2D(uSummerMap, uv);
+        vec4 fTex = texture2D(uForestMap, uvForest);
         vec4 wTex = texture2D(uWinterMap, uv);
-        float a = mix(sTex.a, wTex.a, uSnow);
+
+        // Премультиплированный кроссфейд: Побережье ↔ Лес+Город, затем ↔ Зимние Альпы (0 тёмных каёмок)
+        float warmA = mix(sTex.a, fTex.a, uForest);
+        vec3 warmRgb = (sTex.rgb * sTex.a * (1.0 - uForest) + fTex.rgb * fTex.a * uForest) / max(warmA, 0.001);
+
+        float a = mix(warmA, wTex.a, uSnow);
         if (a < 0.03) discard;
 
-        // Премультиплированный кроссфейд между летним и зимним силуэтами (без тёмной каймы на переходе)
-        vec3 col = (sTex.rgb * sTex.a * (1.0 - uSnow) + wTex.rgb * wTex.a * uSnow) / max(a, 0.001);
-        // Компенсация тона под ACESFilmic (текстура уже сбалансирована в sRGB)
-        col *= mix(1.18, 1.12, uSnow);
+        vec3 col = (warmRgb * warmA * (1.0 - uSnow) + wTex.rgb * wTex.a * uSnow) / max(a, 0.001);
+        col *= mix(1.06, 1.04, uSnow);
 
-        // Мягкая воздушная перспектива и растворение самого подножия в горизонтной дымке
-        float baseMist = 1.0 - smoothstep(0.0, 0.16, vUv.y);
-        float aerial = clamp(uHaze * (1.0 - vUv.y * 0.42) + baseMist * 0.65, 0.0, 0.85);
+        // Мягкая воздушная перспектива и растворение подножия в горизонтной дымке
+        float baseMist = 1.0 - smoothstep(0.0, 0.14, vUv.y);
+        float aerial = clamp(uHaze * (1.0 - vUv.y * 0.45) + baseMist * 0.58, 0.0, 0.82);
         col = mix(col, uFogColor, aerial);
 
         gl_FragColor = vec4(col, a);
@@ -1103,33 +1542,36 @@ export function cloudDome(sunDir: THREE.Vector3) {
         vec3 dir = normalize(vDir);
         if (dir.y < 0.015) discard;
 
-        // Выразительные облачные гряды прямо в зоне обзора камеры
-        vec2 baseUv = dir.xz / (dir.y + 0.24) * 0.92;
-        vec2 wind = vec2(uTime * 0.0038, uTime * 0.0014);
-        vec2 stretch = mix(vec2(0.95, 1.25), vec2(1.75, 0.62), uSnow);
+        // Чёткие живописные скульптурные кучевые облака в стиле Солнечной Бухты и Зимнего Маяка
+        vec2 baseUv = dir.xz / (dir.y + 0.19) * 0.72;
+        vec2 wind = vec2(uTime * 0.0022, uTime * 0.0008);
+        vec2 stretch = mix(vec2(0.85, 1.12), vec2(1.55, 0.72), uSnow);
         vec2 uv = baseUv * stretch + wind;
 
         float n = fbm2(uv);
-        float puffs = vnoise2(uv * 2.8 - wind * 1.2);
-        float shape = n * 0.78 + puffs * 0.22;
-        float density = smoothstep(mix(0.35, 0.38, uSnow), mix(0.58, 0.62, uSnow), shape);
+        float puffs = vnoise2(uv * 2.45 - wind * 1.1);
+        float billow = vnoise2(uv * 5.0 + vec2(3.1, -2.4));
+        float shape = n * 0.64 + puffs * 0.27 + billow * 0.09;
+        // Скульптурный чёткий край кучевого облака (читается над горами, не размытая дымка)
+        float density = smoothstep(mix(0.45, 0.48, uSnow), mix(0.54, 0.58, uSnow), shape);
         if (density < 0.01) discard;
 
-        vec2 sunStep = normalize(uSunDir.xz + vec2(1e-4)) * 0.20;
+        vec2 sunStep = normalize(uSunDir.xz + vec2(1e-4)) * 0.24;
         float nSun = fbm2(uv + sunStep);
-        float sunEdge = clamp((n - nSun) * 3.8 + 0.62, 0.0, 1.0);
+        float sunEdge = smoothstep(0.18, 0.76, (n - nSun) * 4.8 + 0.58);
         float sunHalo = pow(max(dot(dir, uSunDir), 0.0), 3.0);
 
-        vec3 litSum = vec3(1.38, 1.02, 0.70);
-        vec3 shdSum = vec3(0.42, 0.44, 0.58);
-        vec3 litWin = vec3(1.28, 0.90, 0.86);
-        vec3 shdWin = vec3(0.42, 0.50, 0.68);
+        vec3 litSum = vec3(1.62, 1.32, 0.94);
+        vec3 shdSum = vec3(0.62, 0.68, 0.90);
+        vec3 litWin = vec3(1.48, 1.24, 1.12);
+        vec3 shdWin = vec3(0.58, 0.70, 0.94);
 
         vec3 col = mix(mix(shdSum, shdWin, uSnow), mix(litSum, litWin, uSnow), sunEdge);
-        col += mix(vec3(0.85, 0.48, 0.20), vec3(0.82, 0.46, 0.44), uSnow) * sunHalo * 0.55;
+        // Яркая золотая кромка облаков на просвет у солнца
+        col += mix(vec3(1.15, 0.74, 0.34), vec3(1.02, 0.70, 0.56), uSnow) * sunHalo * (0.48 + 0.52 * (1.0 - density * 0.5));
 
-        float horizonFade = smoothstep(0.015, 0.09, dir.y) * smoothstep(0.95, 0.48, dir.y);
-        float alpha = density * horizonFade * mix(0.92, 0.82, uSnow);
+        float horizonFade = smoothstep(0.03, 0.11, dir.y) * smoothstep(0.92, 0.34, dir.y);
+        float alpha = density * horizonFade * mix(0.98, 0.92, uSnow);
         if (alpha < 0.01) discard;
 
         gl_FragColor = vec4(col, alpha);

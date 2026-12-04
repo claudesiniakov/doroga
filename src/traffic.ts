@@ -46,7 +46,7 @@ class Vehicle {
 }
 
 export interface CrashEvent { severity: number; side: boolean; knockedMoto?: true; sideSign?: number; }
-export interface PassByEvent { side: -1 | 1; relSpeed: number; nearMiss: boolean; distance: number; }
+export interface PassByEvent { side: -1 | 1; relSpeed: number; distance: number; }
 
 interface FallenMoto {
   v: Vehicle;
@@ -286,12 +286,9 @@ export class Traffic {
       const dd = v.d - p.d;
       const absDd = Math.abs(dd);
       if (absDd > LANE * 1.95) continue;
-      const gapLat = absDd - (v.width + p.width) * 0.5;
-      const nearMiss = !this.overlapping && p.v >= 30 && relSpeed >= 6.5 && gapLat > 0.05 && gapLat <= 1.85;
       this.onPassBy({
         side: dd < 0 ? -1 : 1,
         relSpeed,
-        nearMiss,
         distance: absDd,
       });
     }

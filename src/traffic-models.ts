@@ -16,6 +16,8 @@ import { applyInsuranceStripes, brandTextures } from './brand/insurance-livery';
 
 let cachedDpsGltfPromise: Promise<GLTF> | undefined;
 let resolvedDpsGltf: GLTF | undefined;
+let cachedDpsOfficerPromise: Promise<GLTF> | undefined;
+let resolvedDpsOfficerGltf: GLTF | undefined;
 
 export function preloadDpsModel(): Promise<GLTF> {
   if (!cachedDpsGltfPromise) {
@@ -26,6 +28,17 @@ export function preloadDpsModel(): Promise<GLTF> {
     });
   }
   return cachedDpsGltfPromise;
+}
+
+export function preloadDpsOfficerModel(): Promise<GLTF> {
+  if (!cachedDpsOfficerPromise) {
+    const loader = new GLTFLoader();
+    cachedDpsOfficerPromise = loader.loadAsync('./models/dps-officer.glb').then((gltf) => {
+      resolvedDpsOfficerGltf = gltf;
+      return gltf;
+    });
+  }
+  return cachedDpsOfficerPromise;
 }
 
 // Оси моделей трафика: +Z — вперёд, +Y — вверх, +X — ЛЕВЫЙ борт (базис «вверх × вперёд»).
@@ -867,51 +880,51 @@ vec3 dpsLivery(vec3 p, vec3 n, vec3 base) {
     shadowPlane.position.y = 0.018;
     root.add(shadowPlane);
 
-    // Инспектор ДПС: стоит у заднего левого крыла на обочине в светоотражающем жилете с полосатым жезлом
+    // Инспектор ДПС (скульптурный 3D GLB): стоит на БЕЗОПАСНОЙ внешней обочине (-X = вправо к отбойнику,
+    // никогда не на полосе выезда!), в светоотражающем жилете ДПС с полосатым жезлом
+    let officer: THREE.Group | undefined;
     if (withInspector) {
       const man = new THREE.Group();
-      const uniform = new THREE.MeshStandardMaterial({ color: 0x162238, roughness: 0.75 });
-      const vest = new THREE.MeshStandardMaterial({ color: 0xc6f228, emissive: 0x486200, emissiveIntensity: 0.35, roughness: 0.55 });
-      const refl = new THREE.MeshStandardMaterial({ color: 0xe6edf5, emissive: 0x708090, emissiveIntensity: 0.3, roughness: 0.25, metalness: 0.5 });
-      const skin = new THREE.MeshStandardMaterial({ color: 0xdcb08e, roughness: 0.68 });
-      const black = new THREE.MeshStandardMaterial({ color: 0x111418, roughness: 0.65 });
-      const white = new THREE.MeshStandardMaterial({ color: 0xf4f7fa, roughness: 0.4 });
-      const part = (g: THREE.BufferGeometry, m: THREE.Material, x: number, y: number, z: number, rx = 0, rz = 0) => {
-        const mesh = new THREE.Mesh(g, m);
-        mesh.position.set(x, y, z);
-        mesh.rotation.set(rx, 0, rz);
-        mesh.castShadow = true;
-        man.add(mesh);
+      man.name = 'dpsOfficer';
+      const mountOfficer = (gltf: GLTF) => {
+        const clone = gltf.scene.clone(true);
+        clone.traverse((obj) => {
+          const mesh = obj as THREE.Mesh;
+          if (!mesh.isMesh) return;
+          mesh.castShadow = true;
+          mesh.receiveShadow = true;
+          shadowCasters.push(mesh);
+        });
+        man.add(clone);
       };
-      // Ноги в ботинках
-      for (const x of [-0.095, 0.095]) {
-        part(new THREE.CapsuleGeometry(0.068, 0.68, 4, 10), uniform, x, 0.44, 0);
-        part(new THREE.BoxGeometry(0.11, 0.08, 0.22), black, x, 0.04, 0.04);
-      }
-      // Торс в светоотражающем жилете ДПС с двумя полосами
-      part(new THREE.CapsuleGeometry(0.185, 0.40, 6, 12), vest, 0, 1.12, 0);
-      part(new THREE.CylinderGeometry(0.192, 0.192, 0.045, 14), refl, 0, 1.03, 0);
-      part(new THREE.CylinderGeometry(0.194, 0.194, 0.045, 14), refl, 0, 1.18, 0);
-      // Левая рука спокойно опущена, правая приподнята с полосатым жезлом ДПС
-      part(new THREE.CapsuleGeometry(0.052, 0.44, 4, 8), uniform, -0.25, 1.08, 0, 0, 0.12);
-      part(new THREE.CapsuleGeometry(0.052, 0.40, 4, 8), uniform, 0.27, 1.24, 0.08, -0.35, -0.95);
-      // Чёрно-белый полосатый жезл ДПС
-      const baton = new THREE.Group();
-      baton.position.set(0.49, 1.38, 0.14);
-      baton.rotation.set(-0.2, 0, -0.65);
-      for (let bi = 0; bi < 6; bi++) {
-        const seg = new THREE.Mesh(new THREE.CylinderGeometry(0.019, 0.019, 0.072, 10), bi % 2 === 0 ? white : black);
-        seg.position.y = bi * 0.072 - 0.18;
-        baton.add(seg);
-      }
-      man.add(baton);
-      // Голова и форменная фуражка с козырьком
-      part(new THREE.SphereGeometry(0.115, 14, 12), skin, 0, 1.56, 0);
-      part(new THREE.CylinderGeometry(0.145, 0.118, 0.09, 16), uniform, 0, 1.66, 0.01);
-      part(new THREE.BoxGeometry(0.16, 0.02, 0.11), black, 0, 1.63, 0.10, 0.15, 0);
-      man.position.set(1.06, 0, -1.85);
-      man.rotation.y = Math.PI - 0.42;
+      if (resolvedDpsOfficerGltf) mountOfficer(resolvedDpsOfficerGltf);
+      else void preloadDpsOfficerModel().then(mountOfficer).catch((err) => console.error('dps-officer.glb load error:', err));
+
+      // Мягкая радиальная контактная тень под ботинками инспектора (без жёсткого края круга)
+      const shCanvas = document.createElement('canvas');
+      shCanvas.width = 64;
+      shCanvas.height = 64;
+      const sctx = shCanvas.getContext('2d')!;
+      const grad = sctx.createRadialGradient(32, 32, 4, 32, 32, 31);
+      grad.addColorStop(0, 'rgba(5, 8, 15, 0.72)');
+      grad.addColorStop(0.55, 'rgba(5, 8, 15, 0.36)');
+      grad.addColorStop(1, 'rgba(5, 8, 15, 0)');
+      sctx.fillStyle = grad;
+      sctx.fillRect(0, 0, 64, 64);
+      const shTex = new THREE.CanvasTexture(shCanvas);
+      const manShadow = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.92, 0.92),
+        new THREE.MeshBasicMaterial({ map: shTex, transparent: true, depthWrite: false }),
+      );
+      manShadow.rotation.x = -Math.PI / 2;
+      manShadow.position.y = 0.015;
+      man.add(manShadow);
+
+      // Безопасная позиция на правой кромке обочины (d = 5.90 + 1.24 = 7.14 м, с чистым зазором до отбойника 7.85 м)
+      man.position.set(-1.24, 0, -4.15);
+      man.rotation.y = Math.PI + 0.36;
       root.add(man);
+      officer = man;
     }
 
     const dummyTail = new THREE.Mesh();
@@ -926,7 +939,7 @@ vec3 dpsLivery(vec3 p, vec3 n, vec3 base) {
       root, body, axles: [], tail: dummyTail, blinkL: dummyTail, blinkR: dummyTail,
       shadowCasters, template,
     };
-    return { vis, red, blue };
+    return { vis, red, blue, officer };
   }
 
   /** Новый экземпляр машины трафика. */
@@ -1001,7 +1014,7 @@ vec3 dpsLivery(vec3 p, vec3 n, vec3 base) {
       if (!mat) continue;
       const m = new THREE.Mesh(g, mat);
       m.userData.sharedGeo = true;
-      m.castShadow = k !== 'logo' && k !== 'plate' && k !== 'head' && k !== 'beacon' && k !== 'chevron';
+      m.castShadow = k === 'paint' || k === 'paint2';
       m.receiveShadow = k === 'paint' || k === 'paint2';
       if (m.castShadow) shadowCasters.push(m);
       body.add(m);
@@ -1009,8 +1022,8 @@ vec3 dpsLivery(vec3 p, vec3 n, vec3 base) {
     for (const detail of t.details ?? []) {
       const mesh = new THREE.Mesh(detail.geometry, detail.material);
       mesh.userData.sharedGeo = true;
-      mesh.castShadow = mesh.receiveShadow = true;
-      shadowCasters.push(mesh);
+      mesh.castShadow = false;
+      mesh.receiveShadow = true;
       body.add(mesh);
     }
     const tail = new THREE.Mesh(t.tail, this.tailOff);
@@ -1023,8 +1036,7 @@ vec3 dpsLivery(vec3 p, vec3 n, vec3 base) {
       g.position.set(0, a.y, a.z);
       const r = new THREE.Mesh(a.rubber, this.mats.rubber);
       r.userData.sharedGeo = true;
-      r.castShadow = true;
-      shadowCasters.push(r);
+      r.castShadow = false;
       const rimMesh = new THREE.Mesh(a.rim, this.mats.rim);
       rimMesh.userData.sharedGeo = true;
       g.add(r, rimMesh);

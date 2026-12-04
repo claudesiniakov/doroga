@@ -6,13 +6,13 @@ import cars from './cars.json';
 import { Renderer, detectQuality, QualityName } from './render';
 import type { CarConfig, CarModel } from './loft';
 import { buildVette, preloadKometaModel } from './car-vette';
-import { preloadDpsModel } from './traffic-models';
-import { preloadMountainPanoramas } from './props';
+import { preloadDpsModel, preloadDpsOfficerModel } from './traffic-models';
+import { preloadMountainPanoramas, preloadFoliageKit, preloadEnvKit } from './props';
 import { onBrandTexturesReady } from './brand/insurance-livery';
 import { generateDriveTexturesAsync } from './textures';
 import { KBM, KBM_START, loadKbm, saveKbm, osagoPrice, osagoFactors, kbmNext, fmtK } from './kbm';
 import type { GarageScene } from './garage';
-import type { DriveScene, NearMissEvent } from './drive';
+import type { DriveScene, SafeStreakEvent } from './drive';
 import type { PassByEvent } from './traffic';
 import { START_COINS, DAYS_PER_SECOND, CHARGE_PRICE, KASKO, POLICE_FINE } from './drive-rules';
 import { Input } from './input';
@@ -169,11 +169,14 @@ async function main() {
     await Promise.all([
       preloadKometaModel(),
       preloadDpsModel().catch(() => undefined),
+      preloadDpsOfficerModel().catch(() => undefined),
       preloadMountainPanoramas(),
+      preloadFoliageKit(),
+      preloadEnvKit(),
     ]);
     car = buildVette({ ...cfg, sponsor: 'absolutins.ru' });
   } else {
-    await preloadMountainPanoramas();
+    await Promise.all([preloadMountainPanoramas(), preloadFoliageKit(), preloadEnvKit()]);
     const { buildPlayerCar } = await import('./player-car');
     car = buildPlayerCar(cfg);
   }
@@ -209,7 +212,7 @@ async function main() {
       scene.resize(innerWidth / innerHeight);
       Object.assign(scene, {
         onStation, onPolice, onPoliceCheck, onPoliceOk, onCaught, onPickup, onDamage,
-        onEmpty, onCrash, onYearEnd, onPassBy, onNearMiss, onLaneShift,
+        onEmpty, onCrash, onYearEnd, onPassBy, onSafeStreak, onLaneShift,
       });
       drive = scene;
       return scene;
@@ -225,8 +228,8 @@ async function main() {
     try { const raw = localStorage.getItem(k); const v = Number(raw); return raw !== null && Number.isFinite(v) ? v : d; } catch { return d; }
   };
   const lsSet = (k: string, v: unknown) => { try { localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); } catch { /* нет хранилища */ } };
-  /** Награда за успешно закрытый страховой год (внутри заезда). */
-  const YEAR_BONUS = 25;
+  /** Награда за успешно закрытый страховой год (внутри заезда; сбалансирована с бонусами за серию безаварийных дней). */
+  const YEAR_BONUS = 15;
   let wallet = lsNum('doroga.wallet', START_COINS);
   let trip = lsNum('doroga.trip', 1);
   let kaskoPrice = lsNum('doroga.kaskoPrice', KASKO);
@@ -485,9 +488,9 @@ async function main() {
     $('homeMode').hidden = true;
     $('insuranceHeading').textContent = 'Страховка на год';
     openInsuranceTab();
-    renderer.setExposure(garage ? 0.94 : 0.6);
-    renderer.setBloom(0.08, 5.5, 0.25);
-    renderer.setVignette(0.45);
+    renderer.setExposure(garage ? 0.94 : 0.78);
+    renderer.setBloom(0.14, 2.0, 0.45);
+    renderer.setVignette(0.16);
     input.enabled = false;
     state = 'garage';
     updateEconomyUI();
@@ -521,9 +524,9 @@ async function main() {
       } else {
         drive.reset(skipIntro, startS);
       }
-      renderer.setExposure(0.6);
-      renderer.setBloom(0.18, 4.5, 0.35);
-      renderer.setVignette(0.3);
+      renderer.setExposure(0.78);
+      renderer.setBloom(0.18, 2.0, 0.48);
+      renderer.setVignette(0.14);
       if (!SHOT) {
         loadBar(0.85, 'Готовим первый кадр…');
         await nextFrame();
@@ -1043,21 +1046,23 @@ async function main() {
     comboTimer = window.setTimeout(() => comboBadge.classList.remove('on'), ms);
   };
   const onPassBy = (e: PassByEvent) => {
-    audio.playPassBy(e.side, e.relSpeed, e.nearMiss);
+    audio.playPassBy(e.side, e.relSpeed);
   };
-  const onNearMiss = (e: NearMissEvent) => {
-    audio.playNearMiss(e.combo, e.side);
+  const onSafeStreak = (e: SafeStreakEvent) => {
+    audio.playSafeStreak();
     pulseEl(coinsBox, true);
-    const label = e.combo > 1 ? `Опасный обгон ×${e.combo} · ` : 'Опасный обгон · ';
-    showCombo([label, '+', coinAmount(e.bonus)], true, 1750);
+    showCombo([`${e.days} дней без ДТП · +`, coinAmount(e.bonus)], true, 2100);
   };
   const onLaneShift = (dir: number) => {
     audio.playLaneShift(dir);
   };
   const onPickup: NonNullable<DriveScene['onPickup']> = (kind, amount) => {
     if (kind === 'coin') {
-      audio.playCoin();
+      audio.playCoin(amount);
       pulseEl(coinsBox, true);
+      if (amount >= 3) {
+        showCombo(['+', coinAmount(amount)], amount >= 5, 1350);
+      }
       return;
     }
     audio.playBattery();
@@ -1526,7 +1531,7 @@ if (!SHOT) {
     const toExit = nextEx.s0 - drive.s, toStation = nextEx.sStop - drive.s;
     const place = `${icWrench}Автосервис`;
     const toPlace = toStation;
-    const toPolice = drive.policeS !== null && drive.policeFine === 0 ? drive.policeS - drive.s : Infinity;
+    const toPolice = drive.policeS !== null && drive.policeFine === 0 && !drive.chase.offered ? drive.policeS - drive.s : Infinity;
     if (ph === 'policeIn' || ph === 'protocol') setBanner(`${icPolice}Остановка ДПС<small>проверка документов</small>`, true);
     else if (ph === 'drive' && toPolice > 0 && toPolice < 450) setBanner(`${icPolice}Впереди пост ДПС<small>через ${daysFor(toPolice)} дн. · ${drive.insurance.osago ? 'проверка полиса' : 'полиса ОСАГО нет'}</small>`, true);
     else if (ph === 'pitIn' || ph === 'refuel') setBanner(`${icWrench}Заезжаем в автосервис`);
@@ -1605,14 +1610,14 @@ if (!SHOT) {
         hintSeen = true;
         lsSet('doroga.hintSeen', 1);
       }
-      const kmh = Math.round(drive.speedKmh);
-      if (kmh !== lastSpeed) {
-        lastSpeed = kmh;
-        speedEl.textContent = String(kmh);
-        arcEl.style.strokeDashoffset = String(SPEEDO_LEN * (1 - Math.min(1, kmh / cfg.maxSpeedKmh)));
-        speedBar.style.width = `${Math.round(Math.min(1, kmh / cfg.maxSpeedKmh) * 100)}%`;
-        speedoEl.classList.toggle('fast', kmh >= 160 && kmh < 200);
-        speedoEl.classList.toggle('redline', kmh >= 200);
+      // Нейтральная условная шкала темпа 0–100 (без км/ч и без «красной зоны» превышения)
+      const paceFrac = Math.min(1, drive.speedKmh / Math.max(1, cfg.maxSpeedKmh));
+      const pace = Math.round(paceFrac * 100);
+      if (pace !== lastSpeed) {
+        lastSpeed = pace;
+        speedEl.textContent = String(pace);
+        arcEl.style.strokeDashoffset = String(SPEEDO_LEN * (1 - paceFrac));
+        speedBar.style.width = `${pace}%`;
       }
       setOdo(Math.floor(activeRunSeconds));
       const date = touchControls.matches ? months[drive.month] : `${months[drive.month]} · ${drive.yearDay}/365`;
@@ -1641,9 +1646,9 @@ if (!SHOT) {
       loadBar(0.75, 'Готовим трассу…');
       await scene.previewRoadAsync(car, cfg, previewLeft(), (p) => loadBar(0.75 + p * 0.18));
       loadBar(0.95, 'Первый кадр…');
-      renderer.setExposure(0.6);
-      renderer.setBloom(0.08, 5.5, 0.25);
-      renderer.setVignette(0.45);
+      renderer.setExposure(0.78);
+      renderer.setBloom(0.14, 2.0, 0.45);
+      renderer.setVignette(0.16);
       scene.precompileShaders(renderer.gl);
       renderer.render(scene.scene, scene.camera, time);
       loadBar(1, 'Готово');
@@ -1654,17 +1659,36 @@ if (!SHOT) {
   }
 
   enterGarage();
-  // Долгие просадки FPS — понижаем качество на шаг; выбор игрока при этом не перезаписываем.
-  let fpsWindow = 0, fpsFrames = 0, slowSeconds = 0, qualityNoticeShown = false;
+  // Экспорт телеметрии рендера для авто-QA (draw calls, triangles, resolution, DRS).
+  (window as unknown as { __perfStats?: () => ReturnType<Renderer['getStats']> }).__perfStats = () => renderer.getStats();
+  // Плавный DRS (Dynamic Resolution Scaling) держит ~60 FPS; при долгой просадке < 32 FPS понижаем пресет на шаг.
+  let fpsWindow = 0, fpsFrames = 0, slowSeconds = 0, fastSeconds = 0, qualityNoticeShown = false;
   const adaptQuality = (elapsed: number) => {
     if (SHOT || params.has('q') || !elapsed || state !== 'drive' || drive?.phase !== 'drive') return;
     fpsWindow += elapsed;
     fpsFrames++;
-    if (fpsWindow < 1) return;
+    if (fpsWindow < 0.75) return;
     const fps = fpsFrames / fpsWindow;
     fpsWindow = 0;
     fpsFrames = 0;
-    slowSeconds = fps < 30 ? slowSeconds + 1 : 0;
+    if (fps < 50) {
+      fastSeconds = 0;
+      const curDrs = renderer.getDrsScale();
+      if (curDrs > 0.70) {
+        renderer.setDrsScale(curDrs - 0.06);
+      }
+      slowSeconds = fps < 32 ? slowSeconds + 1 : 0;
+    } else if (fps > 57) {
+      slowSeconds = 0;
+      fastSeconds++;
+      if (fastSeconds >= 4 && renderer.getDrsScale() < 1.0) {
+        renderer.setDrsScale(renderer.getDrsScale() + 0.04);
+        fastSeconds = 0;
+      }
+    } else {
+      slowSeconds = 0;
+      fastSeconds = 0;
+    }
     if (slowSeconds < 4 || renderer.quality.name === 'low') return;
     const next: QualityName = renderer.quality.name === 'high' ? 'medium' : 'low';
     renderer.setQuality(next, false);

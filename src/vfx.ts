@@ -29,7 +29,6 @@ interface SparkParticle {
 const PLUME_CAP = 180;
 const SPARK_CAP = 56;
 const SNOW_CAP = 260;
-const SPEED_LINE_COUNT = 24;
 
 const SOFT_VERT = /* glsl */ `
   attribute float aSize;
@@ -92,8 +91,7 @@ const SNOW_FRAG = /* glsl */ `
  * - снежный шлейф / пыль обочины из-под задних колёс;
  * - дым повреждённого авто при здоровье < 35 %;
  * - HDR-искры столкновений с отскоком от асфальта;
- * - вспышки частиц при подборе монет и батареек;
- * - деликатные скоростные линии по краям кадра выше 145 км/ч.
+ * - вспышки частиц при подборе монет (1 / 3 / 5) и батареек.
  */
 export class DriveVfx {
   readonly group = new THREE.Group();
@@ -122,12 +120,6 @@ export class DriveVfx {
   private readonly snowMat: THREE.ShaderMaterial;
   private readonly snowMesh: THREE.Points;
   private snowCount = SNOW_CAP;
-
-  // 4. Периферийные скоростные линии (привязаны к камере)
-  private readonly speedLines: THREE.LineSegments;
-  private readonly speedLinesMat: THREE.LineBasicMaterial;
-  private readonly speedBase: { r: number; a: number; z: number; len: number; speed: number }[] = [];
-  private readonly speedPos = new Float32Array(SPEED_LINE_COUNT * 6);
 
   private quality: VfxQuality = 'high';
   private sprayAccum = 0;
@@ -207,34 +199,6 @@ export class DriveVfx {
     this.snowMesh.visible = false;
     this.snowMesh.renderOrder = 5;
     this.group.add(this.snowMesh);
-
-    // --- Peripheral Speed Lines ---
-    const slGeo = new THREE.BufferGeometry();
-    for (let i = 0; i < SPEED_LINE_COUNT; i++) {
-      // Располагаем линии по периферии эллипса кадра, не закрывая центр дороги
-      const a = (i / SPEED_LINE_COUNT) * Math.PI * 2 + (Math.random() - 0.5) * 0.22;
-      const r = 1.65 + Math.random() * 0.85;
-      this.speedBase.push({
-        r,
-        a,
-        z: -2 - Math.random() * 11,
-        len: 1.4 + Math.random() * 1.4,
-        speed: 14 + Math.random() * 10,
-      });
-    }
-    slGeo.setAttribute('position', new THREE.BufferAttribute(this.speedPos, 3));
-    this.speedLinesMat = new THREE.LineBasicMaterial({
-      color: 0xffffff,
-      transparent: true,
-      opacity: 0,
-      depthWrite: false,
-      depthTest: false,
-    });
-    this.speedLines = new THREE.LineSegments(slGeo, this.speedLinesMat);
-    this.speedLines.frustumCulled = false;
-    this.speedLines.visible = false;
-    this.speedLines.renderOrder = 6;
-    this.group.add(this.speedLines);
   }
 
   setQuality(q: VfxQuality) {
@@ -245,7 +209,6 @@ export class DriveVfx {
 
   setReducedMotion(on: boolean) {
     this.reducedMotion = on;
-    if (on) this.speedLines.visible = false;
   }
 
   /** Временно показывает все VFX-слои для разовой предкомпиляции шейдеров на экране загрузки. */
@@ -253,7 +216,6 @@ export class DriveVfx {
     this.snowMesh.visible = on;
     this.plumeMesh.visible = on;
     this.sparkMesh.visible = on;
-    this.speedLines.visible = on;
   }
 
   reset() {
@@ -267,7 +229,6 @@ export class DriveVfx {
     this.sparkMesh.count = 0;
     this.sprayAccum = 0;
     this.smokeAccum = 0;
-    this.speedLines.visible = false;
   }
 
   private spawnPlume(
@@ -340,16 +301,20 @@ export class DriveVfx {
     }
   }
 
-  /** Вспышка частиц при подборе монеты или батарейки. */
-  emitPickup(origin: THREE.Vector3, fwd: THREE.Vector3, right: THREE.Vector3, kind: 'coin' | 'battery', carSpeed: number) {
-    const count = this.quality === 'low' ? 7 : 13;
+  /** Вспышка частиц при подборе монеты (1 / 3 / 5) или батарейки. */
+  emitPickup(origin: THREE.Vector3, fwd: THREE.Vector3, right: THREE.Vector3, kind: 'coin' | 'battery', carSpeed: number, amount = 1) {
     const isCoin = kind === 'coin';
-    const r = isCoin ? 1.55 : 0.35;
-    const g = isCoin ? 1.18 : 1.45;
-    const b = isCoin ? 0.22 : 1.15;
+    const baseCount = this.quality === 'low' ? 7 : 13;
+    const count = isCoin && amount >= 5 ? Math.round(baseCount * 1.65) : isCoin && amount >= 3 ? Math.round(baseCount * 1.25) : baseCount;
+    let r = 0.35, g = 1.45, b = 1.15;
+    if (isCoin) {
+      if (amount >= 5) { r = 1.85; g = 1.48; b = 0.28; }
+      else if (amount >= 3) { r = 0.38; g = 1.22; b = 1.85; }
+      else { r = 1.48; g = 1.02; b = 0.28; }
+    }
     for (let i = 0; i < count; i++) {
       const a = (i / count) * Math.PI * 2 + Math.random() * 0.3;
-      const spd = 2.2 + Math.random() * 2.8;
+      const spd = (isCoin && amount >= 5 ? 3.2 : 2.2) + Math.random() * 2.8;
       const rx = Math.cos(a) * spd;
       const rf = Math.sin(a) * spd * 0.5 + carSpeed * 0.55;
       this.spawnPlume(
@@ -357,11 +322,11 @@ export class DriveVfx {
         origin.y + 0.95,
         origin.z + right.z * Math.cos(a) * 0.35,
         right.x * rx + fwd.x * rf,
-        1.8 + Math.random() * 2.4,
+        (isCoin && amount >= 5 ? 2.4 : 1.8) + Math.random() * 2.4,
         right.z * rx + fwd.z * rf,
-        0.38 + Math.random() * 0.24,
-        0.48, 0.14,
-        r, g, b, 0.92, 2.2, -3.5,
+        0.40 + Math.random() * 0.24,
+        isCoin && amount >= 5 ? 0.62 : 0.48, 0.14,
+        r, g, b, 0.94, 2.2, -3.5,
       );
     }
   }
@@ -383,27 +348,27 @@ export class DriveVfx {
     const kmh = speedMs * 3.6;
 
     // 1. Шлейф из-под задних колёс (снег или обочина)
-    if (activeDrive && kmh > 28 && (snowAmount > 0.22 || shoulderRoughness > 0.08)) {
+    if (activeDrive && kmh > 26 && (snowAmount > 0.22 || shoulderRoughness > 0.08)) {
       const isShoulder = shoulderRoughness > 0.12;
       const intensity = isShoulder
         ? shoulderRoughness * clamp((kmh - 20) / 55, 0.2, 1)
-        : snowAmount * clamp((kmh - 42) / 110, 0, 1);
-      const emitRate = (isShoulder ? 28 : 22) * intensity * rateScale;
+        : snowAmount * clamp((kmh - 28) / 85, 0.18, 1);
+      const emitRate = (isShoulder ? 28 : 48) * intensity * rateScale;
       this.sprayAccum += dt * emitRate;
       while (this.sprayAccum >= 1) {
         this.sprayAccum -= 1;
-        const side = Math.random() < 0.5 ? -0.78 : 0.78;
-        const px = carPos.x - fwd.x * 1.65 + right.x * side + (Math.random() - 0.5) * 0.18;
-        const py = carPos.y + 0.22 + Math.random() * 0.12;
-        const pz = carPos.z - fwd.z * 1.65 + right.z * side + (Math.random() - 0.5) * 0.18;
-        const backV = speedMs * 0.22;
-        const vx = fwd.x * backV + right.x * (side * (0.9 + Math.random() * 0.9));
-        const vy = 0.65 + Math.random() * 0.95;
-        const vz = fwd.z * backV + right.z * (side * (0.9 + Math.random() * 0.9));
+        const side = Math.random() < 0.5 ? -0.84 : 0.84;
+        const px = carPos.x - fwd.x * 1.75 + right.x * side + (Math.random() - 0.5) * 0.28;
+        const py = carPos.y + 0.24 + Math.random() * 0.18;
+        const pz = carPos.z - fwd.z * 1.75 + right.z * side + (Math.random() - 0.5) * 0.28;
+        const backV = speedMs * 0.26;
+        const vx = fwd.x * backV + right.x * (side * (0.95 + Math.random() * 1.05));
+        const vy = 0.78 + Math.random() * 1.15;
+        const vz = fwd.z * backV + right.z * (side * (0.95 + Math.random() * 1.05));
         if (isShoulder) {
           this.spawnPlume(px, py, pz, vx, vy, vz, 0.45 + Math.random() * 0.28, 0.45, 1.55, 0.72, 0.64, 0.52, 0.36 * intensity, 2.5, -1.2);
         } else {
-          this.spawnPlume(px, py, pz, vx, vy, vz, 0.42 + Math.random() * 0.28, 0.42, 1.65, 0.90, 0.94, 1.0, 0.34 * intensity, 2.2, -0.4);
+          this.spawnPlume(px, py, pz, vx, vy, vz, 0.54 + Math.random() * 0.34, 0.72, 2.55, 0.93, 0.96, 1.0, 0.56 * intensity, 1.9, -0.32);
         }
       }
     }
@@ -512,7 +477,7 @@ export class DriveVfx {
     const showSnow = snowAmount > 0.03;
     this.snowMesh.visible = showSnow;
     if (showSnow) {
-      this.snowMat.uniforms.uOpacity.value = snowAmount * 0.68;
+      this.snowMat.uniforms.uOpacity.value = snowAmount * (this.reducedMotion ? 0.38 : 0.68);
       const cx = camera.position.x;
       const cy = camera.position.y;
       const cz = camera.position.z;
@@ -536,31 +501,6 @@ export class DriveVfx {
       }
       this.snowGeo.attributes.position.needsUpdate = true;
     }
-
-    // 4. Периферийные скоростные линии > 145 км/ч
-    const lineK = activeDrive && !this.reducedMotion && kmh > 145
-      ? clamp((kmh - 145) / 70, 0, 1) : 0;
-    this.speedLines.visible = lineK > 0.01;
-    if (this.speedLines.visible) {
-      this.speedLinesMat.opacity = lineK * 0.24;
-      this.speedLines.position.copy(camera.position);
-      this.speedLines.quaternion.copy(camera.quaternion);
-      for (let i = 0; i < SPEED_LINE_COUNT; i++) {
-        const b = this.speedBase[i];
-        b.z += dt * b.speed * (0.7 + lineK * 1.1);
-        if (b.z > -1.2) b.z = -12 - Math.random() * 4;
-        const x = Math.cos(b.a) * b.r * 1.38;
-        const y = Math.sin(b.a) * b.r * 0.78;
-        const o = i * 6;
-        this.speedPos[o] = x;
-        this.speedPos[o + 1] = y;
-        this.speedPos[o + 2] = b.z;
-        this.speedPos[o + 3] = x * 1.04;
-        this.speedPos[o + 4] = y * 1.04;
-        this.speedPos[o + 5] = b.z - b.len * (0.65 + lineK * 0.7);
-      }
-      this.speedLines.geometry.attributes.position.needsUpdate = true;
-    }
   }
 
   get activeSparks() { return this.sparkActiveCount; }
@@ -572,7 +512,5 @@ export class DriveVfx {
     (this.sparkMesh.material as THREE.Material).dispose();
     this.snowGeo.dispose();
     this.snowMat.dispose();
-    this.speedLines.geometry.dispose();
-    this.speedLinesMat.dispose();
   }
 }

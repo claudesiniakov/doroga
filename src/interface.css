@@ -463,20 +463,6 @@
   filter: drop-shadow(0 0 7px rgba(56, 189, 248, 0.68));
   transition: stroke-dashoffset 0.08s linear, stroke 0.25s ease;
 }
-#hud .speedo.fast .arc .fill {
-  stroke: #f59e0b;
-  filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.72));
-}
-#hud .speedo.redline .arc .fill {
-  stroke: #ff5a36;
-  filter: drop-shadow(0 0 9px rgba(255, 90, 54, 0.80));
-}
-#hud .speedo.fast .speed-bar i {
-  background: linear-gradient(90deg, #2ea8f6, #f59e0b);
-}
-#hud .speedo.redline .speed-bar i {
-  background: linear-gradient(90deg, #f59e0b, #ff5a36);
-}
 
 #hud :is(.banner.warn, .toast:not(.ok)) {
   border-color: rgba(255, 128, 108, 0.78);

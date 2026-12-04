@@ -302,15 +302,15 @@ export function buildVette(cfg: CarConfig & { sponsor?: string }, envIntensity =
     p.rotation.y = side * Math.PI / 2;
     logos.add(p);
   }
-  // Задний логотип «a. Абсолют Страхование» — высококонтрастный с воздухом над карбоновой панелью кормы
+  // Задний логотип «a. Абсолют Страхование» (показывается при активной страховке ОСАГО/КАСКО) — увеличен до 0.68 м для уверенной читаемости
   const rearBadge = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.54, 0.54 * (460 / 2048)),
+    new THREE.PlaneGeometry(0.68, 0.68 * (460 / 2048)),
     new THREE.MeshStandardMaterial({
-      map: brand.word, transparent: true, roughness: 0.55, metalness: 0.0,
+      map: brand.word, transparent: true, roughness: 0.52, metalness: 0.0,
       polygonOffset: true, polygonOffsetFactor: -4,
     }),
   );
-  rearBadge.position.set(0, 1.058, -2.142);
+  rearBadge.position.set(0, 1.052, -2.142);
   rearBadge.rotation.set(0.16, Math.PI, 0);
   logos.add(rearBadge);
 

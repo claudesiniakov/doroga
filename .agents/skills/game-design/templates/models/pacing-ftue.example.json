@@ -1,0 +1,20 @@
+{
+  "$doc": "Timeline for `design pacing`. t = mm:ss from first launch. type: mechanic, choice, reward, unlock, system, goal, story, cutscene, tutorial, social, monetization. duration (s) matters for cutscene/tutorial/story (passive time).",
+  "name": "FTUE first 10 minutes",
+  "limits": { "session_minutes": 6, "time_to_fun": 60, "first_choice": 120, "max_gap_early": 90, "window": 60, "max_new": 3, "passive_share": 0.25 },
+  "events": [
+    { "t": "0:00", "what": "Logo flame forms, title — no menu", "type": "cutscene", "duration": 8 },
+    { "t": "0:08", "what": "Hero walks, first enemy, auto-attack", "type": "mechanic", "teaches": "combat is automatic" },
+    { "t": "0:25", "what": "Skill button lights up: tap", "type": "mechanic", "teaches": "the one active skill" },
+    { "t": "0:50", "what": "Fork: quiet path or chest", "type": "choice", "teaches": "risk vs reward" },
+    { "t": "1:20", "what": "Oil runs low: return now or push on", "type": "choice", "teaches": "the core greed-vs-fear choice" },
+    { "t": "1:40", "what": "Run summary: loot, first sword", "type": "reward" },
+    { "t": "2:00", "what": "Camp: equip sword, first upgrade", "type": "system", "teaches": "camp = decisions" },
+    { "t": "3:00", "what": "Second run reaches outpost 3, light the fire", "type": "goal" },
+    { "t": "4:15", "what": "New enemy type: archer", "type": "mechanic" },
+    { "t": "5:00", "what": "Elites on the dangerous path", "type": "mechanic", "teaches": "risk and reward" },
+    { "t": "5:40", "what": "Boss telegraph hint: skill interrupts", "type": "tutorial", "duration": 3 },
+    { "t": "6:30", "what": "Beacon lit: camera rises, region warms", "type": "cutscene", "duration": 10 },
+    { "t": "7:00", "what": "Region 2 unlocked + offline patrol", "type": "unlock", "teaches": "a reason to come back" }
+  ]
+}

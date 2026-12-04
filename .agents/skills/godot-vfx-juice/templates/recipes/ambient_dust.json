@@ -1,0 +1,29 @@
+{
+  "$doc": "Schema: references/recipes.md. Metres, seconds, degrees; 2D multiplies by px_per_m. Colours: hex or \"$palette_key[:#fallback]\".",
+  "name": "ambient_dust",
+  "title": "Ambient dust motes (loop): sparse specks floating in the light",
+  "category": "ambient",
+  "kind": "loop",
+  "dims": ["3d", "2d"],
+  "duration": 4,
+  "stage": {"height": 0},
+  "$design": "Atmosphere, not an effect: few, tiny, slow, warm and dim. If a player notices it during combat it is too strong.",
+  "layers": [
+    {
+      "name": "motes",
+      "texture": "soft_circle",
+      "amount": 60,
+      "preprocess": 3,
+      "lifetime": [4, 6],
+      "emission": {"shape": "box", "extents": [3, 1.5, 3], "offset": [0, 1.5, 0]},
+      "spread": 180,
+      "speed": [0.02, 0.08],
+      "turbulence": {"strength": 0.6, "scale": 3, "influence": [0.05, 0.12]},
+      "size": 0.06,
+      "color": [[0, "$dust", 0], [0.3, "$dust", 0.7], [0.7, "$dust", 0.7], [1, "$dust", 0]],
+      "intensity": 1.8,
+      "blend": "add",
+      "2d": {"emission": {"shape": "box", "extents": [4, 2, 0], "offset": [0, 2, 0]}}
+    }
+  ]
+}

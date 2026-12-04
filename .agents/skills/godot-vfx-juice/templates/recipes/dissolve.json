@@ -1,0 +1,14 @@
+{
+  "$doc": "Schema: references/recipes.md. Metres, seconds, degrees; 2D multiplies by px_per_m. Colours: hex or \"$palette_key[:#fallback]\".",
+  "name": "dissolve",
+  "title": "Dissolve demo (shader): noise dissolve with a glowing edge",
+  "category": "death",
+  "kind": "demo",
+  "dims": ["3d", "2d"],
+  "duration": 1,
+  "stage": {"height": 0},
+  "$design": "Death / despawn / teleport-out. Edge colour carries meaning (enemy: warm, friendly: cool, magic: purple). The scene is a demo for film; in game call Juice.dissolve(target, 0.6, edge_color, true).",
+  "demo": "dissolve",
+  "demo_params": {"duration": 0.8, "edge_color": "#ff8c26", "color": "#6b7fa8"},
+  "layers": []
+}

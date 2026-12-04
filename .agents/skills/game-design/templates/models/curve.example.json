@@ -1,0 +1,18 @@
+{
+  "$doc": "Spec for `design curve`. Design time-to-level first, then derive the XP table (references/balance-math.md). Curves are evaluated in order per x; each can use x, earlier curves, prev_<name> (value at the previous x) and cum_<name> (running sum).",
+  "x": { "name": "L", "from": 1, "to": 50 },
+  "constants": { "xp_per_kill0": 10, "kills_per_min": 6 },
+  "curves": [
+    { "name": "minutes_to_next", "expr": "1 + 0.35*L^1.25", "$doc": "the design intent: minutes of active play per level" },
+    { "name": "xp_per_min", "expr": "xp_per_kill0*1.08^L*kills_per_min" },
+    { "name": "xp_to_next", "expr": "round(minutes_to_next*xp_per_min)", "primary": true },
+    { "name": "xp_total", "expr": "cum_xp_to_next - xp_to_next" },
+    { "name": "hours_total", "expr": "cum_minutes_to_next/60" }
+  ],
+  "chart": { "panels": [["minutes_to_next"], ["xp_to_next", "xp_total"], ["hours_total"]] },
+  "targets": [
+    { "curve": "minutes_to_next", "at": [1, 5], "max": 4, "why": "first levels come fast (FTUE)" },
+    { "curve": "hours_total", "at": 30, "min": 5, "max": 10, "why": "level 30 in 5-10 h of active play", "soft": true }
+  ],
+  "wall": { "curve": "minutes_to_next", "max": 25, "label": "level wall", "why": "a level longer than ~3 sessions feels like a wall" }
+}

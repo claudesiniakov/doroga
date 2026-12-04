@@ -1,473 +1,277 @@
+/* ——— Главный экран: воздушный светлый автошоурум ——— */
 #garage {
   --home-line: var(--ui-line);
-  --home-muted: #37546c;
+  --home-muted: var(--ui-muted);
   --home-accent: var(--ui-blue);
-  --home-gutter: clamp(22px, 4vw, 76px);
+  --home-gutter: clamp(16px, 2.8vw, 40px);
   --home-coin-size: 14px;
-  --home-ins-inset: 9px;
-  --home-ins-check: 18px;
-  --home-ins-gap: 12px;
-  --home-ins-title-line: 20px;
+  --home-ins-inset: 12px;
+  --home-ins-check: 20px;
+  --home-ins-gap: 11px;
+  --home-ins-title-line: 22px;
   isolation: isolate;
 }
+/* Мягкая виньетка без затемнения машины: небо и спорткар остаются чистыми */
 #garage::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
   background:
-    linear-gradient(180deg, rgba(12, 38, 64, .40), rgba(12, 38, 64, .2) 23%, transparent 48%, rgba(12, 38, 64, .62) 100%),
-    linear-gradient(90deg, rgba(12, 38, 64, .36), transparent 45%, rgba(12, 38, 64, .16));
+    linear-gradient(180deg, rgba(12, 38, 71, 0.22) 0%, transparent 24%, transparent 74%, rgba(12, 38, 71, 0.30) 100%),
+    linear-gradient(90deg, rgba(12, 38, 71, 0.24) 0%, transparent 44%);
 }
+
+/* Парящая светлая верхняя навигация */
 #garage .home-nav {
-  top: 0;
-  left: 0;
-  right: 0;
-  min-height: calc(72px + var(--safe-t));
-  padding: var(--safe-t) calc(var(--home-gutter) + var(--safe-r)) 0 calc(var(--home-gutter) + var(--safe-l));
-  gap: clamp(16px, 3vw, 46px);
+  top: calc(14px + var(--safe-t));
+  left: calc(var(--home-gutter) + var(--safe-l));
+  right: calc(var(--home-gutter) + var(--safe-r));
+  min-height: 58px;
+  padding: 6px 12px 6px 18px;
+  gap: clamp(12px, 2.2vw, 28px);
   justify-content: flex-start;
-  border-bottom: 1px solid var(--home-line);
-  background: var(--ui-paper);
-  box-shadow: 0 5px 24px rgba(11, 40, 77, .12);
+  align-items: center;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.80);
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(18px) saturate(1.35);
+  -webkit-backdrop-filter: blur(18px) saturate(1.35);
+  box-shadow: 0 12px 34px rgba(10, 34, 66, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
+
 #homeTitle {
   margin: 0;
-  font: 900 clamp(23px, 2.5vw, 37px)/1 "Arial Black", "Segoe UI", sans-serif;
-  letter-spacing: -.05em;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: clamp(20px, 2vw, 26px);
+  line-height: 1;
+  font-weight: 850;
+  letter-spacing: -0.04em;
+  color: var(--ui-ink);
   white-space: nowrap;
 }
 #homeTitle .title-en {
-  font: 800 .46em/1 "Arial Black", "Segoe UI", sans-serif;
-  letter-spacing: -.01em;
-  opacity: .75;
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 9px 4px;
+  border-radius: 999px;
+  background: var(--ui-pale);
+  color: var(--ui-blue);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 1;
 }
-#garage .top-right { margin-left: auto; gap: 8px; }
+
+#garage .top-right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
 #garage.show .top-right > *, #garage.show #tabs { pointer-events: auto; }
-#garage .wallet-top, #garage .fs-btn {
+
+#garage .wallet-top,
+#garage .fs-btn,
+#garage .sound-btn {
   border: 1px solid var(--home-line);
   border-radius: 12px;
   background: var(--ui-soft);
   color: var(--ui-ink);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
 }
+#garage .sound-btn,
+#garage .fs-btn {
+  width: 40px;
+  height: 40px;
+}
+#garage .sound-btn:hover,
+#garage .fs-btn:hover {
+  background: var(--ui-pale);
+  border-color: rgba(0, 95, 183, 0.25);
+  color: var(--ui-blue);
+}
+#garage .sound-btn svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+}
+#garage .sound-btn.muted { color: var(--ui-muted); }
+
 #garage .wallet-top {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   min-height: 40px;
-  padding: 0 12px;
-  font-size: 13px;
+  padding: 0 13px;
+  font-size: 15px;
+  font-weight: 750;
 }
 
+/* Сегментированный переключатель вкладок */
 #garage #tabs {
-  align-self: stretch;
-  display: flex;
+  display: inline-flex;
+  align-items: center;
   margin: 0;
-  border-radius: 0;
-  padding: 0;
+  padding: 4px;
   gap: 3px;
-  background: transparent;
+  border-radius: 12px;
+  background: var(--ui-soft);
+  border: 1px solid var(--home-line);
 }
 #garage #tabs button {
-  height: auto;
-  padding: 0 clamp(10px, 1.5vw, 24px);
+  height: 34px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
   color: var(--home-muted);
-  border-radius: 0;
-  border-bottom: 3px solid transparent;
-  font-size: 14px;
-  font-weight: 700;
+  font-size: 13.5px;
+  font-weight: 650;
+  white-space: nowrap;
+  transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
 }
-#garage #tabs button:hover { color: var(--ui-blue); background: var(--ui-soft); }
+#garage #tabs button:hover { color: var(--ui-ink); }
 #garage #tabs button.on {
-  border-bottom-color: var(--home-accent);
-  background: var(--ui-pale);
+  background: #ffffff;
   color: var(--ui-blue);
+  font-weight: 750;
+  box-shadow: 0 2px 8px rgba(10, 34, 66, 0.10);
 }
-.home-layout { display: contents; }
-.home-content {
+
+/* ——— Карточка страховки и запуска ——— */
+.home-layout {
   position: absolute;
-  top: calc(clamp(100px, 16vh, 158px) + var(--safe-t));
-  right: calc(var(--home-gutter) + var(--safe-r));
-  width: clamp(268px, 27vw, 400px);
+  top: calc(88px + var(--safe-t));
+  left: calc(var(--home-gutter) + var(--safe-l));
+  width: clamp(350px, 33vw, 438px);
+  max-height: calc(100dvh - 108px - var(--safe-t) - var(--safe-b));
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  border-radius: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  background: rgba(255, 255, 255, 0.90);
+  backdrop-filter: blur(18px) saturate(1.3);
+  -webkit-backdrop-filter: blur(18px) saturate(1.3);
+  box-shadow: var(--ui-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  overflow: hidden;
   --line: var(--home-line);
   --ink: var(--ui-ink);
   --ink-2: var(--ui-muted);
   --ink-3: var(--home-muted);
 }
+
+.home-content {
+  min-height: 0;
+  min-width: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  touch-action: pan-y;
+}
 #garage .slides {
   display: block;
   overflow: visible;
-  border: 1px solid var(--home-line);
-  border-radius: 24px;
-  background: var(--ui-paper);
-  box-shadow: var(--ui-shadow);
-}
-#garage .slide { padding: clamp(13px, 1.5vw, 22px); border: 0; }
-#garage .slide:not(.active) { display: none; }
-.home-section-title {
-  margin: 0 0 14px;
-  font-size: 20px;
-  line-height: 1.2;
-  font-weight: 800;
-}
-#garage .ins { margin: 0; gap: 7px; }
-#garage .ins-opt {
-  align-items: flex-start;
-  gap: var(--home-ins-gap);
-  padding: 9px var(--home-ins-inset);
-  border: 1px solid var(--home-line);
-  border-radius: 14px;
-  background: var(--ui-soft);
-}
-#garage .ins-opt .chk {
-  width: var(--home-ins-check);
-  height: var(--home-ins-check);
-  margin-top: calc((var(--home-ins-title-line) - var(--home-ins-check)) / 2);
-}
-#garage .ins-opt b { line-height: var(--home-ins-title-line); }
-#garage .coin-amount { vertical-align: baseline; }
-#garage .coin-amount .coin { width: var(--home-coin-size); height: var(--home-coin-size); }
-#garage .ins-opt:hover, #garage .ins-opt.on { border-color: var(--home-accent); }
-#garage .ins-opt.on { background: var(--ui-pale); }
-#garage .ins-opt small { font-size: 12px; line-height: 1.35; }
-#garage .osago-option {
-  display: grid;
-  border: 1px solid var(--home-line);
-  border-radius: 14px;
-  background: var(--ui-soft);
-}
-#garage .osago-option:hover, #garage .osago-option:has(.ins-opt.on) { border-color: var(--home-accent); }
-#garage .osago-option:has(.ins-opt.on) { background: var(--ui-pale); }
-#garage .osago-option .ins-opt { border: 0; background: transparent; padding-bottom: 4px; }
-#garage .osago-option small { display: block; }
-#garage .osago-help {
-  justify-self: start;
-  min-height: 32px;
-  margin: 0 8px 4px calc(var(--home-ins-inset) + var(--home-ins-check) + var(--home-ins-gap));
-  padding: 0;
+  background: transparent;
   border: 0;
-  background: none;
-  color: var(--home-accent);
-  text-align: left;
-  font-size: 13px;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  box-shadow: none;
 }
-@media (pointer: coarse) {
-  #garage .osago-help { min-height: 44px; }
+#garage .slide {
+  width: 100%;
+  max-width: 100%;
+  padding: 20px 20px 12px;
+  border: 0;
 }
-#garage .startcoins { margin: 10px 0 0; font-size: 12px; }
-#garage .records-scroll { max-height: min(300px, 34dvh); }
-#garage .own-record td { background: var(--ui-pale); }
-#garage .own-record td:first-child { box-shadow: inset 3px 0 var(--home-accent); }
-.own-record-label {
-  display: inline-block;
-  margin-left: .35em;
-  color: var(--home-accent);
-  font-size: .82em;
-  font-weight: 700;
-  white-space: nowrap;
-}
-#garage button:focus-visible, #garage a:focus-visible { outline: 2px solid var(--home-accent); outline-offset: -3px; }
+#garage .slide:not(.active) { display: none; }
 
-.home-launch {
-  position: absolute;
-  bottom: calc(clamp(28px, 7vh, 82px) + var(--safe-b));
-  left: calc(var(--home-gutter) + var(--safe-l));
-  width: min(420px, 41vw);
-}
-#homeMode {
-  color: #fff;
-  text-shadow: 0 2px 12px #102e4d;
-  margin: 0 0 16px;
-  font: 850 clamp(32px, 4.3vw, 66px)/.93 "Arial Black", "Segoe UI", sans-serif;
-  letter-spacing: -.045em;
-  text-transform: uppercase;
-}
-#garage #go {
+.home-card-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 56px;
-  max-width: 320px;
-  padding: 0 16px;
-  border-radius: 14px;
-  color: #fff;
-  font-size: 16px;
-  font-weight: 800;
-  text-align: left;
-}
-#garage #go::after { content: "→"; font-size: 23px; line-height: 1; }
-
-@media (max-width: 850px) and (orientation: portrait), (max-width: 700px) {
-  #garage { --home-gutter: 14px; }
-  #garage::before {
-    background: linear-gradient(180deg, rgba(12, 38, 64, .72), rgba(12, 38, 64, .1) 29%, transparent 47%, rgba(12, 38, 64, .58) 67%, #102e4d);
-  }
-  #garage .home-nav {
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 0 8px;
-    padding-top: calc(8px + var(--safe-t));
-  }
-  #homeTitle { font-size: 25px; }
-  #garage #tabs { order: 3; width: 100%; min-height: 42px; margin-top: 4px; }
-  #garage #tabs button { padding: 0 5px; font-size: 12px; }
-  #garage .top-right { gap: 5px; }
-  #garage .wallet-top { min-height: 34px; padding: 0 7px; font-size: 11px; }
-  #garage .fs-btn { width: 34px; height: 34px; }
-  .home-content {
-    top: auto;
-    bottom: calc(76px + var(--safe-b));
-    left: calc(var(--home-gutter) + var(--safe-l));
-    width: auto;
-  }
-  #garage.is-renewal .home-content { bottom: calc(138px + var(--safe-b)); }
-  .home-content .slide { max-height: 32dvh; overflow-y: auto; touch-action: pan-y; }
-  .home-launch {
-    bottom: calc(14px + var(--safe-b));
-    right: calc(var(--home-gutter) + var(--safe-r));
-    width: auto;
-  }
-  #homeMode { margin-bottom: 10px; font-size: clamp(22px, 6vw, 34px); }
-  #garage #go { height: 46px; max-width: none; }
-  #garage .ins-opt small { display: block; }
-  #garage .startcoins { display: block; }
-}
-
-@media (max-height: 560px) and (orientation: landscape) {
-  #garage .home-nav { min-height: calc(52px + var(--safe-t)); }
-  .home-content { top: calc(65px + var(--safe-t)); }
-  .home-content .slide { max-height: calc(100dvh - 80px); overflow-y: auto; touch-action: pan-y; }
-  .home-launch { bottom: calc(14px + var(--safe-b)); }
-  #homeMode { font-size: clamp(25px, 5vh, 36px); }
-  #garage #go { height: 41px; }
-}
-
-@media (max-width: 700px) and (orientation: landscape) {
-  #garage.is-renewal .home-content { bottom: auto; }
-  .home-content { top: calc(96px + var(--safe-t)); bottom: auto; left: auto; width: min(44vw, 320px); }
-  .home-content .slide { max-height: calc(100dvh - 108px - var(--safe-t)); }
-  .home-launch { right: auto; width: min(46vw, 290px); }
-  #garage .home-nav { min-height: calc(83px + var(--safe-t)); }
-}
-
-@media (max-width: 850px) and (orientation: portrait) {
-  #garage .insurance-slide {
-    max-height: calc(100dvh - 228px - var(--safe-t) - var(--safe-b));
-  }
-  #garage .insurance-slide .startcoins { margin-top: 4px; }
-}
-
-@media (pointer: fine) and (min-width: 900px) {
-  #garage {
-    --home-nav-height: clamp(68px, 10dvh, 108px);
-    --home-panel-top: calc(var(--home-nav-height) + clamp(12px, 2.6dvh, 32px));
-    --home-launch-bottom: clamp(14px, 3.4dvh, 40px);
-    --home-launch-height: clamp(52px, 8dvh, 86px);
-    --home-launch-gap: 22px;
-    --home-panel-padding-x: clamp(20px, 2.7vw, 48px);
-    --home-panel-padding-y: clamp(16px, 3dvh, 36px);
-    --home-launch-clearance: calc(var(--home-launch-height) + var(--home-launch-gap) + var(--home-panel-padding-y));
-    --home-panel-width: clamp(464px, 53vw, 1040px);
-    --home-coin-size: clamp(16px, 1.1vw, 20px);
-    --home-ins-inset: 20px;
-    --home-ins-check: 24px;
-    --home-ins-gap: 14px;
-    --home-ins-title-line: clamp(26px, 2.15vw, 36px);
-  }
-  #garage .home-nav { min-height: calc(var(--home-nav-height) + var(--safe-t)); }
-  #garage .top-right { gap: 12px; }
-  #homeTitle { font-size: clamp(34px, 3.5vw, 60px); }
-  #garage #tabs button { font-size: clamp(18px, 1.55vw, 27px); }
-  #garage .wallet-top, #garage .fs-btn { min-height: clamp(44px, 6dvh, 62px); }
-  #garage .wallet-top { font-size: clamp(18px, 1.5vw, 26px); padding-inline: 16px; }
-  #garage .fs-btn { width: clamp(44px, 6dvh, 62px); }
-  #garage .home-layout {
-    position: absolute;
-    display: grid;
-    gap: var(--home-launch-gap);
-    top: calc(var(--home-panel-top) + var(--safe-t));
-    left: calc(var(--home-gutter) + var(--safe-l));
-    width: var(--home-panel-width);
-    background: var(--ui-paper);
-    border: 1px solid var(--home-line);
-    border-radius: 24px;
-    box-shadow: var(--ui-shadow);
-  }
-  #garage .home-content, #garage .home-launch { position: static; width: auto; }
-  #garage .slides { background: transparent; border: 0; box-shadow: none; }
-  #garage .home-launch { padding: 0 var(--home-panel-padding-x) var(--home-panel-padding-y); }
-  #garage .slide {
-    max-height: calc(100dvh - var(--home-panel-top) - var(--home-launch-bottom) - var(--home-launch-clearance) - var(--safe-t) - var(--safe-b) - 2px);
-    padding: var(--home-panel-padding-y) var(--home-panel-padding-x) 0;
-    overflow-y: auto;
-  }
-  #garage #homeMode { display: none; }
-  #garage #go {
-    max-width: min(100%, 530px);
-    height: var(--home-launch-height);
-    padding-inline: clamp(20px, 2.1vw, 34px);
-    font-size: clamp(19px, 2vw, 32px);
-  }
-  #garage #go::after { font-size: 1.35em; }
-  #garage .home-section-title { margin-bottom: clamp(12px, 2dvh, 24px); font-size: clamp(30px, 3.3vw, 54px); }
-  #garage .ins { gap: clamp(10px, 1.6dvh, 18px); }
-  #garage .ins-opt { padding: clamp(10px, 1.8dvh, 20px) var(--home-ins-inset); }
-  #garage .ins-opt b { font-size: clamp(21px, 1.85vw, 30px); }
-  #garage .ins-opt small { display: block; font-size: clamp(16px, 1.35vw, 23px); line-height: 1.4; }
-  #garage .osago-option .ins-opt { padding-bottom: 2px; }
-  #garage .osago-help, #garage .startcoins, #garage #recordsEmpty {
-    font-size: clamp(16px, 1.3vw, 22px);
-  }
-  #garage .osago-help { min-height: 36px; }
-  #garage .records-scroll { max-height: min(46dvh, 580px); }
-  #garage .records-table { font-size: clamp(17px, 1.4vw, 24px); }
-  #garage .records-table th, #garage .records-table td { padding: 12px 14px; }
-  #garage .records-table thead th { position: sticky; top: 0; background: var(--ui-soft); }
-
-  #kbm .kbm-panel { width: min(860px, calc(100vw - 64px)); padding: clamp(24px, 3vw, 42px); }
-  #kbm h2 { font-size: clamp(28px, 3vw, 48px); }
-  #kbm h3 { font-size: clamp(22px, 2vw, 32px); }
-  #kbm .osago-formula, #kbm .osago-lesson p, #kbm .osago-lesson summary,
-  #kbm .osago-confirm p, #kbm .osago-actions .ghost, #kbm .osago-confirm button {
-    font-size: clamp(16px, 1.4vw, 22px);
-  }
-  #kbm .kbm-table, #kbm .kbm-table th { font-size: clamp(14px, 1.2vw, 19px); }
-}
-
-@media (pointer: fine) and (min-width: 1200px),
-       (pointer: fine) and (min-width: 900px) and (max-height: 780px) {
-}
-
-@media (pointer: fine) and (min-width: 900px) and (max-height: 780px) {
-  #garage { --home-panel-width: min(63vw, 1040px); }
-}
-
-@media (pointer: fine) and (min-width: 900px) and (max-height: 640px) {
-}
-
-/* Кнопка «Поехать» — внизу экрана, отдельно от панели. */
-@media (pointer: fine) and (min-width: 900px) {
-  #garage .home-launch {
-    position: fixed;
-    left: 0; right: 0;
-    bottom: calc(var(--home-launch-bottom) + var(--safe-b));
-    width: auto;
-    display: flex;
-    justify-content: center;
-    padding: 0 calc(var(--home-gutter) + var(--safe-r)) 0 calc(var(--home-gutter) + var(--safe-l));
-    z-index: 4;
-  }
-  #garage #go { width: min(560px, 100%); max-width: none; margin: 0 auto; }
-}
-
-/* Низкий экран: панель страховки компактнее, чтобы всё влезало над кнопкой. */
-@media (pointer: fine) and (min-width: 900px) and (max-height: 500px) {
-  #garage .home-section-title { font-size: clamp(24px, 3vw, 32px); margin-bottom: 10px; }
-  #garage .ins { gap: 7px; }
-  #garage .ins-opt { padding: 7px 14px; }
-  #garage .ins-opt b { font-size: clamp(17px, 1.9vw, 22px); }
-  #garage .ins-opt small { font-size: clamp(12px, 1.45vw, 15px); line-height: 1.3; }
-  #garage .osago-option .ins-opt { padding-bottom: 3px; }
-  #garage .osago-help { font-size: 12px; }
-  #garage .startcoins { font-size: 13px; margin-top: 4px; }
-  #garage .slide {
-    max-height: calc(100dvh - var(--home-panel-top) - var(--home-launch-height) - 26px - var(--safe-t) - var(--safe-b));
-  }
-}
-
-/* Больше воздуха под строкой «В кошельке … на поездку». */
-#garage .startcoins { margin-top: clamp(12px, 1.6vw, 20px); }
-#garage .slide { padding-bottom: clamp(22px, 2.6vw, 34px); }
-
-@media (pointer: fine) and (min-width: 900px) and (max-height: 500px) {
-  #garage .startcoins { margin-top: 6px; }
-  #garage .slide { padding-bottom: 6px; }
-}
-
-/* Текущий КБМ в блоке ОСАГО */
-.kbm-current {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 10px;
-  margin: 2px var(--home-ins-inset) 10px;
-  color: var(--home-muted);
-  font-size: 12px;
-}
-.kbm-current b { color: var(--ui-ink); font-weight: 700; }
-.kbm-why {
-  border: 0;
-  background: none;
-  padding: 0;
-  color: var(--home-accent);
-  font: inherit;
-  font-weight: 700;
-  text-decoration: underline;
-  cursor: pointer;
-}
-.kbm-why[hidden] { display: none; }
-.kbm-why-pane { display: grid; gap: 12px; }
-.kbm-why-pane[hidden] { display: none; }
-.kbm-why-pane p { margin: 0; color: var(--home-muted); line-height: 1.45; }
-
-@media (pointer: fine) and (min-width: 900px) and (max-height: 500px) {
-  #garage .kbm-current { font-size: 11px; margin: 0 var(--home-ins-inset) 6px; }
-  #garage .home-section-title { margin-bottom: 8px; }
-  #garage .ins-opt small { font-size: 11px; line-height: 1.25; }
-}
-
-/* Подсказка про полноэкранный режим на iPhone (только Safari, не PWA). */
-.ios-hint {
-  position: fixed;
-  left: 50%;
-  top: calc(72px + var(--safe-t));
-  transform: translateX(-50%);
-  z-index: 6;
-  display: flex;
-  align-items: center;
   gap: 10px;
-  max-width: min(92vw, 520px);
-  padding: 10px 12px 10px 16px;
-  border-radius: 14px;
-  background: rgba(10, 24, 40, .9);
-  color: #eaf4ff;
-  font-size: 13px;
-  line-height: 1.35;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, .35);
+  margin-bottom: 14px;
 }
-.ios-hint[hidden] { display: none; }
-.ios-hint button {
+.home-section-title {
+  margin: 0 0 12px;
+  font-size: 21px;
+  line-height: 1.15;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--ui-ink);
+}
+.home-card-head .home-section-title { margin-bottom: 0; }
+.car-pill {
   flex: none;
-  width: 26px; height: 26px;
-  border: 0; border-radius: 50%;
-  background: rgba(255, 255, 255, .14);
-  color: #fff; font-size: 18px; line-height: 1;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--ui-soft);
+  border: 1px solid var(--home-line);
+  color: var(--ui-muted);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
 }
 
-@media (max-height: 500px) and (orientation: landscape) {
-  .ios-hint {
-    left: calc(var(--home-gutter) + var(--safe-l));
-    top: calc(70px + var(--safe-t));
-    transform: none;
-    max-width: min(40vw, 360px);
-  }
+#garage .ins {
+  display: grid;
+  margin: 0;
+  gap: 10px;
 }
-
-/* Оформление блока страховки: цена-бейдж, воздух, выбранный полис. */
-#garage .home-section-title { margin-bottom: 16px; }
-#garage .ins { gap: 10px; }
-#garage .ins-opt { padding: 11px var(--home-ins-inset); }
-#garage .ins-opt .t { display: grid; gap: 7px; flex: 1; min-width: 0; }
+#garage .ins-opt {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--home-ins-gap);
+  padding: 12px var(--home-ins-inset);
+  border: 1.5px solid var(--home-line);
+  border-radius: 16px;
+  background: rgba(242, 247, 252, 0.82);
+  text-align: left;
+  transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+}
+#garage .ins-opt .chk {
+  flex: none;
+  width: var(--home-ins-check);
+  height: var(--home-ins-check);
+  margin-top: 1px;
+  border-radius: 7px;
+  border: 1.5px solid rgba(12, 38, 71, 0.28);
+  background: #ffffff;
+  transition: background 0.16s ease, border-color 0.16s ease;
+}
+#garage .ins-opt .t {
+  display: grid;
+  gap: 5px;
+  flex: 1;
+  min-width: 0;
+}
 #garage .ins-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
   min-width: 0;
 }
-#garage .ins-head b { line-height: 1.1; }
+#garage .ins-opt b {
+  font-size: 16px;
+  line-height: var(--home-ins-title-line);
+  font-weight: 800;
+  color: var(--ui-ink);
+}
+#garage .ins-opt small {
+  display: block;
+  font-size: 12.5px;
+  line-height: 1.38;
+  color: var(--ui-muted);
+  margin: 0;
+}
+#garage .coin-amount { vertical-align: baseline; }
+#garage .coin-amount .coin { width: var(--home-coin-size); height: var(--home-coin-size); }
 #garage .ins-price {
   flex: none;
   display: inline-flex;
@@ -475,48 +279,306 @@
   gap: 4px;
   padding: 3px 9px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--home-accent) 11%, transparent);
-  color: var(--home-accent);
+  background: rgba(0, 95, 183, 0.10);
+  color: var(--ui-blue);
   font-weight: 800;
   font-size: 13px;
 }
-#garage .ins-price .coin { width: calc(var(--home-coin-size) * .95); height: calc(var(--home-coin-size) * .95); }
-#garage .ins-opt.on { box-shadow: inset 0 0 0 1px var(--home-accent); }
-#garage .osago-option:has(.ins-opt.on) { box-shadow: inset 0 0 0 1px var(--home-accent); }
-#garage .kbm-current { color: var(--ui-ink); font-size: 13px; }
-#garage .kbm-why { font-weight: 800; }
-#garage .startcoins { margin-top: 12px; }
-
-@media (pointer: fine) and (min-width: 900px) {
-  #garage .ins-price { font-size: clamp(15px, 1.15vw, 20px); }
-  #garage .kbm-current { font-size: clamp(15px, 1.15vw, 20px); }
-}
-@media (pointer: fine) and (min-width: 900px) and (max-height: 500px) {
-  #garage .home-section-title { margin-bottom: 6px; }
-  #garage .ins { gap: 6px; }
-  #garage .ins-opt { padding: 6px 14px; }
-  #garage .ins-opt .t { gap: 4px; }
-  #garage .ins-price { font-size: 11px; padding: 2px 7px; }
-  #garage .kbm-current { font-size: 11px; }
-  #garage .startcoins { margin-top: 6px; }
-}
-@media (max-width: 380px) and (orientation: portrait) {
-  #garage .home-section-title { margin-bottom: 10px; }
-  #garage .ins-opt { padding: 9px 12px; }
-  #garage .ins-price { font-size: 12px; }
-  #garage .kbm-current { font-size: 11px; }
+#garage .ins-opt:hover { border-color: rgba(0, 95, 183, 0.45); background: #eef6ff; }
+#garage .ins-opt.on {
+  border-color: var(--ui-blue);
+  background: var(--ui-pale);
+  box-shadow: 0 4px 14px rgba(0, 95, 183, 0.10);
 }
 
-@media (max-width: 380px) and (orientation: portrait) {
-  #garage .insurance-slide { max-height: calc(100dvh - 204px - var(--safe-t) - var(--safe-b)); }
-  #garage .home-section-title { margin-bottom: 6px; font-size: 22px; }
+#garage .osago-option {
+  display: grid;
+  border: 1.5px solid var(--home-line);
+  border-radius: 16px;
+  background: rgba(242, 247, 252, 0.82);
+  transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+}
+#garage .osago-option:hover { border-color: rgba(0, 95, 183, 0.45); background: #eef6ff; }
+#garage .osago-option:has(.ins-opt.on) {
+  border-color: var(--ui-blue);
+  background: var(--ui-pale);
+  box-shadow: 0 4px 14px rgba(0, 95, 183, 0.10);
+}
+#garage .osago-option .ins-opt {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  padding-bottom: 6px;
+}
+#garage .osago-option .ins-opt:hover { background: transparent; }
+
+.osago-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 10px;
+  padding: 6px var(--home-ins-inset) 10px calc(var(--home-ins-inset) + var(--home-ins-check) + var(--home-ins-gap));
+  border-top: 1px dashed rgba(12, 38, 71, 0.10);
+}
+.kbm-current {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  color: var(--ui-ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+.kbm-why {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--ui-blue);
+  font: inherit;
+  font-weight: 750;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.kbm-why[hidden] { display: none; }
+.kbm-why-pane { display: grid; gap: 12px; }
+.kbm-why-pane[hidden] { display: none; }
+.kbm-why-pane p { margin: 0; color: var(--home-muted); line-height: 1.48; }
+
+#garage .osago-help {
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: var(--ui-blue);
+  font-size: 12.5px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#garage .osago-help:hover { color: var(--ui-blue-hover); }
+
+#garage .startcoins {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--ui-soft);
+  border: 1px solid var(--home-line);
+  font-size: 13px;
+  color: var(--ui-muted);
+}
+#garage .startcoins b { color: var(--ui-ink); font-weight: 800; }
+.startcoins-sep { display: none; }
+
+/* Рекорды */
+#garage .records-scroll {
+  max-height: min(320px, 38dvh);
+  border: 1px solid var(--home-line);
+  border-radius: 14px;
+  background: #ffffff;
+}
+#garage .records-table { font-size: 13.5px; }
+#garage .records-table th, #garage .records-table td { padding: 9px 11px; }
+#garage .records-table thead th {
+  position: sticky;
+  top: 0;
+  background: var(--ui-soft);
+  color: var(--ui-muted);
+  font-weight: 700;
+}
+#garage .own-record td { background: var(--ui-pale); }
+#garage .own-record td:first-child { box-shadow: inset 3px 0 var(--home-accent); }
+.own-record-label {
+  display: inline-block;
+  margin-left: 0.35em;
+  color: var(--home-accent);
+  font-size: 0.8em;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Встроенная зона запуска */
+.home-launch {
+  padding: 10px 20px 18px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.96) 24%);
+}
+#homeMode {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ui-blue);
+}
+#garage #go {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 54px;
+  padding: 0 20px;
+  border-radius: 15px;
+  font-size: 17px;
+  font-weight: 800;
+  text-align: left;
+}
+#garage #go::after {
+  content: "→";
+  font-size: 22px;
+  line-height: 1;
+  transition: transform 0.16s ease;
+}
+#garage #go:hover:not(:disabled)::after { transform: translateX(3px); }
+
+#garage button:focus-visible, #garage a:focus-visible {
+  outline: 2px solid var(--home-accent);
+  outline-offset: 2px;
+}
+
+/* Подсказка для iOS Safari */
+.ios-hint {
+  position: fixed;
+  left: 50%;
+  top: calc(82px + var(--safe-t));
+  transform: translateX(-50%);
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(92vw, 480px);
+  padding: 9px 12px 9px 16px;
+  border-radius: 14px;
+  background: rgba(12, 38, 71, 0.92);
+  color: #eaf4ff;
+  font-size: 13px;
+  line-height: 1.35;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+}
+.ios-hint[hidden] { display: none; }
+.ios-hint button {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  font-size: 18px;
+  line-height: 1;
+}
+
+/* ——— Широкий десктоп: чуть просторнее шрифт, машина занимает 64%+ экрана ——— */
+@media (pointer: fine) and (min-width: 1180px) {
+  .home-layout {
+    top: calc(96px + var(--safe-t));
+    width: clamp(390px, 32vw, 448px);
+  }
+  #garage .slide { padding: 22px 22px 14px; }
+  .home-launch { padding: 10px 22px 20px; }
+  .home-section-title { font-size: 23px; }
+  #garage .ins-opt b { font-size: 17px; }
+  #garage .ins-opt small { font-size: 13px; }
+  #garage #go { height: 56px; font-size: 18px; }
+}
+
+/* ——— Мобильный портрет (390×844 и меньше): верх 50% полностью открыт под спорткар ——— */
+@media (max-width: 850px) and (orientation: portrait), (max-width: 680px) and (orientation: portrait) {
+  #garage { --home-gutter: 12px; }
+  #garage::before {
+    background: linear-gradient(180deg, rgba(12, 38, 71, 0.24) 0%, transparent 25%, transparent 48%, rgba(12, 38, 71, 0.42) 100%);
+  }
+  #garage .home-nav {
+    top: calc(10px + var(--safe-t));
+    flex-wrap: wrap;
+    min-height: auto;
+    padding: 8px 10px;
+    gap: 8px;
+    border-radius: 16px;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: rgba(255, 255, 255, 0.94);
+  }
+  #homeTitle { font-size: 19px; gap: 6px; }
+  #homeTitle .title-en { font-size: 10px; padding: 3px 7px; }
+  #garage .top-right { gap: 6px; }
+  #garage .wallet-top { min-height: 34px; padding: 0 9px; font-size: 13px; }
+  #garage .sound-btn, #garage .fs-btn { width: 34px; height: 34px; border-radius: 10px; }
+  #garage #tabs { order: 3; width: 100%; }
+  #garage #tabs button { flex: 1; height: 32px; font-size: 13px; padding: 0 8px; }
+
+  .home-layout {
+    top: auto;
+    bottom: calc(12px + var(--safe-b));
+    left: calc(var(--home-gutter) + var(--safe-l));
+    right: calc(var(--home-gutter) + var(--safe-r));
+    width: auto;
+    max-height: min(49dvh, 415px);
+    border-radius: 22px;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: rgba(255, 255, 255, 0.95);
+  }
+  #garage .slide { padding: 14px 14px 8px; }
+  .home-card-head { margin-bottom: 10px; }
+  .home-section-title { font-size: 18px; }
+  #garage .ins { gap: 8px; }
+  #garage .ins-opt { padding: 10px 10px; border-radius: 14px; }
+  #garage .ins-opt b { font-size: 15px; }
+  #garage .ins-opt small { font-size: 11.5px; line-height: 1.32; }
+  .osago-meta { padding: 5px 10px 8px 39px; }
+  #garage .osago-help { min-height: 32px; font-size: 12px; }
+  #garage .startcoins { margin-top: 8px; padding: 7px 10px; font-size: 12px; }
+  .home-launch { padding: 6px 14px 12px; }
+  #garage #go { height: 48px; font-size: 16px; border-radius: 14px; }
+  #garage .records-scroll { max-height: 24dvh; }
+}
+
+/* ——— Мобильный ландшафт (844×390 и низкие экраны): компактная левая карточка, спорткар справа ——— */
+@media (max-height: 520px) and (orientation: landscape) {
+  #garage { --home-gutter: 12px; }
+  #garage .home-nav {
+    top: calc(8px + var(--safe-t));
+    min-height: 46px;
+    padding: 4px 10px 4px 14px;
+    border-radius: 14px;
+    gap: 12px;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: rgba(255, 255, 255, 0.94);
+  }
+  #homeTitle { font-size: 18px; }
+  #garage #tabs button { height: 30px; padding: 0 12px; font-size: 12.5px; }
+  #garage .wallet-top { min-height: 32px; padding: 0 10px; font-size: 13px; }
+  #garage .sound-btn, #garage .fs-btn { width: 32px; height: 32px; border-radius: 10px; }
+
+  .home-layout {
+    top: calc(62px + var(--safe-t));
+    bottom: calc(10px + var(--safe-b));
+    left: calc(var(--home-gutter) + var(--safe-l));
+    width: min(47vw, 392px);
+    max-height: none;
+    border-radius: 18px;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: rgba(255, 255, 255, 0.94);
+  }
+  #garage .slides { display: block; overflow: visible; }
+  #garage .slide { flex: none; width: 100%; padding: 11px 13px 6px; }
+  .home-card-head { margin-bottom: 8px; }
+  .home-section-title { font-size: 16px; }
+  .car-pill { font-size: 10.5px; padding: 2px 8px; }
   #garage .ins { gap: 6px; }
-  #garage .ins-opt { padding: 6px 10px; }
-  #garage .ins-opt .t { gap: 4px; }
-  #garage .ins-opt small { font-size: 11px; line-height: 1.3; }
-  #garage .ins-head b { font-size: 18px; }
-  #garage .ins-price { font-size: 11px; padding: 2px 7px; }
-  #garage .kbm-current { font-size: 11px; margin: 0 10px 4px; }
-  #garage .osago-help { font-size: 12px; min-height: 28px; margin: 0 6px 2px calc(10px + var(--home-ins-check) + var(--home-ins-gap)); }
-  #garage .startcoins { font-size: 11px; margin-top: 6px; }
+  #garage .ins-opt { padding: 8px 10px; border-radius: 12px; }
+  #garage .ins-opt b { font-size: 14px; }
+  #garage .ins-opt small { font-size: 11px; line-height: 1.25; }
+  .osago-meta { padding: 4px 10px 6px 38px; gap: 3px 8px; }
+  .kbm-current, #garage .osago-help { font-size: 11px; }
+  #garage .startcoins { margin-top: 6px; padding: 6px 9px; font-size: 11.5px; }
+  .home-launch { padding: 6px 13px 10px; }
+  #garage #go { height: 42px; font-size: 15px; border-radius: 12px; }
 }

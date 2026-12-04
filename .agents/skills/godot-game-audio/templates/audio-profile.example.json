@@ -1,0 +1,78 @@
+{
+  "$comment": "Audio profile for the godot-game-audio skill. Copy to <project>/docs/audio/audio-profile.json (audio profile init does it) and edit. Every key is optional: missing keys fall back to this file. Keys starting with $ are documentation.",
+  "version": 1,
+  "platform": "mobile",
+  "$platform_values": "mobile | handheld | pc | console | web. Picks loudness.integrated_lufs when that is null.",
+  "style": {
+    "realism": "stylized",
+    "$realism_values": "realistic (REAL studio/foley recordings REQUIRED for physical SFX/vehicles/impacts/weather; bare synth forbidden) | stylized (modern hybrid foley + clean tonal UI) | retro (chiptune/sfxr)",
+    "keywords": ["stylized", "clean"],
+    "avoid": ["realistic gore", "voice clips with words"],
+    "references": [],
+    "notes": "What the game should sound like, in words the owner agreed to. Reference games, era, instruments, how dry or roomy."
+  },
+  "loudness": {
+    "$comment": "Mix anchor and per-category offsets. Anchor sources: GANG IESD v03.02 (console/PC -24 LUFS +-2, mobile/handheld -16 +-2, -1 dBTP), Sony ASWG-R001 (portable -18). Category offsets follow the file loudness of 8 profitable mobile games (references/loudness.md §8): reward/stinger >= UI tap + 4 LU (here +6), ambience the quietest layer >= 5 LU under the tap (here 7), dialogue/typing ticks >= 3 LU under the tap (here 4), voice >= music + 3 LU (here 3). Tune them by ear with the owner, keep those relations (audio audit checks them).",
+    "integrated_lufs": null,
+    "$integrated_lufs": "null = from platform: mobile -16, web -16, handheld -18, pc -24, console -24",
+    "tolerance_lu": 2,
+    "true_peak_dbtp": -1,
+    "categories": {
+      "sfx": { "offset_lu": 0, "measure": "momentary_max", "bus": "SFX" },
+      "ui": { "offset_lu": -6, "measure": "momentary_max", "bus": "UI" },
+      "tick": { "offset_lu": -10, "measure": "momentary_max", "bus": "UI" },
+      "voice": { "offset_lu": 0, "measure": "integrated", "bus": "Voice" },
+      "music": { "offset_lu": -3, "measure": "integrated", "bus": "Music" },
+      "ambience": { "offset_lu": -13, "measure": "integrated", "bus": "Ambience" },
+      "stinger": { "offset_lu": 0, "measure": "short_term_max", "bus": "Music" }
+    },
+    "$categories": "tick = dialogue/typing ticks and text bubbles (one per letter or line): quiet decoration under the UI tap. Events may also set \"role\" (reward | tap | tick | voice | music | ambience | sfx) in sound-bank.json when the name does not say it.",
+    "$measure_values": "momentary_max (loudest 400 ms: one-shots) | short_term_max (loudest 3 s: stingers) | integrated (gated, whole file: loops, music, voice lines)"
+  },
+  "buses": {
+    "$comment": "audio bus init creates the missing ones (never deletes yours). Master gets AudioEffectHardLimiter (ceiling = true_peak_dbtp - 0.3 dB); the Music bus ducks under Voice through a compressor sidechain.",
+    "layout": "res://default_bus_layout.tres",
+    "list": ["Music", "SFX", "UI", "Voice", "Ambience"],
+    "duck": { "bus": "Music", "under": "Voice", "threshold_db": -18, "ratio": 3, "attack_ms": 10, "release_ms": 300 },
+    "$duck": "Sidechain compressor on Music keyed by Voice. -18 dB / 3:1 gives ~6-10 dB of ducking under a -16 LUFS voice line (measured by audio mix); deeper than ~15 dB makes the music vanish.",
+    "limiter": true
+  },
+  "license": {
+    "allow": ["cc0", "cc-by", "own", "royalty-free"],
+    "$allow_values": "cc0 | cc-by | cc-by-sa | own (you made it / bought it) | royalty-free (Sonniss GDC bundles: no attribution, commercial OK) | cc-by-nc* (prototypes only, never ships)",
+    "ai_generated": "ask",
+    "$ai_generated": "ask | allow | deny. ElevenLabs/Stable Audio/Suno output: plan-dependent commercial terms; Steam requires disclosing player-facing AI content."
+  },
+  "sources": {
+    "prefer": ["synth", "pack"],
+    "exclude": []
+  },
+  "variations": {
+    "$comment": "Frequent events (footsteps, hits, gunshots, coins) need variations so repetition does not fatigue. Heuristic from practice: 3-5, up to ~12 for very frequent sounds.",
+    "frequent_min": 3,
+    "random_pitch_semitones": 1.0,
+    "random_volume_db": 1.0
+  },
+  "import": {
+    "dir": "res://audio",
+    "credits": "CREDITS.md",
+    "bank": "res://audio/sound_bank.tres",
+    "bank_spec": "docs/audio/sound-bank.json",
+    "sfx_compress": "qoa",
+    "$sfx_compress": "qoa (default since Godot 4.3, ~17 KB/s mono) | ima_adpcm | pcm. Short frequent SFX stay WAV (cheapest CPU); music/voice/long ambience go Ogg.",
+    "mono_sfx": true,
+    "trim_sfx": true
+  },
+  "budgets": {
+    "$comment": "Sizes of the imported files on disk, MB. audit warns past them.",
+    "total_mb": 40,
+    "sfx_max_seconds": 4,
+    "music_track_mb": 6,
+    "voices": 32
+  },
+  "mix": {
+    "$comment": "audio mix: the scene to listen to headlessly and for how long.",
+    "scene": null,
+    "seconds": 20
+  }
+}

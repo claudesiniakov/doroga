@@ -1,0 +1,102 @@
+{
+ "$doc": "Static APK analysis of Survivor.io (com.dxx.firenow v5.4.0, armeabi-v7a). Source: research/apk-study/games-rpg/STATIC_STUDY.md (AndroidManifest, Unity 2022.3.62f2 globalgamemanagers, 13429 MonoScripts, Addressables catalog.json, UI prefabs). Static-only evidence (S): all live-session timing, visual luma, audio and screenshot-measured fields are null until live/video capture is run. Units are in key names; null = no evidence. Numbers only, no content from the game.",
+ "pkg": "com.dxx.firenow",
+ "name": "Survivor.io",
+ "short": "SIO",
+ "orientation": "portrait",
+ "evidence": [
+  "S"
+ ],
+ "ftue": {
+  "first_game_frame_s": null,
+  "first_game_frame_net_s": null,
+  "first_input_s": null,
+  "first_core_action_s": null,
+  "core_after_first_frame_s": null,
+  "first_reward_s": null,
+  "reward_after_core_s": null,
+  "words_before_first_action": null,
+  "max_words_line_before_action": null,
+  "hud_elements_first_frame": null,
+  "intro_s": null,
+  "first_choice_s": null,
+  "first_free_choice_s": null,
+  "first_hub_s": null,
+  "tutorial_lets_go_s": null,
+  "first_money_popup_s": null,
+  "ads_offers_first_15min": null,
+  "forced_defeats_first_15min": null,
+  "name_or_login_before_action": null
+ },
+ "tutorial": {
+  "steps": null,
+  "share_gated": null,
+  "share_with_hand": null,
+  "share_tap_anywhere": null,
+  "dim_world": null,
+  "dim_modal": null,
+  "pointer_vs_target": null,
+  "tap_cycle_s": null,
+  "drag_loop_s": null,
+  "idle_reprompt_s": null,
+  "global_skip": null
+ },
+ "voice": {
+  "teacher_is_character": null,
+  "speakers_first_session": null,
+  "share_lines_with_face": null,
+  "address_vy": null,
+  "role_vocative": null,
+  "partnership_we": null,
+  "typewriter_cps": null,
+  "dialogue_box_width_pct": null,
+  "portrait_width_pct": null
+ },
+ "texts": {
+  "instruction_words_median": null,
+  "instruction_words_p90": null,
+  "instruction_words_max": null,
+  "story_words_median": null,
+  "story_words_max": null,
+  "instruction_exclaim_share": null,
+  "instruction_question_share": null,
+  "instruction_ellipsis_share": null,
+  "reason_first": null,
+  "template_share": null,
+  "feeling_share": null,
+  "narrator_lines": null,
+  "latin_names_in_ru": null
+ },
+ "pacing": {
+  "blocking_talk_share_first_3min": null,
+  "blocking_talk_share_first_10min": null,
+  "seconds_per_decision": null
+ },
+ "cutscenes": {
+  "count_first_30min": null,
+  "intro_s": null,
+  "non_intro_median_s": null,
+  "max_s": null,
+  "skip_from_s": null
+ },
+ "feel": {
+  "shake_first_session": null,
+  "hitstop_frames": null,
+  "window_open_s": null,
+  "window_overshoot": null,
+  "press_scale": null,
+  "reward_fly_s": null,
+  "damage_number_life_s": null
+ },
+ "ui": {
+  "main_cta_pt": null,
+  "body_cap_pt": null,
+  "x_height_pt": null,
+  "smallest_pt": null
+ },
+ "result": {
+  "defeat_cost_s": null,
+  "input_lock_s": null
+ },
+ "measured": "2026-11-23"
+}

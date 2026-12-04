@@ -1,0 +1,42 @@
+{
+  "$doc": "Schema: references/recipes.md. Metres, seconds, degrees; 2D multiplies by px_per_m. Colours: hex or \"$palette_key[:#fallback]\".",
+  "name": "ui_sparkle",
+  "title": "UI sparkle: twinkling stars over a button / reward panel (2D, Control-space)",
+  "category": "ui",
+  "kind": "one_shot",
+  "dims": ["2d"],
+  "duration": 0.7,
+  "stage": {"height": 0},
+  "$design": "For CanvasLayer UI: Juice.spawn(\"ui_sparkle\", button) attaches it to the Control centre. Small, few, on the edges of the element so the label stays readable.",
+  "layers": [
+    {
+      "name": "stars",
+      "texture": "star4",
+      "amount": 7,
+      "explosiveness": 0.4,
+      "lifetime": [0.3, 0.55],
+      "emission": {"shape": "box", "extents": [1.2, 0.35, 0]},
+      "speed": [0, 0.2],
+      "size": 0.32,
+      "scale": [0.6, 1.1],
+      "scale_curve": [[0, 0], [0.35, 1], [1, 0]],
+      "angle": [0, 45],
+      "color": [[0, "$hot", 1], [1, "$accent", 0]],
+      "intensity": 1,
+      "blend": "add"
+    },
+    {
+      "name": "dots",
+      "texture": "soft_circle",
+      "amount": 10,
+      "lifetime": [0.3, 0.5],
+      "emission": {"shape": "box", "extents": [1.2, 0.35, 0]},
+      "direction": [0, 1, 0],
+      "spread": 30,
+      "speed": [0.3, 0.8],
+      "size": 0.1,
+      "color": [[0, "$accent", 1], [1, "$accent", 0]],
+      "blend": "add"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "$doc": "Targets for `design telemetry --targets`. Take them from the sim model / pacing doc so playtests check the design's own promises.",
+  "session_minutes": [4, 10],
+  "ftue_completion": 0.6,
+  "milestones": { "first_beacon": [6, 10], "stage_10": [10, 30] }
+}

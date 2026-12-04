@@ -1,16 +1,17 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { fbm1, fbm2, clamp, smoothstep, lerp, mulberry32 } from './noise';
 import { ROAD, RoadTextures } from './textures';
 import { BiomeMap, Weights } from './biomes';
-import { PropKit, type TreeSeason } from './props';
-import { scatterChunk } from './scatter';
+import { PropId, PropKit, type TreeSeason } from './props';
+import { scatterChunk, NO_SHADOW, TREES, type ChunkPropMap } from './scatter';
 import { addSnowCover } from './snow';
 
 export const STEP = 2;            // шаг выборки центральной линии, м
 export const CHUNK_STEPS = 48;    // 96 м на чанк (кратно периоду разметки 12 м)
 export const CHUNK_LEN = STEP * CHUNK_STEPS;
-const AHEAD = 1000;               // сколько дороги держать впереди, м
-const BEHIND = 160;               // и позади
+const AHEAD = 760;                // сколько дороги держать впереди, м (хватает с запасом под туман, -35 draw calls)
+const BEHIND = 96;                // и позади
 const GROUND_FAR = 260;           // ширина ленты рельефа от оси, м
 /** Колонки ленты рельефа (смещение от оси, м). */
 const GROUND_OFFS = [ROAD.half + 1.3, ROAD.half + 2.4, ROAD.half + 3.6, ROAD.half + 5, ROAD.half + 7, ROAD.half + 10,
@@ -78,12 +79,24 @@ export class RoadPath {
     }
   }
 
+  /** Первый индекс съезда с e.sEnd >= s (бинарный поиск). */
+  private firstExitNotBefore(s: number): number {
+    let lo = 0, hi = this.exits.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (this.exits[mid].sEnd < s) lo = mid + 1;
+      else hi = mid;
+    }
+    return lo;
+  }
+
   /** Съезд, к которому относится точка s (с запасом до 700 м перед ним), или null. */
   exitNear(s: number, before = 700): Exit | null {
     this.ensureExits(s);
-    for (const e of this.exits) {
+    const idx = this.firstExitNotBefore(s);
+    if (idx < this.exits.length) {
+      const e = this.exits[idx];
       if (s >= e.s0 - before && s <= e.sEnd) return e;
-      if (e.s0 - before > s) break;
     }
     return null;
   }
@@ -91,17 +104,25 @@ export class RoadPath {
   /** Следующий съезд впереди (начало полосы дальше s). */
   nextExit(s: number, kind?: ExitKind): Exit {
     this.ensureExits(s + 20000);
-    return this.exits.find((e) => e.sStop > s && (!kind || e.kind === kind))!;
+    let lo = 0, hi = this.exits.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (this.exits[mid].sStop <= s) lo = mid + 1;
+      else hi = mid;
+    }
+    for (let i = lo; i < this.exits.length; i++) {
+      const e = this.exits[i];
+      if (!kind || e.kind === kind) return e;
+    }
+    return this.exits[this.exits.length - 1];
   }
 
   /** Ближайшая остановка по трассе, включая уже проеханные. */
   nearestExit(s: number): Exit {
-    let nearest = this.nextExit(s);
-    for (const exit of this.exits) {
-      if (exit.sStop > s) break;
-      if (s - exit.sStop < Math.abs(nearest.sStop - s)) nearest = exit;
-    }
-    return nearest;
+    const next = this.nextExit(s);
+    const prev = next.index > 0 ? this.exits[next.index - 1] : null;
+    if (prev && s - prev.sStop < Math.abs(next.sStop - s)) return prev;
+    return next;
   }
 
   /** Ширина полосы съезда справа в точке s (0 — съезда нет). */
@@ -232,18 +253,22 @@ export class RoadPath {
 // ——— построение лент (сетки вдоль дороги) с бесшовными нормалями ———
 
 type PosFn = (i: number, j: number, out: THREE.Vector3) => THREE.Vector3;
-type UvFn = (i: number, j: number) => [number, number];
-type ColFn = (i: number, j: number, p: THREE.Vector3) => number[];
+type UvFn = (i: number, j: number, out: Float32Array, off: number) => void;
+type ColWriteFn = (i: number, j: number, p: THREE.Vector3, out: Float32Array, off: number) => void;
 
 const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _d = new THREE.Vector3();
 const _n = new THREE.Vector3(), _t1 = new THREE.Vector3(), _t2 = new THREE.Vector3();
 
-function ribbon(i0: number, i1: number, cols: number, origin: THREE.Vector3, pos: PosFn, uv: UvFn, col?: ColFn, flip = false, colSize = 3) {
+function ribbon(
+  i0: number, i1: number, cols: number, origin: THREE.Vector3,
+  pos: PosFn, uv: UvFn, col?: ColWriteFn, flip = false, colSize = 3,
+) {
   const rows = i1 - i0 + 1;
-  const P = new Float32Array(rows * cols * 3);
-  const N = new Float32Array(rows * cols * 3);
-  const U = new Float32Array(rows * cols * 2);
-  const C = col ? new Float32Array(rows * cols * colSize) : null;
+  const verts = rows * cols;
+  const P = new Float32Array(verts * 3);
+  const N = new Float32Array(verts * 3);
+  const U = new Float32Array(verts * 2);
+  const C = col ? new Float32Array(verts * colSize) : null;
   // кеш точек: ряды i0-1 … i1+1 (соседние ряды за пределами чанка → нормали без швов)
   const ext = rows + 2;
   const G = new Float64Array(ext * cols * 3);
@@ -275,20 +300,23 @@ function ribbon(i0: number, i1: number, cols: number, origin: THREE.Vector3, pos
       if (_n.lengthSq() < 1e-12) _n.set(0, 1, 0); else _n.normalize();
       if (flip) _n.negate();
       N[k * 3] = _n.x; N[k * 3 + 1] = _n.y; N[k * 3 + 2] = _n.z;
-      const [u, v] = uv(i, j);
-      U[k * 2] = u; U[k * 2 + 1] = v;
-      if (C && col) {
-        const cv = col(i, j, _a);
-        for (let q = 0; q < colSize; q++) C[k * colSize + q] = cv[q];
-      }
+      uv(i, j, U, k * 2);
+      if (C && col) col(i, j, _a, C, k * colSize);
     }
   }
-  const idx: number[] = [];
+  const quadCount = (rows - 1) * (cols - 1);
+  const idx = verts > 65535 ? new Uint32Array(quadCount * 6) : new Uint16Array(quadCount * 6);
+  let pIdx = 0;
   for (let r = 0; r < rows - 1; r++) {
     for (let j = 0; j < cols - 1; j++) {
       const a = r * cols + j, b = a + 1, c = a + cols, d = c + 1;
-      if (flip) idx.push(a, c, b, b, c, d);
-      else idx.push(a, b, c, b, d, c);
+      if (flip) {
+        idx[pIdx++] = a; idx[pIdx++] = c; idx[pIdx++] = b;
+        idx[pIdx++] = b; idx[pIdx++] = c; idx[pIdx++] = d;
+      } else {
+        idx[pIdx++] = a; idx[pIdx++] = b; idx[pIdx++] = c;
+        idx[pIdx++] = b; idx[pIdx++] = d; idx[pIdx++] = c;
+      }
     }
   }
   const g = new THREE.BufferGeometry();
@@ -296,7 +324,7 @@ function ribbon(i0: number, i1: number, cols: number, origin: THREE.Vector3, pos
   g.setAttribute('normal', new THREE.BufferAttribute(N, 3));
   g.setAttribute('uv', new THREE.BufferAttribute(U, 2));
   if (C) g.setAttribute('color', new THREE.BufferAttribute(C, colSize));
-  g.setIndex(idx);
+  g.setIndex(new THREE.BufferAttribute(idx, 1));
   g.computeBoundingSphere();
   return g;
 }
@@ -311,6 +339,7 @@ export interface RoadMaterials {
   post: THREE.MeshStandardMaterial;
   setSnow(amount: number): void;
   setAutumnGrass(enabled: boolean): void;
+  dispose(): void;
 }
 
 export function makeRoadMaterials(tex: RoadTextures, ground: { map: THREE.Texture; normalMap: THREE.Texture },
@@ -339,7 +368,7 @@ export function makeRoadMaterials(tex: RoadTextures, ground: { map: THREE.Textur
     normalScale: new THREE.Vector2(0.8, 0.8),
   });
   const autumnGrass = { value: 0 };
-  // Трава ↔ песок по альфе цвета вершин. Осенью меняем только траву.
+  // Трава ↔ песок по альфе цвета вершин + анти-тайлинг крупной вариацией. Осенью меняем только траву.
   groundM.onBeforeCompile = (sh) => {
     sh.uniforms.sandMap = { value: sand.map };
     sh.uniforms.autumnGrass = autumnGrass;
@@ -347,8 +376,12 @@ export function makeRoadMaterials(tex: RoadTextures, ground: { map: THREE.Textur
       .replace('#include <common>', '#include <common>\nuniform sampler2D sandMap;\nuniform float autumnGrass;')
       .replace('#include <map_fragment>',
         /* glsl */ `
-          vec4 grassColor = texture2D(map, vMapUv);
-          vec4 sandColor = texture2D(sandMap, vMapUv * 0.6);
+          vec4 grassA = texture2D(map, vMapUv);
+          vec4 grassB = texture2D(map, vMapUv * 0.27 + vec2(0.37, 0.61));
+          vec4 grassColor = mix(grassA, grassB, 0.42);
+          vec4 sandA = texture2D(sandMap, vMapUv * 0.55);
+          vec4 sandB = texture2D(sandMap, vMapUv * 0.19 + vec2(0.51, 0.23));
+          vec4 sandColor = mix(sandA, sandB, 0.45);
           float grassShade = dot(grassColor.rgb, vec3(0.2126, 0.7152, 0.0722));
           vec3 dryGrass = grassShade * vec3(1.85, 1.30, 0.37);
           grassColor.rgb = mix(grassColor.rgb, dryGrass, autumnGrass);
@@ -378,7 +411,14 @@ export function makeRoadMaterials(tex: RoadTextures, ground: { map: THREE.Textur
   const exitLine = new THREE.MeshStandardMaterial({ color: 0xc9c8c1, roughness: 0.62, polygonOffset: true, polygonOffsetFactor: -2 });
   const setSnow = addSnowCover([road, dashCover], gravelM, groundM);
   const setAutumnGrass = (enabled: boolean) => { autumnGrass.value = Number(enabled); };
-  return { road, gravel: gravelM, ground: groundM, rail, post, exitLine, dashCover, setSnow, setAutumnGrass };
+  const dispose = () => {
+    for (const t of [tex.map, tex.normalMap, tex.roughnessMap, tex.grimeMap,
+      ground.map, ground.normalMap, gravel.map, gravel.normalMap, sand.map, sand.normalMap, dashMask]) {
+      t.dispose();
+    }
+    for (const m of [road, gravelM, groundM, rail, post, exitLine, dashCover]) m.dispose();
+  };
+  return { road, gravel: gravelM, ground: groundM, rail, post, exitLine, dashCover, setSnow, setAutumnGrass, dispose };
 }
 
 // поперечный профиль W-образного отбойника: (вбок от дороги, вверх), м
@@ -387,12 +427,262 @@ const RAIL_PROFILE: [number, number][] = [
   [0.075, 0.69], [0.075, 0.71], [0.05, 0.75], [0.0, 0.78],
 ];
 
-class Chunk {
+interface ChunkPropRecord {
+  originX: number;
+  originY: number;
+  originZ: number;
+  props: ChunkPropMap;
+}
+
+interface PropBucket {
+  id: PropId;
+  castShadow: boolean;
+  mesh: THREE.InstancedMesh;
+  capacity: number;
+  chunks: Map<number, { matrices: Float32Array; colors: Float32Array; count: number; originX: number; originY: number; originZ: number }>;
+  dirty: boolean;
+}
+
+const SUMMER_ONLY = new Set<PropId>(['lifeguard', 'umbrella', 'sailboat', 'pergola']);
+
+/**
+ * Мировой батчер инстансированных пропов: сводит одинаковые деревья/кусты/столбики со всех чанков
+ * в 1–2 draw call на тип, сохраняя точность Float32 через локальный origin и отсекая дальние тени.
+ */
+class PropBatch {
   readonly group = new THREE.Group();
+  private origin = new THREE.Vector3();
+  private hasOrigin = false;
+  private season: TreeSeason = 'summer';
+  private snow = false;
+  private nearCenter = -999999;
+  private chunkRecords = new Map<number, ChunkPropRecord>();
+  private nearBuckets = new Map<PropId, PropBucket>();
+  private farBuckets = new Map<PropId, PropBucket>();
+
+  constructor(private readonly kit: PropKit) {
+    this.group.name = 'prop-batch';
+  }
+
+  private isNear(chunkIndex: number): boolean {
+    return chunkIndex >= this.nearCenter - 1 && chunkIndex <= this.nearCenter + 1;
+  }
+
+  private getBucket(id: PropId, near: boolean): PropBucket {
+    const canShadow = !NO_SHADOW.has(id);
+    const useNear = canShadow && near;
+    const map = useNear ? this.nearBuckets : this.farBuckets;
+    let bucket = map.get(id);
+    if (!bucket) {
+      const cap = 64;
+      const mesh = this.createMesh(id, cap, useNear);
+      bucket = { id, castShadow: useNear, mesh, capacity: cap, chunks: new Map(), dirty: false };
+      map.set(id, bucket);
+      this.group.add(mesh);
+    }
+    return bucket;
+  }
+
+  private createMesh(id: PropId, capacity: number, castShadow: boolean): THREE.InstancedMesh {
+    const summerGeo = this.kit.geo[id];
+    const seasonalGeo = this.kit.seasonalTrees[id];
+    const mat = id === 'festiveLights' ? this.kit.festiveMat
+      : summerGeo.hasAttribute('snowMask') ? this.kit.coniferMat : this.kit.mat;
+    const mesh = new THREE.InstancedMesh(seasonalGeo ? seasonalGeo[this.season] : summerGeo, mat, capacity);
+    mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 3), 3);
+    mesh.count = 0;
+    mesh.visible = false;
+    mesh.frustumCulled = false;
+    mesh.userData.sharedGeo = true;
+    mesh.castShadow = castShadow;
+    mesh.receiveShadow = !TREES.has(id);
+    mesh.position.copy(this.origin);
+    mesh.updateMatrix();
+    mesh.matrixAutoUpdate = false;
+    return mesh;
+  }
+
+  setSeason(season: TreeSeason) {
+    this.season = season;
+    this.snow = season === 'winter';
+    const updateBucket = (bucket: PropBucket) => {
+      const seasonalGeo = this.kit.seasonalTrees[bucket.id];
+      if (seasonalGeo) bucket.mesh.geometry = seasonalGeo[season];
+      if (bucket.id === 'festiveLights') bucket.mesh.visible = this.snow && bucket.mesh.count > 0;
+      if (SUMMER_ONLY.has(bucket.id)) bucket.mesh.visible = !this.snow && bucket.mesh.count > 0;
+    };
+    for (const b of this.nearBuckets.values()) updateBucket(b);
+    for (const b of this.farBuckets.values()) updateBucket(b);
+  }
+
+  setChunk(chunkIndex: number, origin: THREE.Vector3, props: ChunkPropMap) {
+    if (!this.hasOrigin) {
+      this.origin.copy(origin);
+      this.hasOrigin = true;
+    }
+    const record: ChunkPropRecord = { originX: origin.x, originY: origin.y, originZ: origin.z, props };
+    this.chunkRecords.set(chunkIndex, record);
+    const near = this.isNear(chunkIndex);
+    for (const [id, data] of props) {
+      const bucket = this.getBucket(id, near);
+      bucket.chunks.set(chunkIndex, { ...data, originX: origin.x, originY: origin.y, originZ: origin.z });
+      bucket.dirty = true;
+    }
+  }
+
+  removeChunk(chunkIndex: number) {
+    const rec = this.chunkRecords.get(chunkIndex);
+    if (!rec) return;
+    this.chunkRecords.delete(chunkIndex);
+    for (const id of rec.props.keys()) {
+      const nb = this.nearBuckets.get(id);
+      if (nb && nb.chunks.delete(chunkIndex)) nb.dirty = true;
+      const fb = this.farBuckets.get(id);
+      if (fb && fb.chunks.delete(chunkIndex)) fb.dirty = true;
+    }
+  }
+
+  updateFocus(carChunk: number, carPos: THREE.Vector3) {
+    // Перенос локального origin раз в ~1.2 км — Float32 всегда держит субмиллиметровую точность.
+    if (this.hasOrigin && carPos.distanceToSquared(this.origin) > 1200 * 1200) {
+      this.origin.set(Math.round(carPos.x), Math.round(carPos.y), Math.round(carPos.z));
+      for (const b of this.nearBuckets.values()) {
+        b.mesh.position.copy(this.origin); b.mesh.updateMatrix(); b.dirty = true;
+      }
+      for (const b of this.farBuckets.values()) {
+        b.mesh.position.copy(this.origin); b.mesh.updateMatrix(); b.dirty = true;
+      }
+    }
+    if (carChunk !== this.nearCenter) {
+      const prevCenter = this.nearCenter;
+      this.nearCenter = carChunk;
+      for (const [chunkIndex, rec] of this.chunkRecords) {
+        const wasNear = chunkIndex >= prevCenter - 1 && chunkIndex <= prevCenter + 1;
+        const nowNear = this.isNear(chunkIndex);
+        if (wasNear === nowNear) continue;
+        for (const [id, data] of rec.props) {
+          if (NO_SHADOW.has(id)) continue;
+          const fromMap = wasNear ? this.nearBuckets : this.farBuckets;
+          const fromB = fromMap.get(id);
+          if (fromB && fromB.chunks.delete(chunkIndex)) fromB.dirty = true;
+          const toB = this.getBucket(id, nowNear);
+          toB.chunks.set(chunkIndex, { ...data, originX: rec.originX, originY: rec.originY, originZ: rec.originZ });
+          toB.dirty = true;
+        }
+      }
+    }
+  }
+
+  flush(maxRebuilds = Infinity) {
+    let done = 0;
+    for (const b of this.nearBuckets.values()) {
+      if (!b.dirty) continue;
+      this.rebuild(b);
+      if (++done >= maxRebuilds) return;
+    }
+    for (const b of this.farBuckets.values()) {
+      if (!b.dirty) continue;
+      this.rebuild(b);
+      if (++done >= maxRebuilds) return;
+    }
+  }
+
+  private rebuild(bucket: PropBucket) {
+    bucket.dirty = false;
+    let total = 0;
+    for (const entry of bucket.chunks.values()) total += entry.count;
+    if (total === 0) {
+      bucket.mesh.count = 0;
+      bucket.mesh.visible = false;
+      return;
+    }
+    if (total > bucket.capacity) {
+      let nextCap = bucket.capacity;
+      while (nextCap < total) nextCap *= 2;
+      this.group.remove(bucket.mesh);
+      bucket.mesh.dispose();
+      bucket.capacity = nextCap;
+      bucket.mesh = this.createMesh(bucket.id, nextCap, bucket.castShadow);
+      this.group.add(bucket.mesh);
+    }
+    const matArr = bucket.mesh.instanceMatrix.array as Float32Array;
+    const colArr = bucket.mesh.instanceColor!.array as Float32Array;
+    const ox0 = this.origin.x, oy0 = this.origin.y, oz0 = this.origin.z;
+    let offset = 0;
+    for (const entry of bucket.chunks.values()) {
+      const dx = entry.originX - ox0;
+      const dy = entry.originY - oy0;
+      const dz = entry.originZ - oz0;
+      const mSrc = entry.matrices;
+      const cSrc = entry.colors;
+      const mOff = offset * 16;
+      const cOff = offset * 3;
+      matArr.set(mSrc, mOff);
+      colArr.set(cSrc, cOff);
+      if (dx !== 0 || dy !== 0 || dz !== 0) {
+        for (let i = 0; i < entry.count; i++) {
+          const base = mOff + i * 16;
+          matArr[base + 12] += dx;
+          matArr[base + 13] += dy;
+          matArr[base + 14] += dz;
+        }
+      }
+      offset += entry.count;
+    }
+    bucket.mesh.count = total;
+    bucket.mesh.visible = (bucket.id !== 'festiveLights' || this.snow) && (!SUMMER_ONLY.has(bucket.id) || !this.snow);
+    bucket.mesh.instanceMatrix.needsUpdate = true;
+    bucket.mesh.instanceColor!.needsUpdate = true;
+  }
+
+  dispose() {
+    for (const b of this.nearBuckets.values()) {
+      this.group.remove(b.mesh);
+      b.mesh.dispose();
+    }
+    for (const b of this.farBuckets.values()) {
+      this.group.remove(b.mesh);
+      b.mesh.dispose();
+    }
+    this.nearBuckets.clear();
+    this.farBuckets.clear();
+    this.chunkRecords.clear();
+  }
+}
+
+export class Chunk {
+  readonly group = new THREE.Group();
+  readonly i0: number;
   build?: Generator<void, void, void>;
   scattered = false;
-  constructor(readonly index: number) {}
+  /** Временный кеш высот ленты земли для scatterChunk (освобождается сразу после рассеивания). */
+  groundY?: Float32Array;
+  readonly shadowCasters: THREE.Object3D[] = [];
+  private shadowsOn = true;
+
+  constructor(readonly index: number) {
+    this.i0 = index * CHUNK_STEPS;
+  }
+
+  setShadows(on: boolean) {
+    if (this.shadowsOn === on) return;
+    this.shadowsOn = on;
+    for (const obj of this.shadowCasters) obj.castShadow = on;
+  }
+
+  freezeStatic() {
+    this.group.updateMatrix();
+    this.group.matrixAutoUpdate = false;
+    for (const child of this.group.children) {
+      child.updateMatrix();
+      child.matrixAutoUpdate = false;
+    }
+    this.group.updateMatrixWorld(true);
+  }
+
   dispose() {
+    this.groundY = undefined;
+    this.shadowCasters.length = 0;
     this.group.traverse((o) => {
       const m = o as THREE.Mesh;
       if (!m.isMesh) return;
@@ -404,6 +694,9 @@ class Chunk {
 }
 
 const _gA = new THREE.Vector3(), _gB = new THREE.Vector3();
+const _postAxis = new THREE.Vector3(0, 1, 0);
+const _postM = new THREE.Matrix4(), _postQ = new THREE.Quaternion(), _postSc = new THREE.Vector3(1, 1, 1);
+const _postPt = new THREE.Vector3();
 
 export class RoadWorld {
   readonly path: RoadPath;
@@ -411,6 +704,9 @@ export class RoadWorld {
   private chunks = new Map<number, Chunk>();
   private postGeo: THREE.BufferGeometry;
   readonly far: FarTerrain;
+  readonly propBatch: PropBatch;
+  private offsTmp: number[] = new Array(GROUND_OFFS.length);
+  private lastCarChunk = -999999;
   treeSeason: TreeSeason = 'summer';
 
   get snow() { return this.treeSeason === 'winter'; }
@@ -419,15 +715,7 @@ export class RoadWorld {
     if (this.treeSeason === season) return;
     this.treeSeason = season;
     this.mats.setAutumnGrass(season === 'autumn');
-    for (const chunk of this.chunks.values()) {
-      for (const object of chunk.group.children) {
-        if (object.userData.winterOnly) object.visible = this.snow;
-        if (object instanceof THREE.InstancedMesh && object.userData.seasonalGeometry) {
-          const geometries = object.userData.seasonalGeometry;
-          object.geometry = geometries[season];
-        }
-      }
-    }
+    this.propBatch.setSeason(season);
   }
 
   readonly kit: PropKit;
@@ -442,14 +730,23 @@ export class RoadWorld {
     const spacer = new THREE.BoxGeometry(0.16, 0.2, 0.06);
     spacer.translate(-0.08, 0.64, 0);
     this.postGeo = mergeSimple([post, spacer]);
+    post.dispose();
+    spacer.dispose();
     this.far = new FarTerrain(this.path, mats.ground);
     this.group.add(this.far.mesh);
+    this.propBatch = new PropBatch(this.kit);
+    this.group.add(this.propBatch.group);
   }
 
-  /** Освобождает все загруженные чанки (дальний рельеф и материалы — disposeObject сцены). */
+  /** Освобождает все загруженные чанки, батчи, материалы и ресурсы PropKit. */
   dispose() {
     for (const chunk of this.chunks.values()) chunk.dispose();
     this.chunks.clear();
+    this.propBatch.dispose();
+    this.postGeo.dispose();
+    this.far.dispose();
+    this.kit.dispose();
+    this.mats.dispose();
   }
 
   /** Подгрузка/выгрузка чанков вокруг позиции s. */
@@ -457,8 +754,20 @@ export class RoadWorld {
     this.path.ensure(s + AHEAD + CHUNK_LEN * 2);
     const first = Math.max(0, Math.floor((s - BEHIND) / CHUNK_LEN));
     const last = Math.floor((s + AHEAD) / CHUNK_LEN);
+    const carChunk = Math.floor(s / CHUNK_LEN);
     for (const [k, c] of this.chunks) {
-      if (k < first || k > last) { c.dispose(); this.chunks.delete(k); }
+      if (k < first || k > last) {
+        this.propBatch.removeChunk(k);
+        c.dispose();
+        this.chunks.delete(k);
+      }
+    }
+    this.propBatch.updateFocus(carChunk, carPos);
+    if (carChunk !== this.lastCarChunk) {
+      this.lastCarChunk = carChunk;
+      for (const [k, c] of this.chunks) {
+        c.setShadows(k >= carChunk - 1 && k <= carChunk + 1);
+      }
     }
     // Подгрузка ближнего чанка и пересчёт дальнего рельефа делят время кадра.
     const stats = RoadWorld.stats;
@@ -473,15 +782,20 @@ export class RoadWorld {
         this.chunks.set(k, c);
       }
       if (c.build) {
-        if (c.build.next().done) c.build = undefined;
+        if (c.build.next().done) {
+          c.build = undefined;
+          c.setShadows(k >= carChunk - 1 && k <= carChunk + 1);
+        }
         stats?.base.push(performance.now() - t0);
       } else {
         this.scatter(c);
+        c.setShadows(k >= carChunk - 1 && k <= carChunk + 1);
         stats?.scatter.push(performance.now() - t0);
       }
       preparedChunk = true;
       break;
     }
+    this.propBatch.flush(this.priming ? Infinity : 2);
     if (!preparedChunk) {
       const tf = stats ? performance.now() : 0;
       this.far.update(carPos, this.priming);
@@ -515,17 +829,31 @@ export class RoadWorld {
   groundOffs(i: number, side: number): number[] {
     const e = side > 0 ? this.path.extraAt(i * STEP) : 0;
     if (e === 0) return GROUND_OFFS;
-    return GROUND_OFFS.map((o) => o + e * (1 - smoothstep(30, 90, o)));
+    const out = this.offsTmp;
+    for (let j = 0; j < GROUND_OFFS.length; j++) {
+      const o = GROUND_OFFS[j];
+      out[j] = o + e * (1 - smoothstep(30, 90, o));
+    }
+    return out;
   }
 
   /** Высота поверхности ленты в произвольном смещении (линейно между колонками, как у меша). */
-  groundAt(i: number, so: number): number {
+  groundAt(i: number, so: number, chunk?: Chunk): number {
     const o = Math.abs(so), side = Math.sign(so) || 1;
     const offs = this.groundOffs(i, side);
     if (o <= offs[0]) return this.path.y[i] - 0.2;
     let j = 0;
     while (j < offs.length - 2 && offs[j + 1] < o) j++;
     const t = clamp((o - offs[j]) / (offs[j + 1] - offs[j]), 0, 1);
+    if (chunk?.groundY) {
+      const localRow = i - chunk.i0;
+      if (localRow >= 0 && localRow <= CHUNK_STEPS) {
+        const base = ((side < 0 ? 0 : 1) * (CHUNK_STEPS + 1) + localRow) * GROUND_OFFS.length;
+        const a = chunk.groundY[base + j];
+        const b = chunk.groundY[base + j + 1];
+        return a + (b - a) * t;
+      }
+    }
     const a = this.groundRaw(i, side * offs[j], _gA).y, b = this.groundRaw(i, side * offs[j + 1], _gB).y;
     return a + (b - a) * t;
   }
@@ -533,15 +861,43 @@ export class RoadWorld {
   /** Второй шаг постройки чанка: обочина (объекты районов, здания, знаки). */
   private scatter(c: Chunk) {
     const i0 = c.index * CHUNK_STEPS;
-    scatterChunk(this, c.index, i0, i0 + CHUNK_STEPS, c.group.position.clone(), c.group);
+    const props = scatterChunk(this, c, c.index, i0, i0 + CHUNK_STEPS, c.group.position, c.group);
+    if (props.size > 0) this.propBatch.setChunk(c.index, c.group.position, props);
+    c.groundY = undefined;
+    c.freezeStatic();
     c.scattered = true;
   }
 
-  /** Сразу построить всё (для старта). */
+  /** Сразу построить всё (для старта в SHOT / после эвакуации). */
   prime(s: number, carPos: THREE.Vector3) {
     this.priming = true;
     try {
       while (this.update(s, carPos)) { /* Построить все участки перед первым кадром. */ }
+    } finally {
+      this.priming = false;
+    }
+  }
+
+  /** Постепенное построение стартовых чанков порциями по ~12 мс без блокировки UI. */
+  async primeAsync(s: number, carPos: THREE.Vector3, onProgress?: (fraction: number) => void) {
+    this.priming = true;
+    const first = Math.max(0, Math.floor((s - BEHIND) / CHUNK_LEN));
+    const last = Math.floor((s + AHEAD) / CHUNK_LEN);
+    const totalSteps = Math.max(1, (last - first + 1) * 3 + 1);
+    let doneSteps = 0;
+    try {
+      while (true) {
+        const sliceStart = performance.now();
+        let more = true;
+        while (performance.now() - sliceStart < 12) {
+          more = this.update(s, carPos);
+          doneSteps++;
+          if (!more) break;
+        }
+        onProgress?.(Math.min(1, doneSteps / totalSteps));
+        if (!more) break;
+        await new Promise<void>((resolve) => setTimeout(resolve, 0));
+      }
     } finally {
       this.priming = false;
     }
@@ -563,28 +919,35 @@ export class RoadWorld {
     const crown = (o: number) => 0.07 * (1 - (o / half) ** 2);
     const road = ribbon(i0, i1, RC, origin,
       (i, j, out) => p.point(i, roadOff(j), crown(roadOff(j)), out),
-      (i, j) => [j / (RC - 1), vOf(i, ROAD.period)]);
+      (i, j, out, off) => { out[off] = j / (RC - 1); out[off + 1] = vOf(i, ROAD.period); });
     const roadMesh = new THREE.Mesh(road, this.mats.road);
     roadMesh.receiveShadow = true;
     c.group.add(roadMesh);
 
-    // 2) щебёночные полосы и кюветы, 3) рельеф — на каждую сторону
+    const NC = GROUND_OFFS.length;
+    const rows = CHUNK_STEPS + 1;
+    const groundY = new Float32Array(2 * rows * NC);
+    c.groundY = groundY;
+
+    const gravelGeos: THREE.BufferGeometry[] = [];
+    const groundGeos: THREE.BufferGeometry[] = [];
+    const railGeos: THREE.BufferGeometry[] = [];
+    const postMatrices: number[] = [];
+
+    // 2) щебёночные полосы и кюветы, 3) рельеф, 4) отбойники — собираем обе стороны и сливаем по материалу
     for (const side of [-1, 1]) {
+      const sideIdx = side < 0 ? 0 : 1;
       const gOff = [half, half + 0.5, half + 1.3];
       const ex = (i: number) => (side > 0 ? p.extraAt(i * STEP) : 0);
-      const gravel = ribbon(i0, i1, 3, origin,
+      gravelGeos.push(ribbon(i0, i1, 3, origin,
         (i, j, out) => {
           const o = gOff[side < 0 ? 2 - j : j];
           const drop = o <= half ? 0 : -0.05 - (o - half - 0.5) * 0.12;
           return p.point(i, side * (o + ex(i)), drop, out);
         },
-        (i, j) => [gOff[side < 0 ? 2 - j : j] / 1.5, vOf(i, 2)]);
-      const gm = new THREE.Mesh(gravel, this.mats.gravel);
-      gm.receiveShadow = true;
-      c.group.add(gm);
+        (i, j, out, off) => { out[off] = gOff[side < 0 ? 2 - j : j] / 1.5; out[off + 1] = vOf(i, 2); }));
 
       // лента рельефа: кювет у дороги → плавный переход к естественному рельефу
-      const NC = GROUND_OFFS.length;
       const oAt = (j: number) => GROUND_OFFS[side < 0 ? NC - 1 - j : j];
       let offsetRow = -1;
       let offsets = GROUND_OFFS;
@@ -595,57 +958,94 @@ export class RoadWorld {
         }
         return offsets[side < 0 ? NC - 1 - j : j];
       };
-      const groundPos: PosFn = (i, j, out) => this.groundRaw(i, side * oAtI(i, j), out);
-      const ground = ribbon(i0, i1, NC, origin, groundPos,
-        (i, j) => [oAt(j) / 6, vOf(i, 6)],
-        (i, j, pt) => groundRGBA(p, i, pt.x, pt.z, side * oAtI(i, j)), false, 4);
-      const grm = new THREE.Mesh(ground, this.mats.ground);
-      grm.receiveShadow = true;
-      c.group.add(grm);
+      const groundPos: PosFn = (i, j, out) => {
+        const y = this.groundRaw(i, side * oAtI(i, j), out).y;
+        if (i >= i0 && i <= i1) {
+          const cj = side < 0 ? NC - 1 - j : j;
+          groundY[(sideIdx * rows + (i - i0)) * NC + cj] = y;
+        }
+        return out;
+      };
+      groundGeos.push(ribbon(i0, i1, NC, origin, groundPos,
+        (i, j, out, off) => { out[off] = oAt(j) / 6; out[off + 1] = vOf(i, 6); },
+        (i, j, pt, out, off) => writeGroundRGBA(out, off, p, i, pt.x, pt.z, side * oAtI(i, j)), false, 4));
 
       // 4) отбойник (на обеих сторонах, непрерывный)
       const railO = half + 1.1;
       const NP = RAIL_PROFILE.length;
-      // у сервиса справа отбойника нет — строим его отрезками
       const railHere = (i: number) => side < 0 || p.stationFlat(i * STEP) < 0.02;
       for (let a = i0; a < i1;) {
         while (a < i1 && !railHere(a)) a++;
         let b = a;
         while (b < i1 && railHere(b + 1)) b++;
         if (b > a) {
-          const rail = ribbon(a, b, NP, origin,
+          railGeos.push(ribbon(a, b, NP, origin,
             (i, j, out) => {
               const [lat, up] = RAIL_PROFILE[j];
               return p.point(i, side * (railO + ex(i) - lat), up - 0.05, out);
             },
-            (i, j) => [j / (NP - 1), vOf(i, 4)], undefined, side < 0);
-          const rm = new THREE.Mesh(rail, this.mats.rail);
-          rm.castShadow = true;
-          rm.receiveShadow = true;
-          c.group.add(rm);
+            (i, j, out, off) => { out[off] = j / (NP - 1); out[off + 1] = vOf(i, 4); }, undefined, side < 0));
         }
         a = b + 1;
       }
 
-      // стойки каждые 4 м
+      // стойки каждые 4 м (копим только видимые матрицы в общий InstancedMesh)
       const count = CHUNK_STEPS / 2;
-      const posts = new THREE.InstancedMesh(this.postGeo, this.mats.post, count);
-      const m = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(1, 1, 1);
-      const pt = new THREE.Vector3();
       for (let n = 0; n < count; n++) {
         const i = i0 + n * 2;
-        if (!railHere(i)) { m.makeScale(0, 0, 0); posts.setMatrixAt(n, m); continue; }
-        p.point(i, side * (railO + ex(i) + 0.12), -0.1, pt);
-        // проставка смотрит к дороге: справа разворот на 180°
-        q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), p.h[i] + (side > 0 ? Math.PI : 0));
-        m.compose(pt.sub(origin), q, sc);
-        posts.setMatrixAt(n, m);
+        if (!railHere(i)) continue;
+        p.point(i, side * (railO + ex(i) + 0.12), -0.1, _postPt);
+        _postQ.setFromAxisAngle(_postAxis, p.h[i] + (side > 0 ? Math.PI : 0));
+        _postM.compose(_postPt.sub(origin), _postQ, _postSc);
+        const e = _postM.elements;
+        for (let t = 0; t < 16; t++) postMatrices.push(e[t]);
       }
+      yield;
+    }
+
+    // Сливаем парные ленты левой и правой стороны в по одному draw call на материал.
+    const mergedGravel = mergeGeometries(gravelGeos, false);
+    for (const g of gravelGeos) g.dispose();
+    if (mergedGravel) {
+      mergedGravel.computeBoundingSphere();
+      const gm = new THREE.Mesh(mergedGravel, this.mats.gravel);
+      gm.receiveShadow = true;
+      c.group.add(gm);
+    }
+
+    const mergedGround = mergeGeometries(groundGeos, false);
+    for (const g of groundGeos) g.dispose();
+    if (mergedGround) {
+      mergedGround.computeBoundingSphere();
+      const grm = new THREE.Mesh(mergedGround, this.mats.ground);
+      grm.receiveShadow = true;
+      c.group.add(grm);
+    }
+
+    if (railGeos.length) {
+      const mergedRail = railGeos.length === 1 ? railGeos[0] : mergeGeometries(railGeos, false);
+      if (railGeos.length > 1) for (const g of railGeos) g.dispose();
+      if (mergedRail) {
+        mergedRail.computeBoundingSphere();
+        const rm = new THREE.Mesh(mergedRail, this.mats.rail);
+        rm.castShadow = true;
+        rm.receiveShadow = true;
+        c.shadowCasters.push(rm);
+        c.group.add(rm);
+      }
+    }
+
+    const postCount = postMatrices.length / 16;
+    if (postCount > 0) {
+      const posts = new THREE.InstancedMesh(this.postGeo, this.mats.post, postCount);
+      posts.userData.sharedGeo = true;
+      (posts.instanceMatrix.array as Float32Array).set(postMatrices);
+      posts.instanceMatrix.needsUpdate = true;
       posts.castShadow = true;
       posts.receiveShadow = true;
       posts.computeBoundingSphere();
+      c.shadowCasters.push(posts);
       c.group.add(posts);
-      yield;
     }
 
     // 5) полоса съезда: асфальт, сплошная линия по её краю, разрывы основной краевой линии
@@ -655,7 +1055,7 @@ export class RoadWorld {
       const exW = (i: number) => p.extraAt(i * STEP);
       const lane = ribbon(i0, i1, 4, origin,
         (i, j, out) => p.point(i, half + (exW(i) * j) / 3, 0, out),
-        (i, j) => [0.905 + 0.09 * (j / 3), vOf(i, ROAD.period)]);
+        (i, j, out, off) => { out[off] = 0.905 + 0.09 * (j / 3); out[off + 1] = vOf(i, ROAD.period); });
       const lm = new THREE.Mesh(lane, this.mats.road);
       lm.receiveShadow = true;
       c.group.add(lm);
@@ -664,21 +1064,21 @@ export class RoadWorld {
           const e = exW(i);
           return p.point(i, half + Math.max(0, e - 0.32 + j * 0.15) * Math.min(1, e / 0.5), 0.006, out);
         },
-        (i, j) => [j, vOf(i, ROAD.period)]);
+        (i, j, out, off) => { out[off] = j; out[off + 1] = vOf(i, ROAD.period); });
       c.group.add(new THREE.Mesh(edge, this.mats.exitLine));
       const edgeL = half - ROAD.shoulder;
       const dash = ribbon(i0, i1, 2, origin,
         (i, j, out) => p.point(i, edgeL - 0.13 + j * 0.26, 0.004 + (exW(i) > 1 ? 0 : -0.05), out),
-        (i) => [0.915, vOf(i, ROAD.period)]);
+        (i, _j, out, off) => { out[off] = 0.915; out[off + 1] = vOf(i, ROAD.period); });
       const dm = new THREE.Mesh(dash, this.mats.dashCover);
       dm.receiveShadow = true;
       c.group.add(dm);
     }
 
+    c.freezeStatic();
     this.group.add(c.group);
   }
 }
-
 
 function mergeSimple(geos: THREE.BufferGeometry[]): THREE.BufferGeometry {
   const pos: number[] = [], nor: number[] = [], idx: number[] = [];
@@ -691,6 +1091,7 @@ function mergeSimple(geos: THREE.BufferGeometry[]): THREE.BufferGeometry {
       nor.push(n.getX(i), n.getY(i), n.getZ(i));
       idx.push(base + i);
     }
+    if (gi !== g) gi.dispose();
     base += p.count;
   }
   const out = new THREE.BufferGeometry();
@@ -709,7 +1110,7 @@ export class FarTerrain {
   private geo: THREE.PlaneGeometry;
   private center = new THREE.Vector2(Infinity, Infinity);
   private readonly size = 2400;
-  private readonly segs = 160;
+  private readonly segs = 96;
   private readonly sampleCount = (this.segs + 1) ** 2;
   private readonly staging = {
     P: new Float32Array(this.sampleCount * 3),
@@ -731,6 +1132,11 @@ export class FarTerrain {
     this.seaMask = new THREE.DataTexture(new Uint8Array(sn * sn * 4), sn, sn, THREE.RGBAFormat);
     this.seaMask.magFilter = this.seaMask.minFilter = THREE.LinearFilter;
     this.seaMask.needsUpdate = true;
+  }
+
+  dispose() {
+    this.geo.dispose();
+    this.seaMask.dispose();
   }
 
   private job: ({ cx: number; cz: number; row: number; level: number } & FarTerrain['staging']) | null = null;
@@ -776,7 +1182,7 @@ export class FarTerrain {
 
   /** Пересчёт сетки — порциями по рядам, чтобы не было рывка в кадре; full — сразу целиком. */
   update(car: THREE.Vector3, full = false) {
-    const snap = 120;
+    const snap = 360;
     const cx = Math.round(car.x / snap) * snap, cz = Math.round(car.z / snap) * snap;
     if (full && this.job && (this.job.cx !== cx || this.job.cz !== cz)) this.job = null;
     if (!this.job) {
@@ -790,8 +1196,8 @@ export class FarTerrain {
     const half = this.size / 2;
     const step = this.size / this.segs;
     const p = this.path;
-    const deadline = full ? Infinity : performance.now() + 2.5;
-    const rEnd = full ? this.segs + 1 : Math.min(this.segs + 1, job.row + 12);
+    const deadline = full ? Infinity : performance.now() + 0.8;
+    const rEnd = full ? this.segs + 1 : Math.min(this.segs + 1, job.row + 8);
     do {
       const r = job.row++;
       const lz = -half + r * step, wz = job.cz + lz;
@@ -807,6 +1213,7 @@ export class FarTerrain {
         const lx = -half + c * step, wx = job.cx + lx;
         const so = (wx - roadX) * rightX + (wz - roadZ) * rightZ;
         let y = biomeTerrain(p, i, wx, wz, so, weights, coastSide);
+        const shoreY = y;
         const d = Math.abs(so);
         if (inRoadRange) {
           if (d < GROUND_FAR - 30) y = Math.min(y, roadHeight) - 25;
@@ -814,11 +1221,20 @@ export class FarTerrain {
         }
         job.P[k * 3] = lx; job.P[k * 3 + 1] = y; job.P[k * 3 + 2] = lz;
         job.U[k * 2] = wx / 6; job.U[k * 2 + 1] = wz / 6;
-        job.C.set(groundRGBA(p, i, wx, wz, so, weights, coastSide), k * 4);
-        // Маска моря: строка текстуры снизу вверх.
+        // Вершины глубоко в коридоре дороги (25 м под непрозрачной лентой чанка) никогда не видны — экономим 6 октав шума.
+        if (inRoadRange && d < GROUND_FAR - 45) {
+          const ci = k * 4;
+          job.C[ci] = job.C[ci + 1] = job.C[ci + 2] = job.C[ci + 3] = 0;
+        } else {
+          writeGroundRGBA(job.C, k * 4, p, i, wx, wz, so, weights, coastSide);
+        }
+        // Маска моря (снизу вверх): G = видимость воды (alphaMap), R = плавный градиент уреза для прибоя, B = мелководье.
         const water = nearWater && so * coastSide > 10 ? 255 : 0;
+        const signedDepth = job.level - shoreY;
+        const foam = water ? Math.round(clamp(1 - (signedDepth + 0.9) / 5.2, 0, 1) * 255) : 0;
+        const shallow = water ? Math.round(clamp(1 - Math.max(0, signedDepth) / 10.5, 0, 1) * 255) : 0;
         const mk = ((this.segs - r) * (this.segs + 1) + c) * 4;
-        job.M[mk] = job.M[mk + 1] = job.M[mk + 2] = water; job.M[mk + 3] = 255;
+        job.M[mk] = foam; job.M[mk + 1] = water; job.M[mk + 2] = shallow; job.M[mk + 3] = 255;
       }
       if (r > 0) {
         this.accumulateNormals(r - 1, job.P, job.N);
@@ -850,7 +1266,8 @@ export function biomeTerrain(p: RoadPath, i: number, x: number, z: number, so: n
   if (w.forest > 0) h += w.forest * (fbm2(x / 260, z / 260, 3, seed + 404) - 0.35) * 26;
   if (w.desert > 0) {
     const n = fbm2(x / 150, z / 95, 3, seed + 505);
-    h += w.desert * (Math.pow(1 - Math.abs(2 * n - 1), 2) * 10 - 3);
+    const d = 1 - Math.abs(2 * n - 1);
+    h += w.desert * (d * d * 10 - 3);
   }
   const ao = Math.abs(so);
   const flat = (w.city * 0.92 + w.suburb * 0.55) * (1 - smoothstep(140, 420, ao));
@@ -866,9 +1283,9 @@ export function biomeTerrain(p: RoadPath, i: number, x: number, z: number, so: n
   return h;
 }
 
-/** Цвет земли (RGB — оттенок травы, A — доля песка). */
-export function groundRGBA(p: RoadPath, i: number, x: number, z: number, so: number,
-  w = p.weightsAt(i), coastSide?: number): [number, number, number, number] {
+/** Запись цвета земли (RGB — оттенок травы, A — доля песка) напрямую в Float32Array без аллокаций. */
+export function writeGroundRGBA(out: Float32Array, offset: number, p: RoadPath, i: number, x: number, z: number, so: number,
+  w = p.weightsAt(i), coastSide?: number): void {
   const seed = p.seed;
   const ao = Math.abs(so);
   const dry = fbm2(x / 70, z / 70, 3, seed + 7);
@@ -887,5 +1304,16 @@ export function groundRGBA(p: RoadPath, i: number, x: number, z: number, so: num
     if (side && Math.sign(so) === side) sand = Math.max(sand, w.coast * smoothstep(9, 22, ao));
     else sand = Math.max(sand, w.coast * 0.25 * smoothstep(0.55, 0.8, dry));
   }
-  return [r * tr, g * tg, b * tb, sand];
+  out[offset] = r * tr;
+  out[offset + 1] = g * tg;
+  out[offset + 2] = b * tb;
+  out[offset + 3] = sand;
+}
+
+/** Цвет земли (RGB — оттенок травы, A — доля песка). */
+export function groundRGBA(p: RoadPath, i: number, x: number, z: number, so: number,
+  w = p.weightsAt(i), coastSide?: number): [number, number, number, number] {
+  const buf = new Float32Array(4);
+  writeGroundRGBA(buf, 0, p, i, x, z, so, w, coastSide);
+  return [buf[0], buf[1], buf[2], buf[3]];
 }

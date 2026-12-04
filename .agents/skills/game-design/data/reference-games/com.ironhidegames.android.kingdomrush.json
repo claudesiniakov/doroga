@@ -1,0 +1,103 @@
+{
+ "$doc": "Measured numbers of the first 30 minutes of Kingdom Rush (ru build). Source: research apk-study SYNTHESIS.md §A-§L (+ the Backpack Brawl video addendum) and games/com.ironhidegames.android.kingdomrush/{live,video}/metrics.json; live/video values win over static ones. Units are in the key names; null = no evidence. Times from app launch unless the key says otherwise; live times include about 9-10 s of agent reaction per decision (upper bounds). Read by design audit check (corridor.*). Numbers only, no content from the game.",
+ "pkg": "com.ironhidegames.android.kingdomrush",
+ "name": "Kingdom Rush",
+ "short": "KR",
+ "orientation": "landscape",
+ "evidence": [
+  "S",
+  "L"
+ ],
+ "ftue": {
+  "first_game_frame_s": 148.2,
+  "first_game_frame_net_s": 148.2,
+  "first_input_s": 200.7,
+  "first_core_action_s": 222.3,
+  "core_after_first_frame_s": 74,
+  "first_reward_s": 316,
+  "reward_after_core_s": 94,
+  "words_before_first_action": 100,
+  "max_words_line_before_action": 33,
+  "hud_elements_first_frame": null,
+  "intro_s": 0,
+  "first_choice_s": 201.7,
+  "first_free_choice_s": 201.7,
+  "first_hub_s": 117.7,
+  "tutorial_lets_go_s": null,
+  "first_money_popup_s": 2030,
+  "ads_offers_first_15min": 0,
+  "forced_defeats_first_15min": 0,
+  "name_or_login_before_action": 0
+ },
+ "tutorial": {
+  "steps": 28,
+  "share_gated": 0.21,
+  "share_with_hand": 0,
+  "share_tap_anywhere": 0,
+  "dim_world": 0,
+  "dim_modal": 0.395,
+  "pointer_vs_target": null,
+  "tap_cycle_s": null,
+  "drag_loop_s": null,
+  "idle_reprompt_s": null,
+  "global_skip": 0
+ },
+ "voice": {
+  "teacher_is_character": 0,
+  "speakers_first_session": 1,
+  "share_lines_with_face": 0.04,
+  "address_vy": 1,
+  "role_vocative": 1,
+  "partnership_we": 1,
+  "typewriter_cps": null,
+  "dialogue_box_width_pct": null,
+  "portrait_width_pct": null
+ },
+ "texts": {
+  "instruction_words_median": 2.5,
+  "instruction_words_p90": 11,
+  "instruction_words_max": 10,
+  "story_words_median": 35,
+  "story_words_max": 52,
+  "instruction_exclaim_share": 0.35,
+  "instruction_question_share": 0,
+  "instruction_ellipsis_share": 0,
+  "reason_first": 0,
+  "template_share": 0,
+  "feeling_share": 0.304,
+  "narrator_lines": 0,
+  "latin_names_in_ru": 1
+ },
+ "pacing": {
+  "blocking_talk_share_first_3min": null,
+  "blocking_talk_share_first_10min": 0.06,
+  "seconds_per_decision": null
+ },
+ "cutscenes": {
+  "count_first_30min": 0,
+  "intro_s": 0,
+  "non_intro_median_s": null,
+  "max_s": null,
+  "skip_from_s": null
+ },
+ "feel": {
+  "shake_first_session": 0,
+  "hitstop_frames": 0,
+  "window_open_s": 0.4,
+  "window_overshoot": 1.05,
+  "press_scale": 0.95,
+  "reward_fly_s": null,
+  "damage_number_life_s": null
+ },
+ "ui": {
+  "main_cta_pt": 52,
+  "body_cap_pt": 7.3,
+  "x_height_pt": 5.8,
+  "smallest_pt": 5.8
+ },
+ "result": {
+  "defeat_cost_s": null,
+  "input_lock_s": 2.5
+ },
+ "measured": "2026-11-13"
+}

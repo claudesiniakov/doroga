@@ -1,0 +1,48 @@
+{
+  "snapshot": "2026-01 (Zukowski 'What the hell happened in 2025', GameDiscoverCo, GameAnalytics 2025 report)",
+  "$doc": "Market numbers that shape design decisions. Re-check before quoting: they change every year. Sources in research/02-real-games.md and 01-books-and-frameworks.md.",
+  "steam": {
+    "releases_2025": 20282,
+    "share_reaching_1000_reviews_2025": 0.0299,
+    "revenue_at_1000_reviews": "≈ $150k+",
+    "hobbyist_first_games_share": 0.75,
+    "hits_by_count_2025": { "narrative": 51, "simulation": 43, "horror": 39 },
+    "vr_2024": "2 of 467 VR games reached 1,000 reviews"
+  },
+  "genres": [
+    { "id": "open-world-survival-craft", "name": "Open World Survival Craft", "hit_2025": 0.208, "hit_2024": 0.245 },
+    { "id": "farming", "name": "Farming", "hit_2025": 0.083, "hit_2024": 0.208, "note": "saturating fast" },
+    { "id": "roguelike-deckbuilder", "name": "Roguelike Deckbuilder", "hit_2025": 0.051, "hit_2024": 0.067 },
+    { "id": "simulation", "name": "Simulation", "hit_2025": 0.041 },
+    { "id": "horror", "name": "Horror", "hit_2025": 0.032 },
+    { "id": "idle", "name": "Idle", "hit_2025": 0.028 },
+    { "id": "2d-platformer", "name": "2D Platformer", "hit_2024": 0.0025 },
+    { "id": "puzzle", "name": "Puzzle", "hit_2025": 0.0034 },
+    { "id": "survivors-like", "name": "Survivors-like", "note": "Zukowski 2024: 'peaked earlier and are fading' — needs a structural twist (Brotato, Megabonk, Ball x Pit)" }
+  ],
+  "wishlists": {
+    "median_week1_over_launch_wishlists_25k_plus": 0.15,
+    "median_week1_over_launch_wishlists_price_over_10usd": 0.10,
+    "spread": "varies 10-20× between games",
+    "examples": [
+      { "game": "Balatro", "ratio": 0.57, "note": "launch day 119k sales / 208k wishlists (press + streamer peak)" },
+      { "game": "(unnamed, GameDiscoverCo)", "note": "130k+ wishlists, 581 sold in 5 days" }
+    ]
+  },
+  "mobile_benchmarks_gameanalytics_2025": {
+    "d1": { "bottom25": "10-11.5%", "top25": "26.5-27.7% (iOS 31-33%, Android 25-27%)", "q1_2024_median": "22.9%" },
+    "d7": { "bottom25": "~1.5%", "median": "3.4-3.9%", "top25": "7-8%", "q1_2024_median": "4.2%" },
+    "d28": { "note": "75% of games below 3%", "q1_2024_median": "0.85%" },
+    "session_length": { "median": "5-6 min", "top25": "8-9 min" },
+    "sessions_per_day": "~4 (midcore 6-7)",
+    "playtime_per_day_median": "22 min",
+    "note": "'40/20/10' (D1/D7/D30) is aspirational for hits, far above the medians"
+  },
+  "principles": [
+    "Hook vs anchor (Zukowski): the hook (what's new) brings people to the store page; the anchor (what's familiar) makes them buy. Too unique = buyers can't tell what it is.",
+    "Delayed hook (Simon Carless): appeal that only appears after hours of play — hard to market, plan a visible hook too.",
+    "Validate fun (prototype) separately from demand (store page, capsule tests, posts). Wishlists alone are a weak signal.",
+    "Platform taste differs: Ball x Pit's cute mobile inspiration was re-skinned gritty-dark for Steam.",
+    "Pick genres with high hit rates when you can (survival craft ≫ puzzle / 2D platformer)."
+  ]
+}

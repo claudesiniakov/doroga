@@ -1,0 +1,367 @@
+{
+ "$doc": "Reference board: how top-grossing mobile games solve each screen job. Sources: references/real-games-screens.md and research/06-profitable-mobile-screens-{a,b}.md (web, 2026-11-11); the 8-game first-session study (2026-11-13, data/reference-games, references/ftue-timelines.md). Tags on measured rules: [L] live emulator run, [V] gameplay video, [S] static data/code of the APK, with k/n = games that follow it of those measured. A rule ending in [web] came from web research and the measurements contradict it; the measured rule after it replaces it. `measured` lists the games behind the tagged rules. Used by audits (eye.reference, corridor.*) and by godot-tutorial / godot-cutscenes / godot-mobile-ui / godot-vfx-juice. Structures only, never content.",
+ "version": 2,
+ "date": "2026-11-13",
+ "jobs": {
+  "coach_mark": {
+   "games": [
+    "Clash Royale",
+    "AFK Arena",
+    "AFK Journey",
+    "Archero",
+    "Survivor.io",
+    "Royal Match"
+   ],
+   "rules": [
+    "hand + highlight on the same control",
+    "only the target takes input",
+    "completes by the action, not OK",
+    "imperative + object <= 10 words",
+    "text never covers the target or what it names",
+    "guidance tapers; idle hints after a few seconds",
+    "[L/V] every step ends on the game event it teaches; tap-anywhere only for greeting/praise lines, <= 15 % of steps (8/8)",
+    "[L/V] pointer >= 0.9x the target height, fingertip on it, tap cycle 0.8-1.6 s (7/8; KR uses balloon tails)",
+    "[L/V] drags get a hand performing the whole gesture, loop 0.8-3.1 s (8/8)",
+    "[L/V] no dim over a distinct world target; dim only for modals, choices, unlocks (6/8; LA 0.31 in a dark game)",
+    "[L/V] idle re-prompt after 3-10 s, none in the first 15 s (BB 3, IC 5, LA 7, GS 10)",
+    "[L/V] a mechanic shown a second time gets a lighter pointer or none (GS, LA, KR)",
+    "[L/S] instruction = reason + one action on one named visible object; median <= 9 words, max <= 15 (6/8)"
+   ],
+   "checks": [
+    "godot-tutorial: untargeted, bubble_anchor, bubble_context, hand",
+    "design blind: todo matches intent",
+    "design audit corridor: pointer_size, dim_world, instruction_words_median"
+   ],
+   "measured": [
+    "Township",
+    "Gardenscapes",
+    "Kingshot",
+    "Last Asylum",
+    "Idle Cult",
+    "Backpack Brawl",
+    "Path of Kings",
+    "Kingdom Rush"
+   ]
+  },
+  "guide": {
+   "games": [
+    "Royal Match",
+    "Whiteout Survival",
+    "AFK Journey",
+    "Capybara Go!"
+   ],
+   "rules": [
+    "portrait + name plate, box docked to the bottom safe area",
+    "<= 2 lines per tap, <= 3 taps before control returns",
+    "guide reacts to game state",
+    "never auto-advance story text",
+    "[L/V] every instruction has a face (named portrait or bubble over a character) or a tail on the target (8/8)",
+    "[L/V/S] one address form per speaker; role vocative instead of a typed name (KR, KS, LA, TS, IC)",
+    "[L/V] typewriter >= 19 chars/s measured, a line fully shown <= 2.5 s; tap 1 completes, tap 2 advances",
+    "[L/V] blocking lines never auto-advance; auto only for non-blocking barks (1-8 s)",
+    "[L/V] a new system is introduced by its owner <= 2.5 s after the event that unlocks it",
+    "[L/V] blocking talk <= 20 % of the first 3 min, <= 15 % of the first 10 min (median 11 %; LA 35 % the outlier)",
+    "[S] lines with a feeling 13.5-83 % of the script (8/8 over 10 %); «X, и Y» template 0-3.4 % (8/8 under 15 %)"
+   ],
+   "checks": [
+    "godot-tutorial: speaker panel",
+    "design copy",
+    "design blind: texts clear",
+    "design copy: mentor_rule, flat_voice, template_share, address_mix",
+    "design audit corridor: face, blocking_talk"
+   ],
+   "measured": [
+    "Township",
+    "Kingshot",
+    "Last Asylum",
+    "Idle Cult",
+    "Path of Kings",
+    "Gardenscapes"
+   ]
+  },
+  "toast": {
+   "games": [
+    "Royal Match",
+    "Archero 2"
+   ],
+   "rules": [
+    "gains as motion into the counter",
+    "text toasts only for refusals and unlocks, one at a time, 2-3 s [web]",
+    "not enough X opens a way to get X",
+    "[L/V] toasts 2-5 s, non-blocking, queued with a ~0.2 s gap; positive green, neutral blue, warning amber/red-orange",
+    "[L/V] big reward: burst then home to the counter, 1.5-2.5 s to the last arrival; the next popup waits until landed"
+   ],
+   "checks": [
+    "godot-mobile-ui: narrow_wrap, collapsed",
+    "godot-tutorial: one_message",
+    "design copy: repeat"
+   ],
+   "measured": [
+    "Backpack Brawl",
+    "Idle Cult",
+    "Last Asylum",
+    "Township",
+    "Kingshot"
+   ]
+  },
+  "result": {
+   "games": [
+    "Royal Match",
+    "Brawl Stars",
+    "Archero",
+    "RAID"
+   ],
+   "rules": [
+    "verdict -> progress -> rewards -> one primary CTA",
+    "buttons after the reward lands",
+    "x2 ad secondary, never the only exit",
+    "[L/V] HUD hidden first, title, rewards one by one (stars >= 0.6 s apart), buttons last (>= 1.9 s after the title)"
+   ],
+   "checks": [
+    "design flow: result_to_core",
+    "design blind: screen + todo"
+   ],
+   "measured": [
+    "Kingdom Rush",
+    "Path of Kings",
+    "Township"
+   ]
+  },
+  "hub_first_visit": {
+   "games": [
+    "Legend of Mushroom",
+    "Whiteout Survival",
+    "Last War",
+    "Royal Match",
+    "Archero 2"
+   ],
+   "rules": [
+    "exactly one lit CTA",
+    "other features greyed with the unlock condition",
+    "unlocks spread over days with a guided first use",
+    "red dot = action waiting",
+    "[L/V] the HUD is earned: <= 7 elements on the first game frame, each group arrives with its own beat (7/8)",
+    "[L/V] one popup queue; nothing opens over a tutorial step, dialogue or reward flight (6/8)",
+    "[L/V] a tap on a locked control explains the unlock condition at the finger (BB, IC, PoK, GS)"
+   ],
+   "checks": [
+    "design flow: hub, unlock",
+    "design blind",
+    "design audit corridor: hud_first_frame"
+   ],
+   "measured": [
+    "Township",
+    "Gardenscapes",
+    "Kingshot",
+    "Last Asylum",
+    "Idle Cult",
+    "Backpack Brawl",
+    "Path of Kings"
+   ]
+  },
+  "intro": {
+   "games": [
+    "AFK Journey",
+    "Genshin Impact",
+    "Honkai: Star Rail",
+    "Whiteout Survival",
+    "Legend of Mushroom",
+    "Archero 2"
+   ],
+   "rules": [
+    "control within 60 s",
+    "pre-control intro <= 45 s: world, threat, goal, role in <= 4 lines [web]",
+    "stakes through play within 3 min",
+    "skippable with a summary; skip = watching [web]",
+    "[L/V] first game frame <= 20 s after launch, no title/menu/name screen first (6/7; KR)",
+    "[L/V] intro <= 70 s and the first input happens inside it as a diegetic act (KS 67 s, LA 43 s; IC 130 s the outlier)",
+    "[L/V] first core action <= 75 s after the first game frame (median 54 s), first reward <= 60 s after it (median 8 s)",
+    "[L/V] threat premise: the threat and a named person at risk <= 30 s, before the first action (KS, LA)",
+    "[L/V] skip, if present, from <= 2 s and lands in the watched end state (KS, GS); 2 of 4 intros have none (LA, IC)",
+    "[L/V] no line > 15 words before the first action (6/7)"
+   ],
+   "checks": [
+    "godot-cutscenes: blind retell",
+    "design pacing: time-to-fun",
+    "design audit corridor: first_game_frame, core_action, first_reward, intro, words_before_action"
+   ],
+   "measured": [
+    "Kingshot",
+    "Last Asylum",
+    "Idle Cult",
+    "Gardenscapes",
+    "Township",
+    "Path of Kings",
+    "Kingdom Rush"
+   ]
+  },
+  "boss_entrance": {
+   "games": [
+    "Archero 2",
+    "Survivor.io",
+    "Genshin Impact"
+   ],
+   "rules": [
+    "announced ahead on the progress bar",
+    "clear/pause small enemies, lock the arena",
+    "wide top HP bar",
+    "title card on first meeting only",
+    "kill paid off within 1-2 s"
+   ],
+   "checks": [
+    "godot-cutscenes: review, blind retell"
+   ]
+  },
+  "defeat": {
+   "games": [
+    "Archero",
+    "Archero 2",
+    "Survivor.io",
+    "AFK Journey"
+   ],
+   "rules": [
+    "neutral wording",
+    "keep what was gathered or say exactly what is lost",
+    "<= 3 next steps",
+    "revive at most once per run",
+    "[L/V] 0 forced defeats on the main path in the first 15 min (7/8); a scripted loss is fine only if it costs nothing and pays the same (BB)",
+    "[L/V] a defeat in the first 30 min costs <= 3 s or <= 2 screens to retry, shows no offer, the next line comforts or sets a goal"
+   ],
+   "checks": [
+    "design blind",
+    "design audit corridor: forced_defeat"
+   ],
+   "measured": [
+    "Path of Kings",
+    "Township",
+    "Gardenscapes",
+    "Kingdom Rush",
+    "Kingshot",
+    "Last Asylum",
+    "Idle Cult",
+    "Backpack Brawl"
+   ]
+  },
+  "feel": {
+   "games": [
+    "Genshin Impact",
+    "Honkai: Star Rail",
+    "AFK Arena",
+    "Capybara Go!"
+   ],
+   "rules": [
+    "hitstop <= 0.15 s, 0 on routine hits",
+    "shake/flash only on heavy events, toggles in settings",
+    "reads at max battle speed and muted",
+    "30/60 fps, simulation independent of frame rate",
+    "[L/V] 0 camera shake and 0 hitstop in routine first-session play (8/8)",
+    "[L/V] hit = flash <= 0.25 s and/or a unit jolt <= 45 px; window open 0.15-0.45 s, overshoot <= 1.05",
+    "[L/V] every build/upgrade gives a visible world change + number within 6 s (6/6)"
+   ],
+   "checks": [
+    "godot-vfx-juice: juice budget, juice pacing",
+    "design audit corridor: shake, hitstop, window_open"
+   ],
+   "measured": [
+    "Path of Kings",
+    "Township",
+    "Gardenscapes",
+    "Kingdom Rush",
+    "Kingshot",
+    "Last Asylum",
+    "Idle Cult",
+    "Backpack Brawl"
+   ]
+  },
+  "hud": {
+   "games": [
+    "Hero Wars",
+    "Whiteout Survival",
+    "AFK Journey"
+   ],
+   "rules": [
+    "identity top-left",
+    "<= 4 currencies, icon + short number",
+    "+ only where buying is possible",
+    "[L/V] main CTA >= 36 pt; body cap >= 9 pt, x-height >= 7.5 pt; nothing below 6.9 pt (pt = px at 1080 wide / 2.75)"
+   ],
+   "checks": [
+    "godot-mobile-ui: ui-probe",
+    "design audit corridor: main_cta, body_cap, x_height, smallest_text"
+   ],
+   "measured": [
+    "Path of Kings",
+    "Township",
+    "Gardenscapes",
+    "Kingshot",
+    "Last Asylum",
+    "Idle Cult"
+   ]
+  },
+  "cutscene_budget": {
+   "games": [],
+   "rules": [
+    "[L/V] no cutscene for a level-up, unlock, first build, reward or victory: a <= 2.5 s banner or card (8/8)",
+    "[L/V] non-intro scenes median <= 20 s, max <= 40 s; one loss/reveal scene may run long (LA 112 s)",
+    "[L/V] every finished task gets one short story beat that praises and names the next problem (GS, KS, IC)"
+   ],
+   "checks": [
+    "design audit corridor: reward_cutscene, scene_length",
+    "godot-cutscenes: review"
+   ],
+   "measured": [
+    "Township",
+    "Gardenscapes",
+    "Kingshot",
+    "Last Asylum",
+    "Idle Cult",
+    "Path of Kings",
+    "Kingdom Rush",
+    "Backpack Brawl"
+   ]
+  },
+  "money_and_asks": {
+   "games": [],
+   "rules": [
+    "[L/V] 0 ads and 0 unsolicited paid offers in the first 15 min (6/7; PoK the exception)",
+    "[L/V] the first system or money popup at 18-34 min (median ~23), one at a time; a push ask in context with its reason (IC)",
+    "[L/V] no timer > 5 min before minute 25; no wait > 6 s while a step teaches (TS, GS, IC, KS)"
+   ],
+   "checks": [
+    "design audit corridor: ads"
+   ],
+   "measured": [
+    "Township",
+    "Gardenscapes",
+    "Kingshot",
+    "Last Asylum",
+    "Idle Cult",
+    "Path of Kings",
+    "Kingdom Rush"
+   ]
+  },
+  "texts_ru": {
+   "games": [],
+   "rules": [
+    "[S] no Latin-script names inside Russian lines (4/8; PoK, BB, KR, IC leave English names)",
+    "[S] a new term is marked on first use and its function is said in the same line (8/8)",
+    "[S] counted nouns via a 3-form plural or a plural-free form («x3», «3/6») (6/8)",
+    "[S] failure lines comfort or point to the next goal, 0 blame words (GS, PoK, KS, LA)",
+    "[S] task names in one form, verb + object, 2-4 words (TS, GS, IC)"
+   ],
+   "checks": [
+    "design copy: latin_in_ru, term_untaught, explains_button, and_result"
+   ],
+   "measured": [
+    "Path of Kings",
+    "Township",
+    "Gardenscapes",
+    "Kingdom Rush",
+    "Kingshot",
+    "Backpack Brawl",
+    "Last Asylum",
+    "Idle Cult"
+   ]
+  }
+ }
+}

@@ -1,0 +1,44 @@
+{
+  "$doc": "Economy/progression model for `design sim`. Expressions use the safe expression language (references/economy.md): vars, derived values, <action>_n counts, n = times this action was bought. Numbers in [brackets] in docs = placeholders awaiting the owner's approval; here they are plain numbers so the model runs. Copy to docs/design/models/ and edit.",
+  "name": "idle-auto-rpg-act1",
+  "time": { "days": 7, "tick_seconds": 5, "day_start_hour": 8, "day_end_hour": 23,
+    "$doc": "Sessions are spread evenly between day_start_hour and day_end_hour; offline flows run between sessions." },
+  "currencies": ["gold", "gems"],
+  "prices": { "gold": 1, "gems": 40, "$doc": "relative value of currencies for the cheapest/value policies" },
+  "vars": { "gold": 0, "gems": 0, "stage": 1, "atk": 10 },
+  "derived": {
+    "enemy_hp": "30*1.12^stage",
+    "ttk": "enemy_hp/atk",
+    "$doc": "recomputed after every change, in this order"
+  },
+  "flows": [
+    { "id": "kills", "when": "active", "every": "max(ttk, 0.5) + 0.8", "add": { "gold": "1.2*1.1^stage" },
+      "$doc": "one kill per (time to kill + walk time); gold per kill grows 10% per stage" },
+    { "id": "patrol", "when": "offline", "rate": "0.005*1.1^stage", "cap_hours": 8, "add": { "gold": 1 },
+      "$doc": "idle income while away, capped at 8 h. Keep it well below active income per hour or all progress happens at session start (sim shows it as milestones landing exactly on session boundaries)" },
+    { "id": "gem_drop", "when": "active", "every": 60, "chance": 0.35, "add": { "gems": 5 } }
+  ],
+  "actions": [
+    { "id": "sword", "cost": { "gold": "15*1.15^n" }, "effect": { "atk": "atk*0.08" }, "value": "atk*0.08",
+      "$doc": "exponential cost r=1.15 (Cookie Clicker), multiplicative +8% power" },
+    { "id": "next_stage", "auto": true, "requires": "ttk <= 3", "effect": { "stage": 1 },
+      "$doc": "advance when an enemy dies in 3 s or less" },
+    { "id": "gear_pull", "cost": { "gems": 50 }, "effect": { "atk": "atk*random(0.02, 0.25)" }, "value": "atk*0.12" }
+  ],
+  "milestones": [
+    { "id": "stage_10", "when": "stage >= 10" },
+    { "id": "stage_25", "when": "stage >= 25" },
+    { "id": "first_gear", "when": "gear_pull_n >= 1" }
+  ],
+  "personas": {
+    "casual": { "sessions_per_day": 3, "session_minutes": 4, "policy": "cheapest" },
+    "core": { "sessions_per_day": 5, "session_minutes": 8, "policy": "value" },
+    "payer": { "sessions_per_day": 5, "session_minutes": 8, "policy": "value",
+      "grants": [ { "day": 1, "add": { "gems": 600 }, "usd": 4.99 } ] }
+  },
+  "chart_vars": ["stage"],
+  "targets": [
+    { "milestone": "stage_10", "persona": "core", "active_minutes": [10, 30], "why": "first big goal inside session 2-4" },
+    { "wall_minutes": 15, "$doc": "longest active stretch without a purchase or milestone (genre preset: idle 10-15 min)" }
+  ]
+}

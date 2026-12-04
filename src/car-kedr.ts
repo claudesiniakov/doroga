@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import { projectX, projectY, projectZ } from './surface-ray';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { Shape } from './traffic-models';
-import { loft, spline, CarConfig, CarModel } from './car';
+import { Shape } from './car-shape';
+import { loft, spline, CarConfig, CarModel } from './loft';
 import { makePlateTexture } from './textures';
 import { buildRoofRail } from './roof-rail';
 
@@ -46,7 +46,7 @@ export function buildKedr(cfg: CarConfig, envIntensity = 1): CarModel {
   };
 
   // Кузов окрашен сплошь, накладные бамперы и расширители сделаны отдельными деталями.
-  const bm = new THREE.Mesh(loft(sh.body(110, 26), () => 0, true, true), paint);
+  const bm = new THREE.Mesh(loft(sh.body(52, 14), () => 0, true, true), paint);
   bm.castShadow = bm.receiveShadow = true;
   body.add(bm);
 
@@ -209,7 +209,7 @@ export function buildKedr(cfg: CarConfig, envIntensity = 1): CarModel {
   for (let i = 0; i <= 6; i++) { const a = -Math.PI / 2 + (i / 6) * (Math.PI / 2); prof.push(new THREE.Vector2(R - sh2 + Math.cos(a) * sh2, -W / 2 + sh2 + Math.sin(a) * sh2)); }
   for (let i = 0; i <= 6; i++) { const a = (i / 6) * (Math.PI / 2); prof.push(new THREE.Vector2(R - sh2 + Math.cos(a) * sh2, W / 2 - sh2 + Math.sin(a) * sh2)); }
   prof.push(new THREE.Vector2(R - 0.08, W / 2), new THREE.Vector2(rimR, W / 2 - 0.01));
-  const tire = new THREE.LatheGeometry(prof, 128);
+  const tire = new THREE.LatheGeometry(prof, 22);
   {
     // грунтозацепы: шашки протектора по беговой дорожке
     const p = tire.getAttribute('position') as THREE.BufferAttribute;
@@ -227,8 +227,8 @@ export function buildKedr(cfg: CarConfig, envIntensity = 1): CarModel {
   tire.rotateZ(Math.PI / 2);
   const tireMat = new THREE.MeshStandardMaterial({ color: 0x141414, roughness: 0.9 });
   const steel = new THREE.MeshStandardMaterial({ color: 0xa3a7ac, metalness: 0.55, roughness: 0.38, envMapIntensity: envIntensity });
-  const disc = new THREE.CylinderGeometry(rimR - 0.01, rimR - 0.01, 0.02, 40).rotateZ(Math.PI / 2);
-  const barrel = new THREE.CylinderGeometry(rimR, rimR, W - 0.03, 40, 1, true).rotateZ(Math.PI / 2);
+  const disc = new THREE.CylinderGeometry(rimR - 0.01, rimR - 0.01, 0.02, 16).rotateZ(Math.PI / 2);
+  const barrel = new THREE.CylinderGeometry(rimR, rimR, W - 0.03, 16, 1, true).rotateZ(Math.PI / 2);
   const hole = new THREE.CircleGeometry(1, 16).rotateY(Math.PI / 2);
   const cap = new THREE.SphereGeometry(0.06, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2).rotateZ(-Math.PI / 2);
   const nut = new THREE.CylinderGeometry(0.011, 0.011, 0.02, 6).rotateZ(Math.PI / 2);

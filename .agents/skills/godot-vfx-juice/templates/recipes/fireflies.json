@@ -1,0 +1,39 @@
+{
+  "$doc": "Schema: references/recipes.md. Metres, seconds, degrees; 2D multiplies by px_per_m. Colours: hex or \"$palette_key[:#fallback]\".",
+  "name": "fireflies",
+  "title": "Fireflies (loop ambient): wandering glowing dots that blink",
+  "category": "ambient",
+  "kind": "loop",
+  "dims": ["3d", "2d"],
+  "duration": 4,
+  "stage": {"height": 0},
+  "$design": "Ambient must stay below gameplay values: small, sparse, slow. Preprocess fills the area on spawn (cheap here: 24 particles).",
+  "layers": [
+    {
+      "name": "flies",
+      "texture": "soft_circle",
+      "amount": 24,
+      "preprocess": 3,
+      "lifetime": [3, 5],
+      "emission": {"shape": "box", "extents": [3, 1, 3], "offset": [0, 1.2, 0]},
+      "direction": [0, 1, 0],
+      "spread": 180,
+      "speed": [0.05, 0.25],
+      "turbulence": {"strength": 1.5, "scale": 2.5, "influence": [0.15, 0.35]},
+      "size": 0.09,
+      "color": [
+        [0, "#d6ff7a", 0],
+        [0.15, "#d6ff7a", 1],
+        [0.35, "#d6ff7a", 0.15],
+        [0.55, "#d6ff7a", 1],
+        [0.8, "#d6ff7a", 0.2],
+        [1, "#d6ff7a", 0]
+      ],
+      "intensity": 2,
+      "blend": "add",
+      "2d": {
+        "emission": {"shape": "box", "extents": [4, 1.5, 0], "offset": [0, 1.5, 0]}
+      }
+    }
+  ]
+}

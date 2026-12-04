@@ -1,0 +1,21 @@
+{
+  "$doc": "Power-up / level up: rising sweep, sometimes repeated. sfxr generator powerUp (MIT, DrPetter); seed picks the base, audio synth <id> --mutate N adds variations of the base. Edit overrides with sfxr parameter names (jsfxr: p_base_freq, p_env_decay, wave_type 0 square 1 saw 2 sine 3 noise).",
+  "generator": "powerUp",
+  "seed": 6,
+  "category": "sfx",
+  "frequent": false,
+  "keywords": [
+    "powerup",
+    "power",
+    "upgrade",
+    "levelup",
+    "level",
+    "bonus",
+    "buff",
+    "усиление"
+  ],
+  "overrides": {},
+  "mutate": {
+    "amount": 0.08
+  }
+}

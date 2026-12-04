@@ -20,13 +20,14 @@ const roadSnow = /* glsl */ `
   float laneCenter = clamp(floor(lateral / ${ROAD.laneWidth.toFixed(1)} + 0.5), -1.0, 1.0)
     * ${ROAD.laneWidth.toFixed(1)};
   float wheelTrack = abs(abs(lateral - laneCenter) - 0.82);
-  float cleared = 1.0 - smoothstep(0.17, 0.49, wheelTrack + (grain - 0.5) * 0.15);
+  float cleared = 1.0 - smoothstep(0.16, 0.48, wheelTrack + (grain - 0.5) * 0.14);
   float shoulder = smoothstep(4.9, 6.05, abs(lateral));
-  float cover = mix(0.77 + drift * 0.2, 0.19 + drift * 0.23, cleared * (1.0 - shoulder));
+  float cover = mix(0.84 + drift * 0.14, 0.12 + drift * 0.14, cleared * (1.0 - shoulder));
   cover = mix(cover, 0.995, shoulder);
-  // Снег оставляет читаемыми светлые линии на проезжей части.
+  // Снег оставляет читаемыми светлые линии и мокрый блеск раскатанных колей.
   float marking = smoothstep(0.14, 0.42, dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722)));
-  diffuseColor.rgb = mix(diffuseColor.rgb, snowColor, snowEnabled * cover * (1.0 - marking * 0.72));
+  diffuseColor.rgb = mix(diffuseColor.rgb, snowColor, snowEnabled * cover * (1.0 - marking * 0.65));
+  float wetTrack = cleared * (1.0 - shoulder);
 `;
 
 export function addSnowCover(
@@ -48,17 +49,21 @@ export function addSnowCover(
       shader.fragmentShader = shader.fragmentShader
         .replace('#include <common>', `#include <common>\nuniform float snowEnabled;\nvarying vec2 snowPosition;\n${snowNoise}`)
         .replace('#include <roughnessmap_fragment>', /* glsl */ `
+          float wetTrack = 0.0;
           if (snowEnabled > 0.0) {
-            float drift = snowNoise(snowPosition * 0.36);
-            float grain = snowNoise(snowPosition * 7.0);
-            vec3 snowColor = vec3(0.73, 0.81, 0.90) * (0.87 + drift * 0.15 + grain * 0.055);
+            float drift = snowNoise(snowPosition * 0.28);
+            float grain = snowNoise(snowPosition * 6.5);
+            float sparkle = smoothstep(0.93, 0.995, snowHash(floor(snowPosition * 28.0)));
+            vec3 snowColor = vec3(0.86, 0.91, 0.97) * (0.90 + drift * 0.12 + grain * 0.05) + vec3(0.18, 0.20, 0.24) * sparkle;
             ${surface === 'road' ? roadSnow : `
-              float exposed = smoothstep(0.31, 0.66, drift + (grain - 0.5) * 0.18);
-              diffuseColor.rgb = mix(diffuseColor.rgb, snowColor, snowEnabled * (0.81 + exposed * 0.18));
+              float exposed = smoothstep(0.28, 0.64, drift + (grain - 0.5) * 0.18);
+              diffuseColor.rgb = mix(diffuseColor.rgb, snowColor, snowEnabled * (0.86 + exposed * 0.13));
             `}
           }
           #include <roughnessmap_fragment>
-          if (snowEnabled > 0.0) roughnessFactor = mix(roughnessFactor, 0.93, 0.75 * snowEnabled);
+          if (snowEnabled > 0.0) {
+            roughnessFactor = mix(roughnessFactor, mix(0.88, 0.42, wetTrack), 0.78 * snowEnabled);
+          }
         `);
     };
   };

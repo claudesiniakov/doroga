@@ -1,0 +1,35 @@
+{
+  "$doc": "Schema: references/recipes.md. Metres, seconds, degrees; 2D multiplies by px_per_m. Colours: hex or \"$palette_key[:#fallback]\".",
+  "name": "smoke",
+  "title": "Smoke column (loop): soft rising puffs with slight turbulence",
+  "category": "ambient",
+  "kind": "loop",
+  "dims": ["3d", "2d"],
+  "duration": 3,
+  "stage": {"height": 0},
+  "$design": "Mix-blended, mid value: darker than fire, lighter than shadows. Puffs grow and fade - never pop in or out (alpha 0 at both ends of the ramp).",
+  "layers": [
+    {
+      "name": "puffs",
+      "texture": "smoke_4x4",
+      "flipbook": [4, 4],
+      "amount": 14,
+      "lifetime": [2.4, 3.4],
+      "emission": {"shape": "sphere", "radius": 0.3},
+      "direction": [0, 1, 0],
+      "spread": 10,
+      "speed": [0.5, 0.9],
+      "damping": [0.1, 0.2],
+      "gravity": [0, 0.35, 0],
+      "turbulence": {"strength": 0.6, "scale": 3, "influence": [0.03, 0.08]},
+      "size": 1.2,
+      "scale": [0.8, 1.2],
+      "scale_curve": [[0, 0.4], [1, 1.6]],
+      "angle": [0, 360],
+      "spin": [-15, 15],
+      "color": [[0, "$smoke", 0], [0.15, "$smoke", 0.55], [0.7, "$smoke", 0.3], [1, "$smoke", 0]],
+      "blend": "mix",
+      "draw_order": "lifetime"
+    }
+  ]
+}

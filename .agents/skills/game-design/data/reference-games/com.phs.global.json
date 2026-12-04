@@ -1,0 +1,109 @@
+{
+ "$doc": "Measured numbers of the first 30 minutes of Last Asylum: Plague (ru build). Source: research apk-study SYNTHESIS.md §A-§L (+ the Backpack Brawl video addendum) and games/com.phs.global/{live,video}/metrics.json; live/video values win over static ones. Units are in the key names; null = no evidence. Times from app launch unless the key says otherwise; live times include about 9-10 s of agent reaction per decision (upper bounds). Read by design audit check (corridor.*). Numbers only, no content from the game.",
+ "pkg": "com.phs.global",
+ "name": "Last Asylum: Plague",
+ "short": "LA",
+ "orientation": "portrait",
+ "evidence": [
+  "S",
+  "V"
+ ],
+ "ftue": {
+  "first_game_frame_s": 5.6,
+  "first_game_frame_net_s": 5.6,
+  "first_input_s": 15.4,
+  "first_core_action_s": 59.8,
+  "core_after_first_frame_s": 54,
+  "first_reward_s": 65,
+  "reward_after_core_s": 5,
+  "words_before_first_action": 70,
+  "max_words_line_before_action": 14,
+  "hud_elements_first_frame": 0,
+  "intro_s": 43,
+  "first_choice_s": null,
+  "first_free_choice_s": null,
+  "first_hub_s": 107.2,
+  "tutorial_lets_go_s": null,
+  "first_money_popup_s": null,
+  "ads_offers_first_15min": 0,
+  "forced_defeats_first_15min": 0,
+  "name_or_login_before_action": 0
+ },
+ "tutorial": {
+  "steps": 129,
+  "share_gated": 0.94,
+  "share_with_hand": 0.26,
+  "share_tap_anywhere": null,
+  "dim_world": 0.31,
+  "dim_modal": 0.44,
+  "dim_dialogue": 0.2,
+  "pointer_vs_target": 1.14,
+  "tap_cycle_s": 1,
+  "drag_loop_s": null,
+  "idle_reprompt_s": 7,
+  "global_skip": 0
+ },
+ "voice": {
+  "teacher_is_character": 1,
+  "speakers_first_session": 6,
+  "share_lines_with_face": 0.67,
+  "address_vy": 1,
+  "role_vocative": 1,
+  "partnership_we": 1,
+  "typewriter_cps": 88,
+  "dialogue_box_width_pct": 93,
+  "portrait_width_pct": 59
+ },
+ "texts": {
+  "instruction_words_median": 9,
+  "instruction_words_p90": 14,
+  "instruction_words_max": 19,
+  "story_words_median": 9,
+  "story_words_max": 19,
+  "instruction_exclaim_share": 0.44,
+  "instruction_question_share": 0.06,
+  "instruction_ellipsis_share": 0.16,
+  "reason_first": 1,
+  "template_share": 0.014,
+  "feeling_share": 0.603,
+  "narrator_lines": 0,
+  "latin_names_in_ru": 0
+ },
+ "pacing": {
+  "blocking_talk_share_first_3min": null,
+  "blocking_talk_share_first_10min": 0.35,
+  "seconds_per_decision": 39
+ },
+ "cutscenes": {
+  "count_first_30min": 5,
+  "intro_s": 43,
+  "non_intro_median_s": 20.9,
+  "max_s": 112,
+  "skip_from_s": null
+ },
+ "feel": {
+  "shake_first_session": 0,
+  "hitstop_frames": 0,
+  "window_open_s": 0.2,
+  "window_overshoot": null,
+  "press_scale": 0.88,
+  "reward_fly_s": null,
+  "damage_number_life_s": 0.3
+ },
+ "ui": {
+  "main_cta_pt": 48,
+  "body_cap_pt": 10.9,
+  "x_height_pt": 7.6,
+  "smallest_pt": 8
+ },
+ "result": {
+  "defeat_cost_s": null,
+  "input_lock_s": null
+ },
+ "world": {
+  "playfield_p5_luma": 24,
+  "light_pool_ratio": 2.5,
+  "text_plate_contrast": 12.8
+ },
+ "measured": "2026-11-13"
+}

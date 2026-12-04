@@ -1,0 +1,104 @@
+{
+ "$doc": "Measured numbers of the first 30 minutes of Township (ru build). Source: research apk-study SYNTHESIS.md §A-§L (+ the Backpack Brawl video addendum) and games/com.playrix.township/{live,video}/metrics.json; live/video values win over static ones. Units are in the key names; null = no evidence. Times from app launch unless the key says otherwise; live times include about 9-10 s of agent reaction per decision (upper bounds). Read by design audit check (corridor.*). Numbers only, no content from the game.",
+ "pkg": "com.playrix.township",
+ "name": "Township",
+ "short": "TS",
+ "orientation": "landscape",
+ "evidence": [
+  "S",
+  "L"
+ ],
+ "ftue": {
+  "first_game_frame_s": 44.6,
+  "first_game_frame_net_s": 9,
+  "first_input_s": 77,
+  "first_core_action_s": 93.1,
+  "core_after_first_frame_s": 48.5,
+  "first_reward_s": 117.6,
+  "reward_after_core_s": 24.5,
+  "words_before_first_action": 18,
+  "max_words_line_before_action": 10,
+  "hud_elements_first_frame": 0,
+  "intro_s": 0,
+  "first_choice_s": 618,
+  "first_free_choice_s": 618,
+  "first_hub_s": 596.6,
+  "tutorial_lets_go_s": 597,
+  "first_money_popup_s": null,
+  "ads_offers_first_15min": 0,
+  "forced_defeats_first_15min": 0,
+  "name_or_login_before_action": 0
+ },
+ "tutorial": {
+  "steps": 35,
+  "share_gated": 0.83,
+  "share_with_hand": 0.17,
+  "share_tap_anywhere": 0.11,
+  "dim_world": 0,
+  "dim_modal": 0.8,
+  "pointer_vs_target": 1.6,
+  "tap_cycle_s": 1,
+  "drag_loop_s": 3.1,
+  "idle_reprompt_s": null,
+  "global_skip": 0
+ },
+ "voice": {
+  "teacher_is_character": 1,
+  "speakers_first_session": 3,
+  "share_lines_with_face": 0.8,
+  "address_vy": 1,
+  "role_vocative": 1,
+  "partnership_we": 1,
+  "typewriter_cps": null,
+  "dialogue_box_width_pct": null,
+  "portrait_width_pct": null
+ },
+ "texts": {
+  "instruction_words_median": 6,
+  "instruction_words_p90": 11,
+  "instruction_words_max": 12,
+  "story_words_median": 13,
+  "story_words_max": 83,
+  "instruction_exclaim_share": 0.49,
+  "instruction_question_share": 0.04,
+  "instruction_ellipsis_share": 0.02,
+  "reason_first": 1,
+  "template_share": 0.019,
+  "feeling_share": 0.556,
+  "narrator_lines": 0,
+  "latin_names_in_ru": 0
+ },
+ "pacing": {
+  "blocking_talk_share_first_3min": null,
+  "blocking_talk_share_first_10min": null,
+  "seconds_per_decision": null,
+  "first_timer_over_5min_s": 1590
+ },
+ "cutscenes": {
+  "count_first_30min": 2,
+  "intro_s": 0,
+  "non_intro_median_s": 6,
+  "max_s": 6,
+  "skip_from_s": null
+ },
+ "feel": {
+  "shake_first_session": 0,
+  "hitstop_frames": 0,
+  "window_open_s": 0.15,
+  "window_overshoot": 1.01,
+  "press_scale": 0.96,
+  "reward_fly_s": 1.6,
+  "damage_number_life_s": null
+ },
+ "ui": {
+  "main_cta_pt": 36,
+  "body_cap_pt": 10.9,
+  "x_height_pt": 9.1,
+  "smallest_pt": 8.4
+ },
+ "result": {
+  "defeat_cost_s": null,
+  "input_lock_s": null
+ },
+ "measured": "2026-11-13"
+}

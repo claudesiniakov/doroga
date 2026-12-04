@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "gameName": "Untitled Game",
+  "setting": "Describe world setting, tone, and signature materials",
+  "platform": "mobile",
+  "mood": ["tactile", "readable", "cohesive", "atmospheric"],
+  "style": {
+    "family": "hand-painted-rpg",
+    "label": "Stylized Hand-Painted RPG",
+    "rendering": "stylized hand-painted 2D digital gouache and painterly brushwork, crisp readable silhouettes, chunky sculpted forms, rich tactile material texture",
+    "linework": "subtle painterly dark ink-brown contour accents that vary in weight, never harsh uniform black comic outlines",
+    "lighting": "consistent directional warm key light from top-left (45 deg) with cool slate-teal rim bounce from bottom-right, clear 3-value separation",
+    "perspective": "consistent 3/4 heroic game camera angle",
+    "pixelGrid": 0,
+    "avoid": [
+      "photorealistic 3D render",
+      "glossy mobile plastic shine",
+      "generic neon purple/cyan cyberpunk glow",
+      "blurry airbrushed smudge",
+      "overly noisy baroque micro-detail that turns to mud at small size"
+    ]
+  },
+  "palette": {
+    "anchors": ["#182030", "#2B3A4E", "#6E5A4F", "#C88D48", "#F5A623", "#52B7A8", "#E9DEC9"],
+    "source": "hand-painted-rpg"
+  },
+  "anchors": [],
+  "chromaDefault": "auto"
+}

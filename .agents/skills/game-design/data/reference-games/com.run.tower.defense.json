@@ -1,0 +1,104 @@
+{
+ "$doc": "Measured numbers of the first 30 minutes of Kingshot (ru build). Source: research apk-study SYNTHESIS.md §A-§L (+ the Backpack Brawl video addendum) and games/com.run.tower.defense/{live,video}/metrics.json; live/video values win over static ones. Units are in the key names; null = no evidence. Times from app launch unless the key says otherwise; live times include about 9-10 s of agent reaction per decision (upper bounds). Read by design audit check (corridor.*). Numbers only, no content from the game.",
+ "pkg": "com.run.tower.defense",
+ "name": "Kingshot",
+ "short": "KS",
+ "orientation": "portrait",
+ "evidence": [
+  "S",
+  "V"
+ ],
+ "ftue": {
+  "first_game_frame_s": 2,
+  "first_game_frame_net_s": 2,
+  "first_input_s": 19,
+  "first_core_action_s": 43,
+  "core_after_first_frame_s": 43,
+  "first_reward_s": 49,
+  "reward_after_core_s": 6,
+  "words_before_first_action": 60,
+  "max_words_line_before_action": 12,
+  "hud_elements_first_frame": 0,
+  "intro_s": 67,
+  "first_choice_s": 67,
+  "first_free_choice_s": 336,
+  "first_hub_s": 284.5,
+  "tutorial_lets_go_s": null,
+  "first_money_popup_s": 1072,
+  "ads_offers_first_15min": 0,
+  "forced_defeats_first_15min": 0,
+  "first_defeat_s": 972,
+  "name_or_login_before_action": 0
+ },
+ "tutorial": {
+  "steps": 45,
+  "share_gated": 1,
+  "share_with_hand": 0.62,
+  "share_tap_anywhere": 0.38,
+  "dim_world": 0,
+  "dim_modal": 0.71,
+  "pointer_vs_target": 2.5,
+  "tap_cycle_s": null,
+  "drag_loop_s": null,
+  "idle_reprompt_s": null,
+  "global_skip": 0
+ },
+ "voice": {
+  "teacher_is_character": 1,
+  "speakers_first_session": 6,
+  "share_lines_with_face": 0.38,
+  "address_vy": 1,
+  "role_vocative": 1,
+  "partnership_we": 1,
+  "typewriter_cps": 19,
+  "dialogue_box_width_pct": 92,
+  "portrait_width_pct": 65
+ },
+ "texts": {
+  "instruction_words_median": 11,
+  "instruction_words_p90": 18,
+  "instruction_words_max": 11,
+  "story_words_median": 7,
+  "story_words_max": 19,
+  "instruction_exclaim_share": 0.45,
+  "instruction_question_share": null,
+  "instruction_ellipsis_share": 0,
+  "reason_first": 1,
+  "template_share": 0.01,
+  "feeling_share": 0.781,
+  "narrator_lines": 2,
+  "latin_names_in_ru": 0
+ },
+ "pacing": {
+  "blocking_talk_share_first_3min": 0.17,
+  "blocking_talk_share_first_10min": 0.11,
+  "seconds_per_decision": 21
+ },
+ "cutscenes": {
+  "count_first_30min": 13,
+  "intro_s": 67,
+  "non_intro_median_s": 17,
+  "max_s": 39,
+  "skip_from_s": 2
+ },
+ "feel": {
+  "shake_first_session": 0,
+  "hitstop_frames": 0,
+  "window_open_s": 0.17,
+  "window_overshoot": null,
+  "press_scale": null,
+  "reward_fly_s": 1.9,
+  "damage_number_life_s": null
+ },
+ "ui": {
+  "main_cta_pt": 27,
+  "body_cap_pt": 14,
+  "x_height_pt": 9.5,
+  "smallest_pt": 6
+ },
+ "result": {
+  "defeat_cost_s": null,
+  "input_lock_s": null
+ },
+ "measured": "2026-11-13"
+}

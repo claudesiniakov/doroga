@@ -1,0 +1,61 @@
+{
+  "$doc": "Schema: references/recipes.md. Metres, seconds, degrees; 2D multiplies by px_per_m. Colours: hex or \"$palette_key[:#fallback]\".",
+  "name": "death_poof",
+  "title": "Death poof: white pop, puff of smoke balls, a few motes (the enemy is gone)",
+  "category": "death",
+  "kind": "one_shot",
+  "dims": ["3d", "2d"],
+  "duration": 0.9,
+  "stage": {"height": 0.9},
+  "$design": "Cartoon removal: the body disappears on the pop frame (hide it in the same frame you spawn this), the puff covers the swap. Round, soft, neutral grey so it reads on any palette; no red.",
+  "suggest": {
+    "juice": "enemy.hide(); Juice.spawn(\"death_poof\", enemy.global_position); Juice.shake(0.25)",
+    "sound": "soft pop + short whoosh"
+  },
+  "layers": [
+    {
+      "name": "pop",
+      "texture": "glow",
+      "amount": 1,
+      "lifetime": 0.12,
+      "speed": 0,
+      "size": 1.6,
+      "scale_curve": [[0, 0.5], [1, 1]],
+      "color": [[0, "$hot", 0.9], [1, "$hot", 0]],
+      "blend": "add"
+    },
+    {
+      "name": "puff",
+      "texture": "soft_circle",
+      "amount": 14,
+      "explosiveness": 1,
+      "lifetime": [0.45, 0.75],
+      "emission": {"shape": "sphere", "radius": 0.25},
+      "spread": 180,
+      "speed": [1.2, 2.4],
+      "damping": [4, 6],
+      "gravity": [0, 0.6, 0],
+      "size": 0.6,
+      "scale": [0.7, 1.2],
+      "scale_curve": [[0, 0.3], [0.25, 1], [1, 0.1]],
+      "color": [[0, "#f2f2f2", 1], [0.5, "#c8c8cc", 0.9], [1, "#9a9aa0", 0]],
+      "blend": "mix"
+    },
+    {
+      "name": "motes",
+      "texture": "star4",
+      "delay": 0.05,
+      "amount": 6,
+      "explosiveness": 1,
+      "lifetime": 0.4,
+      "emission": {"shape": "sphere", "radius": 0.4},
+      "spread": 180,
+      "speed": [0.8, 1.6],
+      "damping": 3,
+      "size": 0.22,
+      "scale_curve": [[0, 1], [1, 0]],
+      "color": [[0, "$hot", 1], [1, "$accent", 0]],
+      "blend": "add"
+    }
+  ]
+}

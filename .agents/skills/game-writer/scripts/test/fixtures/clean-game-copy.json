@@ -1,0 +1,133 @@
+{
+  "description": "Clean, living, game-native rewrites and benchmark strings that must pass writer lint with 0 FAILs.",
+  "items": [
+    {
+      "id": "c1_result_kept",
+      "screen": "return_screen",
+      "slot": "result",
+      "text": "Добыча уцелела"
+    },
+    {
+      "id": "c1_result_trophies",
+      "screen": "return_screen",
+      "slot": "pill",
+      "text": "Надето трофеев: 2"
+    },
+    {
+      "id": "c1_stage_hierarchy",
+      "screen": "return_screen",
+      "slot": "title",
+      "text": "Глава 1 · Пепельная опушка"
+    },
+    {
+      "id": "c1_mentor_return",
+      "screen": "return_screen",
+      "slot": "mentor",
+      "speaker": "Хранитель",
+      "text": "С возвращением! Всё донёс в целости."
+    },
+    {
+      "id": "c2_lock_clean",
+      "screen": "hub_screen",
+      "slot": "lock",
+      "text": "🔒 После 1-го похода"
+    },
+    {
+      "id": "c2_cta",
+      "screen": "hub_screen",
+      "slot": "cta",
+      "text": "В ПОХОД"
+    },
+    {
+      "id": "c2_cta_sub",
+      "screen": "hub_screen",
+      "slot": "cta_sub",
+      "text": "Пепельная опушка"
+    },
+    {
+      "id": "c3_mentor_temper",
+      "screen": "bag_screen",
+      "slot": "mentor",
+      "speaker": "Хранитель",
+      "text": "Монет хватает на закалку оружия!"
+    },
+    {
+      "id": "c3_upgrade_delta",
+      "screen": "bag_screen",
+      "slot": "upgrade",
+      "text": "❤️ 119 → 131  ⚔️ 11 → 12"
+    },
+    {
+      "id": "c4_hud_hp",
+      "screen": "fork_screen",
+      "slot": "hud",
+      "text": "132 / 132"
+    },
+    {
+      "id": "c4_hud_oil",
+      "screen": "fork_screen",
+      "slot": "hud",
+      "text": "2:26"
+    },
+    {
+      "id": "c4_chip_safe",
+      "screen": "fork_screen",
+      "slot": "tag",
+      "group": "fork_chips",
+      "text": "Безопасно"
+    },
+    {
+      "id": "c4_chip_danger",
+      "screen": "fork_screen",
+      "slot": "tag",
+      "group": "fork_chips",
+      "text": "Опасно"
+    },
+    {
+      "id": "c4_mentor_vibe",
+      "screen": "fork_screen",
+      "slot": "mentor",
+      "speaker": "Хранитель",
+      "text": "Тихо слишком… Рискнёшь заглянуть?"
+    },
+    {
+      "id": "c4_card_house",
+      "screen": "fork_screen",
+      "slot": "card",
+      "text": "Шанс передохнуть (❤️) или попасть в засаду"
+    },
+    {
+      "id": "c5_hearth_alive",
+      "screen": "hearth_cutscene",
+      "slot": "dialogue",
+      "speaker": "Хранитель",
+      "text": "Вот и наш Очаг — здесь темнота не достанет. Возвращайся сюда с добычей, передохнёшь у костра."
+    },
+    {
+      "id": "c6_combat_alive",
+      "screen": "combat_tut",
+      "slot": "mentor",
+      "speaker": "Хранитель",
+      "text": "Они уже рядом! Ослепи их «Вспышкой»."
+    },
+    {
+      "id": "c7_calm_line",
+      "screen": "camp_idle",
+      "slot": "dialogue",
+      "speaker": "Хранитель",
+      "text": "Огонь держится ровно. Можно перевести дух перед дорогой."
+    },
+    {
+      "id": "c8_en_clean_hud",
+      "screen": "en_hud",
+      "slot": "hud",
+      "text": "2:26"
+    },
+    {
+      "id": "c8_en_clean_result",
+      "screen": "en_return",
+      "slot": "result",
+      "text": "Loot kept"
+    }
+  ]
+}

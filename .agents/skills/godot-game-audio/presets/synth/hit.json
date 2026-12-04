@@ -1,0 +1,28 @@
+{
+  "$doc": "Hit / impact: dark noise burst (~150 ms) with punch and a falling pitch; noise forced so it reads as a hit, not a beep. sfxr generator hitHurt (MIT, DrPetter); seed picks the base, audio synth <id> --mutate N adds variations of the base. Edit overrides with sfxr parameter names (jsfxr: p_base_freq, p_env_decay, wave_type 0 square 1 saw 2 sine 3 noise).",
+  "generator": "hitHurt",
+  "seed": 5,
+  "category": "sfx",
+  "frequent": true,
+  "keywords": [
+    "hit",
+    "punch",
+    "impact",
+    "strike",
+    "smack",
+    "attack",
+    "удар"
+  ],
+  "overrides": {
+    "wave_type": 3,
+    "p_base_freq": 0.22,
+    "p_freq_ramp": -0.25,
+    "p_env_sustain": 0.04,
+    "p_env_decay": 0.26,
+    "p_env_punch": 0.5,
+    "p_hpf_freq": 0.02
+  },
+  "mutate": {
+    "amount": 0.08
+  }
+}

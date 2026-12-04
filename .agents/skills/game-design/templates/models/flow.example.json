@@ -1,0 +1,43 @@
+{
+  "$doc": "Screen graph for `design flow`. screens[].kind: boot, hub, core (where the core action happens), screen, modal, overlay, result, cutscene. back: what Android Back / Esc does - none (ignored: only OK on core/cutscene/blocking result), close (closes this modal), exit (asks to quit), or a screen id. unlock: what opens it ({by, reached}: reached=false means the player does not get there inside the horizon the economy/pacing model covers). edges: how the player moves (taps = taps on this edge; auto = happens by itself). core: the screens that count as 'playing'.",
+  "name": "Example: mobile auto-battler roguelite",
+  "platform": "android",
+  "limits": { "taps_to_core": 2, "result_to_core": 2, "max_modal_depth": 2, "max_hub_destinations": 5 },
+  "start": "boot",
+  "core": ["battle"],
+  "screens": [
+    { "id": "boot", "kind": "boot", "back": "exit" },
+    { "id": "intro", "kind": "cutscene", "back": "none" },
+    { "id": "home", "kind": "hub", "back": "exit" },
+    { "id": "battle", "kind": "core", "back": "pause" },
+    { "id": "pause", "kind": "modal", "back": "close" },
+    { "id": "pick", "kind": "overlay", "back": "none" },
+    { "id": "result", "kind": "result", "back": "home" },
+    { "id": "hero", "kind": "screen", "back": "home" },
+    { "id": "item", "kind": "modal", "back": "close" },
+    { "id": "shop", "kind": "screen", "back": "home", "unlock": { "by": "chapter 2", "reached": true } },
+    { "id": "settings", "kind": "modal", "back": "close" }
+  ],
+  "edges": [
+    { "from": "boot", "to": "intro", "auto": true, "when": "first launch" },
+    { "from": "boot", "to": "home", "auto": true, "when": "returning player" },
+    { "from": "intro", "to": "battle", "auto": true, "when": "intro ends - first run starts in motion" },
+    { "from": "home", "to": "battle", "via": "Play", "taps": 1 },
+    { "from": "home", "to": "hero", "via": "Hero tab", "taps": 1 },
+    { "from": "home", "to": "shop", "via": "Shop tab", "taps": 1 },
+    { "from": "home", "to": "settings", "via": "Gear", "taps": 1 },
+    { "from": "hero", "to": "item", "via": "Slot", "taps": 1 },
+    { "from": "item", "to": "hero", "via": "Close", "taps": 1 },
+    { "from": "hero", "to": "home", "via": "Back", "taps": 1 },
+    { "from": "shop", "to": "home", "via": "Back", "taps": 1 },
+    { "from": "settings", "to": "home", "via": "Close", "taps": 1 },
+    { "from": "battle", "to": "pause", "via": "Pause", "taps": 1 },
+    { "from": "pause", "to": "battle", "via": "Resume", "taps": 1 },
+    { "from": "pause", "to": "result", "via": "Retreat (hold)", "taps": 1 },
+    { "from": "battle", "to": "pick", "auto": true, "when": "level up" },
+    { "from": "pick", "to": "battle", "via": "Card", "taps": 1 },
+    { "from": "battle", "to": "result", "auto": true, "when": "win or death" },
+    { "from": "result", "to": "battle", "via": "Next", "taps": 1 },
+    { "from": "result", "to": "home", "via": "Home", "taps": 1 }
+  ]
+}

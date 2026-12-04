@@ -1,0 +1,3113 @@
+{
+ "snapshot": "2026-11-13",
+ "$doc": "Real games as design precedents. Tags: [V] = developer/publisher/platform figure or a source read, [V, snippet] = seen only in a search excerpt, [E] = third-party estimate (AppMagic, Sensor Tower, Gamalytic, Boxleiter; often 2-5x apart), [GF] = observable game fact (wiki/guide), [I] = inference. Every claim has a source in research/02-real-games.md, 03-onboarding.md, 04-flow-meta-currencies.md, 05-feature-review-and-feel.md (game-designer folder) or cutscenes/research/02-story-moments.md. kind: hit = commercial case; reference = canon example for a technique. Optional string fields: onboarding (how it teaches), flow (screens, taps, unlocks), currencies (what and when), feel (contact, time honesty, feedback, camera), moments (intros, entrances, payoffs). 81 cases. measured: facts from the 8-game first-session study (2026-11-13) on Path of Kings, Township, Gardenscapes, Kingdom Rush, Kingshot, Backpack Brawl, Last Asylum: Plague, Idle Cult, tagged [L] live emulator run, [V] phone gameplay video read frame by frame (in this field only; elsewhere [V] means a verified source), [S] static APK data; their numbers are in data/reference-games. year null = not confirmed. Use `design comps`.",
+ "cases": [
+  {
+   "id": "vampire-survivors",
+   "name": "Vampire Survivors",
+   "year": 2022,
+   "dev": "poncle (Luca Galante, solo → 25+ staff)",
+   "platforms": [
+    "steam",
+    "mobile",
+    "console"
+   ],
+   "genres": [
+    "survivors-like",
+    "roguelite"
+   ],
+   "kind": "hit",
+   "money": "27M+ players [V]; 1M+ sold in first 2-3 months [V]; Steam 5-10M [E]; BAFTA 2023",
+   "dev_time": "solo from 2020 in Phaser; EA 2021",
+   "loop": "move only → weapons auto-fire → XP gems → level-up picks → weapon evolutions → survive 30 min",
+   "decisions": [
+    "Took Magic Survival's auto-attack premise minus ads and short frustrating rounds",
+    "Slot-machine chest presentation from the author's years on mobile gambling games",
+    "Movement is the only input: skill = positioning + build",
+    "Very low price + huge build space → hours per dollar"
+   ],
+   "numbers": [
+    "30-minute stages",
+    "price ~$5"
+   ],
+   "dont_copy": [
+    "The cheap look worked because it was first",
+    "Zukowski 2024: VS-likes peaked and are fading; Galante calls his success lucky"
+   ],
+   "flow": "Title → character → stage → run; PowerUps between runs, refundable at no cost [GF, snippet].",
+   "currencies": "Gold coins kept between runs → PowerUps [GF, snippet].",
+   "feel": "Enemies close in from every side, so the player never has to approach; movement only; the level-up modal offers 3–4 picks and can be set to auto-pick [V]/[V, snippet].",
+   "patterns": [
+    "movement-only",
+    "slot-machine-presentation",
+    "multiplicative-scoring",
+    "enemies-come-to-you",
+    "pause-on-choice"
+   ],
+   "sources": [
+    "https://www.gamesradar.com/games/roguelike/vampire-survivors-developer-working-on-15-projects-not-15-games-after-the-hit-roguelike-reached-27-million-players-and-spawned-a-whole-subgenre/",
+    "https://pcgamer.com/vampire-survivors-saved-its-creator-from-working-on-mobile-gambling-games",
+    "https://gamepretty.com/vampire-survivors-lowest-cost-for-meta-upgrades/",
+    "https://steamcommunity.com/app/1794680/discussions/0/3549427890066531343",
+    "https://en.wikipedia.org/wiki/Vampire_Survivors"
+   ]
+  },
+  {
+   "id": "balatro",
+   "name": "Balatro",
+   "year": 2024,
+   "dev": "LocalThunk (solo), Playstack",
+   "platforms": [
+    "steam",
+    "mobile",
+    "console"
+   ],
+   "genres": [
+    "roguelike-deckbuilder",
+    "card",
+    "score-attack"
+   ],
+   "kind": "hit",
+   "money": "119k launch day, 1M ~1 month, 3.5M Dec 2024, 5M ~Jan 2025 [V]; mobile $4.2M+ net [E]",
+   "dev_time": "~2.5 years, hobby until Jan 2023",
+   "loop": "play poker hands to beat a blind's score → buy Jokers that bend scoring → 8 antes",
+   "decisions": [
+    "Chips × Mult formula existed in the first prototype (Dec 2021); Jokers and boss blinds 2 months later",
+    "Enemy-less score attack from Luck be a Landlord; base game Big Two",
+    "Ascension-style ladder from Slay the Spire; avoided other roguelikes for originality",
+    "Cut a Super-Auto-Pets-style upgrade shop and a reroll currency",
+    "Replaced a 50-round demo (10-20 CCU) with a content-limited Next Fest demo"
+   ],
+   "numbers": [
+    "wishlists: 48 (May 2023) → 2,440 → 28,661 (Northernlion) → 77,380 (Next Fest) → 208,401 at launch",
+    "launch day ≈ 0.57× wishlists (~4× the median)"
+   ],
+   "dont_copy": [
+    "120 → 150 Jokers scope creep under deadline; health cost",
+    "Author's advice: build localization in from the start"
+   ],
+   "flow": "45 of 150 Jokers locked; the Collection shows each unlock condition, sometimes with progress [GF, snippet].",
+   "currencies": "$ in-run only; no meta currency — unlocks come from conditions [GF, snippet].",
+   "patterns": [
+    "score-attack-no-enemy",
+    "multiplicative-scoring",
+    "prototype-core-fast",
+    "streamer-friendly",
+    "locked-with-condition"
+   ],
+   "sources": [
+    "https://localthunk.com/blog/balatro-timeline-3aarh",
+    "https://shacknews.com/article/142804/balatro-5-million-copies-sold",
+    "https://primagames.com/gaming/how-to-unlock-everything-in-balatro-jokers-decks-vouchers-and-more"
+   ]
+  },
+  {
+   "id": "slay-the-spire",
+   "name": "Slay the Spire (1 & 2)",
+   "year": 2017,
+   "dev": "Mega Crit (2 full-time devs in EA)",
+   "platforms": [
+    "steam",
+    "console",
+    "mobile"
+   ],
+   "genres": [
+    "roguelike-deckbuilder"
+   ],
+   "kind": "hit",
+   "money": "StS2: 3M+ first week of EA (Mar 2026), 575k peak CCU [V]; 5.3M first month [E]",
+   "dev_time": "EA Nov 2017",
+   "loop": "fight → choose 1 of 3 cards → branching map → boss, 3 acts",
+   "decisions": [
+    "Metrics server from prototype days logged every decision; 3 → 90+ graphs",
+    "Card pick rate (vs what it was offered against), presence in winning decks, damage per enemy per card",
+    "Dual Wield rarely picked → buffed → infinites → limited to Skills",
+    "Weekly patches; cards added in archetype batches, tuned singly; willing to cut archetypes"
+   ],
+   "numbers": [
+    "StS2 25M runs in week 1"
+   ],
+   "dont_copy": [
+    "Metrics say what, not why; pick rate ≠ fun"
+   ],
+   "onboarding": "No tutorial run; Neow at run start: if the last run missed the Act 1 boss, only +Max HP or Neow's Lament (enemies in the next 3 combats have 1 HP), otherwise four richer, riskier choices [GF].",
+   "flow": "Title → character → Embark (2–4 clicks); score after each run unlocks cards, relics, characters [GF].",
+   "currencies": "Gold, in-run only; no meta currency [GF, snippet].",
+   "feel": "Discrete map nodes, no clock anywhere; hidden enemy moves clashed with permadeath → a 'Next Turn' preview failed with many enemies → Intents; exact numbers tested more engaging than symbols [V].",
+   "patterns": [
+    "telemetry-balance",
+    "early-access",
+    "assist-on-failure",
+    "death-advances-teaching",
+    "intent-with-numbers"
+   ],
+   "sources": [
+    "https://gdcvault.com/play/1025731",
+    "https://gamedeveloper.com/design/how-i-slay-the-spire-i-s-devs-use-data-to-balance-their-roguelike-deck-builder",
+    "https://slaythespire.wiki.gg/wiki/Neow",
+    "https://slaythespire.wiki.gg/wiki/Score",
+    "https://en.wikipedia.org/wiki/Slay_the_Spire"
+   ]
+  },
+  {
+   "id": "hades",
+   "name": "Hades / Hades II",
+   "year": 2020,
+   "dev": "Supergiant Games",
+   "platforms": [
+    "steam",
+    "console"
+   ],
+   "genres": [
+    "action-roguelite"
+   ],
+   "kind": "hit",
+   "money": "Hades 1M+ by Sep 2020 (700k during EA) [V]; Hades II ~2M+ in EA, ~$50-55M [E]",
+   "dev_time": "Epic EA Dec 2018 → 1.0 Sep 2020",
+   "loop": "run through the underworld → die → return home, story advances → upgrade mirror/relationships → run again",
+   "decisions": [
+    "Death advances the story: 21,020 voice lines, 305,433 words, priority system avoids repeats",
+    "Designed for early access from the start (content + story beats)",
+    "Narrative offramps so players aren't pushed to continue",
+    "God Mode: damage resistance grows with each death"
+   ],
+   "numbers": [],
+   "dont_copy": [
+    "A 300k-word voiced script is a studio budget"
+   ],
+   "onboarding": "Run 1 is the tutorial; the first death returns Zagreus to the House where the Mirror of Night and other systems open between runs [GF]; Kasavin: death must not push players to quit, their time must not feel wasted [V]; God Mode +2% damage resistance per death up to 80% [GF].",
+   "flow": "Walkable House hub: the next run starts by walking to the exit; each currency has its own vendor (Mirror = Darkness, Contractor = Gemstones/Diamonds, Wretched Broker exchanges) [V]/[GF].",
+   "currencies": "Runs 1-2: Darkness, Chthonic Keys, Gemstones, Nectar (+Obols in-run only); later from bosses: Diamonds, Titan Blood, Ambrosia [V].",
+   "feel": "Pact 'Tight Deadline' timer pauses with Show Timer, during boon picks, special rooms and after bosses; patched twice in 3 days (Dec 2019) and pause made to work over the boon overlay [V].",
+   "moments": "Thrown in without an introduction ('the protagonist at the starting line'); context and cast arrive after the first death, in the House — the hub is the delayed intro [V]/[I].",
+   "patterns": [
+    "death-advances",
+    "early-access",
+    "easy-hard-easy",
+    "narrative-on-repetition",
+    "safe-early-loss",
+    "assist-on-failure",
+    "death-advances-teaching",
+    "home-is-gameplay",
+    "currency-by-event",
+    "diegetic-vendors",
+    "pause-on-choice",
+    "start-in-play"
+   ],
+   "sources": [
+    "https://gamespot.com/articles/hades-has-sold-1-million-copies-nearly-one-third-sold-in-last-few-days/1100-6482388/",
+    "https://www.gdcvault.com/play/1026975/",
+    "https://www.gamedeveloper.com/design/how-supergiant-weaves-narrative-rewards-into-i-hades-i-cycle-of-perpetual-death",
+    "https://hades.wiki.fextralife.com/Mirror+of+the+Night",
+    "https://hades.wiki.fextralife.com/Artifacts",
+    "https://www.supergiantgames.com/blog/hades-welcome-to-hell-update-patch-notes/",
+    "https://www.thegamer.com/hades-heat-pact-punishment-trivia/",
+    "https://gamecloud.net.au/features/first-impressions/hades"
+   ]
+  },
+  {
+   "id": "celeste",
+   "name": "Celeste",
+   "year": 2018,
+   "dev": "Matt Makes Games",
+   "platforms": [
+    "steam",
+    "console"
+   ],
+   "genres": [
+    "platformer"
+   ],
+   "kind": "hit",
+   "money": "500k in 2018, 1M+ by end 2019 [V]",
+   "dev_time": "",
+   "loop": "screen-sized precision challenge → instant respawn → next screen; collectibles for mastery",
+   "decisions": [
+    "Invisible forgiveness: coyote time, jump buffering, halved gravity at apex while held, corner correction, wall-jump from 2 px, stored lift momentum",
+    "Assist Mode added late, renamed from 'Cheat Mode', no marker on assisted saves"
+   ],
+   "numbers": [
+    "wall-jump 2 px, super wall-jump ~5 px (8 px tiles at 320×180)"
+   ],
+   "dont_copy": [],
+   "onboarding": "Prologue (4 screens, no checkpoints): the Bird teaches climbing; during the bridge-collapse fall time slows to a stop and the Bird teaches dash — the only dash in the prologue; Chapter 1 requires it at once; the sequence waits for the input [GF].",
+   "feel": "Forgiveness 'fudged a tiny bit in the player's favor': coyote time, jump buffer, half gravity at the peak, corner correction, wall-jump from 2 px, stamina refunds [V].",
+   "patterns": [
+    "invisible-forgiveness",
+    "gated-lesson",
+    "teach-by-level",
+    "demonstrate-then-require",
+    "feedback-every-input"
+   ],
+   "sources": [
+    "https://maddymakesgames.com/articles/celeste_and_forgiveness/",
+    "https://celeste.ink/wiki/Prologue",
+    "https://steamcommunity.com/app/504230/discussions/0/3191360735169465485",
+    "https://maddymakesgames.com/articles/celeste_and_forgiveness/index.html"
+   ]
+  },
+  {
+   "id": "dead-cells",
+   "name": "Dead Cells",
+   "year": 2018,
+   "dev": "Motion Twin",
+   "platforms": [
+    "steam",
+    "console",
+    "mobile"
+   ],
+   "genres": [
+    "action-roguelite",
+    "metroidvania"
+   ],
+   "kind": "hit",
+   "money": "1M by GDC 2019, 2M+ later [V]",
+   "dev_time": "EA May 2017 → Aug 2018",
+   "loop": "run through hybrid-procedural biomes → fight dozens of enemies → collect cells → permanent unlocks",
+   "decisions": [
+    "30-40 hidden 'cheats' that read player intent (assisted ledges, forgiving hits)",
+    "Two-second combat rule: many enemies per level, so each fight is quick",
+    "Early access essential to the design"
+   ],
+   "numbers": [],
+   "dont_copy": [
+    "Hybrid procedural level system (hand-made rooms placed by algorithm) is a big engineering investment"
+   ],
+   "flow": "Cells are banked with the Collector between biomes or lost on death [GF, snippet].",
+   "currencies": "Gold, Cells (+ Boss Cells for difficulty) [GF, snippet].",
+   "feel": "30–40 hidden assists, incl. a late 'just in time' jump and an assisted ledge climb [V].",
+   "moments": "No opening cinematic: the Prisoner possesses a corpse and you move within a second; replayed every run, so ~0–5 s [V, snippet]/[I].",
+   "patterns": [
+    "invisible-forgiveness",
+    "early-access",
+    "diegetic-vendors",
+    "feedback-every-input",
+    "start-in-play"
+   ],
+   "sources": [
+    "https://gamedeveloper.com/design/video-how-cheating-and-making-player-life-easier-helped-i-dead-cells-i-shine",
+    "https://deadcells.wiki.gg/wiki/Cells",
+    "https://80.lv/articles/dead-cells-hidden-tricks-that-make-the-game-feel-fair",
+    "https://www.pcgamer.com/dead-cells-sells-over-10-million"
+   ]
+  },
+  {
+   "id": "stardew-valley",
+   "name": "Stardew Valley",
+   "year": 2016,
+   "dev": "ConcernedApe (solo)",
+   "platforms": [
+    "steam",
+    "console",
+    "mobile"
+   ],
+   "genres": [
+    "cozy",
+    "farming"
+   ],
+   "kind": "hit",
+   "money": "41M+ as of Dec 2024 (~26M PC, 7.9M Switch) [V]",
+   "dev_time": "4+ years solo, ~10 h/day",
+   "loop": "day clock → tend farm / mine / fish / socialize → sell → seasonal unlocks",
+   "decisions": [
+    "Many interlocking systems on one day clock",
+    "Harvest Moon anchor"
+   ],
+   "numbers": [],
+   "dont_copy": [
+    "The solo 70-hour weeks and post-launch burnout",
+    "No backups early on",
+    "Developer regrets shallow characters"
+   ],
+   "patterns": [
+    "high-hit-genre",
+    "free-updates",
+    "dual-loop"
+   ],
+   "sources": [
+    "https://www.pocketgamer.biz/stardew-valley-sells-over-41-million-copies"
+   ]
+  },
+  {
+   "id": "hollow-knight",
+   "name": "Hollow Knight / Silksong",
+   "year": 2017,
+   "dev": "Team Cherry (3 people)",
+   "platforms": [
+    "steam",
+    "console"
+   ],
+   "genres": [
+    "metroidvania"
+   ],
+   "kind": "hit",
+   "money": "Kickstarter ~A$57k vs A$35k goal; 15M+ by Aug 2025; Silksong 7M+ [V]",
+   "dev_time": "",
+   "loop": "explore interconnected map → ability gates → bosses → backtrack",
+   "decisions": [
+    "Planned 'very small'; Kickstarter made it 'a level bigger'",
+    "Buy the map from Cornifer, update at benches",
+    "Charm notches as the build system",
+    "Free content updates"
+   ],
+   "numbers": [],
+   "dont_copy": [
+    "Silksong's 7-year scope only worked because the first game's money removed pressure"
+   ],
+   "onboarding": "King's Pass: the nail is learned on Geo caches and gates, the spike pit requires the down-slash pogo with no lesson, one glowing tablet explains SOUL/Focus; dash, benches and charms are not taught there [GF]; the first crawler was re-spiked because players kept jumping on it [V].",
+   "moments": "Opens on four lines of the Elegy for Hallownest, then play; on a boss encounter the name appears on screen, battle music starts and the arena closes (most bosses a lower-right namecard, two a full-screen card) [V]/[V, snippet].",
+   "patterns": [
+    "free-updates",
+    "teach-by-level",
+    "boss-title-card",
+    "go-signal"
+   ],
+   "sources": [
+    "https://www.kitguru.net/tech-news/mustafa-mahmoud/hollow-knight-has-sold-over-15-million-copies/",
+    "https://hollowknight.wiki.fextralife.com/Walkthrough",
+    "https://teamcherry.com.au/kings-pass-gameplay-playtests-conventions-team-cherrys-working-hard/",
+    "https://hollowknight.wiki.fextralife.com/False+Knight",
+    "https://hollowknight.wiki/w/Bosses_%28Hollow_Knight%29"
+   ]
+  },
+  {
+   "id": "dave-the-diver",
+   "name": "Dave the Diver",
+   "year": 2023,
+   "dev": "Mintrocket / Nexon",
+   "platforms": [
+    "steam",
+    "console"
+   ],
+   "genres": [
+    "management",
+    "adventure"
+   ],
+   "kind": "hit",
+   "money": "1M in ~2 weeks, 5M Nov 2024, 10M+ by 2026 [V]",
+   "dev_time": "",
+   "loop": "dive by day for fish → run a sushi bar at night → each funds the other; steady stream of new mini-games",
+   "decisions": [
+    "Two short loops that feed each other",
+    "Constant novelty via mini-games"
+   ],
+   "numbers": [],
+   "dont_copy": [],
+   "flow": "Dive ↔ sushi bar dual loop; Bei unlocks with the Sea People village (story) [GF, snippet].",
+   "currencies": "Gold, Bei, Artisan's Flame [GF, snippet].",
+   "patterns": [
+    "dual-loop",
+    "currency-by-event"
+   ],
+   "sources": [
+    "https://www.pcgamer.com/games/life-sim/dave-the-diver-has-now-sold-more-than-10-million-copies-mintrocket-cant-wait-to-share-our-future-plans/",
+    "https://www.ludo.guide/guide/dave-the-diver/currency-economy"
+   ]
+  },
+  {
+   "id": "among-us",
+   "name": "Among Us",
+   "year": 2018,
+   "dev": "Innersloth",
+   "platforms": [
+    "steam",
+    "mobile",
+    "console"
+   ],
+   "genres": [
+    "social-deduction",
+    "party"
+   ],
+   "kind": "hit",
+   "money": "~70M downloads Oct 2020 [E]",
+   "dev_time": "launched 2018 to near-zero sales",
+   "loop": "tasks vs sabotage → meeting → vote",
+   "decisions": [
+    "Familiar social-deduction structure with almost no mechanical barrier",
+    "Great stream content"
+   ],
+   "numbers": [
+    "Steam Daily Deal Feb 2020: each day = a month of sales [V]",
+    "Twitch mid-2020: 50× more sales than any earlier event [V]"
+   ],
+   "dont_copy": [
+    "Waiting two years for streamers is luck, not a plan"
+   ],
+   "patterns": [
+    "streamer-friendly"
+   ],
+   "sources": [
+    "https://howtomarketagame.com/2020/09/14/among-us-the-4-lessons-of-their-viral-success/"
+   ]
+  },
+  {
+   "id": "lethal-company",
+   "name": "Lethal Company",
+   "year": 2023,
+   "dev": "Zeekerss (solo)",
+   "platforms": [
+    "steam"
+   ],
+   "genres": [
+    "extraction-coop",
+    "horror",
+    "friendslop"
+   ],
+   "kind": "hit",
+   "money": "≥10M / $100M+ (Boxleiter) [E]; 19M+ / $225M+ (AppMagic) [E]",
+   "dev_time": "~17 months; 20th game after 12 Roblox games",
+   "loop": "drop on a moon → loot scrap under threat → extract → meet the quota",
+   "decisions": [
+    "Proximity voice; walkie-talkies; voice cut on death",
+    "Quota/extraction loop",
+    "'A game about laughing at death' — built for reaction clips"
+   ],
+   "numbers": [
+    "weekly peak CCU ~611 → 3,200 → 12,220 → 43,268 [E], pure word of mouth"
+   ],
+   "dont_copy": [],
+   "flow": "Moon runs → sell scrap at the Company (daily buy rate) to meet a rising 3-day profit quota — the quota is both sink and clock [GF, snippet].",
+   "currencies": "Credits from sold scrap [GF].",
+   "patterns": [
+    "proximity-voice-physics",
+    "impulse-group-price",
+    "streamer-friendly"
+   ],
+   "sources": [
+    "https://www.pushtotalk.gg/p/how-lethal-company-sold-10-million-copies",
+    "https://lethal-company.fandom.com/wiki/Profit_Quota"
+   ]
+  },
+  {
+   "id": "content-warning",
+   "name": "Content Warning",
+   "year": 2024,
+   "dev": "Landfall",
+   "platforms": [
+    "steam"
+   ],
+   "genres": [
+    "extraction-coop",
+    "friendslop"
+   ],
+   "kind": "hit",
+   "money": "6.6M claims, 204k CCU [V]",
+   "dev_time": "mostly built in ~1 month",
+   "loop": "film scary footage in the Old World → upload → views = money",
+   "decisions": [
+    "Free for its first 24 hours, $7.99 after"
+   ],
+   "numbers": [
+    "D1 19.8%, D7 4.4%, D30 ~3% [E]"
+   ],
+   "dont_copy": [
+    "Little direct revenue from the free window"
+   ],
+   "patterns": [
+    "free-launch-window",
+    "proximity-voice-physics",
+    "impulse-group-price"
+   ],
+   "sources": [
+    "https://landfall.se/content-warning-press-kit",
+    "https://appmagic.rocks/blog/friendslop-steam-games-2025"
+   ]
+  },
+  {
+   "id": "peak",
+   "name": "PEAK",
+   "year": 2025,
+   "dev": "Aggro Crab + Landfall (game-jam origin)",
+   "platforms": [
+    "steam"
+   ],
+   "genres": [
+    "coop",
+    "friendslop",
+    "climbing"
+   ],
+   "kind": "hit",
+   "money": "1M in 6 days, 5M < 1 month [V]; 15.4M in 2025 [E]",
+   "dev_time": "jam origin",
+   "loop": "co-op climb with stamina and physics",
+   "decisions": [
+    "$5 launch week, then $7.99",
+    "Physics comedy + proximity chat"
+   ],
+   "numbers": [],
+   "dont_copy": [
+    "Running it as a live service"
+   ],
+   "patterns": [
+    "impulse-group-price",
+    "proximity-voice-physics"
+   ],
+   "sources": [
+    "https://fullcleared.com/news/co-op-climbing-game-peak-has-sold-5m-copies/"
+   ]
+  },
+  {
+   "id": "repo",
+   "name": "R.E.P.O.",
+   "year": 2025,
+   "dev": "semiwork",
+   "platforms": [
+    "steam"
+   ],
+   "genres": [
+    "extraction-coop",
+    "friendslop",
+    "horror"
+   ],
+   "kind": "hit",
+   "money": "6.7M–28.7M lifetime estimates [E]",
+   "dev_time": "",
+   "loop": "physics-based extraction of valuables under threat",
+   "decisions": [
+    "$9.99",
+    "Physics comedy"
+   ],
+   "numbers": [],
+   "dont_copy": [],
+   "patterns": [
+    "proximity-voice-physics",
+    "impulse-group-price"
+   ],
+   "sources": [
+    "https://appmagic.rocks/blog/friendslop-steam-games-2025"
+   ]
+  },
+  {
+   "id": "schedule-i",
+   "name": "Schedule I",
+   "year": 2025,
+   "dev": "solo developer",
+   "platforms": [
+    "steam"
+   ],
+   "genres": [
+    "simulation",
+    "coop",
+    "management"
+   ],
+   "kind": "hit",
+   "money": "459k peak CCU (largest solo-dev launch on Steam) [V]; ~9.1M sold in 2025 [E]",
+   "dev_time": "",
+   "loop": "produce → distribute → expand an illicit business (co-op)",
+   "decisions": [],
+   "numbers": [],
+   "dont_copy": [],
+   "patterns": [
+    "high-hit-genre"
+   ],
+   "sources": [
+    "https://www.tweaktown.com/news/104474/schedule-i-hits-459k-peak-players-the-most-by-a-solo-developer-in-steam-history/"
+   ]
+  },
+  {
+   "id": "megabonk",
+   "name": "Megabonk",
+   "year": 2025,
+   "dev": "vedinad (solo, Unity)",
+   "platforms": [
+    "steam"
+   ],
+   "genres": [
+    "survivors-like"
+   ],
+   "kind": "hit",
+   "money": "1M in 2 weeks [V]; 117k CCU [E]",
+   "dev_time": "Aug 2024 → Sep 2025",
+   "loop": "3D survivors-like with movement tech",
+   "decisions": [
+    "Structural twist on a fading genre: 3D movement"
+   ],
+   "numbers": [],
+   "dont_copy": [],
+   "patterns": [
+    "hook-anchor",
+    "movement-only"
+   ],
+   "sources": [
+    "https://www.gamesradar.com/games/roguelike/out-of-nowhere-roguelike-hit-megabonk-has-sold-1-million-copies-in-2-weeks-solo-creator-says-ill-be-eating-spaghetti-with-extra-sauce-tonight"
+   ]
+  },
+  {
+   "id": "ball-x-pit",
+   "name": "Ball x Pit",
+   "year": 2025,
+   "dev": "Kenny Sun / Devolver",
+   "platforms": [
+    "steam",
+    "console"
+   ],
+   "genres": [
+    "survivors-like",
+    "brick-breaker",
+    "base-building"
+   ],
+   "kind": "hit",
+   "money": "100k/24 h, 300k/5 days, 1M ~6 weeks, 2M+ < 1 year (Game Pass excluded) [V]",
+   "dev_time": "started turn-based, went real-time",
+   "loop": "seconds-long easy combat → 10-28 min hard runs → ~10 h base layer that makes runs easier",
+   "decisions": [
+    "Arkanoid + VS auto-fire/XP + Peglin orbs + Loop Hero base",
+    "Easy-Hard-Easy layering = automatic difficulty correction",
+    "Mobile inspiration Punball re-skinned from cute to gritty dark for Steam (earlier bright games ≤477 reviews)"
+   ],
+   "numbers": [],
+   "dont_copy": [],
+   "patterns": [
+    "easy-hard-easy",
+    "platform-reskin",
+    "hook-anchor",
+    "slot-machine-presentation",
+    "death-advances"
+   ],
+   "sources": [
+    "https://howtomarketagame.com/2025/12/01/ball-x-pit-my-game-of-the-year-2025/"
+   ]
+  },
+  {
+   "id": "palworld",
+   "name": "Palworld",
+   "year": 2024,
+   "dev": "Pocketpair",
+   "platforms": [
+    "steam",
+    "console"
+   ],
+   "genres": [
+    "open-world-survival-craft",
+    "creature-collection"
+   ],
+   "kind": "hit",
+   "money": "25M players first month (15M Steam); 32M by Feb 2025 [V]",
+   "dev_time": "",
+   "loop": "survive and build → catch creatures → put them to work and fight",
+   "decisions": [
+    "Survival-craft + creature collection: 'Pokémon with guns' hook"
+   ],
+   "numbers": [],
+   "dont_copy": [
+    "The IP closeness — Nintendo lawsuit still active"
+   ],
+   "patterns": [
+    "hook-anchor",
+    "high-hit-genre"
+   ],
+   "sources": [
+    "https://gameworldobserver.com/2025/02/19/palworld-32-million-players-first-year-indie-games"
+   ]
+  },
+  {
+   "id": "helldivers-2",
+   "name": "Helldivers 2",
+   "year": 2024,
+   "dev": "Arrowhead",
+   "platforms": [
+    "steam",
+    "console"
+   ],
+   "genres": [
+    "coop-shooter"
+   ],
+   "kind": "hit",
+   "money": "12M in 12 weeks — fastest-selling PlayStation game [V]",
+   "dev_time": "",
+   "loop": "squad drops on a planet → objectives with stratagems → extract; community-wide Galactic War",
+   "decisions": [
+    "Friendly fire",
+    "Stratagem input codes",
+    "Human game master runs the Galactic War"
+   ],
+   "numbers": [],
+   "dont_copy": [],
+   "flow": "Ship hub → mission select [GF].",
+   "currencies": "Requisition, Medals (Warbonds), Super Credits (premium, also findable), Samples (dropped on death) [GF, snippet].",
+   "patterns": [
+    "streamer-friendly"
+   ],
+   "sources": [
+    "https://www.gematsu.com/2024/05/helldivers-ii-sales-top-12-million",
+    "https://www.destructoid.com/helldivers-2-currencies-explained/"
+   ]
+  },
+  {
+   "id": "brotato",
+   "name": "Brotato",
+   "year": 2023,
+   "dev": "Blobfish (solo)",
+   "platforms": [
+    "steam",
+    "mobile",
+    "console"
+   ],
+   "genres": [
+    "survivors-like"
+   ],
+   "kind": "hit",
+   "money": "2M+ on Steam at 1.0 [V]; up to 10M claimed [E]",
+   "dev_time": "",
+   "loop": "20 short waves with a shop between waves; full heal each wave",
+   "decisions": [
+    "Structural twist: waves + shop",
+    "Class-heavy character roster"
+   ],
+   "numbers": [
+    "20 waves"
+   ],
+   "dont_copy": [],
+   "feel": "Wave 1 = 20 s, +5 s per wave, 90 s boss wave 20; at wave end materials are bagged, then level-up picks, then the shop — choices deferred to downtime, combat never interrupted [V].",
+   "patterns": [
+    "movement-only",
+    "hook-anchor",
+    "enemies-come-to-you",
+    "defer-choice"
+   ],
+   "sources": [
+    "https://www.gamespress.com/Brotato-10-Release",
+    "https://brotato.wiki.spellsandguns.com/Waves"
+   ]
+  },
+  {
+   "id": "peglin",
+   "name": "Peglin",
+   "year": 2021,
+   "dev": "Red Nexus (4 people)",
+   "platforms": [
+    "steam",
+    "mobile",
+    "console"
+   ],
+   "genres": [
+    "roguelike",
+    "pachinko"
+   ],
+   "kind": "hit",
+   "money": "80,204 units launch week at $17.99, ~$1M first month; ~382k lifetime [E]",
+   "dev_time": "",
+   "loop": "pachinko shots as attacks → orbs as deck → roguelike map",
+   "decisions": [],
+   "numbers": [],
+   "dont_copy": [],
+   "patterns": [
+    "hook-anchor"
+   ],
+   "sources": [
+    "https://raijin.gg/app/1296610/Peglin"
+   ]
+  },
+  {
+   "id": "cult-of-the-lamb",
+   "name": "Cult of the Lamb",
+   "year": 2022,
+   "dev": "Massive Monster / Devolver",
+   "platforms": [
+    "steam",
+    "console"
+   ],
+   "genres": [
+    "action-roguelite",
+    "base-building"
+   ],
+   "kind": "hit",
+   "money": "1M first week; 4.5M by Oct 2024 [V/E]",
+   "dev_time": "",
+   "loop": "crusade (dungeon roguelite) → recruit followers → run the cult base → crusade stronger",
+   "decisions": [
+    "Two games in one",
+    "Cute-creepy art"
+   ],
+   "numbers": [],
+   "dont_copy": [],
+   "flow": "Crusade ↔ cult base; Devotion climbs the tech tree; Faith = cult mood [GF, snippet].",
+   "currencies": "Gold coins, Devotion, Faith, materials [GF, snippet].",
+   "patterns": [
+    "dual-loop",
+    "death-advances",
+    "hook-anchor"
+   ],
+   "sources": [
+    "https://blog.unity.com/en/games/recipe-behind-smash-hit-cult-of-the-lamb",
+    "https://techraptor.net/gaming/guides/cult-of-lamb-divine-inspiration-and-building-guide"
+   ]
+  },
+  {
+   "id": "valheim",
+   "name": "Valheim",
+   "year": 2021,
+   "dev": "Iron Gate (5 people)",
+   "platforms": [
+    "steam",
+    "console"
+   ],
+   "genres": [
+    "open-world-survival-craft"
+   ],
+   "kind": "hit",
+   "money": "12M by 2023, 17M by 1.0 [V]",
+   "dev_time": "EA 2021 → 1.0",
+   "loop": "explore → gather → build → boss gates the next biome",
+   "decisions": [
+    "Creative lead hoped for 20,000 sales"
+   ],
+   "numbers": [],
+   "dont_copy": [
+    "For five months one programmer fixed all bugs — plan for success"
+   ],
+   "patterns": [
+    "early-access",
+    "high-hit-genre"
+   ],
+   "sources": [
+    "https://gamedeveloper.com/business/-i-valheim-i-has-crafted-12-million-sold-copies"
+   ]
+  },
+  {
+   "id": "terraria",
+   "name": "Terraria",
+   "year": 2011,
+   "dev": "Re-Logic",
+   "platforms": [
+    "steam",
+    "console",
+    "mobile"
+   ],
+   "genres": [
+    "sandbox",
+    "survival-craft"
+   ],
+   "kind": "hit",
+   "money": "70M+ sold (May 2026) [V]",
+   "dev_time": "15 years of free updates",
+   "loop": "dig → craft → boss → new tier",
+   "decisions": [
+    "Free updates for 15 years",
+    "tModLoader 12.3M downloads"
+   ],
+   "numbers": [
+    "average PC playtime > 100 h"
+   ],
+   "dont_copy": [],
+   "patterns": [
+    "free-updates"
+   ],
+   "sources": [
+    "https://pcgamer.com/games/survival-crafting/terraria-devs-reveal-the-games-average-playtime-on-pc-is-over-100-hours-as-it-passes-70-million-copies-sold"
+   ]
+  },
+  {
+   "id": "factorio",
+   "name": "Factorio",
+   "year": 2020,
+   "dev": "Wube Software",
+   "platforms": [
+    "steam"
+   ],
+   "genres": [
+    "automation",
+    "factory"
+   ],
+   "kind": "hit",
+   "money": "3.5M by Jan 2023, ~500k/yr at full price; Space Age 400k+ at launch [V]",
+   "dev_time": "Friday Facts since 2013",
+   "loop": "automate → scale → research → defend",
+   "decisions": [
+    "Never discounted",
+    "Weekly Friday Facts as public design log and feedback channel"
+   ],
+   "numbers": [],
+   "dont_copy": [],
+   "patterns": [
+    "never-discount",
+    "free-updates",
+    "early-access"
+   ],
+   "sources": [
+    "https://80.lv/articles/factorio-sales-surpassed-3-5-million-copies"
+   ]
+  },
+  {
+   "id": "supercell",
+   "name": "Supercell (studio practice)",
+   "year": 2023,
+   "dev": "Supercell",
+   "platforms": [
+    "mobile"
+   ],
+   "genres": [
+    "mobile-f2p"
+   ],
+   "kind": "hit",
+   "money": "2024 revenue €2.8B (+77%) [V]",
+   "dev_time": "",
+   "loop": "",
+   "decisions": [
+    "5 hits launched, 30+ killed (Feb 2023)",
+    "Champagne for kills: celebrate the learning",
+    "Clash Royale soft launch ~2 months; Brawl Stars 18 months, 'very much on the edge'",
+    "Kill reasons on record: boredom after 1–2 months (Gunshine), too few players (Spooky Pop), repetitive (Rush Wars), 'too distant from our initial vision' (Floodrush); game teams own the kill [V]",
+    "D1/D7/D30 retention are the key metrics [V]"
+   ],
+   "numbers": [],
+   "dont_copy": [],
+   "patterns": [
+    "kill-early"
+   ],
+   "sources": [
+    "https://gamesbeat.com/supercell-ceo-says-company-has-5-hit-mobile-games-and-killed-30",
+    "https://www.pocketgamer.biz/brawl-stars-was-very-much-on-the-edge/",
+    "https://gameworldobserver.com/2022/10/04/all-games-killed-by-supercell-everdale-hay-day-pop-clash-quest",
+    "https://mobidictum.com/supercell-ceo-ilkka-paananen-talks-about-nfts-and-why-they-kill-so-many-games/"
+   ]
+  },
+  {
+   "id": "clash-of-clans",
+   "name": "Clash of Clans",
+   "year": 2012,
+   "dev": "Supercell",
+   "platforms": [
+    "mobile"
+   ],
+   "genres": [
+    "4x-mobile",
+    "strategy"
+   ],
+   "kind": "hit",
+   "money": "",
+   "dev_time": "",
+   "loop": "collect → build/train → battle (dual loop: a player can stop after the first half)",
+   "decisions": [
+    "Metagame is the invisible part of the core loop (Katkoff)"
+   ],
+   "numbers": [],
+   "dont_copy": [
+    "Overlong mandatory sessions are the cardinal sin of mid-core"
+   ],
+   "onboarding": "FTUE: goblins raid after a few dialogs → defend with a cannon → counter-attack → build → train → attack again [V]; a 2012 tutorial rework lifted newbie retention [V].",
+   "flow": "Village = the core screen; Oct 2026 UI: Battle bottom-left, Build bottom-right — 'equal weight' for the two halves of the loop; Battle Log inside Battle; upgrades merged into one 4-tab Build menu; events in a tray; red pip only 'when there's a real reason to visit'; Builder Base teased by a capsized boat [V].",
+   "currencies": "Gold, Elixir, Gems at start; Dark Elixir only at Town Hall 7; Builder Gold/Elixir with the Builder Base, not shared ('two distinct games'); Capital Gold, Raid Medals via clans; 3 Ores; each tab shows only the currencies spendable there [V]/[GF].",
+   "patterns": [
+    "dual-loop",
+    "home-is-gameplay",
+    "currency-by-event",
+    "locked-with-condition",
+    "badge-propagation",
+    "tab-scoped-currency",
+    "separate-economy-trap"
+   ],
+   "sources": [
+    "https://www.deconstructoroffun.com/blog//2013/10/mid-core-success-part-1-core-loops.html",
+    "https://supercell.com/en/games/clashofclans/blog/news/weve-revamped-the-clash-of-clans-user-interface/",
+    "https://www.deconstructoroffun.com/blog//2012/09/clash-of-clans-winning-formula.html",
+    "https://www.deconstructoroffun.com/blog/2017/6/18/the-good-bad-ugly-of-clash-of-clans-builder-base",
+    "https://www.pocketgamer.biz/interview/44543/1-7-and-30-day-retention-rates-are-key-says-tablet-first-supercell/"
+   ]
+  },
+  {
+   "id": "clash-royale",
+   "name": "Clash Royale",
+   "year": 2016,
+   "dev": "Supercell",
+   "platforms": [
+    "mobile"
+   ],
+   "genres": [
+    "pvp",
+    "card",
+    "strategy"
+   ],
+   "kind": "hit",
+   "money": "$3B+ lifetime [E, Sensor Tower]",
+   "dev_time": "soft launch ~2 months",
+   "loop": "short 1v1 match → chest → upgrade cards",
+   "decisions": [
+    "Short matches (Marvel Snap later used Clash Royale's under-5-minute target)"
+   ],
+   "numbers": [],
+   "dont_copy": [],
+   "onboarding": "Five short tutorials, early ones guide, later ones make you demonstrate [V]; trainer battles with a fixed deck, faster elixir, no clock; Knight is the first card you are told to play; after battle 1 you must open the chest and upgrade a card; the tutorial chest shows a 15-s timer with a gem skip [V]/[GF]; Training Camp became risk-free practice vs a skilled bot (Oct 2023) [V].",
+   "flow": "Battle tab centred in a ~5-tab bottom bar, 1 tap to a match; Game Mode Switcher next to Battle since Jun 2025; trophies/arenas gate card pools and modes (Merge Tactics Arena 3, Hero slot Arena 5) [V]/[GF].",
+   "currencies": "Gold, Gems, cards, Wild Cards (+Hero Fragments at Arena 5, Crystals); Nov 2025 merge: Elite Wild Cards → Gems 20:1, Books → Wild Cards, Magic Coins → Gold ('simply cards and Gold!'); Crystals 'felt punishing', reworked Feb 2026; May 2026: XP and King's Journey → one Collection Level [V].",
+   "patterns": [
+    "short-high-variance",
+    "gated-lesson",
+    "scripted-early-win",
+    "finger-and-dim",
+    "replayable-codex",
+    "home-play-button",
+    "currency-by-event",
+    "locked-with-condition",
+    "currency-merge"
+   ],
+   "sources": [
+    "https://sensortower.com/blog/clash-royale-revenue-three-billion",
+    "https://developer.apple.com/app-store/onboarding-for-games/",
+    "https://www.pocketgamer.biz/ftue-clash-royale/",
+    "https://supercell.com/en/games/clashroyale/blog/release-notes/app-store-update-october-23-2023/",
+    "https://supercell.com/en/games/clashroyale/blog/release-notes/june-update-2025/",
+    "https://supercell.com/en/games/clashroyale/blog/release-notes/december-update-2025",
+    "https://supercell.com/en/games/clashroyale/blog/news/upcoming-changes-to-clash-royale",
+    "https://www.pocketgamer.com/clash-royale/progression-update/"
+   ]
+  },
+  {
+   "id": "brawl-stars",
+   "name": "Brawl Stars",
+   "year": 2018,
+   "dev": "Supercell",
+   "platforms": [
+    "mobile"
+   ],
+   "genres": [
+    "pvp",
+    "shooter"
+   ],
+   "kind": "hit",
+   "money": "~$150M (2022-23) → ~$678M in 2024 [E]",
+   "dev_time": "18-month soft launch",
+   "loop": "short team matches → trophies → brawler upgrades",
+   "decisions": [
+    "Rebound: esports, UGC, loot boxes removed then re-added (GDC 2024)",
+    "Updates monthly → several per month",
+    "DoF credits mostly a big marketing increase"
+   ],
+   "numbers": [],
+   "dont_copy": [],
+   "onboarding": "Compulsory short tutorial on moving and aiming [GF]; Jul 2025: 'improve the new player tutorial' and faster Trophy Road rewards for new players [V].",
+   "flow": "Selected Brawler centre-stage, one large Play bottom-right next to the mode selector [GF]; win streak shown on home, victory screen and profile (2024) [V]; portrait tap-to-move → landscape twin-stick during soft launch (2018) [GF, snippet].",
+   "currencies": "Coins, Power Points, Credits, Gems, Bling (+Starr Drops, Fame); Dec 2022 removed Brawl Boxes and added Credits/Chroma Credits/Fame → revenue −14% over 5 months, no DAU gain; Chroma Credits → Credits at 1.85 (Dec 2023); Masteries removed Jun 2025 (only 11.8% had a title; Power Points 'overinflated for veteran Players') [V].",
+   "patterns": [
+    "kill-early",
+    "light-meta-rich-core",
+    "home-play-button",
+    "result-next-cta",
+    "stakes-on-exit",
+    "currency-merge"
+   ],
+   "sources": [
+    "https://schedule.gdconf.com/session/brawl-stars-learnings-from-the-removal-of-loot-boxes/902677",
+    "https://supercell.com/en/games/brawlstars/blog/game-updates/about-the-update-records-changes",
+    "https://www.deconstructoroffun.com/blog/2024/2/11/brawl-stars-to-the-moon",
+    "https://supercell.com/en/games/brawlstars/blog/news/chroma-no-more-and-game-changes",
+    "https://supercell.com/en/games/brawlstars/blog/news/rip-masteries",
+    "https://www.deconstructoroffun.com/blog/why-removing-loot-boxes-in-brawlstars-failed"
+   ]
+  },
+  {
+   "id": "squad-busters",
+   "name": "Squad Busters",
+   "year": 2024,
+   "dev": "Supercell",
+   "platforms": [
+    "mobile"
+   ],
+   "genres": [
+    "pvp",
+    "party"
+   ],
+   "kind": "hit",
+   "money": "failed after global launch — first Supercell game killed post-global",
+   "dev_time": "one-month soft launch",
+   "loop": "",
+   "decisions": [
+    "CEO: a one-month soft launch could not test the meta, or retention and monetization beyond D7"
+   ],
+   "numbers": [
+    "beta D1 61%, D3 44%, D7 38% [V/E]"
+   ],
+   "dont_copy": [
+    "Going global on strong early retention alone"
+   ],
+   "flow": "A decorative home-screen meta funded by Hammers — 'absolutely uninteresting and utterly irrelevant for a player'; progress grinds to a halt after ~2 weeks (100, then 1,000 Busters per evolution) [V].",
+   "currencies": "Busters, Coins, Hammers [V].",
+   "feel": "Beta 1 (Feb 2023, ~5k players) D7 29% → 3 months on player agency → beta 2 (140k+) D7 38% [V]; >$100M in 7 months and 60M downloads, still sunset: 'we had got it wrong' [V].",
+   "patterns": [
+    "test-beyond-d7"
+   ],
+   "sources": [
+    "https://pocketgamer.biz/pressure-to-launch-a-new-game-led-to-squad-busters-global-release",
+    "https://www.deconstructoroffun.com/blog/2024/9/30/4-x-reasons-why-squad-busters-suffers-while-brawl-stars-soars",
+    "https://gameworldobserver.com/2025/10/30/we-were-wrong-supercell-to-shut-down-squad-busters-two-years-after-games-release"
+   ]
+  },
+  {
+   "id": "candy-crush",
+   "name": "Candy Crush Saga",
+   "year": 2012,
+   "dev": "King",
+   "platforms": [
+    "mobile"
+   ],
+   "genres": [
+    "match-3"
+   ],
+   "kind": "hit",
+   "money": "",
+   "dev_time": "",
+   "loop": "level → stars → map progression → boosters",
+   "decisions": [
+    "Fun and difficulty measured separately (fun = time-to-abandon combined with time-to-pass)",
+    "Repeatedly prunes the 100 least-fun levels",
+    "Complexity staircase; a new blocker must earn its place",
+    "Hard level followed by an easier one (sawtooth)",
+    "Human-like AI playtest bots cut manual level adjustments 95% (King's claim)"
+   ],
+   "numbers": [
+    "Level 65: too hard → highest-converting, top revenue AND top churn; easing it kept players longer"
+   ],
+   "dont_copy": [
+    "'Crazy hard levels never pay off' — retention always wins"
+   ],
+   "onboarding": "Complexity staircase: newer players see simpler blockers; teaching through clear visuals, readable animations and strong feedback; a hard level is often followed by a lighter one (John Davies, Jan 2026) [V].",
+   "flow": "Saga map → level node → Play [GF].",
+   "currencies": "Gold Bars (hard), lives (energy) [V].",
+   "patterns": [
+    "sawtooth-prune",
+    "near-miss-monetization",
+    "telemetry-balance",
+    "one-concept-per-lesson"
+   ],
+   "sources": [
+    "https://mobilegamer.biz/how-king-defines-a-good-candy-crush-saga-level-and-why-it-constantly-prunes-the-bad-ones/",
+    "https://www.pocketgamer.biz/crafting-candy-crushs-difficulty-blockers-level-design-ai-and-the-complexity-staircase/",
+    "https://www.gamedeveloper.com/business/types-of-game-currencies-in-mobile-free-to-play"
+   ]
+  },
+  {
+   "id": "royal-match",
+   "name": "Royal Match / Royal Kingdom",
+   "year": 2021,
+   "dev": "Dream Games",
+   "platforms": [
+    "mobile"
+   ],
+   "genres": [
+    "match-3"
+   ],
+   "kind": "hit",
+   "money": "$6B lifetime [E]; 51% of match-3 IAP revenue in 2024 [E]; Royal Kingdom $300M first year [E]",
+   "dev_time": "",
+   "loop": "level → stars → tasks unlock areas (light meta) → events",
+   "decisions": [
+    "Rich core, light meta (A/B/C-tested vs no meta and heavy meta)",
+    "All revenue through coins → extra moves; ~30-40% of levels designed 'challenging'",
+    "Win-streak boosters",
+    "Copies what works (Homescapes' super light ball ~9 months later → 1.5× revenue)",
+    "~60 A/B tests/year, failures documented",
+    "Marketed as 100% ad free"
+   ],
+   "numbers": [],
+   "dont_copy": [
+    "Their level-design and engine moat is hard to replicate"
+   ],
+   "onboarding": "One new blocker or booster every few levels (Grass L4, pre-level boosters L7, Hammer L8 … Mailbox L21); levels quick and easy until the first hard one ~L39; first live-op L23, Royal Pass L37 [E].",
+   "flow": "Single Play button, 'generally only two actions' (play, castle task); in the FTUE the upgrade screen opens itself when affordable, else Play; events progress through Play; win = sequenced rewards + Butler's Gift bar; loss = extra moves + Pass upsell; quitting warns which event items you lose [V].",
+   "currencies": "Coins (hard), Stars (castle tasks), Lives; event collection items; preset decoration spots, no decoration choice [V]/[GF].",
+   "patterns": [
+    "light-meta-rich-core",
+    "near-miss-monetization",
+    "sawtooth-prune",
+    "telemetry-balance",
+    "scripted-early-win",
+    "one-concept-per-lesson",
+    "systems-unlock-by-event",
+    "home-play-button",
+    "result-next-cta",
+    "stakes-on-exit",
+    "events-through-core",
+    "auto-surface-next-action"
+   ],
+   "sources": [
+    "https://naavik.co/digest/royal-match-finding-success-through-iteration/",
+    "https://www.gamigion.com/why-does-royal-match-wait-22-levels-to-introduce-their-first-live-op/",
+    "https://funovus.com/blogs/royal-match-dominates-match-3-what-can-all-designers-learn",
+    "https://naavik.co/deep-dives/royal-match/",
+    "https://www.deconstructoroffun.com/blog/2021/3/21/royal-match-the-new-king-from-turkey"
+   ]
+  },
+  {
+   "id": "survivor-io",
+   "name": "Survivor.io",
+   "year": 2022,
+   "dev": "Habby",
+   "platforms": [
+    "mobile"
+   ],
+   "genres": [
+    "survivors-like",
+    "hybrid-casual"
+   ],
+   "kind": "hit",
+   "money": "$75M in 2 months [E]; 50% of lifetime revenue in first 10 months",
+   "dev_time": "",
+   "loop": "runs ≤15 min, boss every 5 min, one finger → gear/talent meta",
+   "decisions": [
+    "VS premium core + casual art + polished UX + gacha meta (Naavik)"
+   ],
+   "numbers": [
+    "D1 mid-40s % [E]"
+   ],
+   "dont_copy": [],
+   "onboarding": "Movement is the only input, weapons fire automatically, one starting weapon; chapter 1 ends on a boss [GF].",
+   "flow": "Straight into a run; after run 1 only passive upgrades open (the gold sink); Patrol (AFK income) and chapter 2 after the chapter-1 boss; chapter-completion offers are the most purchased [V]/[GF, snippet].",
+   "currencies": "Gold, Gems, Energy; designs and patrol income later [GF, snippet].",
+   "feel": "Pick 1 of 3 random skills per level, 6 active + 6 passive slots; play stops on the pick [GF, unconfirmed].",
+   "patterns": [
+    "launch-portfolio",
+    "movement-only",
+    "systems-unlock-by-event",
+    "home-play-button",
+    "result-next-cta",
+    "locked-with-condition"
+   ],
+   "sources": [
+    "https://naavik.co/deep-dives/survivorio-archeros-footsteps/",
+    "https://www.talkandroid.com/24372-survivor-io-ultimate-game-guide-with-tips-2023/",
+    "https://mobilegamer.biz/the-design-secrets-powering-habbys-hit-machine/",
+    "https://www.bluestacks.com/blog/game-guides/survivor-io/sio-skills-evolution-guide-en.html"
+   ]
+  },
+  {
+   "id": "archero-2",
+   "name": "Archero 2",
+   "year": 2025,
+   "dev": "Habby",
+   "platforms": [
+    "mobile"
+   ],
+   "genres": [
+    "hybrid-casual",
+    "action-roguelite"
+   ],
+   "kind": "hit",
+   "money": "$27M/month, LTV per download $11+ [E] (Archero 1 ~$4)",
+   "dev_time": "",
+   "loop": "stop-to-shoot room runs → skill picks → gear meta",
+   "decisions": [
+    "Launch-driven portfolio; off-formula titles (PunBall, SSSnaker) stayed < $1.5M/month"
+   ],
+   "numbers": [],
+   "dont_copy": [],
+   "onboarding": "Chapter 1 is the tutorial stage (dodge, aim, pick skills); the first post-tutorial unlock is Collectibles [GF].",
+   "flow": "Home starts with few items and grows with chapter clears; each clear adds a chapter pack to the shop; level-up offers; ad retries placed after engagement, never on the first level; Sky Tower floors gate chapters (ch. 11 needs floor 75) [V].",
+   "currencies": "Gold, Gems, Energy → wishing coins, character shards, scrolls, artefacts by mode/event [V].",
+   "feel": "Same Habby move-to-dodge / stand-to-shoot loop with skill picks [I].",
+   "patterns": [
+    "launch-portfolio",
+    "systems-unlock-by-event",
+    "home-play-button",
+    "result-next-cta",
+    "locked-with-condition"
+   ],
+   "sources": [
+    "https://www.deconstructoroffun.com/blog/2025/7/31/habbys-hybridcasual-empire-the-template-that-built-a-powerhouse",
+    "https://gamingonphone.com/guides/archero-2-beginners-guide-and-tips",
+    "https://someselectedstories.substack.com/p/tiny-teardown-archero-2-habby-games"
+   ]
+  },
+  {
+   "id": "capybara-go",
+   "name": "Capybara Go",
+   "year": 2024,
+   "dev": "Habby",
+   "platforms": [
+    "mobile"
+   ],
+   "genres": [
+    "hybrid-casual",
+    "idle-rpg"
+   ],
+   "kind": "hit",
+   "money": "$19M/month [E]",
+   "dev_time": "",
+   "loop": "auto text-adventure events → gear → stages",
+   "decisions": [],
+   "numbers": [],
+   "dont_copy": [],
+   "onboarding": "Auto-advancing text RPG; the player mostly picks skills — almost nothing to learn [GF]; ~$800k/day before the US launch [E].",
+   "patterns": [
+    "launch-portfolio"
+   ],
+   "sources": [
+    "https://www.deconstructoroffun.com/blog/2025/7/31/habbys-hybridcasual-empire-the-template-that-built-a-powerhouse",
+    "https://www.pocketgamer.com/ahead-of-the-game/capybara-go",
+    "https://www.gamigion.com/?p=10735"
+   ]
+  },
+  {
+   "id": "legend-of-mushroom",
+   "name": "Legend of Mushroom",
+   "year": 2023,
+   "dev": "Joy Net",
+   "platforms": [
+    "mobile"
+   ],
+   "genres": [
+    "idle-rpg",
+    "auto-rpg"
+   ],
+   "kind": "hit",
+   "money": "$243M IAP in first 7 months; ~$2.5M/day Mar 2024; JP+KR > 2/3 of revenue from < 20% of installs [E]",
+   "dev_time": "",
+   "loop": "bosses drop magic lamps = free gear gacha → auto-sell/equip → gold + XP level the hero",
+   "decisions": [
+    "'RPG-themed slot machine with near-permanent free entries' (DoF)",
+    "11 progression systems unlocked over 14 days, a battle pass each (~$100/month to compete)",
+    "Key-gated daily mini-games",
+    "No visible pity on shard gacha",
+    "$9.99 remove ads"
+   ],
+   "numbers": [],
+   "dont_copy": [
+    "No catch-up on leaderboards → sharkfin revenue decay",
+    "Thin social layer"
+   ],
+   "onboarding": "Goal from second one: kill a monster; the player is forced to manually equip or sell each early gear piece; 11 systems unlock over the first 14 real days, mount on day 4, one launch event + bundle per unlock in week 1 [V, analyst].",
+   "flow": "Home = live auto-combat; the lamp-gacha button sits at the bottom; idles for hours [V].",
+   "currencies": "~10 (gold, gems, XP, gacha tickets, relic shards, keys, event, guild, seeds, shards) with a pass for nearly every system (~$100/month to compete); JP+KR > 2/3 of revenue on < 20% of installs [V] — works for whale markets, not for casual [I].",
+   "feel": "The hero moves on his own, full auto combat, waves and bosses on the main screen [V]; exact walk/stop behaviour is not documented.",
+   "patterns": [
+    "many-systems-pass",
+    "slot-machine-presentation",
+    "gated-lesson",
+    "systems-unlock-by-event",
+    "home-is-gameplay"
+   ],
+   "sources": [
+    "https://deconstructoroffun.com/blog/2024/4/15/the-magic-of-legend-of-mushroom",
+    "https://www.bluestacks.com/blog/game-guides/legend-of-the-mushroom-brave-3000-free-draws/lotmb-beginners-guide-en.html"
+   ]
+  },
+  {
+   "id": "afk-arena",
+   "name": "AFK Arena",
+   "year": 2019,
+   "dev": "Lilith",
+   "platforms": [
+    "mobile"
+   ],
+   "genres": [
+    "idle-rpg",
+    "gacha-rpg"
+   ],
+   "kind": "hit",
+   "money": "$1B+ lifetime; IAP peak $453M (2020) → $77.3M (2023, −83%) [E]",
+   "dev_time": "",
+   "loop": "idle rewards → hero gacha → team upgrades → stages",
+   "decisions": [],
+   "numbers": [],
+   "dont_copy": [
+    "Mid/late-game grind drives churn; power creep"
+   ],
+   "onboarding": "A 12-stage tutorial chapter with two starter heroes and a guaranteed-epic scroll at 1-12; the first battle can be won just by tapping ultimates [GF, guides].",
+   "flow": "Campaign-stage gates: Store 2-8, King's Tower 2-12, Library 2-16, Resonating Crystal 4-36, Field of Stars 11-40, Towers of Esperia 15-1 [GF, snippet].",
+   "currencies": "Gold, Diamonds, Hero XP, Hero's Essence, Scrolls → Guild / Labyrinth / Hero Coins [GF, snippet].",
+   "patterns": [
+    "scripted-early-win",
+    "systems-unlock-by-event"
+   ],
+   "sources": [
+    "https://naavik.co/digest/rise-fall-lilith-games/",
+    "https://www.bluestacks.com/blog/game-guides/afk-arena/protect-esperia-beginners-guide-en.html",
+    "https://afk.guide/field-of-stars/",
+    "https://www.bluestacks.com/blog/game-guides/afk-arena/guide-currencies-afk-en.html"
+   ]
+  },
+  {
+   "id": "afk-journey",
+   "name": "AFK Journey",
+   "year": 2024,
+   "dev": "Lilith / Farlight",
+   "platforms": [
+    "mobile",
+    "pc"
+   ],
+   "genres": [
+    "idle-rpg",
+    "gacha-rpg"
+   ],
+   "kind": "hit",
+   "money": "$128M in 7 months (~20% ahead of AFK Arena at the same age) [E]",
+   "dev_time": "",
+   "loop": "idle rewards + open-world exploration + grid auto-chess combat",
+   "decisions": [
+    "Kept idle rewards, added open-world visuals, auto-chess on a grid, simplified UI",
+    "No ads"
+   ],
+   "numbers": [
+    "D60 7% vs 4% market average [E]"
+   ],
+   "dont_copy": [],
+   "onboarding": "Idle-RPG plus story first; exploration gated by team power, ~30 days to exhaust it [E]; highlighted-UI interactive steps [GF, snippet].",
+   "flow": "AFK-stage gates: Honor Duel / Dream Realm ~16–20, Arena 20, Guild 30, Arcane Labyrinth ~100 (fan guides conflict) [GF, snippet].",
+   "feel": "Hex-grid battles with terrain and barrels; aiming a manual ability slows time [V].",
+   "patterns": [
+    "finger-and-dim"
+   ],
+   "sources": [
+    "https://naavik.co/digest/lessons-learned-from-afk-journey/",
+    "https://www.bluestacks.com/blog/game-guides/afk-2-journey/afkj-game-modes-guide-en.html",
+    "https://www.pocketgamer.com/afk-journey/combat-guide"
+   ]
+  },
+  {
+   "id": "last-war",
+   "name": "Last War: Survival",
+   "year": 2023,
+   "dev": "FirstFun",
+   "platforms": [
+    "mobile"
+   ],
+   "genres": [
+    "4x-mobile",
+    "hybrid-casual"
+   ],
+   "kind": "hit",
+   "money": "$1.1B+ in 2024 ($30M → $138M/month) [E]",
+   "dev_time": "",
+   "loop": "math-gate shooter mini-game (~60% of first 4-5 min) tapering into 4X base + alliance wars",
+   "decisions": [
+    "The mini-game is > 50% of UA impressions"
+   ],
+   "numbers": [
+    "US iOS ARPDAU $2.47 vs Whiteout $1.08; D1/D7/D30 34/11/4% vs 42/17/8%; both ~$16/user over 365 days [E]"
+   ],
+   "dont_copy": [
+    "The gap between ad and game drives churn"
+   ],
+   "patterns": [
+    "ad-hook-deep-core"
+   ],
+   "sources": [
+    "https://naavik.co/digest/how-last-war-is-winning-the-4x-game/"
+   ]
+  },
+  {
+   "id": "whiteout-survival",
+   "name": "Whiteout Survival",
+   "year": 2023,
+   "dev": "Century Games",
+   "platforms": [
+    "mobile"
+   ],
+   "genres": [
+    "4x-mobile"
+   ],
+   "kind": "hit",
+   "money": "$1B in ~17 months; $3B gross by Jul 2025 [E]",
+   "dev_time": "",
+   "loop": "survival 'furnace' city → heroes → alliance seasonal war",
+   "decisions": [
+    "Thousands of ad creatives a day"
+   ],
+   "numbers": [],
+   "dont_copy": [],
+   "flow": "City = hub; the Furnace level gates buildings (Lv2 needs the Sawmill, unlocks the Hunter's Hut) [GF, snippet].",
+   "currencies": "Wood, Coal, Iron, Meat (+ gems), staged by Furnace level [GF, snippet].",
+   "patterns": [
+    "ad-hook-deep-core"
+   ],
+   "sources": [
+    "https://sensortower.com/blog/whiteout-survival-usd1-billion-milestone",
+    "https://commonsensegamer.com/whiteout-survival-furnace-upgrade-requirements/"
+   ]
+  },
+  {
+   "id": "monopoly-go",
+   "name": "Monopoly GO",
+   "year": 2023,
+   "dev": "Scopely",
+   "platforms": [
+    "mobile"
+   ],
+   "genres": [
+    "casual",
+    "board"
+   ],
+   "kind": "hit",
+   "money": "$1B in 7 months, $2B in 10 [V]; $6B fastest ever [E]; > $1B marketing",
+   "dev_time": "",
+   "loop": "dice-as-energy board → roll multiplier → overlapping events → sticker albums as seasons",
+   "decisions": [
+    "Event rewards feed the next event",
+    "150M friend invites"
+   ],
+   "numbers": [
+    "Revenue −58% Mar → Oct 2024 [E]"
+   ],
+   "dont_copy": [
+    "Event fatigue sets a ceiling"
+   ],
+   "flow": "Home = the board; press one button to roll, 'the game does everything else by itself'; first two boards fast and generous; friends added from the HUD [V].",
+   "currencies": "Dice rolls (energy), Dollars (build landmarks) + stickers, event tokens [V]/[GF].",
+   "patterns": [
+    "dual-loop",
+    "home-is-gameplay"
+   ],
+   "sources": [
+    "https://newsroom.hasbro.com/node/34606",
+    "https://www.pocketgamer.biz/monopoly-go-revenue-falls-58-in-october-but-remains-a-top-10-grossing-game",
+    "https://www.pocketgamer.biz/under-the-hood-deconstructing-monopoly-go-as-it-passes-2-billion-in-revenue/"
+   ]
+  },
+  {
+   "id": "genshin-impact",
+   "name": "Genshin Impact",
+   "year": 2020,
+   "dev": "HoYoverse",
+   "platforms": [
+    "mobile",
+    "pc",
+    "console"
+   ],
+   "genres": [
+    "gacha-rpg",
+    "open-world"
+   ],
+   "kind": "hit",
+   "money": "mobile $1B in 171 days, $3.7B in first 2 years [E]",
+   "dev_time": "",
+   "loop": "explore open world → resin-gated domains → character/weapon gacha → team building",
+   "decisions": [
+    "Hard pity 90, soft from ~74 (+6%/pull), 50/50 with guarantee carried across banners",
+    "Weapon banner hard pity 80, Epitomized Path"
+   ],
+   "numbers": [
+    "E 62.3 pulls per 5★ (consolidated 1.6%); featured median 80, worst 180"
+   ],
+   "dont_copy": [],
+   "flow": "The open world is the hub; Adventure Rank gates: Commissions AR12, Expeditions AR14, Spiral Abyss AR20, all features by AR35 [GF, snippet].",
+   "currencies": "9: Genesis Crystals (paid), Primogems, Fates, Starglitter, Stardust, Mora, Sigils, Stella, Resin [V].",
+   "moments": "An Unknown God stops the twins and separates them; the twin choice is made mid-cutscene — a choice inside the intro turns watching into doing [V, snippet]/[I].",
+   "patterns": [
+    "transparent-pity",
+    "systems-unlock-by-event",
+    "home-is-gameplay"
+   ],
+   "sources": [
+    "https://mobilegamer.biz/two-years-in-genshin-impact-hits-3-7bn-from-127m-downloads/",
+    "https://library.keqingmains.com/evidence/general-mechanics/gacha",
+    "https://www.pocketgamer.com/genshin-impact/currencies",
+    "https://www.gamepressure.com/genshin-impact/adventure-rank/z1dad8",
+    "https://nc.inverse.com/gaming/genshin-impact-twin-select-name-choice-guide"
+   ]
+  },
+  {
+   "id": "marvel-snap",
+   "name": "Marvel Snap",
+   "year": 2022,
+   "dev": "Second Dinner",
+   "platforms": [
+    "mobile",
+    "pc"
+   ],
+   "genres": [
+    "card",
+    "pvp"
+   ],
+   "kind": "hit",
+   "money": "",
+   "dev_time": "core on paper in 2 days; next 4 years on meta/progression",
+   "loop": "6-turn, 12-card match over 3 locations (< 5 min) → collection level → cards",
+   "decisions": [
+    "Snap mechanic from backgammon's doubling cube (9 variants prototyped)",
+    "Retreat shows 'Escaped!' not 'You Lose!'",
+    "≤ ~8 words per screen",
+    "Randomness on purpose: high luck + high skill"
+   ],
+   "numbers": [
+    "< 5 min matches (Clash Royale target)"
+   ],
+   "dont_copy": [],
+   "onboarding": "Tutorial under 4 min [E]; staged card unlocks teach synergies (Quicksilver always in the opening hand instead of a mulligan) [V].",
+   "flow": "1 tap to Play from the home screen [GF].",
+   "currencies": "Credits and Boosters from game 1, then Gold and Tokens; Credits, not Boosters, are the real bottleneck — the second currency mostly adds complexity (Friedman) [V]; Spotlight Keys → 3,000 Tokens each (Apr 2025) [V].",
+   "patterns": [
+    "short-high-variance",
+    "prototype-core-fast",
+    "home-play-button",
+    "currency-merge"
+   ],
+   "sources": [
+    "https://www.gdcvault.com/play/1029024/Designing-MARVEL-SNAP",
+    "https://mobilegamer.biz/second-dinners-ben-brode-reveals-marvel-snaps-recipe-for-success-literally/",
+    "https://danielfriedman.substack.com/p/a-comprehensive-guide-to-the-marvel",
+    "https://www.pocketgamer.com/marvel-snap/snap-packs-2025",
+    "https://mobilegamer.biz/second-dinner-reveals-the-secrets-of-marvel-snaps-onboarding-and-card-design/"
+   ]
+  },
+  {
+   "id": "pokemon-go",
+   "name": "Pokémon GO",
+   "year": 2016,
+   "dev": "Niantic (sold to Scopely for $3.5B)",
+   "platforms": [
+    "mobile"
+   ],
+   "genres": [
+    "location-based",
+    "creature-collection"
+   ],
+   "kind": "hit",
+   "money": "$7.9B gross by Jul 2024 [E]; 2M GO Fest tickets 2024 [V]",
+   "dev_time": "",
+   "loop": "walk → catch → evolve → raid; community events",
+   "decisions": [
+    "Spending spikes come from community events"
+   ],
+   "numbers": [],
+   "dont_copy": [],
+   "patterns": [],
+   "sources": [
+    "https://www.pocketgamer.biz/pokmon-go-catches-nearly-8-billion-in-eight-years"
+   ]
+  },
+  {
+   "id": "block-blast",
+   "name": "Block Blast",
+   "year": 2022,
+   "dev": "Hungry Studio",
+   "platforms": [
+    "mobile"
+   ],
+   "genres": [
+    "puzzle",
+    "hypercasual"
+   ],
+   "kind": "hit",
+   "money": "#1 download of 2025 (~368M); ~$17.5M/month almost all ads [E]",
+   "dev_time": "",
+   "loop": "place blocks → clear lines → score",
+   "decisions": [
+    "Tens of thousands of A/B tests on ad placement"
+   ],
+   "numbers": [],
+   "dont_copy": [],
+   "patterns": [],
+   "sources": [
+    "https://maf.ad/en/blog/block-blast/"
+   ]
+  },
+  {
+   "id": "gardenscapes",
+   "name": "Gardenscapes / Homescapes",
+   "year": 2016,
+   "dev": "Playrix",
+   "platforms": [
+    "mobile"
+   ],
+   "genres": [
+    "match-3",
+    "decorate"
+   ],
+   "kind": "hit",
+   "money": "ads ~3% of revenue (2019) [V]",
+   "dev_time": "",
+   "loop": "match-3 levels → stars → renovation tasks + story",
+   "decisions": [
+    "Heavy renovation/story meta; 70% of top-100 US grossing iOS games had meta elements in 2022 (GameRefinery)"
+   ],
+   "numbers": [],
+   "dont_copy": [
+    "'Pin-pull' ads that don't show the real game → UK ASA complaints"
+   ],
+   "flow": "Garden hub; levels earn stars that pay renovation tasks; task milestones open coin chests [GF, snippet].",
+   "currencies": "Coins (moves, boosters, lives), Stars (renovation), Lives [GF, snippet].",
+   "patterns": [
+    "heavy-renovate-meta"
+   ],
+   "sources": [
+    "https://omr.com/en/daily/playrix-hidden-gaming-champion",
+    "https://www.pocketgamer.biz/how-does-homescapes-monetise/",
+    "https://play.google.com/store/apps/details?id=com.playrix.gardenscapes",
+    "research apk-study (2026-11-13): games/com.playrix.gardenscapes/{study,live,video}, SYNTHESIS.md; numbers in data/reference-games/com.playrix.gardenscapes.json"
+   ],
+   "measured": [
+    "[L] first game frame ≈15 s; a 27.5 s comic of 23 words; first core action (pull a pin) 98.5 s; first win 149 s",
+    "[L] hub 198 s; first match-3 move 370 s; first free hub 522 s; no name asked in 31 min",
+    "[L] one dim 0.847 everywhere (the static configs listed three); arrow 0.9-1.2× the target (atlas implied 1.5-2×)",
+    "[L] 0 px camera shake (a bomb kicks the board 1-3 px); a notifications ask at 26 min, the first non-story popup",
+    "[S] instruction lines median 7.5 words, max 13; 83 % of lines carry a feeling; one story beat per finished task"
+   ]
+  },
+  {
+   "id": "runescape",
+   "name": "RuneScape XP table",
+   "year": 2001,
+   "dev": "Jagex",
+   "platforms": [
+    "pc",
+    "mobile"
+   ],
+   "genres": [
+    "mmo"
+   ],
+   "kind": "reference",
+   "money": "",
+   "dev_time": "",
+   "loop": "",
+   "decisions": [
+    "XP(L) = floor(1/4 · Σ_{l<L} floor(l + 300·2^(l/7))): requirement doubles every 7 levels; L92 ≈ halfway to 99"
+   ],
+   "numbers": [
+    "L99 = 13,034,431 XP"
+   ],
+   "dont_copy": [],
+   "patterns": [],
+   "sources": [
+    "https://oldschool.runescape.wiki/w/Experience"
+   ]
+  },
+  {
+   "id": "adventure-capitalist",
+   "name": "AdVenture Capitalist (idle math)",
+   "year": 2014,
+   "dev": "Hyper Hippo / Kongregate",
+   "platforms": [
+    "steam",
+    "mobile"
+   ],
+   "genres": [
+    "idle"
+   ],
+   "kind": "reference",
+   "money": "",
+   "dev_time": "",
+   "loop": "buy generators → milestones multiply output → prestige (angel investors)",
+   "decisions": [
+    "cost_next = b·r^k with r = 1.07 (lemonade b ≈ 4), ×2 output at 25/50 owned",
+    "Prestige 150·√(lifetime/1e15)",
+    "Vary milestone multipliers so different generators lead at different times"
+   ],
+   "numbers": [
+    "cost doubles every 10.2 buys at r=1.07"
+   ],
+   "dont_copy": [],
+   "currencies": "Cash; Angel Investors from a reset (+2% profit each by default; spending them lowers the bonus); gold (premium) [GF, snippet].",
+   "patterns": [
+    "prestige-reset"
+   ],
+   "sources": [
+    "https://www.gamedeveloper.com/design/the-math-of-idle-games-part-i",
+    "https://gameplay.tips/guides/adventure-capitalist-basic-guide-angels-events-suits-badges.html"
+   ]
+  },
+  {
+   "id": "hearthstone",
+   "name": "Hearthstone",
+   "year": 2014,
+   "dev": "Blizzard",
+   "platforms": [
+    "pc",
+    "mobile"
+   ],
+   "genres": [
+    "card"
+   ],
+   "kind": "reference",
+   "money": "",
+   "dev_time": "",
+   "loop": "build a 30-card deck → play cards with mana that grows each turn → attack → bring the enemy hero to 0",
+   "decisions": [
+    "No duplicate of a rarity until the pool is owned (Legendary first, all rarities from 2020) — removes the collector tail",
+    "Dust as a sink for duplicates",
+    "Tutorial kept to break the stigma of card games; tutorial AI built to imitate an intermediate player, no cheating [V]"
+   ],
+   "numbers": [],
+   "dont_copy": [],
+   "onboarding": "Since Oct 2023: 3 unlosable missions (Rexxar: 0-mana cards → Garrosh: mana, hero power, Battlecry → Lich King: board clears); you cannot end the turn with unused mana or attacks ('Not yet! You can still attack.'); skippable since Nov 2022, replayable via (?) since Feb 2023; Apprentice Track: classes at levels 1/3/6/9/12/14, Tavern Brawl 18, Arena 22 [GF]; matchmaking work raised new-player win rates ~15% [V, snippet].",
+   "currencies": "Gold, Arcane Dust (discard currency), Runestones (money-only, since Aug 2022) — earned and paid currency split [V]/[GF, snippet].",
+   "patterns": [
+    "gated-lesson",
+    "scripted-early-win",
+    "one-concept-per-lesson",
+    "hint-on-failure",
+    "systems-unlock-by-event",
+    "optional-deep-tutorial",
+    "replayable-codex"
+   ],
+   "sources": [
+    "https://hearthstone.wiki.gg/wiki/Card_Pack",
+    "https://hearthstone.wiki.gg/wiki/Tutorial",
+    "https://hearthstone.wiki.gg/wiki/New_player_experience",
+    "https://www.gameinformer.com/b/news/archive/2014/03/17/hearthstone-was-almost-multiplayer-only.aspx",
+    "https://www.gamedeveloper.com/business/types-of-game-currencies-in-mobile-free-to-play",
+    "https://www.gamespot.com/articles/hearthstone-getting-big-changes-with-real-money-currency-separate-battlegrounds-season-pass/1100-6506741/"
+   ]
+  },
+  {
+   "id": "god-of-war-2018",
+   "name": "God of War (2018)",
+   "year": 2018,
+   "dev": "Santa Monica Studio",
+   "platforms": [
+    "console",
+    "pc"
+   ],
+   "genres": [
+    "action"
+   ],
+   "kind": "reference",
+   "money": "23M+ sold by Nov 2022 [V]",
+   "dev_time": "",
+   "loop": "",
+   "decisions": [
+    "Three pillars — Combat, Father/Son, Exploration — 'influence all design decisions'"
+   ],
+   "numbers": [],
+   "dont_copy": [],
+   "feel": "One continuous shot: no camera cuts, loading screens or fades between play and cutscenes; ~40% of the team first disagreed because of the work [V].",
+   "moments": "Opens on a tree marked by Faye's handprint for her pyre; control first while rowing; the Stranger knocks before he is seen; a shoulder-height boss sold by a closer camera and impact ('zoom the camera in closer!'), phase changes hidden by turns and heavy shake [V]/[V, snippet].",
+   "patterns": [
+    "camera-follows-intent",
+    "in-motion-handoff",
+    "anticipation-reveal",
+    "scale-inversion"
+   ],
+   "sources": [
+    "https://blog.playstation.com/2018/12/05/how-santa-monica-studios-nailed-exploration-in-god-of-war/",
+    "https://en.wikipedia.org/wiki/God_of_War_(2018_video_game)",
+    "https://www.gamedeveloper.com/production/barlog-i-god-of-war-i-s-single-shot-camera-trick-was-a-tough-sell-for-devs",
+    "https://blog.playstation.com/2018/08/16/fighting-a-god-behind-the-scenes-of-god-of-wars-first-boss-battle/",
+    "https://www.powerpyx.com/god-of-war-the-marked-trees-walkthrough",
+    "https://gematsu.com/2022/11/god-of-war-2018-sales-top-23-million"
+   ]
+  },
+  {
+   "id": "left-4-dead",
+   "name": "Left 4 Dead AI Director",
+   "year": 2008,
+   "dev": "Valve",
+   "platforms": [
+    "pc",
+    "console"
+   ],
+   "genres": [
+    "coop-shooter"
+   ],
+   "kind": "reference",
+   "money": "",
+   "dev_time": "",
+   "loop": "",
+   "decisions": [
+    "Director cycles Build Up → Sustain Peak → Peak Fade → Relax, changing content (spawns), not numbers"
+   ],
+   "numbers": [],
+   "dont_copy": [
+    "Silent DDA can undermine the difficulty the player chose"
+   ],
+   "feel": "Each Special Infected has its own music/sound cue; the Witch cries louder as you approach [V, snippet].",
+   "patterns": [
+    "telegraph-then-strike"
+   ],
+   "sources": [
+    "https://developer.valvesoftware.com/wiki/Left_4_Dead_2/Scripting/Director_Scripts",
+    "https://en.wikipedia.org/wiki/Witch_(Left_4_Dead)"
+   ]
+  },
+  {
+   "id": "magic-the-gathering",
+   "name": "Magic: The Gathering cost curve",
+   "year": 2010,
+   "dev": "Wizards of the Coast",
+   "platforms": [
+    "tabletop"
+   ],
+   "genres": [
+    "card"
+   ],
+   "kind": "reference",
+   "money": "",
+   "dev_time": "",
+   "loop": "",
+   "decisions": [
+    "Magic 2011 creature fit (Schreiber): cost = 1 + 1/colourless + 2 first coloured + 3 second (+1 at 4-5+ mana); benefit = 1 per power/toughness + 1 per keyword + 2 deathtouch"
+   ],
+   "numbers": [
+    "4/3 blue for U4: 8 = 8 → on curve"
+   ],
+   "dont_copy": [],
+   "patterns": [],
+   "sources": [
+    "https://gamebalanceconcepts.wordpress.com/2010/07/21/level-3-transitive-mechanics-and-cost-curves/"
+   ]
+  },
+  {
+   "id": "super-mario-bros",
+   "name": "Super Mario Bros.",
+   "year": 1985,
+   "dev": "Nintendo R&D4 (Miyamoto, Tezuka)",
+   "platforms": [
+    "console"
+   ],
+   "genres": [
+    "platformer"
+   ],
+   "kind": "hit",
+   "money": "40.24M NES copies; 58M+ incl. ports [V]",
+   "dev_time": "",
+   "loop": "run right → stomp or jump enemies and gaps → power-ups → flagpole; 8 worlds × 4 levels",
+   "decisions": [
+    "World 1-1 is the wordless tutorial: teaches by repetition, iteration, escalation [V]",
+    "The Goomba was created late: a Koopa cannot simply be stomped and a beginner dying seconds in would be frustrating [V, snippet]",
+    "A safe copy of an obstacle sits right before the dangerous jump [V]",
+    "The first mushroom moves toward the player so they learn it differs from a Goomba; players who jump over it get pushed into it by the blocks overhead [V]"
+   ],
+   "numbers": [],
+   "dont_copy": [
+    "No text and no pause work because the only verbs are run and jump; a game with non-discoverable inputs needs gated lessons"
+   ],
+   "onboarding": "World 1-1 teaches without a word: Goomba to teach stomping, safe obstacle before the dangerous jump, mushroom that approaches you, coins in blocks reward hitting blocks [V]; nothing scrolls until you move [GF].",
+   "patterns": [
+    "teach-by-level",
+    "safe-copy-before-danger",
+    "unavoidable-reward"
+   ],
+   "sources": [
+    "https://en.wikipedia.org/wiki/Super_Mario_Bros.",
+    "https://www.nintendo.com/en-gb/Iwata-Asks/Iwata-Asks-New-Super-Mario-Bros-Wii/Volume-1/4-Letting-Everyone-Know-It-Was-A-Good-Mushroom/4-Letting-Everyone-Know-It-Was-A-Good-Mushroom-210863.html",
+    "https://www.avclub.com/shigeru-miyamoto-explains-the-making-of-super-mario-bro-1798284041",
+    "https://soranews24.com/2015/09/09/super-mario-bros-creator-explains-how-and-why-he-designed-world-1-1-of-the-8-bit-classic-%E3%80%90video%E3%80%91/"
+   ]
+  },
+  {
+   "id": "plants-vs-zombies",
+   "name": "Plants vs. Zombies",
+   "year": 2009,
+   "dev": "PopCap Games (George Fan)",
+   "platforms": [
+    "pc",
+    "mobile",
+    "console"
+   ],
+   "genres": [
+    "tower-defense"
+   ],
+   "kind": "hit",
+   "money": "PopCap's fastest/best-selling game by May 2009; iOS 300k in 9 days (>$1M); 9M iOS downloads by 2016 [V]",
+   "dev_time": "",
+   "loop": "collect sun → plant in lanes → zombies walk left → survive the wave → a new plant",
+   "decisions": [
+    "George Fan (GDC 2012): blend the tutorial in, never call it 'the tutorial'; level 1 teaches plants-shoot-right / zombies-walk-left with zero text [V]",
+    "≤ 8 words on screen (\"Click on a seed packet to pick it up\"); a single attempt teaches an action (giant arrow over the first coin) [V]",
+    "Opening economy rigged: only enough sun for one Sunflower, no Peashooter affordable [V]",
+    "Adaptive hints only for players doing it wrong (\"Try planting them further to the left!\"); skilled players see none [V]",
+    "The shovel took four attempts to teach before nut-bowling made removal fun [V]"
+   ],
+   "numbers": [
+    "50-level Adventure; a new plant at the end of nearly every level; money irrelevant for the first 10 levels; Zen Garden after 5-4 [V]"
+   ],
+   "dont_copy": [
+    "A 50-level drip feed suits a premium casual audience; mid-core players want depth sooner [I]"
+   ],
+   "onboarding": "No labelled tutorial: about one new plant per level, ≤ 8 words on screen, passive non-pausing messages, money only after level 10, hints only for players failing [V].",
+   "patterns": [
+    "one-concept-per-lesson",
+    "hint-on-failure",
+    "systems-unlock-by-event",
+    "unavoidable-reward"
+   ],
+   "sources": [
+    "https://www.gamedeveloper.com/design/gdc-2012-10-tutorial-tips-from-i-plants-vs-zombies-i-creator-george-fan",
+    "https://notes.hamatti.org/sources/talks/how-i-got-my-mom-to-play-through-plants-vs.-zombies",
+    "https://en.wikipedia.org/wiki/Plants_vs._Zombies_(video_game)"
+   ]
+  },
+  {
+   "id": "portal",
+   "name": "Portal",
+   "year": 2007,
+   "dev": "Valve",
+   "platforms": [
+    "steam",
+    "console"
+   ],
+   "genres": [
+    "puzzle",
+    "fps"
+   ],
+   "kind": "hit",
+   "money": "4M+ retail/XBLA by 2011, excl. Steam [V]",
+   "dev_time": "",
+   "loop": "enter a test chamber → read the room → place two portals → reach the exit",
+   "decisions": [
+    "Robin Walker: Portal is 'effectively an extended player training exercise' [V]",
+    "Chamber 00 teaches button + box before any portal; the first portal is pre-placed so players see themselves through it [V]",
+    "Chamber 01 needs ≥ 5 portals in a set order — gating standardises the learning curve; chamber 02 is a mandatory pause so the player notices the gun firing [V]",
+    "Two chambers inserted before the first energy-ball puzzle (too many concepts at once); exit portals moved onto pistons because testers never looked up [V]",
+    "Kim Swift: playtesting from week one — \"Sit down and watch people play your game\" [V]"
+   ],
+   "numbers": [
+    "chambers 00–10 are the training course [V]"
+   ],
+   "dont_copy": [
+    "Single-solution training rooms work only because the later chambers open up"
+   ],
+   "onboarding": "Chambers 00-10 are a gated course: pre-placed portals and self-view, a one-portal gun first, single-solution rooms, chambers inserted where testers failed; momentum taught step by step in 10 [V].",
+   "patterns": [
+    "gated-lesson",
+    "one-concept-per-lesson",
+    "teach-by-level",
+    "safe-copy-before-danger",
+    "unavoidable-reward",
+    "playground-before-pressure",
+    "demonstrate-then-require",
+    "rite-iteration"
+   ],
+   "sources": [
+    "https://theportalwiki.com/wiki/Portal_developer_commentary",
+    "https://www.gamedeveloper.com/pc/best-of-gdc-the-secrets-of-i-portal-i-s-huge-success",
+    "https://en.wikipedia.org/wiki/Portal_(video_game)"
+   ]
+  },
+  {
+   "id": "half-life-2",
+   "name": "Half-Life 2",
+   "year": 2004,
+   "dev": "Valve",
+   "platforms": [
+    "steam",
+    "console"
+   ],
+   "genres": [
+    "fps"
+   ],
+   "kind": "hit",
+   "money": "12M copies by Feb 2011 [V]",
+   "dev_time": "",
+   "loop": "travel → fight → physics puzzles with the gravity gun",
+   "decisions": [
+    "The gravity gun was moved earlier in the game in the final months [V]",
+    "First gravity-gun areas are a 'virtual playground': weak enemies, many props [V]",
+    "Stelly (GDC 2006): stress pushes players back to basic strategies; forcing decisions during a lesson hurt learning; Valve told players that failing in training costs nothing [V]"
+   ],
+   "numbers": [],
+   "dont_copy": [],
+   "onboarding": "Gravity gun handed over at the Resistance base and practised in a low-stress playground before Ravenholm demands mastery [V]/[I].",
+   "patterns": [
+    "teach-by-level",
+    "playground-before-pressure"
+   ],
+   "sources": [
+    "https://www.gamedeveloper.com/game-platforms/feature-post-gdc-physical-gameplay-in-i-half-life-2-i-",
+    "https://en.wikipedia.org/wiki/Half-Life_2"
+   ]
+  },
+  {
+   "id": "darkest-dungeon",
+   "name": "Darkest Dungeon",
+   "year": 2016,
+   "dev": "Red Hook Studios",
+   "platforms": [
+    "steam",
+    "console",
+    "mobile"
+   ],
+   "genres": [
+    "roguelite",
+    "rpg",
+    "management"
+   ],
+   "kind": "hit",
+   "money": "1M Nov 2016, 2M Dec 2017 [V]; 6M by Dec 2022 [V, snippet]",
+   "dev_time": "",
+   "loop": "hire heroes → expedition (corridors and rooms, light and stress) → loot → upgrade the Hamlet → next week",
+   "decisions": [
+    "A new game always opens on the Old Road: no retreat, rewarded objectives (first kill 100 gold, second 200 gold + emerald + torch) [GF]",
+    "Regions unlock by week [GF]",
+    "The narrated intro voice (the Ancestor, Wayne June) becomes the reactive narrator of battles, crits and deaths [V]",
+    "Light is a distance resource: −6 per new corridor segment, −1 per explored one; fights, menus and tooltips do not burn it [V]",
+    "Walking backwards raises the chance of stress — backtracking allowed, at a visible price [V]"
+   ],
+   "numbers": [
+    "Light 100 → 0; −6 new / −1 explored segment (−7 on Stygian/Bloodmoon) [V]",
+    "at 0 light hallway fights can become a Shambler ambush: 1/8/12% by difficulty [V]"
+   ],
+   "dont_copy": [
+    "Permadeath of invested heroes plus stress is harsh for newcomers; the forced Old Road is what softens it"
+   ],
+   "onboarding": "Forced Old Road expedition (no retreat, objectives pay gold), the narrator frames events; Hamlet and Ruins in week 1, later regions by week [GF].",
+   "feel": "Corridor battles happen on the tile where you meet the enemy; the party keeps formation and walks on from the same tile; light drains per step, not per second [V]/[GF].",
+   "moments": "Narrated intro: the Ancestor's ruin and confession, ending 'I beg you, return home, claim your birthright' — hook, stakes, your role and the goal in ~2 min [V]/[E].",
+   "patterns": [
+    "gated-lesson",
+    "systems-unlock-by-event",
+    "contact-in-place",
+    "resume-from-contact",
+    "drain-per-step",
+    "reactive-narrator"
+   ],
+   "sources": [
+    "https://darkestdungeon.wiki.gg/wiki/Locations_(Darkest_Dungeon)",
+    "https://www.ludo.guide/guide/darkest-dungeon/the-old-road",
+    "https://darkestdungeon.wiki.gg/wiki/Light_Meter",
+    "https://darkestdungeon.wiki.gg/wiki/Dungeon_map",
+    "https://darkestdungeon.wiki.gg/wiki/The_Ancestor",
+    "https://en.wikipedia.org/wiki/Darkest_Dungeon",
+    "https://gameworldobserver.com/2022/12/26/darkest-dungeon-sales-6-million-copies-red-hook"
+   ]
+  },
+  {
+   "id": "into-the-breach",
+   "name": "Into the Breach",
+   "year": 2018,
+   "dev": "Subset Games",
+   "platforms": [
+    "steam",
+    "console",
+    "mobile"
+   ],
+   "genres": [
+    "tactics",
+    "roguelite"
+   ],
+   "kind": "hit",
+   "money": "no official figure; Steam est. 0.46–1.1M units [E]",
+   "dev_time": "",
+   "loop": "3 mechs on an 8×8 grid: enemies telegraph attacks → push, block, kill → save buildings → next island",
+   "decisions": [
+    "Justin Ma: 'sacrifice cool ideas for the sake of clarity every time' [V]",
+    "Animated weapon tooltips were 'the most important decision' — testers were lost after three sentences of text [V]",
+    "Every enemy attack is shown a turn ahead so 'every death felt like your own fault' [V]",
+    "Optional Combat Simulation tutorial; other islands locked at first; squads unlock via achievements [GF]"
+   ],
+   "numbers": [],
+   "dont_copy": [
+    "Animated tooltips for every item are costly to produce"
+   ],
+   "onboarding": "Optional combat-sim tutorial (move, attack, push); animated tooltips over text; islands unlock in order [GF]/[V].",
+   "feel": "All enemy intents telegraphed a turn ahead; failure must be very clear about how and why [V].",
+   "patterns": [
+    "systems-unlock-by-event",
+    "playground-before-pressure",
+    "animated-tooltip",
+    "optional-deep-tutorial",
+    "telegraph-then-strike",
+    "intent-with-numbers"
+   ],
+   "sources": [
+    "https://www.ludo.guide/guide/into-the-breach/roadmap",
+    "https://www.gamedeveloper.com/design/-i-into-the-breach-i-dev-on-ui-design-sacrifice-cool-ideas-for-the-sake-of-clarity-every-time-",
+    "https://www.gamedeveloper.com/game-platforms/road-to-the-igf-subset-games-i-into-the-breach-i-",
+    "https://gamerevenuedata.pages.dev/games/into-the-breach"
+   ]
+  },
+  {
+   "id": "elden-ring",
+   "name": "Elden Ring",
+   "year": 2022,
+   "dev": "FromSoftware / Bandai Namco",
+   "platforms": [
+    "steam",
+    "console"
+   ],
+   "genres": [
+    "action-rpg",
+    "open-world"
+   ],
+   "kind": "hit",
+   "money": "30M shipped by Apr 2025 [V, snippet]",
+   "dev_time": "",
+   "loop": "explore the open world → fight → runes → level and gear → bosses",
+   "decisions": [
+    "The Grafted Scion is a forced fight the game expects you to lose — yet beatable and rewarded (sword, shield, 3,200 runes), rematchable later [GF]",
+    "Death leads to the Stranded Graveyard beside the optional, revisitable Cave of Knowledge tutorial [GF]",
+    "Margit names himself in-voice at the causeway ('Let it be Margit the Fell!'), then on the health bar [V, snippet]"
+   ],
+   "numbers": [],
+   "dont_copy": [
+    "The lore prologue front-loads names the player cannot attach to images yet (Skolnick: don't dump everything at the start) [I]"
+   ],
+   "onboarding": "Expected loss to the Grafted Scion drops you beside the optional, revisitable Cave of Knowledge [GF].",
+   "moments": "Narrated prologue (Marika, the Shattering, the demigods, the Tarnished called back — you); bosses name themselves in-voice [V]/[V, snippet].",
+   "patterns": [
+    "safe-early-loss",
+    "death-advances-teaching",
+    "optional-deep-tutorial",
+    "replayable-codex",
+    "boss-title-card"
+   ],
+   "sources": [
+    "https://eldenring.wiki.gg/Grafted_Scion",
+    "https://www.gamesradar.com/elden-ring-grafted-scion-beat-defeat",
+    "https://eldenring.wiki.gg/wiki/Walkthrough/Prologue",
+    "https://www.dexerto.com/gaming/how-to-beat-margit-the-fell-omen-in-elden-ring-1767386/",
+    "https://www.gematsu.com/2025/04/elden-ring-shipments-and-digital-sales-top-30-million"
+   ]
+  },
+  {
+   "id": "dark-souls",
+   "name": "Dark Souls",
+   "year": 2011,
+   "dev": "FromSoftware",
+   "platforms": [
+    "console",
+    "steam"
+   ],
+   "genres": [
+    "action-rpg"
+   ],
+   "kind": "hit",
+   "money": "2.37M worldwide by Apr 2013 [V]",
+   "dev_time": "",
+   "loop": "bonfire → explore → fight → souls → level up; die → drop souls, retrieve them",
+   "decisions": [
+    "Undead Asylum floor messages (orange soapstone) teach controls; reading them is optional [GF]",
+    "The Asylum Demon is seen 'waiting above', 'leaps down', and is meant to be fled through a gate that closes behind you; the rematch starts on a ledge above him with a plunge-attack hint [V]",
+    "A fog wall marks a boss threshold; the boss name sits over the health bar [V, snippet]/[GF]"
+   ],
+   "numbers": [],
+   "dont_copy": [],
+   "onboarding": "Optional floor messages teach controls; the first Asylum Demon meeting is a flee with a broken weapon, the rematch from above with a hint [GF].",
+   "moments": "Anticipation before the reveal: the demon visible waiting above, then the drop; the rematch inverts the high ground [V]/[I].",
+   "patterns": [
+    "safe-early-loss",
+    "teach-by-level",
+    "hint-on-failure",
+    "anticipation-reveal",
+    "boss-title-card"
+   ],
+   "sources": [
+    "https://darksouls.wiki.fextralife.com/Asylum+Demon",
+    "https://darksouls.wiki.fextralife.com/Orange+Guidance+Soapstone",
+    "https://pushsquare.com/news/2018/05/guide_dark_souls_remastered_asylum_demon_boss_walkthrough",
+    "https://en.wikipedia.org/wiki/Dark_Souls_(video_game)"
+   ]
+  },
+  {
+   "id": "pokemon-red-blue",
+   "name": "Pokémon Red/Blue",
+   "year": 1996,
+   "dev": "Game Freak / Nintendo",
+   "platforms": [
+    "console"
+   ],
+   "genres": [
+    "rpg",
+    "creature-collection"
+   ],
+   "kind": "hit",
+   "money": "31M+ worldwide [V]",
+   "dev_time": "",
+   "loop": "explore → catch → train → gym badges",
+   "decisions": [
+    "The first rival battle comes right after choosing the starter in Oak's lab [GF]",
+    "Losing it costs only the prize money (175) and some EXP; the story continues [GF, snippet]"
+   ],
+   "numbers": [],
+   "dont_copy": [],
+   "onboarding": "First rival battle right after the starter pick; a loss costs only prize money and the story goes on [GF].",
+   "patterns": [
+    "safe-early-loss"
+   ],
+   "sources": [
+    "https://strategywiki.org/wiki/Pokémon_Red_and_Blue/Pallet_Town",
+    "https://en.wikipedia.org/wiki/Pok%C3%A9mon_Red,_Blue,_and_Yellow"
+   ]
+  },
+  {
+   "id": "loop-hero",
+   "name": "Loop Hero",
+   "year": 2021,
+   "dev": "Four Quarters / Devolver Digital",
+   "platforms": [
+    "steam",
+    "console"
+   ],
+   "genres": [
+    "roguelite",
+    "idle"
+   ],
+   "kind": "hit",
+   "money": "~500k copies in the first week [V, snippet]",
+   "dev_time": "",
+   "loop": "the hero walks a closed loop by himself → automatic fights on tiles → loot cards → place tiles that spawn enemies and buffs → retreat at camp or die",
+   "decisions": [
+    "Combat overlays the tile where hero and monster meet; after the fight the hero continues from the same tile; the camera never moves [V]/[GF]",
+    "The day bar (it spawns monsters) ticks every 6 frames while walking but every 48 in combat — ~8× slower while the player only watches [V]",
+    "Planning mode: 'the world stand[s] still' while you place cards, even mid-combat [V]"
+   ],
+   "numbers": [
+    "day tick: 6 frames walking, 48 frames in combat at 60 fps [V]",
+    "defeat costs 70% of gathered resources; leaving outside combat far from camp costs 40% [V]"
+   ],
+   "dont_copy": [
+    "Combat starts before the overlay finishes animating — acceptable only because combat is automatic"
+   ],
+   "feel": "Contact in place, resume in place; the threat clock runs full speed only while the player has nothing to decide, slows in auto-combat and stops while planning [V]/[I].",
+   "patterns": [
+    "contact-in-place",
+    "resume-from-contact",
+    "slow-not-stop",
+    "pause-on-choice"
+   ],
+   "sources": [
+    "https://steamcommunity.com/sharedfiles/filedetails/?id=2416725149",
+    "https://en.wikipedia.org/wiki/Loop_Hero",
+    "https://www.rpgsite.net/news/10867-loop-hero-sells-500000-copies-in-first-week-of-sale"
+   ]
+  },
+  {
+   "id": "archero",
+   "name": "Archero",
+   "year": 2019,
+   "dev": "Habby",
+   "platforms": [
+    "mobile"
+   ],
+   "genres": [
+    "hybrid-casual",
+    "action-roguelite"
+   ],
+   "kind": "hit",
+   "money": "$25M early [E, DoF]; ~$181M lifetime [E]",
+   "dev_time": "",
+   "loop": "room by room: move to dodge, stand still to auto-fire → level-up: pick 1 of 3 skills → chapter boss → gear and talents between runs",
+   "decisions": [
+    "Two exclusive states: moving = no fire, standing = auto-fire at the nearest enemy [V, snippet]",
+    "Battle rooms alternate with rest rooms (angel / devil / wheel) [V]",
+    "Run start and each level-up offer 3 skills shown as spinning slot reels — anticipation for rewards [V]",
+    "One revive per run, purchasable [V]"
+   ],
+   "numbers": [
+    "5 energy per run [GF, snippet]"
+   ],
+   "dont_copy": [],
+   "currencies": "Coins, Gems, Energy, XP → Scrolls (item upgrades), chest keys [V].",
+   "feel": "Stop-to-act: the risk/reward of every second is whether to stand; play stops on the skill pick [V, snippet]/[GF].",
+   "patterns": [
+    "slot-machine-presentation",
+    "home-play-button",
+    "pause-on-choice",
+    "stop-to-act"
+   ],
+   "sources": [
+    "https://www.deconstructoroffun.com/blog/2019/8/9/why-archero-banked-25m-but-leaves-25m-hanging-hlx9n",
+    "https://gamerefinery.com/archero-excels-in-engagement-by-creating-an-anticipation-for-rewards",
+    "https://wnhub.io/news/other/item-17800"
+   ]
+  },
+  {
+   "id": "age-of-empires-ii",
+   "name": "Age of Empires II (RITE tutorial tests)",
+   "year": 1999,
+   "dev": "Ensemble Studios / Microsoft",
+   "platforms": [
+    "pc"
+   ],
+   "genres": [
+    "strategy"
+   ],
+   "kind": "reference",
+   "money": "not researched (reference for the RITE method)",
+   "dev_time": "",
+   "loop": "gather → build → train → fight (RTS)",
+   "decisions": [
+    "RITE (Medlock et al., 2002): tasks with zero error tolerance agreed beforehand; decision makers watch every session; obvious problems fixed before the next participant [V]",
+    "The first novice was stuck because no trees were on screen → trees placed in view and \"explore\" taught → the problem never recurred in the next 15 participants [V]",
+    "Error spikes after a fix = players now reach further; 6 extra participants after the last change [V]"
+   ],
+   "numbers": [
+    "16 novices, 6 iterations [V]"
+   ],
+   "dont_copy": [],
+   "patterns": [
+    "rite-iteration"
+   ],
+   "sources": [
+    "https://jpattonassociates.com/wp-content/uploads/2015/04/rite_method.pdf"
+   ]
+  },
+  {
+   "id": "bastion",
+   "name": "Bastion",
+   "year": 2011,
+   "dev": "Supergiant Games",
+   "platforms": [
+    "steam",
+    "console",
+    "mobile"
+   ],
+   "genres": [
+    "action-rpg"
+   ],
+   "kind": "hit",
+   "money": "3M+ by Jan 2015 [V]; AIAS/GDCA downloadable game of the year [V]",
+   "dev_time": "",
+   "loop": "cross floating fragments → fight → find cores → rebuild the Bastion",
+   "decisions": [
+    "Two self-imposed rules: never stop play for story; no text dialogue or elaborate scripted scenes — the narrator came out of them [V]",
+    "First line 'He rose' changed to 'He gets up': the intro IS the first input [V]",
+    "Paths form under the Kid as he approaches the edge — replaced a map and shows the Calamity instead of telling it [V]",
+    "Narrator rules: say what the player could not know, terse, never tutorialize, react to play, no repeats [V]"
+   ],
+   "numbers": [],
+   "dont_copy": [],
+   "moments": "'He gets up' → you move; control is never taken; the goal (reach the Bastion) is named in the first minute [V].",
+   "patterns": [
+    "in-motion-handoff",
+    "reactive-narrator"
+   ],
+   "sources": [
+    "https://supergiantgames.com/blog/in-depth-writing-bastion",
+    "https://en.wikipedia.org/wiki/Bastion_(video_game)"
+   ]
+  },
+  {
+   "id": "journey",
+   "name": "Journey",
+   "year": 2012,
+   "dev": "thatgamecompany",
+   "platforms": [
+    "console",
+    "pc"
+   ],
+   "genres": [
+    "adventure"
+   ],
+   "kind": "hit",
+   "money": "fastest-selling PSN game at the time [V]; 8 DICE awards incl. GOTY, GDCA GOTY [V]",
+   "dev_time": "",
+   "loop": "walk and glide toward the mountain → meet strangers → reach the summit; built to fit one sitting",
+   "decisions": [
+    "No words except the title screen and the credits; story told through play and visual-only cutscenes [V]",
+    "Start sitting in sand; cresting the first dune reveals the mountain with a glowing crevice and the title — the goal is clear [V]/[V, snippet]",
+    "The lit peak stays on the horizon all game instead of a minimap or markers [V]",
+    "Chen: Journey made 'interactivity the climax' [V]"
+   ],
+   "numbers": [],
+   "dont_copy": [],
+   "feel": "The camera follows intent; Journey camera designer Nesky: \"When avoidance and intent conflict, intent wins\" [V].",
+   "moments": "Crest the dune → mountain + title (the player's own movement triggers the reveal); ending: collapse in snow → restored → flight to the summit → white [V].",
+   "patterns": [
+    "camera-follows-intent",
+    "in-motion-handoff",
+    "mountain-as-goal",
+    "interactive-climax"
+   ],
+   "sources": [
+    "https://en.wikipedia.org/wiki/Journey_(2012_video_game)",
+    "https://media.gdcvault.com/gdc2024/GNR/Papers/DeanGoodson-GameNarrativeReview2024.pdf",
+    "https://www.gamedeveloper.com/design/pixel-pilgrim---exploring-journey",
+    "https://gamesbeat.com/kellee-santiago-describes-the-making-of-thatgamecompanys-journey/",
+    "https://games.mxdwn.com/?p=95960",
+    "https://matellion.blogspot.com/2016/08/50-common-game-camera-mistakes-and-how.html"
+   ]
+  },
+  {
+   "id": "inside",
+   "name": "Inside",
+   "year": 2016,
+   "dev": "Playdead",
+   "platforms": [
+    "console",
+    "steam",
+    "mobile"
+   ],
+   "genres": [
+    "platformer",
+    "puzzle"
+   ],
+   "kind": "hit",
+   "money": "not verified; Metacritic 87–93, TGA Best Independent Game [V]",
+   "dev_time": "",
+   "loop": "run right → solve environmental puzzles → escape what chases you",
+   "decisions": [
+    "Opens with the boy sliding down a rocky incline into a forest of guards, lights and dogs — no cutscene, no words [V]",
+    "Mostly silent except musical cues, the boy, dogs and effects [V]"
+   ],
+   "numbers": [],
+   "dont_copy": [],
+   "moments": "Zero-length intro: the first threat is the hook; control from the first second [V]/[I].",
+   "patterns": [
+    "in-motion-handoff",
+    "start-in-play"
+   ],
+   "sources": [
+    "https://en.wikipedia.org/wiki/Inside_(video_game)"
+   ]
+  },
+  {
+   "id": "shadow-of-the-colossus",
+   "name": "Shadow of the Colossus",
+   "year": 2005,
+   "dev": "Team Ico / SCE Japan Studio",
+   "platforms": [
+    "console"
+   ],
+   "genres": [
+    "action",
+    "adventure"
+   ],
+   "kind": "hit",
+   "money": "not verified; Metacritic 91 [V]; 2018 remake debuted UK #1 [V, snippet]",
+   "dev_time": "",
+   "loop": "ride to the next colossus by the sword-light → climb it → find weak points → kill → back to the shrine; 16 times",
+   "decisions": [
+    "Intro: ride over a long bridge to the Shrine of Worship, lay Mono on the altar; Dormin's deal — destroy sixteen colossi for her life — is the world's one rule [V]",
+    "Ueda: colossus #1 'acts as the game's hook' [V]",
+    "After each kill sad music instead of a fanfare; staff thought it was a bug [V]",
+    "Score reserved mostly for colossus battles; elsewhere water and wind [V]"
+   ],
+   "numbers": [],
+   "dont_copy": [
+    "A several-minute travel intro holds only because each shot adds scale or a landmark [I]"
+   ],
+   "moments": "First encounter: climb to a ledge → short cutscene → first look at the colossus at full scale [V, snippet]; each kill marked by a music change [V].",
+   "patterns": [
+    "anticipation-reveal",
+    "first-is-biggest",
+    "bittersweet-payoff"
+   ],
+   "sources": [
+    "https://en.wikipedia.org/wiki/Shadow_of_the_Colossus",
+    "https://glitterberri.com/extended-developer-interview/making-of-the-colossi/",
+    "https://www.gamedeveloper.com/design/fumito-ueda-on-weaving-empathy-into-victory-in-i-shadow-of-the-colossus-i-",
+    "https://www.rpgsite.net/feature/6708-shadow-of-the-colossus-walkthrough-guide-part-1-how-to-defeat-the-first-second-and-third-colossi",
+    "https://www.pushsquare.com/news/2018/02/uk_sales_charts_shadow_of_the_colossus_looms_large_at_no_1"
+   ]
+  },
+  {
+   "id": "cuphead",
+   "name": "Cuphead",
+   "year": 2017,
+   "dev": "Studio MDHR",
+   "platforms": [
+    "steam",
+    "console"
+   ],
+   "genres": [
+    "action",
+    "platformer"
+   ],
+   "kind": "hit",
+   "money": "5M in two years [V, snippet]",
+   "dev_time": "",
+   "loop": "pick a boss on the map → Ready? / WALLOP! → multi-phase boss → Knockout! → coins and upgrades",
+   "decisions": [
+    "Every fight opens with an announcer pair: a \"Ready?\" line (\"Good day for a swell battle!\") then a go-line with WALLOP!; defeat ends on \"Knockout!\" [V]",
+    "Each boss level carries a show title (Root Pack — \"Botanic Panic!\"), shown on a title card before the fight [V]/[V, snippet]"
+   ],
+   "numbers": [
+    "Ready → WALLOP ≈ 2–3 s [E]"
+   ],
+   "dont_copy": [],
+   "moments": "Proof that a boss entrance can be 3 s when title + anticipation + go-signal are all present [I].",
+   "patterns": [
+    "boss-title-card",
+    "go-signal"
+   ],
+   "sources": [
+    "https://cuphead.wiki.gg/wiki/Announcer",
+    "https://cuphead.wiki.gg/wiki/List_of_Bosses",
+    "https://www.ssbwiki.com/Ready%3F_Wallop!",
+    "https://gamedeveloper.com/business/-i-cuphead-i-has-sold-5-million-copies-in-two-years"
+   ]
+  },
+  {
+   "id": "monster-hunter",
+   "name": "Monster Hunter: World / Wilds",
+   "year": 2018,
+   "dev": "Capcom",
+   "platforms": [
+    "console",
+    "steam"
+   ],
+   "genres": [
+    "action-rpg",
+    "coop"
+   ],
+   "kind": "hit",
+   "money": "World 30M incl. Iceborne Master Edition [V, snippet]",
+   "dev_time": "",
+   "loop": "take a quest → track the monster → fight → carve → craft gear → a bigger monster",
+   "decisions": [
+    "Large monsters get first-encounter cinematics [V]",
+    "In Wilds, monsters not introduced by a cutscene get their name on screen when they are the quest target [V]",
+    "The flagship mystery monster Arkveld never shows its name — withholding the title used once, as a hook [V]"
+   ],
+   "numbers": [
+    "cinematic entrances ≈ 20–60 s [E]"
+   ],
+   "dont_copy": [],
+   "moments": "The cutscene is where the name normally lands; namelessness is a deliberate one-off [V]/[I].",
+   "patterns": [
+    "boss-title-card",
+    "withheld-name"
+   ],
+   "sources": [
+    "https://monsterhunterwiki.org/wiki/MHWilds/Monsters",
+    "https://www.rpgsite.net/news/20597-monster-hunter-world-has-sold-30-million-copies-worldwide-capcoms-best-selling-title-of-all-time"
+   ]
+  },
+  {
+   "id": "zelda-botw",
+   "name": "The Legend of Zelda: Breath of the Wild",
+   "year": 2017,
+   "dev": "Nintendo EPD",
+   "platforms": [
+    "console"
+   ],
+   "genres": [
+    "open-world",
+    "adventure"
+   ],
+   "kind": "hit",
+   "money": "~33.8M on Switch by Mar 2025 [V, snippet]",
+   "dev_time": "",
+   "loop": "see a landmark → travel and climb → tower or shrine → new map, abilities, spirit orbs",
+   "decisions": [
+    "Towers began as 'a destination that could be seen from a distance' [V, snippet]",
+    "The first tower rises out of the ground carrying Link; activating it raises all towers across Hyrule and makes the 120 shrines enterable [V]",
+    "Later towers only download their region's map [GF]",
+    "The Great Plateau was called 'one of the all-time great game openings' (Polygon) [V]"
+   ],
+   "numbers": [
+    "120 shrines lit by the first tower [V]"
+   ],
+   "dont_copy": [],
+   "moments": "First is biggest: the first tower reveals the whole world's promise; repeats reveal one region [V]/[I].",
+   "patterns": [
+    "mountain-as-goal",
+    "viewpoint-reveal",
+    "first-is-biggest"
+   ],
+   "sources": [
+    "https://kirsle.net/breath-of-the-wild-save-hacking",
+    "https://zeldacentral.com/?p=8923",
+    "https://en.wikipedia.org/wiki/Great_Plateau",
+    "https://hyruleinterviews.notion.site/Nintendo-Dream-273-284-To-Everyone-Playing-a3003f9854bc402b82830b796e7f237b",
+    "https://nintendolife.com/news/2025/05/here-are-the-top-ten-best-selling-nintendo-switch-games-as-of-march-2025"
+   ]
+  },
+  {
+   "id": "assassins-creed",
+   "name": "Assassin's Creed (viewpoints)",
+   "year": 2007,
+   "dev": "Ubisoft",
+   "platforms": [
+    "console",
+    "pc"
+   ],
+   "genres": [
+    "open-world",
+    "action"
+   ],
+   "kind": "reference",
+   "money": "not researched (reference for viewpoint reveals and their decay)",
+   "dev_time": "",
+   "loop": "climb a viewpoint → synchronize (panorama) → map and points of interest revealed → leap of faith",
+   "decisions": [
+    "Synchronizing revealed the city's other viewpoints and events, later map regions [V]",
+    "Far Cry 5 dropped towers and the minimap: players had fallen into a 'rhythm' of climbing towers to reveal everything [V]",
+    "Analysis: towers became 'a ready-made template'; revealing icons mattered more than the landmark [V]; AC Shadows dropped the panoramic sync [V, snippet]"
+   ],
+   "numbers": [],
+   "dont_copy": [
+    "A reveal repeated 50+ times decays into a chore"
+   ],
+   "moments": "Climb → slow panoramic camera → nearby points marked → leap; the vista + overview + planning is the real reward [V, snippet]/[I].",
+   "patterns": [
+    "viewpoint-reveal"
+   ],
+   "sources": [
+    "https://assassinscreedwiki.accesstheanimus.com/wiki/Viewpoint",
+    "https://www.gamespot.com/articles/assassins-creed-shadows-is-ditching-an-iconic-franchise-feature/1100-6523485/",
+    "https://jboger.substack.com/p/towers",
+    "https://gameranx.com/updates/id/110964/article/heres-why-far-cry-5-isnt-going-to-have-a-minimap-and-towers/"
+   ]
+  },
+  {
+   "id": "okami",
+   "name": "Ōkami",
+   "year": 2006,
+   "dev": "Clover Studio / Capcom",
+   "platforms": [
+    "console",
+    "pc"
+   ],
+   "genres": [
+    "action",
+    "adventure"
+   ],
+   "kind": "hit",
+   "money": "HD versions 3.365M by Jun 2023 [V]; Metacritic 93, IGN GOTY 2006 [V]",
+   "dev_time": "",
+   "loop": "explore a cursed land → Celestial Brush techniques → revive Guardian Saplings → area restored, routes open",
+   "decisions": [
+    "Inaba: the Brush came from wanting players to take part in the artwork, not just watch it [V]",
+    "Reviving a Guardian Sapling: 'all the evil in the immediate area will be eliminated' and wildlife returns [V]",
+    "Making trees bloom earns Praise [V]; the purge reopens blocked routes, which is how progress is gated [I]"
+   ],
+   "numbers": [],
+   "dont_copy": [],
+   "moments": "The player's act (draw the sun / bloom) → light → a wave spreads outward across the map → life returns → the newly open path is visible [V]/[I].",
+   "patterns": [
+    "restore-the-land"
+   ],
+   "sources": [
+    "https://en.wikipedia.org/wiki/%C5%8Ckami",
+    "https://honestgamers.com/5123/playstation-2/okami/review.html",
+    "https://okami.fandom.com/wiki/Hana_Valley"
+   ]
+  },
+  {
+   "id": "ori-blind-forest",
+   "name": "Ori and the Blind Forest",
+   "year": 2015,
+   "dev": "Moon Studios / Microsoft",
+   "platforms": [
+    "console",
+    "steam"
+   ],
+   "genres": [
+    "metroidvania",
+    "platformer"
+   ],
+   "kind": "hit",
+   "money": "profitable for Microsoft within a week [V]; Metacritic 88–90 [V]",
+   "dev_time": "",
+   "loop": "explore → gain abilities → restore an element → the forest changes",
+   "decisions": [
+    "Restore three elements (Waters, Winds, Warmth); finally the Spirit Tree's light ends the fire and restores the forest [V]"
+   ],
+   "numbers": [],
+   "dont_copy": [],
+   "moments": "The payoff of a restoration quest is the world, not the hero [V]/[I].",
+   "patterns": [
+    "restore-the-land"
+   ],
+   "sources": [
+    "https://en.wikipedia.org/wiki/Ori_and_the_Blind_Forest"
+   ]
+  },
+  {
+   "id": "path-of-kings",
+   "name": "Path of Kings",
+   "year": null,
+   "dev": "Tornado Bear (published by Voodoo)",
+   "platforms": [
+    "mobile"
+   ],
+   "genres": [
+    "auto-battler",
+    "rpg",
+    "hybrid-casual"
+   ],
+   "kind": "hit",
+   "money": "IAP + rewarded and interstitial ads (an RV offer and an interstitial at ≈5 min) [L/V]",
+   "dev_time": "",
+   "loop": "the hero walks and fights by himself → after each fight swipe a gear card to keep or drop → chests every 5 fights → raids and PvP",
+   "decisions": [
+    "The game starts mid-fight: no title, no intro, the goal is learned from one cycle",
+    "The first loot card can only go one way (an empty slot), so the first decision cannot be wrong",
+    "A mentor page per feature instead of a tutorial chain; 0 cutscenes"
+   ],
+   "numbers": [],
+   "dont_copy": [
+    "An RV offer and an interstitial in the first 5 minutes (the only one of 7 measured games)",
+    "English item names inside Russian lines; one speaker switching sides of the box"
+   ],
+   "onboarding": "Gear-card swipes taught with a glove dragging 235 px; dim only under cards; blocking talk falls from 17.5 % of the first 3 min to 1.8 % later [V].",
+   "feel": "Raid death = a 2.8-3.0 s card, no setback [V]; counter changes at commit, not on arrival [V].",
+   "patterns": [
+    "start-in-play",
+    "scripted-early-win",
+    "demonstrate-then-require",
+    "systems-unlock-by-event",
+    "feedback-every-input"
+   ],
+   "measured": [
+    "[V] first game frame 11.5 s after launch, already in a fight; first core action 21 s, first reward 19.5 s",
+    "[V] 10 swipe decisions and 7 mentor pages in the first 180 s; a decision every 15.9 s",
+    "[V] nav bar arrives at 172 s; PvP announced at 164 s",
+    "[V] typewriter ≈28 chars/s (the static data said 40)",
+    "[S] instruction lines median 7 words, max 12"
+   ],
+   "sources": [
+    "https://play.google.com/store/apps/details?id=com.TornadoBear.WayofKings",
+    "research apk-study (2026-11-13): games/com.TornadoBear.WayofKings/{study,live,video}, SYNTHESIS.md; numbers in data/reference-games/com.TornadoBear.WayofKings.json"
+   ]
+  },
+  {
+   "id": "township",
+   "name": "Township",
+   "year": 2013,
+   "dev": "Playrix",
+   "platforms": [
+    "mobile"
+   ],
+   "genres": [
+    "farming",
+    "city-building",
+    "casual"
+   ],
+   "kind": "hit",
+   "money": "IAP; 0 ads seen in the first 29 min [L]",
+   "dev_time": "",
+   "loop": "plant and harvest → feed animals → produce goods in buildings → fill orders and the train → level up → new buildings",
+   "decisions": [
+    "No intro: one mentor line over the live farm is the premise",
+    "Every step is spoken by one face; 35 short steps, each ending on the game event it teaches",
+    "The HUD arrives in groups as needed: none on the first frame, the top bar at 117 s, the build button at 318 s"
+   ],
+   "numbers": [],
+   "dont_copy": [
+    "A Play Games toast and the terms dialog sit over the first frame (platform, not design)"
+   ],
+   "onboarding": "Arrow 1.6× the target, a hand for drags, no dim on the world, 0.80 on windows; the town name is asked at 519 s, after the player has built something [L].",
+   "flow": "Part 1 of the tutorial ends at 597 s with the full HUD; part 2 at level 4 (1018-1175 s); the bank opens only on tap [L].",
+   "feel": "Window open 0.15 s (the static data said 0.2); big reward flies 1.6 s and the next popup waits 0.25 s after landing [L].",
+   "patterns": [
+    "gated-lesson",
+    "one-concept-per-lesson",
+    "systems-unlock-by-event",
+    "demonstrate-then-require",
+    "unavoidable-reward"
+   ],
+   "measured": [
+    "[L] first game frame ≈9 s; first core action (plant ×6) 93 s, 48.5 s after the first line; first reward 118 s",
+    "[L] 18 words before the first action; 28 short lines in the first 5 min, all by a face",
+    "[L] first long timer (59:57) only at 26.5 min",
+    "[S] instruction lines median 6 words, max 12"
+   ],
+   "sources": [
+    "https://play.google.com/store/apps/details?id=com.playrix.township",
+    "research apk-study (2026-11-13): games/com.playrix.township/{study,live,video}, SYNTHESIS.md; numbers in data/reference-games/com.playrix.township.json"
+   ]
+  },
+  {
+   "id": "kingdom-rush",
+   "name": "Kingdom Rush",
+   "year": 2011,
+   "dev": "Ironhide Game Studio",
+   "platforms": [
+    "mobile",
+    "steam"
+   ],
+   "genres": [
+    "tower-defense"
+   ],
+   "kind": "hit",
+   "money": "0 ads in 35 min; a hero bundle offered at 34 min [L]",
+   "dev_time": "",
+   "loop": "level map → place and upgrade towers on fixed spots → waves → stars → upgrades and the next level",
+   "decisions": [
+    "Waves wait for the player in level 1; cards explain each new tower and enemy once",
+    "From level 2 nothing opens by itself except new tower levels"
+   ],
+   "numbers": [],
+   "dont_copy": [
+    "148 s of age pad, title, 3 save slots, difficulty and map before the first game frame",
+    "A 33-word level card before the first action; a rating prompt and a hero bundle stacked at 34 min",
+    "Body x-height 5.8 pt; English map names left in the Russian build; no plural engine"
+   ],
+   "onboarding": "Balloon tails, no hand, no hole; card dim 0.395; 10 cards in the first 500 s [L].",
+   "feel": "No camera shake; a kill word instead of a hit flash; window open 0.4 s; stars staged 0.7 s apart [L].",
+   "patterns": [
+    "playground-before-pressure",
+    "one-concept-per-lesson",
+    "teach-by-level",
+    "result-next-cta"
+   ],
+   "measured": [
+    "[L] first game frame 148 s after launch (the slowest of 8); first tower 222 s; first reward 316 s, silent +3 gold",
+    "[L] blocking talk ≈6 % at human pace",
+    "[S] instruction lines median 2.5 words, max 10"
+   ],
+   "sources": [
+    "https://play.google.com/store/apps/details?id=com.ironhidegames.android.kingdomrush",
+    "research apk-study (2026-11-13): games/com.ironhidegames.android.kingdomrush/{study,live,video}, SYNTHESIS.md; numbers in data/reference-games/com.ironhidegames.android.kingdomrush.json"
+   ]
+  },
+  {
+   "id": "kingshot",
+   "name": "Kingshot",
+   "year": 2025,
+   "dev": "Century Games",
+   "platforms": [
+    "mobile"
+   ],
+   "genres": [
+    "4x",
+    "city-building",
+    "strategy"
+   ],
+   "kind": "hit",
+   "money": "IAP; 0 ads or offers in the first 15 min [V]",
+   "dev_time": "",
+   "loop": "rebuild the town → train troops → hero battles and wave defense → chapter quests → alliance",
+   "decisions": [
+    "The intro is played, not watched: a chase from 2 s, a rescuer at 9 s, a tap and a choice inside a 67 s scene",
+    "Skip on all 13 scenes from 2 s, landing in the watched end state",
+    "The first defeat (972 s) is turned into the next goal (recruit) instead of a setback"
+   ],
+   "numbers": [],
+   "dont_copy": [
+    "Main CTA 27 pt (it leans on a hand 2.5-3.7× the button); smallest text ≈6 pt",
+    "A rating prompt right after a chapter card"
+   ],
+   "onboarding": "Gauntlet hand 2.5-3.7× the button with a ring; dim only on unlocks (0.71); blocking talk 17 % of the first 3 min, 11 % of the first 10 [V].",
+   "moments": "13 scenes in 30 min, median 17 s, max 39 s; a chapter card per finished arc [V].",
+   "feel": "Hit flash 0.10-0.12 s; reward fly 1.9 s; window open 0.17 s; 0 shake [V].",
+   "patterns": [
+    "start-in-play",
+    "in-motion-handoff",
+    "systems-unlock-by-event",
+    "death-advances-teaching",
+    "anticipation-reveal"
+   ],
+   "measured": [
+    "[V] first game frame ≤2 s; first input 19 s; first core action 43 s, the hall rebuilt 6 s later",
+    "[V] first battle 67-80 s on a floating joystick (the static data said tower placement); hub 284 s",
+    "[V] typewriter ≈19 chars/s (static 12.5); 6 speakers; 38 % of lines with a face",
+    "[S] instruction tips seen ≤ 11 words; 78 % of lines carry a feeling"
+   ],
+   "sources": [
+    "https://play.google.com/store/apps/details?id=com.run.tower.defense",
+    "research apk-study (2026-11-13): games/com.run.tower.defense/{study,live,video}, SYNTHESIS.md; numbers in data/reference-games/com.run.tower.defense.json"
+   ]
+  },
+  {
+   "id": "backpack-brawl",
+   "name": "Backpack Brawl",
+   "year": 2024,
+   "dev": "Rapid Fire Games",
+   "platforms": [
+    "mobile"
+   ],
+   "genres": [
+    "auto-battler",
+    "inventory",
+    "roguelike",
+    "pvp"
+   ],
+   "kind": "hit",
+   "money": "IAP [S]",
+   "dev_time": "",
+   "loop": "buy items in a shop → fit them into a backpack grid → auto-fight another player's saved build → trophies → next round",
+   "decisions": [
+    "A scripted 8-round gauntlet (≈40 s per round) teaches buying, placing and fighting",
+    "A scripted loss in round 6 that costs nothing and pays the same as a win: the one allowed forced defeat",
+    "The Fight button appears only when the build is done; 11 UI controls are hidden in round 1",
+    "The name is asked only after the first build"
+   ],
+   "numbers": [],
+   "dont_copy": [
+    "Item names left in English inside Russian lines",
+    "A sentence that breaks when an icon sprite fails"
+   ],
+   "onboarding": "Glove 1.37× the Fight button, fingertip on the target; no dim on lines; idle re-prompt after 3 s; one fight hint per fight; lines live 2.65 s while their condition holds [V].",
+   "patterns": [
+    "scripted-early-win",
+    "safe-early-loss",
+    "gated-lesson",
+    "locked-with-condition",
+    "hint-on-failure"
+   ],
+   "measured": [
+    "[V] Russian lines shipped: median 5 words, max 9",
+    "[V] modal dim 0.90; tap cycle 0.37 s",
+    "[V] free shop after round 8 (96 s), hero choice at 563 s, hub at 479 s (times from the recording start; launch not covered)"
+   ],
+   "sources": [
+    "https://play.google.com/store/apps/details?id=com.rapidfiregames.backpackbrawl",
+    "research apk-study (2026-11-13): games/com.rapidfiregames.backpackbrawl/{study,live,video}, SYNTHESIS.md; numbers in data/reference-games/com.rapidfiregames.backpackbrawl.json"
+   ]
+  },
+  {
+   "id": "last-asylum-plague",
+   "name": "Last Asylum: Plague",
+   "year": null,
+   "dev": "",
+   "platforms": [
+    "mobile"
+   ],
+   "genres": [
+    "survival",
+    "city-building",
+    "management"
+   ],
+   "kind": "hit",
+   "money": "IAP; 0 ads or offers in the first 22 min [V]",
+   "dev_time": "",
+   "loop": "treat patients in the clinic → rebuild the asylum town → gather and craft → hold off the plague and the rats",
+   "decisions": [
+    "A dark game that teaches with light: the first action (a forced tap on a brazier) doubles the light of its area within 4 s",
+    "Personal stakes by 25 s: a named person at risk before any input",
+    "The session peak is a staged loss of a mentor the player met 20 minutes earlier; the next goal comes 15 s after"
+   ],
+   "numbers": [],
+   "dont_copy": [
+    "Blocking talk 35 % of the first 3 minutes (the outlier)",
+    "No skip on a 43 s intro; instruction lines up to 19 words"
+   ],
+   "onboarding": "34 hand steps over 22 min; hand 1.14× the target; forced-step dim 0.31, dialogue dim 0.20 (dark game) [V].",
+   "moments": "5 scenes in 22 min: 43, 5.3, 22, 19.5 and 112 s (the loss) [V].",
+   "feel": "Text plates 12.8:1 on dark; playfield never pure black (5th-percentile luma ≥ 24); no shake in story or clinic [V].",
+   "patterns": [
+    "start-in-play",
+    "bittersweet-payoff",
+    "restore-the-land",
+    "gated-lesson",
+    "feedback-every-input"
+   ],
+   "measured": [
+    "[V] first game frame 5.6 s; fear named at 7 s; first tap 15.4 s; first core action 59.8 s",
+    "[V] typewriter ≈88 chars/s (static 80); hand 134×142 px on a 3D target (static 128 virtual px)",
+    "[S] instruction lines max 19 words; 60 % of lines carry a feeling"
+   ],
+   "sources": [
+    "https://play.google.com/store/apps/details?id=com.phs.global",
+    "research apk-study (2026-11-13): games/com.phs.global/{study,live,video}, SYNTHESIS.md; numbers in data/reference-games/com.phs.global.json"
+   ]
+  },
+  {
+   "id": "idle-cult",
+   "name": "Idle Cult",
+   "year": null,
+   "dev": "Wazzapps (published by Lion Studios)",
+   "platforms": [
+    "mobile"
+   ],
+   "genres": [
+    "idle",
+    "tycoon",
+    "merge"
+   ],
+   "kind": "hit",
+   "money": "IAP + ads; 0 offers in the first 15 min; rate-us 19.5 min then a starter pack [V]",
+   "dev_time": "",
+   "loop": "build cult buildings → followers produce resources → upgrade → merge mode and sacrifice events → idle income",
+   "decisions": [
+    "A 130 s intro video holds the first input (a gate tap at 35 s, hold to speed up)",
+    "The scripted part ends at 6 min; the city line stays visible but never blocks",
+    "A push-permission ask comes in context with its reason (25 min)"
+   ],
+   "numbers": [],
+   "dont_copy": [
+    "The longest intro of 8 (130 s) delays the first city tap to 160 s",
+    "Machine-like calques and English names in the Russian build; one layer kind with three dims (0.60/0.80/0.85-0.94)",
+    "A narrator with 7 lines (the others ≤ 2)"
+   ],
+   "onboarding": "World «+» icons and a glow on the CTA, no dim in the city; HUD at 256 s; first free choice 312 s [V].",
+   "feel": "Big reward beat 4.95 s (burst ≈0.8 s, arrivals over 1.43 s); in-place red-orange error pill 4.9 s [V].",
+   "patterns": [
+    "in-motion-handoff",
+    "systems-unlock-by-event",
+    "unavoidable-reward",
+    "auto-surface-next-action"
+   ],
+   "measured": [
+    "[V] first game frame 4.5 s net (19.5 s with OS dialogs); first build 160 s; first follower 199 s",
+    "[V] merge mode 832 s, first big reward fly 1121 s, rate-us 1168 s, starter pack 1179 s",
+    "[S] city instruction lines median 13 words, max 24; typewriter ≈33 chars/s"
+   ],
+   "sources": [
+    "https://play.google.com/store/apps/details?id=com.wa.cult.empire.tycoon.idle.game",
+    "research apk-study (2026-11-13): games/com.wa.cult.empire.tycoon.idle.game/{study,live,video}, SYNTHESIS.md; numbers in data/reference-games/com.wa.cult.empire.tycoon.idle.game.json"
+   ]
+  }
+ ]
+}

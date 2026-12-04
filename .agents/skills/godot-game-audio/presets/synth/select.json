@@ -1,0 +1,23 @@
+{
+  "$doc": "UI select / confirm: brighter sawtooth blip, a little higher than blip. sfxr generator blipSelect (MIT, DrPetter); seed picks the base, audio synth <id> --mutate N adds variations of the base. Edit overrides with sfxr parameter names (jsfxr: p_base_freq, p_env_decay, wave_type 0 square 1 saw 2 sine 3 noise).",
+  "generator": "blipSelect",
+  "seed": 12,
+  "category": "ui",
+  "frequent": false,
+  "keywords": [
+    "select",
+    "confirm",
+    "ok",
+    "accept",
+    "menu",
+    "выбор",
+    "подтвердить"
+  ],
+  "overrides": {
+    "wave_type": 1,
+    "p_base_freq": 0.45
+  },
+  "mutate": {
+    "amount": 0.08
+  }
+}

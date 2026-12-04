@@ -1,0 +1,76 @@
+{
+  "$doc": "Recipe schema: references/recipes.md. Units: metres, seconds, degrees (2D multiplies by px_per_m). Colours: hex or \"$palette_key\" / \"$key:#fallback\". Layer keys: amount, lifetime [min,max], delay, emission{shape point|sphere|sphere_surface|box|ring, radius, extents, offset}, direction, spread, flatness, speed [min,max], gravity, damping, radial_accel, tangential_accel, angle, spin, size (m, quad height), aspect, scale [min,max], scale_curve [[t,v]...], color [[t, colour, alpha]...], intensity (HDR multiplier), blend add|mix|premul|opaque, align billboard|velocity|fixed|ground, flipbook [h,v], turbulence{}, sub_emitter{layer, mode, frequency, amount}, dims, \"2d\"/\"3d\" overrides.",
+  "name": "hit_spark",
+  "title": "Hit spark: white-hot pop, star, streak sparks, fast ring",
+  "category": "hit",
+  "kind": "one_shot",
+  "dims": ["3d", "2d"],
+  "duration": 0.35,
+  "stage": {"height": 1},
+  "$design": "Impact with no anticipation (the swing is the anticipation). Value hierarchy: white-hot additive core > warm mix-blended sparks and ring (they still read on bright ground, where pure additive vanishes) > orange tail. Peak on frame 1-2, half gone by ~60 ms, nothing left after ~300 ms: a hit must never cover the target for long. Pair with Juice.hit(target, light|medium).",
+  "suggest": {
+    "juice": "Juice.hit(target, \"medium\", \"hit_spark\", hit_point)",
+    "shake": 0.25,
+    "hitstop_frames": 4,
+    "sound": "short transient, 40-80 ms"
+  },
+  "layers": [
+    {
+      "name": "flash",
+      "texture": "glow",
+      "amount": 1,
+      "lifetime": 0.07,
+      "speed": 0,
+      "size": 0.75,
+      "scale_curve": [[0, 0.7], [0.25, 1], [1, 0]],
+      "color": [[0, "$hot", 1], [0.5, "$accent", 0.8], [1, "$accent", 0]],
+      "intensity": 1.6,
+      "blend": "add"
+    },
+    {
+      "name": "star",
+      "texture": "star4",
+      "amount": 1,
+      "lifetime": 0.12,
+      "speed": 0,
+      "size": 0.95,
+      "angle": [0, 45],
+      "scale_curve": [[0, 0.35], [0.2, 1], [1, 0]],
+      "color": [[0, "$hot", 1], [0.6, "$accent", 1], [1, "$fire", 0]],
+      "intensity": 1.8,
+      "blend": "add"
+    },
+    {
+      "name": "sparks",
+      "texture": "spark",
+      "amount": 18,
+      "lifetime": [0.14, 0.28],
+      "emission": {"shape": "sphere", "radius": 0.04},
+      "direction": [0, 1, 0],
+      "spread": 180,
+      "speed": [3, 6.5],
+      "damping": [14, 20],
+      "gravity": [0, -5, 0],
+      "size": 0.5,
+      "aspect": 0.24,
+      "scale": [0.6, 1],
+      "scale_curve": [[0, 1], [1, 0.25]],
+      "align": "velocity",
+      "color": [[0, "#fff3c4", 1], [0.15, "$accent", 1], [0.55, "$fire", 1], [1, "$ember", 0]],
+      "intensity": 1.5,
+      "blend": "mix"
+    },
+    {
+      "name": "ring",
+      "texture": "ring",
+      "amount": 1,
+      "lifetime": 0.14,
+      "speed": 0,
+      "size": 0.6,
+      "scale_curve": [[0, 0.3], [1, 1.5]],
+      "color": [[0, "$accent", 0.9], [0.5, "$fire", 0.6], [1, "$fire", 0]],
+      "intensity": 1,
+      "blend": "mix"
+    }
+  ]
+}

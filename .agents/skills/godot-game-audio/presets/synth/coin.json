@@ -1,0 +1,22 @@
+{
+  "$doc": "Pickup / coin: bright square blip with an upward arpeggio. Frequent: import 3-5 variations. sfxr generator pickupCoin (MIT, DrPetter); seed picks the base, audio synth <id> --mutate N adds variations of the base. Edit overrides with sfxr parameter names (jsfxr: p_base_freq, p_env_decay, wave_type 0 square 1 saw 2 sine 3 noise).",
+  "generator": "pickupCoin",
+  "seed": 7,
+  "category": "sfx",
+  "frequent": true,
+  "keywords": [
+    "coin",
+    "pickup",
+    "collect",
+    "gem",
+    "money",
+    "gold",
+    "ring",
+    "монета",
+    "подбор"
+  ],
+  "overrides": {},
+  "mutate": {
+    "amount": 0.08
+  }
+}

@@ -1,0 +1,137 @@
+{
+  "description": "AI-slop & developer-dump test fixture modeled on real game screenshots and common LLM copy defects (RU + EN).",
+  "items": [
+    {
+      "id": "s1_over_explain",
+      "screen": "return_screen",
+      "slot": "result",
+      "text": "Добыча уцелела, она твоя",
+      "expectRule": "over_explain"
+    },
+    {
+      "id": "s1_dot_glue",
+      "screen": "return_screen",
+      "slot": "title",
+      "text": "Маяк · Пепельная опушка",
+      "expectRule": "dot_glue"
+    },
+    {
+      "id": "s2_meta_objective",
+      "screen": "hub_screen",
+      "slot": "objective",
+      "text": "Твоя цель — зажечь первый маяк над лесом",
+      "expectRule": "meta_objective"
+    },
+    {
+      "id": "s2_lock_imperative",
+      "screen": "hub_screen",
+      "slot": "lock",
+      "text": "🔒 зажги маяк",
+      "expectRule": "lock_imperative"
+    },
+    {
+      "id": "s2_paren_cta",
+      "screen": "hub_screen",
+      "slot": "cta_sub",
+      "text": "к маяку (Пепельная опушка)",
+      "expectRule": "paren_cta"
+    },
+    {
+      "id": "s3_tutorial_ordinal",
+      "screen": "bag_screen",
+      "slot": "mentor",
+      "speaker": "Хранитель",
+      "text": "Монет хватит на первую закалку",
+      "expectRule": "tutorial_ordinal"
+    },
+    {
+      "id": "s3_dev_dump",
+      "screen": "bag_screen",
+      "slot": "upgrade",
+      "text": "закалка 1: +10% здоровья и урона",
+      "expectRule": "dev_dump_ui"
+    },
+    {
+      "id": "s4_hud_prose",
+      "screen": "fork_screen",
+      "slot": "hud",
+      "text": "масла на 2:26",
+      "expectRule": "hud_prose"
+    },
+    {
+      "id": "s4_mentor_dup",
+      "screen": "fork_screen",
+      "slot": "mentor",
+      "speaker": "Хранитель",
+      "text": "Если дом пуст, там можно передохнуть. Но внутри могут быть твари",
+      "expectRule": "screen_duplication"
+    },
+    {
+      "id": "s4_card_bureaucratic",
+      "screen": "fork_screen",
+      "slot": "card",
+      "text": "Там либо засада, либо безопасный ночлег, где ты восстановишь здоровье.",
+      "expectRule": "bureaucratic_copy"
+    },
+    {
+      "id": "s4_chip_calm",
+      "screen": "fork_screen",
+      "slot": "tag",
+      "group": "fork_chips",
+      "text": "спокойно",
+      "expectRule": "tag_mismatch"
+    },
+    {
+      "id": "s4_chip_risk",
+      "screen": "fork_screen",
+      "slot": "tag",
+      "group": "fork_chips",
+      "text": "риск"
+    },
+    {
+      "id": "s5_stiff_directive",
+      "screen": "hearth_cutscene",
+      "slot": "dialogue",
+      "speaker": "Хранитель",
+      "text": "Это наш новый дом — Очаг. Добычу теперь неси сюда.",
+      "expectRule": "stiff_directive"
+    },
+    {
+      "id": "x_robot_button",
+      "screen": "combat_tut",
+      "slot": "tutorial",
+      "speaker": "Хранитель",
+      "text": "Нажми «Вспышку», и свет оглушит тварей рядом.",
+      "expectRule": "explains_button"
+    },
+    {
+      "id": "x_purple_lore",
+      "screen": "intro",
+      "slot": "dialogue",
+      "speaker": "narrator",
+      "text": "Солнце не встаёт уже много лет. Землю накрыла Тьма.",
+      "expectRule": "purple_lore"
+    },
+    {
+      "id": "x_en_over_explain",
+      "screen": "en_return",
+      "slot": "result",
+      "text": "Loot survived, it is yours",
+      "expectRule": "over_explain"
+    },
+    {
+      "id": "x_en_hud_prose",
+      "screen": "en_hud",
+      "slot": "hud",
+      "text": "oil for 2:26",
+      "expectRule": "hud_prose"
+    },
+    {
+      "id": "x_en_meta_goal",
+      "screen": "en_hub",
+      "slot": "objective",
+      "text": "Your goal is to light the first beacon over the forest",
+      "expectRule": "meta_objective"
+    }
+  ]
+}

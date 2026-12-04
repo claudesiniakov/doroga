@@ -1,0 +1,14 @@
+{
+  "$doc": "Schema: references/recipes.md. Metres, seconds, degrees; 2D multiplies by px_per_m. Colours: hex or \"$palette_key[:#fallback]\".",
+  "name": "hit_flash",
+  "title": "Hit flash demo (shader): Juice.flash on a target, 3 hits",
+  "category": "hit",
+  "kind": "demo",
+  "dims": ["3d", "2d"],
+  "duration": 1.1,
+  "stage": {"height": 0},
+  "$design": "Not particles: juice_kit hit_flash shader (CanvasItem) / material_overlay (3D). Instant on, hold 35%, fade - over ~0.1 s. Rate-limited to 3 per target per second (WCAG 2.3.1). The scene is a demo for film; in game call Juice.flash(target) or Juice.hit(target, preset).",
+  "demo": "flash",
+  "demo_params": {"hits": 3, "gap": 0.3, "flash_duration": 0.12, "color": "#6b7fa8"},
+  "layers": []
+}

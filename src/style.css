@@ -313,7 +313,7 @@ kbd {
 .tankline { margin: -10px 0 18px; color: var(--ink-2); font-size: 13px; }
 .go:disabled, .ghost:disabled { opacity: .45; cursor: not-allowed; filter: grayscale(.4); }
 @media (max-width: 720px) {
-  .banner { top: auto; bottom: calc(130px + var(--safe-b)); white-space: normal; width: calc(100vw - 48px); font-size: 16px; padding: 12px 18px; }
+  .banner { top: auto; bottom: calc(176px + var(--safe-b)); white-space: normal; width: calc(100vw - 48px); font-size: 16px; padding: 12px 18px; }
   .banner small { font-size: 13.5px; }
 }
 
@@ -356,7 +356,7 @@ kbd {
 @media (max-height: 520px) { .ins small, .startcoins { display: none; } .ins-opt { padding: 6px 10px; } }
 @media (max-width: 720px) {
   .toast {
-    top: auto; bottom: calc(190px + var(--safe-b));
+    top: auto; bottom: calc(246px + var(--safe-b));
     width: max-content; max-width: calc(100% - 28px);
     font-size: 15.5px; line-height: 1.35;
     white-space: normal; text-align: center;
@@ -536,23 +536,24 @@ html, body { height: 100dvh; }
   /* Компактная полоса: всё в одну строку у верхней кромки — дорога занимает больше экрана. */
   .hud-top {
     top: calc(8px + var(--safe-t)); left: calc(8px + var(--safe-l)); right: calc(8px + var(--safe-r));
-    gap: 6px; align-items: center;
+    gap: 5px; align-items: center;
   }
   .hud-left { display: flex; align-items: center; gap: 4px; flex: none; }
   .hud-right { display: flex; align-items: center; justify-content: flex-end; gap: 4px; min-width: 0; flex: 1; }
   .hud-left .fuel, .hud-right .coins { padding: 4px 7px; gap: 4px; border-radius: 10px; }
-  .hud-left .fbar { width: 26px; height: 5px; }
+  .hud-left .fbar { width: 24px; height: 5px; }
   .hud-left .fuel b, .hud-right .coins b { font-size: 12.5px; }
-  .hud-left .fuel .ic { font-size: 11px; }
+  .hud-left .fuel .ic { width: 14px; height: 14px; }
   .hud-left .u { font-size: 9.5px; }
   .hud-left .coin, .hud-left .coin-amount { font-size: 12px; }
-  .hud-row { display: contents; }
-  .hud-right .coins { order: 1; margin-right: 0; }
-  .hud-row .calendar-month { order: 0; font-size: 10px; letter-spacing: 0; }
+  .hud-top-pills, .hud-row { display: contents; }
+  .hud-top-pills .calendar-pill { order: 0; }
+  .hud-top-pills .coins { order: 1; margin-right: 0; }
   .hud-row .chips { order: 2; flex-direction: row; align-items: center; margin-left: 0; min-width: 0; overflow: hidden; }
-  .hud-row #fsHud { order: 3; position: static; width: 36px; height: 36px; border-radius: 10px; }
+  .hud-row #muteHud { order: 3; position: static; width: 34px; height: 34px; border-radius: 10px; }
+  .hud-row #fsHud { order: 4; position: static; width: 34px; height: 34px; border-radius: 10px; }
   .hud-row #fsHud svg { width: 15px; height: 15px; }
-  .hud-row #pauseBtn { order: 4; position: static; width: 36px; height: 36px; border-radius: 10px; }
+  .hud-row #pauseBtn { order: 5; position: static; width: 34px; height: 34px; border-radius: 10px; }
   .hud-row #pauseBtn svg { width: 15px; height: 15px; }
 }
 @media (max-height: 560px) and (orientation: landscape) {
@@ -563,6 +564,9 @@ html, body { height: 100dvh; }
     padding: 8px 12px;
     gap: 3px;
     font-size: 13.5px;
+  }
+  #hud.show:has(.banner.on) .touch-hint {
+    display: none;
   }
 }
 
@@ -617,74 +621,57 @@ html, body { height: 100dvh; }
     width: clamp(420px, 36vw, 560px);
     padding: clamp(22px, 3.1vh, 34px);
   }
-  .car-card, .menu {
-    --glass: rgba(16, 19, 25, .84);
-    --ink-2: #c9cdd5;
-    --ink-3: #a5adba;
-    border-color: rgba(255, 255, 255, .16);
-    box-shadow: 0 20px 64px rgba(0, 0, 0, .34);
-  }
-
   .car-card .eyebrow, .menu .eyebrow { font-size: 12px; letter-spacing: .12em; }
   .car-card .tabs, .service-tabs { padding: 4px; gap: 6px; }
   .car-card .tabs { margin: 0 0 clamp(12px, 2vh, 22px); }
   .car-card .tabs button, .service-tabs button { height: 42px; font-size: 15px; }
-  .car-card .tabs button.on, .service-tabs button.on {
-    background: rgba(255, 175, 102, .15);
-    color: #ffe5ca;
-  }
   .car-card .ins { margin-top: 10px; gap: 8px; }
   .car-card .ins-opt { padding: clamp(10px, 1.5vh, 16px); }
   .car-card .ins-opt b { font-size: 16px; }
   .car-card .ins-opt small { font-size: 14px; line-height: 1.42; }
-  .car-card .startcoins { font-size: 14px; }
-  .car-card .startcoins { display: block; }
+  .car-card .startcoins { font-size: 14px; display: block; }
   .records-table { font-size: 15px; }
   .records-table th, .records-table td { padding: 9px 8px; }
   .records-scroll { max-height: min(255px, 32dvh); }
   .car-card .go { margin-top: 18px; }
 
   .menu {
-    width: min(500px, calc(100vw - 72px));
+    width: min(460px, calc(100vw - 72px));
     max-height: calc(100dvh - 48px);
     overflow: auto;
-    padding: clamp(22px, 3.5vh, 36px);
-    gap: clamp(8px, 1.35vh, 14px);
+    padding: clamp(22px, 3.2vh, 32px);
+    gap: clamp(8px, 1.3vh, 13px);
   }
-  .menu h2 { font-size: clamp(27px, 3.6vh, 36px); margin-bottom: 2px; }
-  .menu .st-row, .menu .tank-nums { font-size: 16px; }
+  .menu h2 { font-size: clamp(25px, 3.2vh, 32px); margin-bottom: 2px; }
+  .menu .st-row, .menu .tank-nums { font-size: 15.5px; }
   .menu .st-row > b { text-align: right; }
-  .menu .quality > span, .record-form label, #recordStatus { font-size: 14px; }
+  .menu .quality > span, .record-form label, #recordStatus { font-size: 13px; }
   .record-fields input { min-height: 44px; }
-  .car-card .go, .menu .go, .menu .ghost { height: 52px; font-size: 17px; }
+  .car-card .go, .menu .go, .menu .ghost { height: 50px; font-size: 16px; }
   .kbm-panel { width: min(680px, calc(100vw - 72px)); }
-  .kbm-table { font-size: 15px; }
+  .kbm-table { font-size: 14.5px; }
   .kbm-table th { font-size: 12px; }
-  .paper { width: min(550px, calc(100vw - 72px)); padding: 28px 32px; }
-  .p-title { font-size: 23px; }
-  .p-fields dd { font-size: 16px; }
+  .paper { width: min(520px, calc(100vw - 72px)); padding: 26px 30px; }
+  .p-title { font-size: 22px; }
+  .p-fields dd { font-size: 15.5px; }
 
   .banner, .toast {
     max-width: min(520px, 50vw);
-    padding: 12px 20px;
-    font-size: 17px;
+    padding: 11px 18px;
+    font-size: 16px;
     line-height: 1.3;
     white-space: normal;
   }
-  .banner { background: rgba(16, 19, 25, .87); }
-  .banner small { color: #d2d6df; font-size: 14px; margin-top: 4px; }
-  .toast { top: calc(112px + var(--safe-t)); }
+  .banner small { font-size: 13.5px; margin-top: 4px; }
+  .toast { top: calc(116px + var(--safe-t)); }
   .controls-hint {
-    gap: clamp(10px, 1.4vw, 22px);
-    padding: 10px 14px;
-    border: 1px solid rgba(255, 255, 255, .14);
+    gap: clamp(10px, 1.4vw, 20px);
+    padding: 9px 14px;
     border-radius: 12px;
-    background: rgba(16, 19, 25, .88);
-    color: #e9eaf0;
-    font-size: 15px;
+    font-size: 14px;
   }
   .controls-hint span { display: inline-flex; align-items: center; gap: 4px; }
-  .controls-hint kbd { min-width: 26px; height: 26px; margin: 0; }
+  .controls-hint kbd { min-width: 25px; height: 25px; margin: 0; }
 }
 
 #loading.starting-drive { z-index: 10; transition: none; }
@@ -864,9 +851,9 @@ html, body { height: 100dvh; }
   .hud-row #fsHud { width: 32px; height: 32px; }
 }
 
-/* Очень узкий портрет: месяц уходит на вторую строку к страховкам. */
+/* Очень узкий портрет: календарь уходит на вторую строку. */
 @media (max-width: 340px) and (orientation: portrait) {
-  .hud-row .calendar-month {
+  .hud-top-pills .calendar-pill {
     position: fixed;
     top: calc(52px + var(--safe-t));
     left: calc(8px + var(--safe-l));

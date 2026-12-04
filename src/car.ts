@@ -1,48 +1,8 @@
 import * as THREE from 'three';
 import { clamp } from './noise';
 import { makePlateTexture } from './textures';
-
-export interface CarConfig {
-  id: string;
-  name: string;
-  tagline: string;
-  color: string;
-  maxSpeedKmh: number;
-  accel: number;        // м/с²
-  brake: number;        // м/с²
-  laneChangeTime: number;
-  plate: string;
-  /** Ёмкость батареи, %. */
-  tankL: number;
-  body?: 'coupe' | 'suv' | 'van' | 'vette' | 'classic';
-  /** Множитель крена/клевка кузова (мягкая подвеска > 1). */
-  roll?: number;
-  stats: { speed: number; accel: number; handling: number; brakes: number };
-}
-
-/** Монотонная кубическая интерполяция (Фрич–Карлсон) по отсортированным x. */
-export function spline(pts: [number, number][]) {
-  const n = pts.length;
-  const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
-  const d: number[] = [], m: number[] = new Array(n).fill(0);
-  for (let i = 0; i < n - 1; i++) d.push((ys[i + 1] - ys[i]) / (xs[i + 1] - xs[i]));
-  m[0] = d[0]; m[n - 1] = d[n - 2];
-  for (let i = 1; i < n - 1; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : (d[i - 1] + d[i]) / 2;
-  for (let i = 0; i < n - 1; i++) {
-    if (d[i] === 0) { m[i] = m[i + 1] = 0; continue; }
-    const a = m[i] / d[i], b = m[i + 1] / d[i], h = a * a + b * b;
-    if (h > 9) { const t = 3 / Math.sqrt(h); m[i] = t * a * d[i]; m[i + 1] = t * b * d[i]; }
-  }
-  return (x: number) => {
-    if (x <= xs[0]) return ys[0];
-    if (x >= xs[n - 1]) return ys[n - 1];
-    let i = 0;
-    while (x > xs[i + 1]) i++;
-    const h = xs[i + 1] - xs[i], t = (x - xs[i]) / h;
-    const t2 = t * t, t3 = t2 * t;
-    return (2 * t3 - 3 * t2 + 1) * ys[i] + (t3 - 2 * t2 + t) * h * m[i] + (-2 * t3 + 3 * t2) * ys[i + 1] + (t3 - t2) * h * m[i + 1];
-  };
-}
+import { spline, bodyStations, loft, type CarConfig, type CarModel } from './loft';
+export { spline, bodyStations, loft, type CarConfig, type CarModel };
 
 // ——— силуэт купе (метры; +Z — вперёд, Y — вверх) ———
 export const DIM = {
@@ -115,67 +75,6 @@ function surfaceZ(x: number, y: number, end: 1 | -1) {
     if (sectionXAt(end * m, y) >= Math.abs(x)) return end * m;
   }
   return end * 1.4;
-}
-
-/** Лофт: ряды (станции по z) × кольцо точек; материалы назначаются по квадам. */
-/**
- * Станции лофта по длине: гуще к торцам (синус) и очень густо у колёсных арок —
- * край арки почти вертикален, при редких сечениях он рисуется «лесенкой».
- */
-export function bodyStations(halfLen: number, N: number, axles: number[], archR: number): number[] {
-  const zs: number[] = [];
-  for (let r = 0; r < N; r++) zs.push(halfLen * Math.sin(((-1 + (2 * r) / (N - 1)) * Math.PI) / 2) * 0.9995);
-  for (const az of axles) {
-    for (let z = az - archR - 0.06; z <= az + archR + 0.06; z += 0.012) zs.push(z);
-  }
-  zs.sort((a, b) => a - b);
-  return zs.filter((z, i) => i === 0 || z - zs[i - 1] > 0.004);
-}
-
-export function loft(rows: THREE.Vector3[][], classify: (a: THREE.Vector3, r: number, c: number) => number, closed: boolean, ccw: boolean) {
-  const R = rows.length, C = rows[0].length;
-  const pos: number[] = [];
-  for (const row of rows) for (const p of row) pos.push(p.x, p.y, p.z);
-  const groups = new Map<number, number[]>();
-  const mid = new THREE.Vector3();
-  const cols = closed ? C : C - 1;
-  for (let r = 0; r < R - 1; r++) {
-    for (let c = 0; c < cols; c++) {
-      const c1 = (c + 1) % C;
-      const a = r * C + c, b = r * C + c1, d = (r + 1) * C + c, e = (r + 1) * C + c1;
-      mid.copy(rows[r][c]).add(rows[r][c1]).add(rows[r + 1][c]).add(rows[r + 1][c1]).multiplyScalar(0.25);
-      const g = classify(mid, r, c);
-      if (!groups.has(g)) groups.set(g, []);
-      if (ccw) groups.get(g)!.push(a, b, d, b, e, d);
-      else groups.get(g)!.push(a, d, b, b, d, e);
-    }
-  }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  const idx: number[] = [];
-  for (const [g, list] of [...groups.entries()].sort((x, y) => x[0] - y[0])) {
-    geo.addGroup(idx.length, list.length, g);
-    for (let k = 0; k < list.length; k++) idx.push(list[k]); // без распаковки: на густых сетках она переполняет стек
-  }
-  geo.setIndex(idx);
-  geo.computeVertexNormals();
-  return geo;
-}
-
-export interface CarModel {
-  root: THREE.Group;      // позиция/ориентация на дороге (точка — земля под центром)
-  body: THREE.Group;      // крен/тангаж кузова
-  wheels: { spin: THREE.Group; steer: THREE.Group; front: boolean }[];
-  paint: THREE.MeshPhysicalMaterial;
-  tailMat: THREE.MeshStandardMaterial;
-  headMat: THREE.MeshStandardMaterial;
-  setBrake(on: number): void;
-  setHeadlights(on: number): void;
-  /** Ливрея страховки (если у машины есть). */
-  setLivery?(on: boolean): void;
-  length: number;
-  width: number;
-  wheelR: number;
 }
 
 export function buildCar(cfg: CarConfig, envIntensity = 1): CarModel {

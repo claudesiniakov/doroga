@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { mulberry32, vnoise2, fbm2, tfbm2, tnoise2, clamp, smoothstep } from './noise';
+import { mulberry32, vnoise2, tfbm2, tnoise2, clamp, smoothstep } from './noise';
 
 // ——— утилиты геометрии с цветом в вершинах ———
 type Paint = number | ((p: THREE.Vector3, n: THREE.Vector3) => THREE.Color);
@@ -84,13 +84,13 @@ function conifer(parts: THREE.BufferGeometry[]) {
 
 function spruce(lo: boolean) {
   const parts: THREE.BufferGeometry[] = [];
-  parts.push(prep(at(new THREE.CylinderGeometry(0.1, 0.2, 3.2, lo ? 5 : 7), 0, 1.6, 0), 0x4a3426));
-  const tiers = lo ? 3 : 5;
+  parts.push(prep(at(new THREE.CylinderGeometry(0.11, 0.22, 3.4, lo ? 5 : 7), 0, 1.7, 0), 0x5c4230));
+  const tiers = lo ? 4 : 6;
   for (let t = 0; t < tiers; t++) {
     const { r, h, y } = spruceTier(t, tiers, lo);
-    let cone: THREE.BufferGeometry = new THREE.ConeGeometry(r, h, lo ? 6 : 11, lo ? 1 : 3);
-    if (!lo) cone = displace(cone.toNonIndexed(), 0.35, 1.3, 7 + t);
-    parts.push(prep(at(cone, 0, y + h / 2, 0, 0, t * 0.7), shade(0x24452b, 0.55, 1.15, y, y + h, 0.25, t)));
+    let cone: THREE.BufferGeometry = new THREE.ConeGeometry(r * 1.06, h * 1.04, lo ? 6 : 8, lo ? 1 : 2);
+    if (!lo) cone = displace(cone.toNonIndexed(), 0.42, 1.25, 7 + t);
+    parts.push(prep(at(cone, 0, y + h / 2, 0, 0, t * 0.82), shade(0x35643d, 0.72, 1.32, y, y + h, 0.22, t)));
   }
   return conifer(parts);
 }
@@ -128,17 +128,24 @@ function festiveLights() {
 
 function pine(lo: boolean) {
   const parts: THREE.BufferGeometry[] = [];
-  const h = 8.8;
-  parts.push(prep(at(new THREE.CylinderGeometry(0.1, 0.27, h, lo ? 5 : 8), 0, h / 2, 0),
-    shade(0x77523a, 0.55, 1.18, 0, h)));
-  const crowns = lo ? 3 : 6;
+  const h = 8.4;
+  parts.push(prep(at(new THREE.CylinderGeometry(0.11, 0.26, h, lo ? 5 : 8), 0, h / 2, 0),
+    shade(0x886145, 0.68, 1.22, 0, h)));
+  if (!lo) {
+    // Верхние раскидистые ветви придают живой силуэт средиземноморской/прибрежной сосне
+    for (let b = 0; b < 3; b++) {
+      const a = b * 2.1 + 0.4;
+      parts.push(prep(at(new THREE.CylinderGeometry(0.05, 0.11, 2.2, 5), Math.cos(a) * 0.55, 7.2, Math.sin(a) * 0.55, Math.sin(a) * 0.55, 0, -Math.cos(a) * 0.55), 0x7c573c));
+    }
+  }
+  const crowns = lo ? 4 : 6;
   for (let i = 0; i < crowns; i++) {
-    const angle = i * 2.4, y = 7.5 + i * 0.45;
-    const spread = i === crowns - 1 ? 0 : 0.9;
-    let g: THREE.BufferGeometry = new THREE.IcosahedronGeometry(1.65 - i * 0.09, lo ? 0 : 1);
-    if (!lo) g = displace(g, 0.35, 1.1, 51 + i);
-    parts.push(prep(at(g, Math.cos(angle) * spread, y, Math.sin(angle) * spread, 0, angle, 0, [1, 0.63, 1]),
-      shade(0x3b5735, 0.56, 1.15, y - 1, y + 1, 0.18, 51 + i)));
+    const angle = i * 2.39996, y = 7.1 + (i / crowns) * 2.3;
+    const spread = i >= crowns - 2 ? 0.25 : 1.05 + (i % 2) * 0.45;
+    let g: THREE.BufferGeometry = new THREE.IcosahedronGeometry(1.75 - i * 0.08, lo ? 0 : 1);
+    if (!lo) g = displace(g, 0.34, 1.05, 51 + i);
+    parts.push(prep(at(g, Math.cos(angle) * spread, y, Math.sin(angle) * spread, 0, angle, 0, [1.15, 0.56, 1.15]),
+      shade(0x4b7742, 0.72, 1.35, y - 1.1, y + 1.1, 0.20, 51 + i)));
   }
   return conifer(parts);
 }
@@ -202,8 +209,8 @@ function blobTree(trunkCol: number, leafCol: number, palettes: LeafPalettes, lo:
     let g: THREE.BufferGeometry = new THREE.IcosahedronGeometry(r, lo ? 0 : 2);
     if (!lo) g = displace(g, 0.45, 1.1, 20 + b);
     const yc = y;
-    parts.push(prep(at(g, Math.cos(a) * spread, y, Math.sin(a) * spread, 0, 0, 0, [1, slim ? 1.5 : 0.85, 1]),
-      shade(leafCol, 0.55, 1.2, yc - r, yc + r, 0.3, b)));
+    parts.push(prep(at(g, Math.cos(a) * spread, y, Math.sin(a) * spread, 0, 0, 0, [1, slim ? 1.45 : 0.82, 1]),
+      shade(leafCol, 0.72, 1.32, yc - r, yc + r, 0.26, b)));
   }
   const summer = merge(parts);
   const leafGreen = new THREE.Color(leafCol).g;
@@ -335,8 +342,181 @@ function fence() {
   return merge(parts);
 }
 
+/** Стройный средиземноморский кипарис: тёмная изумрудно-оливковая колонна с зимним инеем. */
+function cypress() {
+  const parts: THREE.BufferGeometry[] = [];
+  parts.push(prep(at(new THREE.CylinderGeometry(0.09, 0.16, 2.0, 6), 0, 1.0, 0), 0x57412f));
+  const tiers: [number, number, number, number][] = [
+    [0.92, 3.0, 2.7, 21],
+    [0.84, 3.1, 4.6, 22],
+    [0.64, 2.9, 6.4, 23],
+    [0.36, 2.4, 8.1, 24],
+  ];
+  for (const [r, h, y, seed] of tiers) {
+    const cone = displace(new THREE.ConeGeometry(r, h, 8, 2).toNonIndexed(), 0.14, 1.8, seed);
+    parts.push(prep(at(cone, 0, y, 0, 0, seed * 0.7), shade(0x28512f, 0.76, 1.28, y - h / 2, y + h / 2, 0.18, seed)));
+  }
+  return conifer(parts);
+}
+
+/** Пучок прибрежной травы / папоротника для ритма обочины (лёгкий, без теней, зимой в инее). */
+function grassTuft() {
+  const parts: THREE.BufferGeometry[] = [];
+  const blades = 6;
+  for (let i = 0; i < blades; i++) {
+    const a = (i / blades) * Math.PI * 2 + (i % 2) * 0.25;
+    const tilt = 0.28 + (i % 3) * 0.14;
+    const h = 0.72 + (i % 3) * 0.16;
+    const g = new THREE.ConeGeometry(0.11, h, 3);
+    const blade = at(g, Math.cos(a) * 0.14, h * 0.42, Math.sin(a) * 0.14, Math.sin(a) * tilt, a, -Math.cos(a) * tilt);
+    parts.push(prep(blade, shade(0x557d36, 0.68, 1.32, 0, h, 0.14, 40 + i)));
+  }
+  const geo = merge(parts);
+  const pos = geo.getAttribute('position');
+  const mask = new Float32Array(pos.count);
+  for (let i = 0; i < pos.count; i++) mask[i] = clamp(0.45 + pos.getY(i) * 0.65, 0.45, 0.92);
+  geo.setAttribute('snowMask', new THREE.BufferAttribute(mask, 1));
+  return geo;
+}
+
+/** Пляжный зонтик (полосатый купол, только лето). */
+function umbrella() {
+  const parts: THREE.BufferGeometry[] = [];
+  parts.push(prep(at(new THREE.CylinderGeometry(0.04, 0.045, 2.45, 6), 0, 1.22, 0, 0, 0, 0.09), 0xc9b08a));
+  const segs = 8;
+  const r = 1.45, h = 0.48;
+  for (let i = 0; i < segs; i++) {
+    const a0 = (i / segs) * Math.PI * 2;
+    const a1 = ((i + 1) / segs) * Math.PI * 2;
+    const g = new THREE.BufferGeometry();
+    const verts = new Float32Array([
+      0, h, 0,
+      Math.cos(a0) * r, 0, Math.sin(a0) * r,
+      Math.cos(a1) * r, 0, Math.sin(a1) * r,
+      // нижняя сторона для видимости снизу
+      0, h - 0.02, 0,
+      Math.cos(a1) * r, -0.02, Math.sin(a1) * r,
+      Math.cos(a0) * r, -0.02, Math.sin(a0) * r,
+    ]);
+    g.setAttribute('position', new THREE.BufferAttribute(verts, 3));
+    g.computeVertexNormals();
+    const stripe = i % 2 === 0 ? 0x1c69c8 : 0xf7f5ef;
+    parts.push(prep(at(g, -0.1, 2.26, 0, 0, 0, 0.09), stripe));
+  }
+  return merge(parts);
+}
+
+/** Деревянная пляжная пергола с теневым навесом (лёгкая, без теней). */
+function pergola() {
+  const parts: THREE.BufferGeometry[] = [];
+  const wood = 0xa0754e, darkWood = 0x7e5a3b, fabric = 0xf4eee2;
+  for (const [x, z] of [[-1.7, -1.2], [1.7, -1.2], [-1.7, 1.2], [1.7, 1.2]]) {
+    parts.push(prep(at(new THREE.BoxGeometry(0.14, 2.55, 0.14), x, 1.27, z), darkWood));
+  }
+  for (const z of [-1.2, 1.2]) parts.push(prep(at(new THREE.BoxGeometry(3.8, 0.14, 0.14), 0, 2.52, z), wood));
+  for (let i = -3; i <= 3; i++) {
+    parts.push(prep(at(new THREE.BoxGeometry(0.12, 0.08, 2.8), i * 0.52, 2.62, 0), wood));
+  }
+  parts.push(prep(at(new THREE.BoxGeometry(3.1, 0.04, 2.1), 0, 2.68, 0), fabric));
+  parts.push(prep(at(new THREE.BoxGeometry(3.8, 0.1, 2.6), 0, 0.05, 0), 0xb79067));
+  return merge(parts);
+}
+
+/** Лёгкий белый парусник на море (без теней, только лето). */
+function sailboat() {
+  const parts: THREE.BufferGeometry[] = [];
+  // корпус: заострённый нос вдоль +Z
+  const hull = new THREE.BoxGeometry(2.3, 1.05, 8.2);
+  const pos = hull.getAttribute('position') as THREE.BufferAttribute;
+  for (let i = 0; i < pos.count; i++) {
+    const z = pos.getZ(i), y = pos.getY(i);
+    if (z > 0) pos.setX(i, pos.getX(i) * 0.12);
+    if (y < 0) pos.setX(i, pos.getX(i) * 0.68);
+  }
+  hull.computeVertexNormals();
+  parts.push(prep(at(hull, 0, 0.42, 0), 0xf6f8fb));
+  parts.push(prep(at(new THREE.BoxGeometry(2.36, 0.22, 6.2), 0, 0.65, -0.6), 0x1653a8));
+  parts.push(prep(at(new THREE.BoxGeometry(1.5, 0.48, 3.0), 0, 1.12, -0.9), 0xedf1f6));
+  // мачта и гик
+  parts.push(prep(at(new THREE.CylinderGeometry(0.055, 0.08, 9.6, 6), 0, 5.2, 0.2), 0xd8dde3));
+  parts.push(prep(at(new THREE.CylinderGeometry(0.04, 0.04, 3.8, 5), 0, 2.2, -1.7, Math.PI / 2), 0xcfd5dc));
+  // треугольные паруса (двусторонние через парные треугольники)
+  const makeSail = (v0: [number, number, number], v1: [number, number, number], v2: [number, number, number], color: number) => {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([
+      ...v0, ...v1, ...v2,
+      ...v0, ...v2, ...v1,
+    ]), 3));
+    g.computeVertexNormals();
+    return prep(g, color);
+  };
+  parts.push(makeSail([0.08, 9.6, 0.15], [0.55, 2.25, -3.55], [0.05, 2.25, 0.15], 0xfffcf5));
+  parts.push(makeSail([-0.06, 9.1, 0.3], [-0.04, 1.35, 3.85], [-0.35, 2.1, 0.3], 0xf6f2e8));
+  return merge(parts);
+}
+
+/** Прибрежный красно-белый маяк на скалистом мысе с домиком смотрителя (зимой покрыт снегом). */
+function lighthouse() {
+  const parts: THREE.BufferGeometry[] = [];
+  // массивный скалистый мыс из нескольких уступов (органичный полуостров, а не мелкий «блин»)
+  const rockClusters: [number, number, number, number, [number, number, number], number][] = [
+    [0, 0.8, 0, 5.8, [1.45, 0.55, 1.35], 73],
+    [-4.8, 0.3, 2.2, 4.4, [1.25, 0.45, 1.15], 75],
+    [4.4, 0.2, -2.5, 4.2, [1.2, 0.42, 1.25], 76],
+    [-2.5, 0.1, -4.4, 3.8, [1.15, 0.38, 1.1], 77],
+    [3.2, 0.1, 3.8, 3.6, [1.1, 0.35, 1.05], 78],
+  ];
+  for (const [x, y, z, r, sc, seed] of rockClusters) {
+    const rk = displace(new THREE.DodecahedronGeometry(r, 1).toNonIndexed(), 0.85, 0.38, seed);
+    parts.push(prep(at(rk, x, y, z, 0, seed, 0, sc), shade(0x6b6a67, 0.68, 1.16, -1.5, 3.6, 0.16, seed)));
+  }
+  // каменная терраса и небольшой домик смотрителя рядом с башней
+  parts.push(prep(at(new THREE.CylinderGeometry(5.6, 6.2, 0.8, 12), 0, 2.6, 0), 0x8f8c85));
+  parts.push(prep(at(new THREE.BoxGeometry(3.8, 2.4, 3.0), -2.8, 4.1, 1.2), 0xf3eee4));
+  parts.push(prep(at(new THREE.ConeGeometry(2.8, 1.45, 4), -2.8, 6.0, 1.2, 0, Math.PI / 4), 0xb5442c));
+  parts.push(prep(at(new THREE.BoxGeometry(0.75, 0.85, 0.12), -2.8, 4.2, 2.74), 0xffcf70));
+  // полосатая башня (5 секций)
+  const bands: [number, number, number, number, number][] = [
+    [2.1, 1.88, 2.8, 4.4, 0xf4f0e8],
+    [1.88, 1.66, 2.8, 7.2, 0xc8352a],
+    [1.66, 1.44, 2.8, 10.0, 0xf4f0e8],
+    [1.44, 1.22, 2.8, 12.8, 0xc8352a],
+    [1.22, 1.04, 2.2, 15.3, 0xf4f0e8],
+  ];
+  for (const [rb, rt, h, y, col] of bands) {
+    parts.push(prep(at(new THREE.CylinderGeometry(rt, rb, h, 12), 1.0, y, -0.4), col));
+  }
+  // галерея, фонарь и купол
+  parts.push(prep(at(new THREE.CylinderGeometry(1.52, 1.38, 0.36, 12), 1.0, 16.55, -0.4), 0x2a313a));
+  parts.push(prep(at(new THREE.CylinderGeometry(0.92, 0.92, 1.45, 10), 1.0, 17.45, -0.4), 0xffe49c));
+  parts.push(prep(at(new THREE.ConeGeometry(1.16, 1.35, 10), 1.0, 18.8, -0.4), 0xb82c22));
+  // добавляем snowMask только для скального мыса и крыши домика (сама полосатая башня остаётся яркой!)
+  const geo = merge(parts);
+  const pos = geo.getAttribute('position');
+  const nor = geo.getAttribute('normal');
+  const mask = new Float32Array(pos.count);
+  for (let i = 0; i < pos.count; i++) {
+    const y = pos.getY(i);
+    if (y < 6.8 && nor.getY(i) > 0.35) mask[i] = smoothstep(0.35, 0.78, nor.getY(i));
+  }
+  geo.setAttribute('snowMask', new THREE.BufferAttribute(mask, 1));
+  return geo;
+}
+
+/** Тёплая известняковая подпорная стенка вдоль прибрежных склонов. */
+function stoneWall() {
+  const parts: THREE.BufferGeometry[] = [];
+  parts.push(prep(at(new THREE.BoxGeometry(0.62, 1.38, 7.9), 0, 0.69, 0), shade(0xc6b79f, 0.84, 1.12, 0, 1.4, 0.16, 81)));
+  parts.push(prep(at(new THREE.BoxGeometry(0.76, 0.16, 8.05), 0, 1.44, 0), 0xd9cdb8));
+  for (const z of [-3.6, 0, 3.6]) {
+    parts.push(prep(at(new THREE.BoxGeometry(0.78, 1.48, 0.42), 0, 0.74, z), 0xb8a890));
+  }
+  return merge(parts);
+}
+
 export type PropId =
   | 'pine' | 'pineLo' | 'spruce' | 'spruceLo' | 'festiveLights' | 'oak' | 'oakLo' | 'birch' | 'birchLo' | 'bush' | 'dryBush'
+  | 'cypress' | 'grassTuft' | 'umbrella' | 'pergola' | 'sailboat' | 'lighthouse' | 'stoneWall'
   | 'rock' | 'rockLo' | 'redRock' | 'elk' | 'bear' | 'delineator' | 'lamp' | 'powerPole' | 'lifeguard' | 'fence';
 
 // ——— текстуры фасадов ———
@@ -375,11 +555,11 @@ function houseTile() {
     g.fillStyle = '#f2f2ee'; g.fillRect(wx + ww / 2 - 3, wy, 6, wh); g.fillRect(wx, wy + 44, ww, 5);
     g.fillStyle = '#d8d6d0'; g.fillRect(wx - 12, wy + wh + 8, ww + 24, 9);
   });
-  // R — маска покраски (1 — штукатурка), G — шероховатость
+  // R — маска покраски (1 — штукатурка), G — шероховатость, B — маска стекла для тёплого свечения окон
   const rough = canvasTex(S, S, (g) => {
     g.fillStyle = '#ffe600'; g.fillRect(0, 0, S, S);
     g.fillStyle = '#00d000'; g.fillRect(80 - 12, 60 - 8, 96 + 24, 120 + 25);
-    g.fillStyle = '#001400'; g.fillRect(80, 60, 96, 120);
+    g.fillStyle = '#0014ff'; g.fillRect(80, 60, 96, 120);
   }, false);
   return { color, rough };
 }
@@ -414,15 +594,38 @@ function towerTile(seed: number) {
   return { color, rough };
 }
 
-/** Материал фасада: штукатурка/рамы окрашиваются цветом вершин, стекло — нет. */
-function facadeMaterial(tex: { color: THREE.Texture; rough: THREE.Texture }, metal: number, env: number) {
+/** Материал фасада: штукатурка/рамы окрашиваются цветом вершин, стекло — нет (+ мягкий тёплый свет в окнах). */
+function facadeMaterial(
+  tex: { color: THREE.Texture; rough: THREE.Texture },
+  metal: number,
+  env: number,
+  windowGlow?: { value: number },
+) {
   const m = new THREE.MeshStandardMaterial({ map: tex.color, roughnessMap: tex.rough, roughness: 1, metalness: metal, vertexColors: true, envMapIntensity: env });
   m.onBeforeCompile = (sh) => {
+    if (windowGlow) sh.uniforms.uWindowGlow = windowGlow;
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <map_fragment>', 'vec4 texel = texture2D( map, vMapUv ); diffuseColor.rgb *= texel.rgb; float paintMask = texture2D( roughnessMap, vRoughnessMapUv ).r;')
+      .replace(
+        '#include <common>',
+        windowGlow ? '#include <common>\nuniform float uWindowGlow;' : '#include <common>',
+      )
+      .replace(
+        '#include <map_fragment>',
+        'vec4 texel = texture2D( map, vMapUv ); diffuseColor.rgb *= texel.rgb; vec3 roughMeta = texture2D( roughnessMap, vRoughnessMapUv ).rgb; float paintMask = roughMeta.r;',
+      )
       .replace('#include <color_fragment>', 'diffuseColor.rgb *= mix( vec3( 1.0 ), vColor.rgb, paintMask );');
+    if (windowGlow) {
+      sh.fragmentShader = sh.fragmentShader.replace(
+        '#include <emissivemap_fragment>',
+        `#include <emissivemap_fragment>
+        vec2 winCell = floor(vMapUv);
+        float winRnd = fract(sin(dot(winCell, vec2(12.9898, 78.233))) * 43758.5453);
+        float winLit = step(0.28, winRnd) * roughMeta.b * uWindowGlow;
+        totalEmissiveRadiance += vec3(1.18, 0.74, 0.28) * winLit * (0.7 + 0.35 * winRnd);`,
+      );
+    }
   };
-  m.customProgramCacheKey = () => 'facade';
+  m.customProgramCacheKey = () => (windowGlow ? 'facade-warm-windows' : 'facade');
   return m;
 }
 
@@ -444,8 +647,14 @@ function boxUV(w: number, h: number, d: number, tileW: number, tileH: number) {
 export interface BuildingParts { wall: THREE.BufferGeometry[]; glass: THREE.BufferGeometry[]; solid: THREE.BufferGeometry[]; }
 
 export function withColor(g: THREE.BufferGeometry, hex: number, keepUv: boolean) {
-  const out = g.index ? g.toNonIndexed() : g;
+  const out = g;
   for (const k of Object.keys(out.attributes)) if (!['position', 'normal', ...(keepUv ? ['uv'] : [])].includes(k)) out.deleteAttribute(k);
+  if (!out.index) {
+    const count = out.getAttribute('position').count;
+    const idx = count > 65535 ? new Uint32Array(count) : new Uint16Array(count);
+    for (let i = 0; i < count; i++) idx[i] = i;
+    out.setIndex(new THREE.BufferAttribute(idx, 1));
+  }
   const c = new THREE.Color(hex);
   const arr = new Float32Array(out.getAttribute('position').count * 3);
   for (let i = 0; i < arr.length; i += 3) { arr[i] = c.r; arr[i + 1] = c.g; arr[i + 2] = c.b; }
@@ -453,8 +662,8 @@ export function withColor(g: THREE.BufferGeometry, hex: number, keepUv: boolean)
   return out;
 }
 
-const WALLS = [0xf1e6cf, 0xe9d3b0, 0xd9e3e6, 0xf3efe6, 0xe7c7a6, 0xcfd9c2, 0xf0d9d0];
-const ROOFS = [0x6e3b2c, 0x4a4f57, 0x7a5a3a, 0x3d4a5c, 0x8a4430];
+const WALLS = [0xf5ebd6, 0xedd7b4, 0xdfe7ea, 0xf7f3ea, 0xebcca9, 0xd8dfd0, 0xf3dfd6];
+const ROOFS = [0xb35232, 0x9c4227, 0x7a563a, 0x3e4b5e, 0x8d452e, 0x4b535e];
 const TOWER_FRAMES = [0xb8bcc0, 0x8e949a, 0xd6cfc2, 0x5f666e];
 
 /** Дом: стены с окнами (u — по 4 м, v — по 3 м), двускатная крыша, труба, крыльцо. Перед дома — +Z. */
@@ -538,8 +747,12 @@ export class PropKit {
   readonly coniferMat: THREE.MeshStandardMaterial;
   readonly seasonalTrees: Partial<Record<PropId, SeasonalTree>>;
   private readonly snowOnBranches = { value: 0 };
+  private readonly windowGlow = { value: 0.42 };
 
-  setTreeSnow(amount: number) { this.snowOnBranches.value = amount; }
+  setTreeSnow(amount: number) {
+    this.snowOnBranches.value = amount;
+    this.windowGlow.value = 0.42 + amount * 0.68;
+  }
   readonly festiveMat = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide });
   readonly houseMat: THREE.MeshStandardMaterial;
   readonly towerMat: THREE.MeshStandardMaterial;
@@ -557,10 +770,10 @@ export class PropKit {
       spring: [0xafd268, 0xc1da76, 0x96bd53, 0xaecb5d],
       autumn: [0xcc9c30, 0xe2b94c, 0xc38a26, 0xbfa644],
     };
-    const oak = blobTree(0x4a3a2a, 0x3f6a2e, oakPalette, false);
-    const oakLo = blobTree(0x4a3a2a, 0x3f6a2e, oakPalette, true);
-    const birch = blobTree(0xe8e6df, 0x6f9a3e, birchPalette, false, true);
-    const birchLo = blobTree(0xe8e6df, 0x6f9a3e, birchPalette, true, true);
+    const oak = blobTree(0x5a4633, 0x52823b, oakPalette, false);
+    const oakLo = blobTree(0x5a4633, 0x52823b, oakPalette, true);
+    const birch = blobTree(0xedeae2, 0x7cb048, birchPalette, false, true);
+    const birchLo = blobTree(0xedeae2, 0x7cb048, birchPalette, true, true);
     this.seasonalTrees = {
       oak: { ...oak, winter: bareTree(false, false) },
       oakLo: { ...oakLo, winter: bareTree(true, false) },
@@ -570,7 +783,9 @@ export class PropKit {
     this.geo = {
       pine: pine(false), pineLo: pine(true),
       oak: oak.summer, oakLo: oakLo.summer, birch: birch.summer, birchLo: birchLo.summer,
-      bush: bush(0x41652f, false), dryBush: bush(0x8a7a52, true),
+      bush: bush(0x527d3b, false), dryBush: bush(0x9a895d, true),
+      cypress: cypress(), grassTuft: grassTuft(), umbrella: umbrella(),
+      pergola: pergola(), sailboat: sailboat(), lighthouse: lighthouse(), stoneWall: stoneWall(),
       spruce: spruce(false), spruceLo: spruce(true), festiveLights: festiveLights(),
       rock: rock(0x8d8478, false, 3), rockLo: rock(0x8d8478, true, 3), redRock: rock(0xa8633e, false, 9),
       elk: elk(), bear: bear(),
@@ -593,7 +808,7 @@ export class PropKit {
         .replace('#include <common>', '#include <common>\nuniform float branchSnow;\nvarying float branchMask;')
         .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.79, 0.86, 0.94), branchSnow * branchMask);');
     };
-    this.houseMat = facadeMaterial(houseTile(), 0, 0.6);
+    this.houseMat = facadeMaterial(houseTile(), 0, 0.6, this.windowGlow);
     this.towerMat = facadeMaterial(towerTile(5), 0.25, 1.3);
     this.solidMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8 });
     this.wireMat = new THREE.MeshStandardMaterial({ color: 0x151515, roughness: 0.6 });
@@ -645,44 +860,288 @@ export class PropKit {
             g.fillStyle = '#d2401f'; g.fillRect(0, 0, 512, 128);
             g.fillStyle = '#fff'; g.font = '900 80px "Arial Black", Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('ТОПЛИВО 24', 256, 68);
           })
-          : canvasTex(512, 192, (g) => {
-            const [name, km] = arg.split('|');
-            g.fillStyle = '#1d4fa3'; g.fillRect(0, 0, 512, 192);
-            g.strokeStyle = '#fff'; g.lineWidth = 8; g.strokeRect(12, 12, 488, 168);
-            g.fillStyle = '#fff'; g.font = 'bold 60px "Arial Narrow", Arial'; g.textBaseline = 'middle';
-            g.fillText(name, 40, 96); g.textAlign = 'right'; g.fillText(km, 470, 96);
-          });
+          : kind === 'gantry'
+            ? canvasTex(1024, 256, (g) => {
+              const [name, km, arrow = '↑'] = arg.split('|');
+              g.fillStyle = '#0d56ab'; g.fillRect(0, 0, 1024, 256);
+              g.strokeStyle = '#ffffff'; g.lineWidth = 12; g.strokeRect(16, 16, 992, 224);
+              g.fillStyle = '#ffffff'; g.textBaseline = 'middle';
+              g.textAlign = 'center';
+              g.font = '800 96px "Arial", sans-serif';
+              g.fillText(name, 450, 98);
+              g.font = '700 62px "Arial", sans-serif'; g.fillStyle = '#e0f1ff';
+              g.fillText(km, 450, 182);
+              // вертикальный разделитель и крупная стрелка направления
+              g.fillStyle = 'rgba(255,255,255,0.35)';
+              g.fillRect(835, 42, 6, 172);
+              g.font = '900 124px "Arial", sans-serif'; g.fillStyle = '#ffffff';
+              g.fillText(arrow, 922, 134);
+            })
+            : canvasTex(512, 192, (g) => {
+              const [name, km] = arg.split('|');
+              g.fillStyle = '#1d4fa3'; g.fillRect(0, 0, 512, 192);
+              g.strokeStyle = '#fff'; g.lineWidth = 8; g.strokeRect(12, 12, 488, 168);
+              g.fillStyle = '#fff'; g.font = 'bold 60px "Arial Narrow", Arial'; g.textBaseline = 'middle';
+              g.fillText(name, 40, 96); g.textAlign = 'right'; g.fillText(km, 470, 96);
+            });
     m = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.45 });
     this.signs.set(key, m);
     return m;
   }
+
+  dispose() {
+    const geos = new Set<THREE.BufferGeometry>(Object.values(this.geo));
+    for (const tree of Object.values(this.seasonalTrees)) {
+      if (!tree) continue;
+      for (const g of Object.values(tree)) geos.add(g);
+    }
+    for (const g of geos) g.dispose();
+    const disposeMat = (m: THREE.Material) => {
+      const std = m as THREE.MeshStandardMaterial;
+      std.map?.dispose();
+      std.roughnessMap?.dispose();
+      m.dispose();
+    };
+    disposeMat(this.mat);
+    disposeMat(this.coniferMat);
+    disposeMat(this.festiveMat);
+    disposeMat(this.houseMat);
+    disposeMat(this.towerMat);
+    disposeMat(this.solidMat);
+    disposeMat(this.wireMat);
+    for (const m of this.signs.values()) disposeMat(m);
+    for (const m of this.ads) disposeMat(m);
+  }
 }
 
-/** Дальний пояс: кольца гор с воздушной перспективой (без тумана сцены). */
-export function mountainRing(radius: number, hMin: number, hMax: number, seed: number, near: THREE.Color, far: THREE.Color) {
-  const N = 400, pos: number[] = [], col: number[] = [], idx: number[] = [];
-  for (let i = 0; i <= N; i++) {
-    const a = (i / N) * Math.PI * 2;
-    const n = fbm2(Math.cos(a) * 3 + 10, Math.sin(a) * 3 + 10, 5, seed);
-    const ridge = 1 - Math.abs(fbm2(Math.cos(a) * 7, Math.sin(a) * 7, 3, seed + 1) * 2 - 1);
-    const h = hMin + (hMax - hMin) * smoothstep(0.3, 0.75, n) * (0.7 + ridge * 0.3);
-    const x = Math.cos(a) * radius, z = Math.sin(a) * radius;
-    // три ряда: подножие в дымке, середина, гребень
-    for (const [k, t] of [[0, 0], [0.55, 0.6], [1, 1]] as const) {
-      pos.push(x, -80 + (h + 80) * k, z);
-      const c = far.clone().lerp(near, t);
-      col.push(c.r, c.g, c.b);
-    }
+export interface MountainUniforms {
+  uSummerMap: { value: THREE.Texture };
+  uWinterMap: { value: THREE.Texture };
+  uSnow: { value: number };
+  uFogColor: { value: THREE.Color };
+  uRepeatX: { value: number };
+  uHaze: { value: number };
+}
+
+export interface CloudUniforms {
+  uSunDir: { value: THREE.Vector3 };
+  uSnow: { value: number };
+  uTime: { value: number };
+}
+
+let cachedMountainMaps: { summer: THREE.Texture; winter: THREE.Texture } | null = null;
+let mountainPreloadPromise: Promise<void> | null = null;
+
+function configurePanoramaTex(tex: THREE.Texture) {
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  tex.anisotropy = 4;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+function getMountainMaps() {
+  if (!cachedMountainMaps) {
+    const loader = new THREE.TextureLoader();
+    cachedMountainMaps = {
+      summer: configurePanoramaTex(loader.load('./env/mountains-summer.webp')),
+      winter: configurePanoramaTex(loader.load('./env/mountains-winter.webp')),
+    };
   }
-  for (let i = 0; i < N; i++) for (let r = 0; r < 2; r++) {
-    const a = i * 3 + r, b = a + 3;
-    idx.push(a, b, a + 1, b, b + 1, a + 1);
+  return cachedMountainMaps;
+}
+
+/** Предзагрузка 360° панорам гор на экране загрузки (0 поп-ина на первом кадре). */
+export function preloadMountainPanoramas(): Promise<void> {
+  if (!mountainPreloadPromise) {
+    const loader = new THREE.TextureLoader();
+    mountainPreloadPromise = Promise.all([
+      loader.loadAsync('./env/mountains-summer.webp'),
+      loader.loadAsync('./env/mountains-winter.webp'),
+    ]).then(([summer, winter]) => {
+      cachedMountainMaps = {
+        summer: configurePanoramaTex(summer),
+        winter: configurePanoramaTex(winter),
+      };
+    }).catch(() => undefined);
   }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-  g.setIndex(idx);
-  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, fog: false, side: THREE.DoubleSide }));
-  m.frustumCulled = false;
-  return m;
+  return mountainPreloadPromise;
+}
+
+/**
+ * Дальний пояс: детализированная бесшовная 360° альпийская панорама (Лето ↔ Зима).
+ * 1 draw call, 144 треугольника, 0 процедурного шума — в 10× быстрее и детальнее шейдерного цилиндра.
+ */
+export function mountainPanorama(
+  radius: number,
+  height: number,
+  bottomY: number,
+  fog: THREE.Color,
+  repeatX = 3.0,
+  haze = 0.24,
+) {
+  const maps = getMountainMaps();
+  const geo = new THREE.CylinderGeometry(radius, radius, height, 72, 1, true);
+  geo.translate(0, bottomY + height * 0.5, 0);
+
+  const uniforms: MountainUniforms = {
+    uSummerMap: { value: maps.summer },
+    uWinterMap: { value: maps.winter },
+    uSnow: { value: 0 },
+    uFogColor: { value: fog.clone() },
+    uRepeatX: { value: repeatX },
+    uHaze: { value: haze },
+  };
+
+  const mat = new THREE.ShaderMaterial({
+    uniforms: uniforms as unknown as Record<string, THREE.IUniform>,
+    side: THREE.BackSide,
+    transparent: true,
+    depthWrite: false,
+    fog: false,
+    vertexShader: /* glsl */ `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform sampler2D uSummerMap;
+      uniform sampler2D uWinterMap;
+      uniform float uSnow;
+      uniform vec3 uFogColor;
+      uniform float uRepeatX;
+      uniform float uHaze;
+      varying vec2 vUv;
+
+      void main() {
+        vec2 uv = vec2(vUv.x * uRepeatX, clamp(vUv.y, 0.002, 0.998));
+        vec4 sTex = texture2D(uSummerMap, uv);
+        vec4 wTex = texture2D(uWinterMap, uv);
+        float a = mix(sTex.a, wTex.a, uSnow);
+        if (a < 0.03) discard;
+
+        // Премультиплированный кроссфейд между летним и зимним силуэтами (без тёмной каймы на переходе)
+        vec3 col = (sTex.rgb * sTex.a * (1.0 - uSnow) + wTex.rgb * wTex.a * uSnow) / max(a, 0.001);
+        // Компенсация тона под ACESFilmic (текстура уже сбалансирована в sRGB)
+        col *= mix(1.18, 1.12, uSnow);
+
+        // Мягкая воздушная перспектива и растворение самого подножия в горизонтной дымке
+        float baseMist = 1.0 - smoothstep(0.0, 0.16, vUv.y);
+        float aerial = clamp(uHaze * (1.0 - vUv.y * 0.42) + baseMist * 0.65, 0.0, 0.85);
+        col = mix(col, uFogColor, aerial);
+
+        gl_FragColor = vec4(col, a);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }
+    `,
+  });
+
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.frustumCulled = false;
+  mesh.renderOrder = -2;
+  mesh.userData.mountainUniforms = uniforms;
+  return mesh;
+}
+
+/** Лёгкий купол выразительных стилизованных облаков (1 draw call, 2-октавный быстрый FBM). */
+export function cloudDome(sunDir: THREE.Vector3) {
+  const geo = new THREE.SphereGeometry(6800, 28, 14, 0, Math.PI * 2, 0, Math.PI * 0.5);
+  const uniforms: CloudUniforms = {
+    uSunDir: { value: sunDir.clone().normalize() },
+    uSnow: { value: 0 },
+    uTime: { value: 0 },
+  };
+  const mat = new THREE.ShaderMaterial({
+    uniforms: uniforms as unknown as Record<string, THREE.IUniform>,
+    side: THREE.BackSide,
+    transparent: true,
+    depthWrite: false,
+    fog: false,
+    vertexShader: /* glsl */ `
+      varying vec3 vDir;
+      void main() {
+        vDir = normalize(position);
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform vec3 uSunDir;
+      uniform float uSnow;
+      uniform float uTime;
+      varying vec3 vDir;
+
+      float hash2(vec2 p) {
+        p = fract(p * vec2(123.34, 456.21));
+        p += dot(p, p + 45.32);
+        return fract(p.x * p.y);
+      }
+
+      float vnoise2(vec2 p) {
+        vec2 i = floor(p);
+        vec2 f = fract(p);
+        f = f * f * (3.0 - 2.0 * f);
+        return mix(
+          mix(hash2(i), hash2(i + vec2(1.0, 0.0)), f.x),
+          mix(hash2(i + vec2(0.0, 1.0)), hash2(i + vec2(1.0, 1.0)), f.x),
+          f.y
+        );
+      }
+
+      float fbm2(vec2 p) {
+        float a = vnoise2(p);
+        float b = vnoise2(p * 2.18 + vec2(11.3, 6.7));
+        return a * 0.66 + b * 0.34;
+      }
+
+      void main() {
+        vec3 dir = normalize(vDir);
+        if (dir.y < 0.015) discard;
+
+        // Выразительные облачные гряды прямо в зоне обзора камеры
+        vec2 baseUv = dir.xz / (dir.y + 0.24) * 0.92;
+        vec2 wind = vec2(uTime * 0.0038, uTime * 0.0014);
+        vec2 stretch = mix(vec2(0.95, 1.25), vec2(1.75, 0.62), uSnow);
+        vec2 uv = baseUv * stretch + wind;
+
+        float n = fbm2(uv);
+        float puffs = vnoise2(uv * 2.8 - wind * 1.2);
+        float shape = n * 0.78 + puffs * 0.22;
+        float density = smoothstep(mix(0.35, 0.38, uSnow), mix(0.58, 0.62, uSnow), shape);
+        if (density < 0.01) discard;
+
+        vec2 sunStep = normalize(uSunDir.xz + vec2(1e-4)) * 0.20;
+        float nSun = fbm2(uv + sunStep);
+        float sunEdge = clamp((n - nSun) * 3.8 + 0.62, 0.0, 1.0);
+        float sunHalo = pow(max(dot(dir, uSunDir), 0.0), 3.0);
+
+        vec3 litSum = vec3(1.38, 1.02, 0.70);
+        vec3 shdSum = vec3(0.42, 0.44, 0.58);
+        vec3 litWin = vec3(1.28, 0.90, 0.86);
+        vec3 shdWin = vec3(0.42, 0.50, 0.68);
+
+        vec3 col = mix(mix(shdSum, shdWin, uSnow), mix(litSum, litWin, uSnow), sunEdge);
+        col += mix(vec3(0.85, 0.48, 0.20), vec3(0.82, 0.46, 0.44), uSnow) * sunHalo * 0.55;
+
+        float horizonFade = smoothstep(0.015, 0.09, dir.y) * smoothstep(0.95, 0.48, dir.y);
+        float alpha = density * horizonFade * mix(0.92, 0.82, uSnow);
+        if (alpha < 0.01) discard;
+
+        gl_FragColor = vec4(col, alpha);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }
+    `,
+  });
+
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.frustumCulled = false;
+  mesh.renderOrder = -4;
+  mesh.userData.cloudUniforms = uniforms;
+  return mesh;
 }

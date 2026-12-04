@@ -6,6 +6,14 @@ import absolutLogo from './absolut-logo.svg?raw';
  * В исходнике viewBox 0 0 279 61: знак занимает x 0…80, название — x 92…279.
  */
 let textures: { mark: THREE.CanvasTexture; word: THREE.CanvasTexture } | undefined;
+let loaded = false;
+const readyCallbacks: (() => void)[] = [];
+
+/** Вызывает обработчик, когда векторный логотип отрисован в текстуры. */
+export function onBrandTexturesReady(fn: () => void) {
+  if (loaded) fn();
+  else readyCallbacks.push(fn);
+}
 
 export function brandTextures() {
   if (textures) return textures;
@@ -23,11 +31,25 @@ export function brandTextures() {
     const mw = 80 * k, mh = 61 * k, s = 600 / Math.max(mw, mh);
     g.drawImage(img, 0, 0, mw, mh, 512 - (mw * s) / 2, 512 - (mh * s) / 2, mw * s, mh * s);
     mark.needsUpdate = true;
-    // корма: логотип целиком — знак «a.» + «Абсолют / Страхование», в его цветах
+    // корма: логотип целиком — знак «a.» + «Абсолют / Страхование», повышенный контраст подписи «Страхование» для chase-камеры
     const w = wordC.getContext('2d')!;
     const sw = 279 * k, sh = 61 * k, s2 = Math.min(1980 / sw, 440 / sh);
-    w.drawImage(img, 0, 0, sw, sh, 1024 - (sw * s2) / 2, 230 - (sh * s2) / 2, sw * s2, sh * s2);
+    const dx = 1024 - (sw * s2) / 2, dy = 230 - (sh * s2) / 2;
+    w.drawImage(img, 0, 0, sw, sh, dx, dy, sw * s2, sh * s2);
+    // Уплотняем нижнюю строку «Страхование» (x > 92, y > 30 в viewBox), чтобы уверенно читалась сзади в движении
+    const darkImg = new Image();
+    darkImg.onload = () => {
+      w.clearRect(0, 0, wordC.width, wordC.height);
+      w.drawImage(darkImg, 0, 0, sw, sh, dx, dy, sw * s2, sh * s2);
+      word.needsUpdate = true;
+    };
+    const rearSvg = absolutLogo.replace(/id="Fill-(?:9|11|13|15|17|19|21|23|25|27|29)" fill="#3CB3E7"/g, (m) =>
+      m.replace('#3CB3E7', '#006EBA') + ' stroke="#006EBA" stroke-width="0.9"'
+    );
+    darkImg.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(rearSvg);
     word.needsUpdate = true;
+    loaded = true;
+    for (const fn of readyCallbacks.splice(0)) fn();
   };
   img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(absolutLogo);
   return textures = { mark, word };
@@ -36,13 +58,13 @@ export function brandTextures() {
 /** Полосы ливреи в координатах кузова (+X — левый борт, +Y — вверх, +Z — вперёд). */
 const LIVERY_GLSL = /* glsl */`
 vec3 liveryColor(vec3 p, vec3 n, vec3 base) {
-  const vec3 navy = vec3(0.012, 0.035, 0.16);
-  const vec3 sky  = vec3(0.05, 0.36, 0.78);
-  const vec3 red  = vec3(0.72, 0.02, 0.03);
+  const vec3 navy = vec3(0.010, 0.042, 0.23);
+  const vec3 sky  = vec3(0.032, 0.42, 0.88);
+  const vec3 red  = vec3(0.80, 0.018, 0.025);
   float aa = 0.006;
   vec3 c = base;
-  // продольные полосы сверху: капот, крыша, крышка двигателя
-  float wTop = smoothstep(0.35, 0.65, n.y);
+  // продольные полосы сверху: непрерывная насыщенная полоса по всему покатому капоту до самой передней кромки, крыше и корме
+  float wTop = smoothstep(0.05, 0.18, n.y) * (1.0 - smoothstep(2.14, 2.24, p.z)) * smoothstep(-2.04, -1.92, p.z);
   float ax = abs(p.x);
   vec3 t = base;
   t = mix(t, red,  1.0 - smoothstep(0.205, 0.205 + aa, ax));
@@ -51,16 +73,15 @@ vec3 liveryColor(vec3 p, vec3 n, vec3 base) {
   t = mix(t, base, 1.0 - smoothstep(0.115, 0.115 + aa, ax));
   t = mix(t, navy, 1.0 - smoothstep(0.095, 0.095 + aa, ax));
   c = mix(c, t, wTop);
-  // боковая «волна»: поднимается к корме
-  float wSide = smoothstep(0.35, 0.65, abs(n.x)) * (1.0 - wTop);
-  float y0 = 0.5 + 0.13 * (1.0 - smoothstep(-1.6, 1.9, p.z));
+  // боковая «волна»: огибает утопленный чёрный боковой воздухозаборник (abs(p.x) > 0.89) и чисто заканчивается до бамперов
+  float wSide = smoothstep(0.45, 0.72, abs(n.x)) * (1.0 - wTop) * smoothstep(0.865, 0.905, ax);
+  float y0 = 0.51 + 0.12 * (1.0 - smoothstep(-1.55, 1.70, p.z));
   float y = p.y - y0;
   vec3 s = base;
-  s = mix(s, navy, smoothstep(0.0, aa, y) * (1.0 - smoothstep(0.075, 0.075 + aa, y)));
-  s = mix(s, sky,  smoothstep(0.092, 0.092 + aa, y) * (1.0 - smoothstep(0.14, 0.14 + aa, y)));
-  s = mix(s, red,  smoothstep(0.156, 0.156 + aa, y) * (1.0 - smoothstep(0.178, 0.178 + aa, y)));
-  // полосы не заходят на нос и корму
-  s = mix(base, s, (1.0 - smoothstep(1.95, 2.15, p.z)) * smoothstep(-2.25, -2.05, p.z));
+  s = mix(s, navy, smoothstep(0.0, aa, y) * (1.0 - smoothstep(0.072, 0.072 + aa, y)));
+  s = mix(s, sky,  smoothstep(0.088, 0.088 + aa, y) * (1.0 - smoothstep(0.136, 0.136 + aa, y)));
+  s = mix(s, red,  smoothstep(0.152, 0.152 + aa, y) * (1.0 - smoothstep(0.174, 0.174 + aa, y)));
+  s = mix(base, s, (1.0 - smoothstep(1.56, 1.76, p.z)) * smoothstep(-1.86, -1.66, p.z));
   c = mix(c, s, wSide);
   return c;
 }`;

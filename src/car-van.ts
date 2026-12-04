@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { projectZ } from './surface-ray';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { loft, CarConfig, CarModel } from './car';
+import { loft, CarConfig, CarModel } from './loft';
 import { makePlateTexture } from './textures';
 import { buildRoofRail } from './roof-rail';
 import { VAN, vanShape, vanGreenhouse, vanBodyClassify } from './van-shape';

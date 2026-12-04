@@ -1,0 +1,67 @@
+{
+  "$doc": "Schema: references/recipes.md. Metres, seconds, degrees; 2D multiplies by px_per_m. Colours: hex or \"$palette_key[:#fallback]\".",
+  "name": "muzzle_flash",
+  "title": "Muzzle flash: star + forward cone + puff + light, ~60 ms",
+  "category": "muzzle",
+  "kind": "one_shot",
+  "dims": ["3d", "2d"],
+  "duration": 0.4,
+  "stage": {"height": 1.2},
+  "$design": "1-3 frames of light: the flash must be visible on the frame the shot fires. Points along local -Z in 3D (attach to the muzzle, rotate with the gun), +X in 2D. Randomised angle so rapid fire does not strobe the same shape.",
+  "suggest": {
+    "juice": "Juice.spawn(\"muzzle_flash\", $Muzzle) then align it with the gun; Juice.shake(0.08)",
+    "sound": "gunshot, 3-5 variations"
+  },
+  "light": {"color": "$accent", "energy": 4, "range": 4, "duration": 0.06, "height": 0},
+  "layers": [
+    {
+      "name": "star",
+      "texture": "star4",
+      "amount": 1,
+      "lifetime": 0.06,
+      "speed": 0,
+      "size": 0.7,
+      "angle": [0, 90],
+      "scale": [0.8, 1.2],
+      "scale_curve": [[0, 1], [1, 0.4]],
+      "color": [[0, "$hot", 1], [1, "$accent", 0]],
+      "intensity": 2.5,
+      "blend": "add"
+    },
+    {
+      "name": "cone",
+      "texture": "spark",
+      "amount": 4,
+      "lifetime": [0.04, 0.07],
+      "direction": [0, 0, -1],
+      "spread": 10,
+      "speed": [7, 11],
+      "size": 0.55,
+      "aspect": 0.35,
+      "align": "velocity",
+      "color": [[0, "$hot", 1], [0.5, "$accent", 1], [1, "$fire", 0]],
+      "intensity": 2.2,
+      "blend": "add",
+      "2d": {"direction": [1, 0, 0]}
+    },
+    {
+      "name": "smoke",
+      "texture": "smoke_4x4",
+      "flipbook": [4, 4],
+      "delay": 0.03,
+      "amount": 3,
+      "lifetime": [0.3, 0.45],
+      "direction": [0, 0, -1],
+      "spread": 25,
+      "speed": [0.6, 1.2],
+      "damping": [2, 3],
+      "gravity": [0, 0.6, 0],
+      "size": 0.35,
+      "scale_curve": [[0, 0.5], [1, 1.4]],
+      "angle": [0, 360],
+      "color": [[0, "$smoke", 0.45], [1, "$smoke", 0]],
+      "blend": "mix",
+      "2d": {"direction": [1, 0, 0]}
+    }
+  ]
+}

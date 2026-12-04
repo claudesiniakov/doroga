@@ -1,0 +1,38 @@
+{
+  "$doc": "Teach map for `design teach` (and the input of godot-tutorial `tutorial init`). mechanics = everything the player must know or do: inputs, rules, systems, currencies, screens. lessons = how each is taught. t values are mm:ss from first launch, or an event id. gate: tap (a specific Control is pressed), action (an input action happens), signal (a game signal fires), condition (a game check becomes true), level (the level layout forces the action, Mario 1-1 style), timer (passes by itself - not a gate), none (a soft hint). pause: the game stops until the gate passes. beats: the early scripted win, the early SAFE loss and the first real choice. Texts are final-quality full sentences (references/writing.md): what to do and why, never dash fragments.",
+  "name": "Example: mobile auto-battler roguelite, first session",
+  "genre": "idle-auto-rpg",
+  "limits": { "text_chars": 70, "max_new_per_lesson": 1, "require_early_win": true, "require_early_loss": true, "early_beats_by": "10:00" },
+  "mechanics": [
+    { "id": "auto_attack", "name": "Hero attacks by himself", "kind": "rule", "first_required": "0:10", "critical": false },
+    { "id": "skill_tap", "name": "Active skill button", "kind": "input", "first_required": "0:30", "critical": true },
+    { "id": "interrupt", "name": "Skill interrupts a boss wind-up", "kind": "mechanic", "first_required": "4:30", "critical": true },
+    { "id": "pick_card", "name": "Pick 1 of 3 upgrades", "kind": "input", "first_required": "1:00", "critical": true },
+    { "id": "retreat", "name": "Retreat keeps the loot", "kind": "input", "first_required": "2:15", "critical": true },
+    { "id": "death_cost", "name": "Death loses half of the carried loot", "kind": "rule", "first_required": "2:00", "critical": true },
+    { "id": "equip", "name": "Equip a dropped item", "kind": "input", "first_required": "2:30", "critical": true },
+    { "id": "gold", "name": "Gold: upgrades at camp", "kind": "currency", "first_required": "3:00", "critical": false },
+    { "id": "camp", "name": "Camp screen", "kind": "screen", "first_required": "3:00", "critical": false }
+  ],
+  "lessons": [
+    { "id": "l_auto", "teaches": ["auto_attack"], "at": "0:10", "trigger": "first_enemy", "gate": "none", "pause": false,
+      "text": "Your hero attacks on his own - just watch the first fight.", "success": "enemy dies with a hit spark", "on_fail": "none" },
+    { "id": "l_skill", "teaches": ["skill_tap"], "at": "0:25", "trigger": "skill_ready", "gate": "tap", "target": "Hud/Skills/Skill1", "pause": true,
+      "text": "Tap the skill button to hit every enemy around you.", "success": "big hit, enemy pack dies", "on_fail": "repeat" },
+    { "id": "l_pick", "teaches": ["pick_card"], "at": "0:55", "trigger": "level_up", "gate": "tap", "target": "Choice/Cards", "pause": true,
+      "text": "Pick one card - it powers you up until the end of the run.", "success": "the picked card flies into the hero", "on_fail": "hint" },
+    { "id": "l_win", "teaches": ["gold"], "at": "1:30", "trigger": "first_pack_cleared", "gate": "tap", "target": "Result/Next", "pause": true,
+      "text": "Victory! Tap Next to carry your loot home.", "success": "reward fanfare", "on_fail": "none" },
+    { "id": "l_loss", "teaches": ["death_cost"], "at": "2:00", "trigger": "scripted_overwhelm", "gate": "tap", "target": "Death/Continue", "pause": true,
+      "text": "You fell, but nothing is lost this time. Tap Continue and try again.", "success": "nothing lost this time, the bag is shown", "on_fail": "none" },
+    { "id": "l_retreat", "teaches": ["retreat"], "at": "2:10", "trigger": "after_l_loss", "gate": "tap", "target": "Hud/Retreat", "pause": true,
+      "text": "Hold Retreat to walk back to camp and keep all your loot.", "success": "loot counted into the camp", "on_fail": "repeat" },
+    { "id": "l_equip", "teaches": ["equip"], "at": "2:30", "trigger": "first_drop", "gate": "action", "target": "swipe_up", "pause": true,
+      "text": "Swipe the card up to equip the new sword.", "success": "power number grows", "on_fail": "repeat" },
+    { "id": "l_camp", "teaches": ["camp"], "at": "3:00", "trigger": "camp_open", "gate": "tap", "target": "Camp/Upgrade", "pause": true,
+      "text": "Spend gold here to make your hero stronger.", "success": "upgrade animation", "on_fail": "hint" },
+    { "id": "l_interrupt", "teaches": ["interrupt"], "at": "4:20", "trigger": "boss_windup", "gate": "tap", "target": "Hud/Skills/Skill1", "pause": true,
+      "text": "Now! Tap the skill to break his swing.", "success": "boss staggers, 'Interrupted!'", "on_fail": "repeat" }
+  ],
+  "beats": { "early_win": "l_win", "early_loss": "l_loss", "first_choice": "l_pick" }
+}

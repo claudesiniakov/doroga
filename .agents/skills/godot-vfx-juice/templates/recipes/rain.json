@@ -1,0 +1,31 @@
+{
+  "$doc": "Schema: references/recipes.md. Metres, seconds, degrees; 2D multiplies by px_per_m. Colours: hex or \"$palette_key[:#fallback]\".",
+  "name": "rain",
+  "title": "Rain (loop weather): fast thin streaks aligned to their velocity",
+  "category": "ambient",
+  "kind": "loop",
+  "dims": ["3d", "2d"],
+  "duration": 2,
+  "stage": {"height": 0},
+  "$design": "Streaks, not drops: velocity-aligned, stretched, low alpha, cool grey-blue. Thin and fast so it never competes with combat effects. Splashes need particle collision (Forward+/Mobile) and are not in this recipe.",
+  "layers": [
+    {
+      "name": "streaks",
+      "texture": "spark",
+      "amount": 300,
+      "preprocess": 1,
+      "lifetime": 0.7,
+      "local_coords": false,
+      "emission": {"shape": "box", "extents": [5, 0.2, 5], "offset": [0, 5, 0]},
+      "direction": [0.1, -1, 0],
+      "spread": 2,
+      "speed": [11, 13],
+      "align": "velocity",
+      "size": 0.5,
+      "aspect": 0.12,
+      "color": [[0, "#b9c9dd", 0], [0.1, "#b9c9dd", 0.45], [1, "#b9c9dd", 0.45]],
+      "blend": "mix",
+      "2d": {"emission": {"shape": "box", "extents": [6, 0.1, 0], "offset": [0, 5, 0]}}
+    }
+  ]
+}

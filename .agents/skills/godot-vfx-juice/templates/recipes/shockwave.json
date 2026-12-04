@@ -1,0 +1,14 @@
+{
+  "$doc": "Schema: references/recipes.md. Metres, seconds, degrees; 2D multiplies by px_per_m. Colours: hex or \"$palette_key[:#fallback]\".",
+  "name": "shockwave",
+  "title": "Shockwave (screen shader): refraction ring from a world point",
+  "category": "explosion",
+  "kind": "demo",
+  "dims": ["3d", "2d"],
+  "duration": 0.6,
+  "stage": {"height": 0.5},
+  "$design": "Screen-space distortion: reads as force without adding brightness (no flash). Off with reduce_motion. Use with big impacts only. The scene calls Juice.shockwave(global_position) when played.",
+  "demo": "shockwave",
+  "demo_params": {"duration": 0.5, "strength": 0.04, "radius": 0.45},
+  "layers": []
+}

@@ -1,0 +1,963 @@
+{
+  "snapshot": "2026-11-10",
+  "$doc": "Design patterns proven by shipped commercial games. Each: games that prove it (ids in cases.json; a trap pattern lists the games that show the failure), why it works, when it fails. Sources: research/02-real-games.md, 03-onboarding.md, 04-flow-meta-currencies.md, 05-feature-review-and-feel.md (game-designer folder of the skills repo) and cutscenes/research/02-story-moments.md. 90 patterns. Use `design comps --pattern <id|word>` or `design comps patterns [q]`.",
+  "patterns": [
+    {
+      "id": "score-attack-no-enemy",
+      "name": "Score-attack roguelike without an enemy",
+      "games": [
+        "balatro"
+      ],
+      "why": "Pure optimization: the escalating number is the reward (Balatro took the structure from Luck be a Landlord).",
+      "fails": "Weak combos between items; a flat formula."
+    },
+    {
+      "id": "multiplicative-scoring",
+      "name": "Multiplicative scoring formula at the core",
+      "games": [
+        "balatro",
+        "vampire-survivors"
+      ],
+      "why": "Exponential feedback creates 'broken build' stories players share.",
+      "fails": "Without a scaling ceiling / escalating targets runs become solved."
+    },
+    {
+      "id": "slot-machine-presentation",
+      "name": "Slot-machine reward presentation",
+      "games": [
+        "vampire-survivors",
+        "ball-x-pit",
+        "legend-of-mushroom",
+        "archero"
+      ],
+      "why": "Juice on variable rewards (flashing lights, jackpot music) makes every reward an event.",
+      "fails": "Reads as predatory when tied to real money."
+    },
+    {
+      "id": "movement-only",
+      "name": "Movement-only / auto-fire combat",
+      "games": [
+        "vampire-survivors",
+        "survivor-io",
+        "brotato",
+        "megabonk"
+      ],
+      "why": "Low skill barrier; strategy moves into positioning and builds.",
+      "fails": "Shallow without build depth; genre fatigue since ~2024."
+    },
+    {
+      "id": "telemetry-balance",
+      "name": "Telemetry-driven balance",
+      "games": [
+        "slay-the-spire",
+        "candy-crush",
+        "royal-match"
+      ],
+      "why": "Finds dead and broken content fast (pick rate, win-deck presence, time-to-abandon).",
+      "fails": "Treating pick rate as fun; dropping qualitative feedback (metrics say what, not why)."
+    },
+    {
+      "id": "early-access",
+      "name": "Early access as a design tool",
+      "games": [
+        "hades",
+        "slay-the-spire",
+        "dead-cells",
+        "valheim",
+        "factorio"
+      ],
+      "why": "Real player data plus a revenue runway while the design is still soft.",
+      "fails": "Thin content, broken promises, a team not ready for success (Valheim: one programmer on bugs for 5 months)."
+    },
+    {
+      "id": "death-advances",
+      "name": "Death advances progress or story",
+      "games": [
+        "hades",
+        "cult-of-the-lamb",
+        "ball-x-pit"
+      ],
+      "why": "Losing still pays out, so players retry instead of quitting.",
+      "fails": "The meta trivializes skill."
+    },
+    {
+      "id": "easy-hard-easy",
+      "name": "Easy-Hard-Easy layering",
+      "games": [
+        "ball-x-pit",
+        "hades"
+      ],
+      "why": "A meta layer that makes runs easier = automatic difficulty correction (Hades God Mode, Ball x Pit base).",
+      "fails": "The meta grind feels mandatory."
+    },
+    {
+      "id": "invisible-forgiveness",
+      "name": "Invisible forgiveness (coyote time, buffering, assists)",
+      "games": [
+        "celeste",
+        "dead-cells"
+      ],
+      "why": "Failure feels like the player's fault, so they retry.",
+      "fails": "Overdone assists remove the sense of mastery."
+    },
+    {
+      "id": "sawtooth-prune",
+      "name": "Sawtooth difficulty + prune the least-fun levels",
+      "games": [
+        "candy-crush",
+        "royal-match"
+      ],
+      "why": "Momentum plus monetizable near-misses; King repeatedly fixes its 100 least-fun levels.",
+      "fails": "'Crazy hard' walls cause churn (Candy Crush level 65)."
+    },
+    {
+      "id": "near-miss-monetization",
+      "name": "Near-miss monetization (buy extra moves)",
+      "games": [
+        "royal-match",
+        "candy-crush"
+      ],
+      "why": "Paying at the peak of tension.",
+      "fails": "Rigged-feeling levels damage reputation."
+    },
+    {
+      "id": "light-meta-rich-core",
+      "name": "Light meta over a rich core",
+      "games": [
+        "royal-match",
+        "brawl-stars"
+      ],
+      "why": "Retention and revenue come from the core; the meta is cheap (Royal Match preset decoration spots, no story, events ride the Play button; Brawl Stars: several near goals, few currencies).",
+      "fails": "A weak core; a meta nobody else sees (Squad Busters' Hammers decorate a home 'absolutely uninteresting' to the player)."
+    },
+    {
+      "id": "heavy-renovate-meta",
+      "name": "Heavy decorate/renovate meta (Gardenscapes, Homescapes, Township)",
+      "games": [
+        "gardenscapes"
+      ],
+      "why": "Long-term goals plus story for casual players.",
+      "fails": "Slows the core; misleading-ad backlash."
+    },
+    {
+      "id": "proximity-voice-physics",
+      "name": "Proximity voice + physics comedy",
+      "games": [
+        "lethal-company",
+        "peak",
+        "repo",
+        "content-warning"
+      ],
+      "why": "Emergent, clippable moments sell to streamers and friends.",
+      "fails": "Low retention (~3% D30); clone glut."
+    },
+    {
+      "id": "impulse-group-price",
+      "name": "Impulse price × group purchase",
+      "games": [
+        "peak",
+        "repo",
+        "content-warning",
+        "lethal-company"
+      ],
+      "why": "At $5–10 one buyer pulls in 2–4 friends.",
+      "fails": "No long tail without updates."
+    },
+    {
+      "id": "free-launch-window",
+      "name": "Free launch window",
+      "games": [
+        "content-warning"
+      ],
+      "why": "Install base and viral reach instantly (6.6M claims in 24 h).",
+      "fails": "Little direct revenue; needs the game to spread on its own."
+    },
+    {
+      "id": "streamer-friendly",
+      "name": "Streamer-friendly / spectator-readable design",
+      "games": [
+        "among-us",
+        "balatro",
+        "lethal-company",
+        "helldivers-2"
+      ],
+      "why": "Spectator readability turns into sales (Among Us: Twitch brought 50× any earlier event).",
+      "fails": "Unreadable gameplay; dies when streamers move on."
+    },
+    {
+      "id": "hook-anchor",
+      "name": "Hook + anchor positioning",
+      "games": [
+        "ball-x-pit",
+        "palworld",
+        "brotato",
+        "megabonk",
+        "peglin",
+        "cult-of-the-lamb"
+      ],
+      "why": "Novel (hook) + familiar (anchor) lowers buyer risk (Zukowski).",
+      "fails": "So unique nobody understands it, or too derivative to notice."
+    },
+    {
+      "id": "high-hit-genre",
+      "name": "Choose a genre with high hit rates",
+      "games": [
+        "valheim",
+        "palworld",
+        "stardew-valley",
+        "schedule-i"
+      ],
+      "why": "Open-world survival craft hit 20.8% (2025) vs <1% for puzzle / 2D platformers.",
+      "fails": "Saturation (farming fell from 20.8% to 8.3%)."
+    },
+    {
+      "id": "free-updates",
+      "name": "Free updates as marketing",
+      "games": [
+        "terraria",
+        "hollow-knight",
+        "factorio",
+        "stardew-valley"
+      ],
+      "why": "Long tail and goodwill (Terraria: 15 years, 70M+).",
+      "fails": "Burns out a small team."
+    },
+    {
+      "id": "never-discount",
+      "name": "Never discount",
+      "games": [
+        "factorio"
+      ],
+      "why": "Price signals quality to a loyal niche (~500k/yr at full price).",
+      "fails": "Without that niche you just lose sales."
+    },
+    {
+      "id": "kill-early",
+      "name": "Kill early, celebrate the learning",
+      "games": [
+        "supercell",
+        "brawl-stars"
+      ],
+      "why": "Concentrates resources on winners (5 hits launched, 30+ killed).",
+      "fails": "Pressure to launch anyway (Squad Busters)."
+    },
+    {
+      "id": "test-beyond-d7",
+      "name": "Test retention/spend beyond D7 before going global",
+      "games": [
+        "squad-busters"
+      ],
+      "why": "Late retention and spending depth show up late; beta D7 38% still failed globally.",
+      "fails": "Short soft launches give false positives."
+    },
+    {
+      "id": "short-high-variance",
+      "name": "Short, high-variance matches",
+      "games": [
+        "marvel-snap",
+        "clash-royale"
+      ],
+      "why": "Fits a break; luck + skill keeps everyone engaged; 'Escaped!' softens losses.",
+      "fails": "Variance feels unfair without counterplay (retreat, snap)."
+    },
+    {
+      "id": "transparent-pity",
+      "name": "Transparent pity carried across banners",
+      "games": [
+        "genshin-impact"
+      ],
+      "why": "Gacha becomes a predictable savings goal; trust.",
+      "fails": "Opaque pity (shard gacha without visible pity) drives churn and regulation risk."
+    },
+    {
+      "id": "ad-hook-deep-core",
+      "name": "Hypercasual ad hook → deep core",
+      "games": [
+        "last-war",
+        "whiteout-survival"
+      ],
+      "why": "Cheap UA into high ARPDAU.",
+      "fails": "The gap between ad and game drives churn; one ad concept wears out."
+    },
+    {
+      "id": "many-systems-pass",
+      "name": "Many progression systems, one pass each",
+      "games": [
+        "legend-of-mushroom"
+      ],
+      "why": "Spending depth per system (11 systems over 14 days).",
+      "fails": "Sharkfin revenue decay; no catch-up for latecomers."
+    },
+    {
+      "id": "launch-portfolio",
+      "name": "Launch-centric portfolio",
+      "games": [
+        "survivor-io",
+        "archero-2",
+        "capybara-go"
+      ],
+      "why": "Grab the market before clones arrive (Survivor.io: 50% of lifetime revenue in 10 months).",
+      "fails": "Drifting off-formula fails (PunBall, SSSnaker)."
+    },
+    {
+      "id": "platform-reskin",
+      "name": "Re-skin the theme for the platform's taste",
+      "games": [
+        "ball-x-pit"
+      ],
+      "why": "Cute mobile → gritty dark for Steam matched what Steam buyers buy.",
+      "fails": "The art no longer fits the mechanics."
+    },
+    {
+      "id": "prototype-core-fast",
+      "name": "Prototype the core in days, tune the meta for years",
+      "games": [
+        "marvel-snap",
+        "balatro"
+      ],
+      "why": "Fun is proven before content is built (Snap: core on paper in 2 days; Balatro: Chips×Mult in prototype 1).",
+      "fails": "Building content before the fun is found."
+    },
+    {
+      "id": "dual-loop",
+      "name": "Two short loops that feed each other",
+      "games": [
+        "dave-the-diver",
+        "cult-of-the-lamb",
+        "clash-of-clans",
+        "monopoly-go",
+        "stardew-valley"
+      ],
+      "why": "Each half funds the other and gives a natural stop point (CoC: collect → build/train → battle).",
+      "fails": "One half is a chore the player wants to skip; a second loop with its own currencies and no shared progress (CoC Builder Base)."
+    },
+    {
+      "id": "narrative-on-repetition",
+      "name": "Narrative reacts to repetition",
+      "games": [
+        "hades"
+      ],
+      "why": "A dialogue priority system means new lines on every return (21k lines).",
+      "fails": "Needs a studio-sized writing budget."
+    },
+    {
+      "id": "gated-lesson",
+      "name": "Pause and wait for the target action",
+      "games": [
+        "hearthstone",
+        "clash-royale",
+        "legend-of-mushroom",
+        "celeste",
+        "portal",
+        "darkest-dungeon"
+      ],
+      "why": "Guarantees the step happened, so later steps can rely on it; one input = one lesson (Hearthstone can't end the turn with unused mana; Clash Royale forces open-chest + upgrade before battle 2; Celeste stops time for the dash).",
+      "fails": "Gating discoverable things feels patronizing (Adams #6); soft-locks when the target is hidden or moved."
+    },
+    {
+      "id": "scripted-early-win",
+      "name": "Unlosable or rigged first fights",
+      "games": [
+        "hearthstone",
+        "clash-royale",
+        "afk-arena",
+        "royal-match"
+      ],
+      "why": "Competence and a reward before any frustration; shows the result screen and the Next button (Hearthstone tutorial cannot be lost; matchmaking work +~15% new-player win rate).",
+      "fails": "A difficulty cliff when the scripting ends; veterans feel talked down to."
+    },
+    {
+      "id": "safe-early-loss",
+      "name": "A free, expected early defeat",
+      "games": [
+        "elden-ring",
+        "dark-souls",
+        "pokemon-red-blue",
+        "hades"
+      ],
+      "why": "Shows the defeat screen, the respawn loop and the stakes without a real cost (Grafted Scion, Asylum Demon, the first rival, Hades run 1).",
+      "fails": "Reads as unfair if not framed; skilled players resent a forced loss."
+    },
+    {
+      "id": "one-concept-per-lesson",
+      "name": "One new thing at a time",
+      "games": [
+        "plants-vs-zombies",
+        "portal",
+        "hearthstone",
+        "royal-match",
+        "candy-crush"
+      ],
+      "why": "Fits working memory and isolates cause and effect (PvZ ~one plant per level; Royal Match one blocker every few levels; Kishōtenketsu).",
+      "fails": "Too slow for veterans; pacing stalls if each lesson is long."
+    },
+    {
+      "id": "teach-by-level",
+      "name": "The level layout teaches",
+      "games": [
+        "super-mario-bros",
+        "portal",
+        "hollow-knight",
+        "celeste",
+        "half-life-2",
+        "dark-souls"
+      ],
+      "why": "No text; the player discovers the rule and feels smart (Goomba, Portal chamber 00, the King's Pass spike pit).",
+      "fails": "Ambiguous layouts (Portal clutter had to be removed); non-discoverable inputs stay untaught."
+    },
+    {
+      "id": "finger-and-dim",
+      "name": "Hand pointer over the target, the rest dimmed",
+      "games": [
+        "clash-royale",
+        "afk-journey"
+      ],
+      "why": "Zero ambiguity on a small screen or a new UI (Supersonic recommends tap-finger/arrow cues and one mechanic per unlock) [GF/vendor].",
+      "fails": "Players tap through without learning; breaks when the UI moves; feels like a chore if used for obvious taps."
+    },
+    {
+      "id": "hint-on-failure",
+      "name": "Help appears after repeated failure",
+      "games": [
+        "plants-vs-zombies",
+        "hearthstone",
+        "dark-souls"
+      ],
+      "why": "Help only for those who need it (PvZ: 'Try planting them further to the left!' only when stuck; Hearthstone 'Not yet! You can still attack.').",
+      "fails": "Hints that nag in a loop or give away the solution."
+    },
+    {
+      "id": "assist-on-failure",
+      "name": "The system eases after weak runs",
+      "games": [
+        "slay-the-spire",
+        "hades"
+      ],
+      "why": "Keeps strugglers in without UI (Neow's Lament after a run that missed boss 1; Hades God Mode +2% per death).",
+      "fails": "Stigma if labelled 'easy'; can hide real balance problems."
+    },
+    {
+      "id": "death-advances-teaching",
+      "name": "Death unlocks the next lesson",
+      "games": [
+        "hades",
+        "slay-the-spire",
+        "elden-ring"
+      ],
+      "why": "Failure becomes progress; new systems arrive at a rest point (the House after Hades run 1; the Cave of Knowledge after the Grafted Scion).",
+      "fails": "If death gives nothing, a roguelite churns."
+    },
+    {
+      "id": "systems-unlock-by-event",
+      "name": "Features open by stage, level, chapter or day",
+      "games": [
+        "hearthstone",
+        "royal-match",
+        "legend-of-mushroom",
+        "afk-arena",
+        "darkest-dungeon",
+        "into-the-breach",
+        "plants-vs-zombies",
+        "survivor-io",
+        "archero-2",
+        "genshin-impact"
+      ],
+      "why": "Spaced learning and a fresh hook each session (Hearthstone Apprentice Track; Legend of Mushroom 11 systems over 14 days; Habby: only passive upgrades after run 1; Genshin AR gates).",
+      "fails": "Unlock spam; meta before the core lands; gating the sink of a currency already earned; paywalled unlocks."
+    },
+    {
+      "id": "safe-copy-before-danger",
+      "name": "A harmless version first",
+      "games": [
+        "super-mario-bros",
+        "portal"
+      ],
+      "why": "Rehearses the exact input before it matters (Mario: the safe jump before the pit).",
+      "fails": "If the copy differs from the real thing it teaches the wrong input."
+    },
+    {
+      "id": "unavoidable-reward",
+      "name": "A lesson you cannot miss",
+      "games": [
+        "super-mario-bros",
+        "portal",
+        "plants-vs-zombies"
+      ],
+      "why": "Removes \"didn't notice\" failures (the mushroom moves toward you; Portal's self-view; only one Sunflower affordable).",
+      "fails": "Heavy-handed when the funnel is visible."
+    },
+    {
+      "id": "playground-before-pressure",
+      "name": "Low-stress practice space",
+      "games": [
+        "half-life-2",
+        "portal",
+        "into-the-breach"
+      ],
+      "why": "Stress blocks new strategies (Stelly, GDC 2006): practise the new verb with weak enemies, then apply it under pressure.",
+      "fails": "Boring if long; skilled players want to skip."
+    },
+    {
+      "id": "demonstrate-then-require",
+      "name": "Show once, then demand it at once",
+      "games": [
+        "celeste",
+        "portal"
+      ],
+      "why": "Links the demo to motor memory immediately (Celeste: the dash is taught mid-fall and required in Chapter 1).",
+      "fails": "Teaching only in a cutscene is forgotten."
+    },
+    {
+      "id": "animated-tooltip",
+      "name": "Show the effect in motion",
+      "games": [
+        "into-the-breach"
+      ],
+      "why": "Beats text for spatial rules — testers were lost after three sentences; animated tooltips were 'the most important decision'.",
+      "fails": "Costly to produce for every item."
+    },
+    {
+      "id": "optional-deep-tutorial",
+      "name": "Skip plus a side tutorial",
+      "games": [
+        "hearthstone",
+        "into-the-breach",
+        "elden-ring"
+      ],
+      "why": "Respects veterans; the lesson stays reachable later (Leave Tutorial; the combat sim; the Cave of Knowledge).",
+      "fails": "New players skip it and churn."
+    },
+    {
+      "id": "replayable-codex",
+      "name": "Replayable tutorial and a reference",
+      "games": [
+        "hearthstone",
+        "elden-ring",
+        "clash-royale"
+      ],
+      "why": "Recall on demand (Hearthstone replay via (?); Clash Royale Training Camp; Apple recommends replay + a reference section).",
+      "fails": "On-demand help can lower retention (Andersen, CHI 2012) — keep it optional."
+    },
+    {
+      "id": "home-play-button",
+      "name": "One dominant Play/Battle button on the hub",
+      "games": [
+        "clash-royale",
+        "brawl-stars",
+        "royal-match",
+        "archero-2",
+        "survivor-io",
+        "marvel-snap",
+        "archero"
+      ],
+      "why": "Zero-thought re-entry; everything else is optional (Royal Match: 'generally only two actions').",
+      "fails": "Competing CTAs of equal size (event, shop, pass); the button hidden behind launch popups."
+    },
+    {
+      "id": "home-is-gameplay",
+      "name": "The hub is itself the game",
+      "games": [
+        "legend-of-mushroom",
+        "monopoly-go",
+        "hades",
+        "genshin-impact",
+        "clash-of-clans"
+      ],
+      "why": "0 taps to the loop; progress visible on open (auto-combat home, the board, a walkable House).",
+      "fails": "Menus pile on top of the playfield and hide it."
+    },
+    {
+      "id": "result-next-cta",
+      "name": "Result → reward reveal → one Next back into the loop",
+      "games": [
+        "royal-match",
+        "archero-2",
+        "survivor-io",
+        "brawl-stars"
+      ],
+      "why": "Keeps sessions chaining; the reveal is the reward moment; upsell on the fail branch (moves, revive), not the win.",
+      "fails": "Upsells on the win branch; several equal buttons; a result screen that only goes Home."
+    },
+    {
+      "id": "stakes-on-exit",
+      "name": "Show what you lose on quit or loss",
+      "games": [
+        "royal-match",
+        "brawl-stars"
+      ],
+      "why": "Loss aversion drives one more try (Butler's Gift bar, lost event items, win streaks on home and victory screens).",
+      "fails": "Reads as manipulative when paired with a paywall on every loss."
+    },
+    {
+      "id": "events-through-core",
+      "name": "Live events progress through the normal Play button",
+      "games": [
+        "royal-match"
+      ],
+      "why": "No new rules to learn; events add goals, not friction.",
+      "fails": "Midcore events may need their own modes to feel fresh."
+    },
+    {
+      "id": "auto-surface-next-action",
+      "name": "The game opens the screen the player needs",
+      "games": [
+        "royal-match"
+      ],
+      "why": "Removes navigation from the FTUE (the upgrade screen opens itself when affordable, otherwise Play).",
+      "fails": "Surprising jumps for experienced players."
+    },
+    {
+      "id": "currency-by-event",
+      "name": "Each new currency arrives with the feature that spends it",
+      "games": [
+        "clash-of-clans",
+        "clash-royale",
+        "dave-the-diver",
+        "hades"
+      ],
+      "why": "The meaning is taught by use (Dark Elixir at TH7; Hero Fragments at Arena 5; Bei with the village; Two Dots shows the Market after the first power-up).",
+      "fails": "A currency shown before it has a sink; churn spikes at introduction (Celinder, 2014)."
+    },
+    {
+      "id": "locked-with-condition",
+      "name": "Locked features visible with their condition and progress",
+      "games": [
+        "balatro",
+        "archero-2",
+        "survivor-io",
+        "clash-royale",
+        "clash-of-clans"
+      ],
+      "why": "Sets goals and anticipation (Balatro collection conditions; Habby greyed features; CR arenas; the CoC capsized-boat teaser).",
+      "fails": "Hidden features players never find; vague 'coming soon'."
+    },
+    {
+      "id": "badge-propagation",
+      "name": "Red pip only for a real action; the parent tab lights; clears on visit",
+      "games": [
+        "clash-of-clans"
+      ],
+      "why": "Guides attention without noise (CoC 2026: the Shop pip shows 'when there's a real reason to visit').",
+      "fails": "Permanent dots cause red-dot blindness."
+    },
+    {
+      "id": "tab-scoped-currency",
+      "name": "Each screen shows only the currencies spendable there",
+      "games": [
+        "clash-of-clans"
+      ],
+      "why": "Cuts top-bar clutter and ties a currency to a place ('No wasted space').",
+      "fails": "The player can't see a balance when deciding where to go."
+    },
+    {
+      "id": "separate-economy-trap",
+      "name": "Trap: a second mode with its own currencies and no shared progress",
+      "games": [
+        "clash-of-clans"
+      ],
+      "why": "Named as a failure: the Builder Base did not share resources, everyone restarted as a newbie — 'two distinct games with no clear direction' (DoF 2017).",
+      "fails": "Invested players restart from zero; two economies to balance and maintain."
+    },
+    {
+      "id": "currency-merge",
+      "name": "Retire purposeless currencies at a published rate",
+      "games": [
+        "brawl-stars",
+        "clash-royale",
+        "marvel-snap"
+      ],
+      "why": "Fewer icons, cleaner sinks, easier balancing (Chroma Credits → Credits 1.85; Elite Wild Cards → Gems 20:1; Keys → 3,000 Tokens), with a farewell window.",
+      "fails": "Adding a new currency in the same patch (CR Crystals); abrupt removal of a monetizing system (Brawl Stars 2022: −14% revenue)."
+    },
+    {
+      "id": "diegetic-vendors",
+      "name": "Each meta currency has a character or place that spends it",
+      "games": [
+        "hades",
+        "dead-cells"
+      ],
+      "why": "Currencies are remembered as people and places (Mirror, Contractor, Broker; the Collector).",
+      "fails": "Vendors scattered or hidden; too many vendors for a small game."
+    },
+    {
+      "id": "prestige-reset",
+      "name": "A voluntary reset that multiplies future gains",
+      "games": [
+        "adventure-capitalist"
+      ],
+      "why": "Renews the fast early progress (Angel Investors +2% each).",
+      "fails": "Bonus too small to feel, or offered before the slowdown is felt."
+    },
+    {
+      "id": "contact-in-place",
+      "name": "Fight where walker and enemy meet",
+      "games": [
+        "darkest-dungeon",
+        "loop-hero"
+      ],
+      "why": "No travel to an arena; the route stays readable (Darkest Dungeon corridor tile; Loop Hero tile overlay).",
+      "fails": "An arena swap hides the route state; an unrequested reposition before the fight."
+    },
+    {
+      "id": "resume-from-contact",
+      "name": "Continue from the spot of the fight",
+      "games": [
+        "darkest-dungeon",
+        "loop-hero"
+      ],
+      "why": "Progress feels monotonic: after victory the party/hero walks on from the same tile.",
+      "fails": "Rewind, walk-back or a camera snap after the fight; any counter that drops as a side effect."
+    },
+    {
+      "id": "enemies-come-to-you",
+      "name": "Enemies approach the player",
+      "games": [
+        "vampire-survivors",
+        "brotato"
+      ],
+      "why": "Zero travel dead time; skill becomes positioning (also Tap Titans 2: the hero stays, titans arrive) [GF].",
+      "fails": "Spawns off-screen without warning."
+    },
+    {
+      "id": "drain-per-step",
+      "name": "Scarce resource tied to movement or actions, not the clock",
+      "games": [
+        "darkest-dungeon"
+      ],
+      "why": "An honest cost of exploring without clock anxiety (light −6 per new segment, −1 per explored; fights and menus free).",
+      "fails": "The resource ticks in menus, cutscenes or combat the player does not control."
+    },
+    {
+      "id": "slow-not-stop",
+      "name": "The clock slows while the player only watches",
+      "games": [
+        "loop-hero"
+      ],
+      "why": "Keeps pressure but stays fair (day bar ~8× slower in auto-combat).",
+      "fails": "Hidden, or the player has no actions left to take."
+    },
+    {
+      "id": "pause-on-choice",
+      "name": "Freeze timers and threats on picks, overlays, reveals and cutscenes",
+      "games": [
+        "vampire-survivors",
+        "hades",
+        "loop-hero",
+        "archero"
+      ],
+      "why": "A choice without a penalty (VS level-up modal; Hades Tight Deadline pauses on boon picks and over the overlay; Loop Hero planning).",
+      "fails": "Timers or threats keep running while control is taken."
+    },
+    {
+      "id": "defer-choice",
+      "name": "Queue picks to downtime",
+      "games": [
+        "brotato"
+      ],
+      "why": "No combat interruption (level-up picks at wave end, then the shop).",
+      "fails": "Too long a delay hides cause and effect."
+    },
+    {
+      "id": "telegraph-then-strike",
+      "name": "Wind-up → strike → recovery",
+      "games": [
+        "into-the-breach",
+        "left-4-dead"
+      ],
+      "why": "Deaths feel like the player's own fault; consistent visual + audio language (Stout; Kubodera; Sekiro's 危; the Witch's cry).",
+      "fails": "Inconsistent cues; damage that doesn't match the look."
+    },
+    {
+      "id": "intent-with-numbers",
+      "name": "Show the exact next move",
+      "games": [
+        "slay-the-spire",
+        "into-the-breach"
+      ],
+      "why": "Planning depth without memorising; exact numbers tested more engaging than symbols (StS Intents).",
+      "fails": "Icon-only intents with many enemies."
+    },
+    {
+      "id": "feedback-every-input",
+      "name": "Acknowledge every input within ~100 ms",
+      "games": [
+        "celeste",
+        "dead-cells"
+      ],
+      "why": "Control and trust: 0.1 s feels instantaneous (Nielsen); without immediate feedback there is no virtual sensation (Swink); HEP: immediate feedback for every action.",
+      "fails": "Silent rejects (locked, not enough gold), laggy UI, feedback hidden under juice."
+    },
+    {
+      "id": "stop-to-act",
+      "name": "Two exclusive states per second of play",
+      "games": [
+        "archero"
+      ],
+      "why": "Simple risk/reward: move to dodge, stand to fire.",
+      "fails": "No safe moments to stand."
+    },
+    {
+      "id": "camera-follows-intent",
+      "name": "Never re-frame unasked; one continuous camera",
+      "games": [
+        "god-of-war-2018",
+        "journey"
+      ],
+      "why": "Orientation is kept ('When avoidance and intent conflict, intent wins' — Nesky; GoW 2018 one shot).",
+      "fails": "Automatic camera rules fight the player; snaps on state changes."
+    },
+    {
+      "id": "rite-iteration",
+      "name": "Watch novices, fix obvious problems before the next one",
+      "games": [
+        "age-of-empires-ii",
+        "portal"
+      ],
+      "why": "Problems show up in watching, not in specs (AoE II: no trees on screen → fixed → never recurred; Portal: chambers inserted where testers failed).",
+      "fails": "Fixing on one tester's opinion instead of an observed failure; no re-test after the fix."
+    },
+    {
+      "id": "in-motion-handoff",
+      "name": "Hand control back on a verb",
+      "games": [
+        "bastion",
+        "god-of-war-2018",
+        "journey",
+        "inside"
+      ],
+      "why": "No dead stop; momentum carries into play ('He gets up'; rowing; cresting the dune; the slide-in run).",
+      "fails": "The last frame is a held pose; input ignored for seconds after the cut."
+    },
+    {
+      "id": "start-in-play",
+      "name": "Zero-length intro: the first threat is the hook",
+      "games": [
+        "inside",
+        "dead-cells",
+        "hades"
+      ],
+      "why": "Control within ~5 s; replay-friendly for runs.",
+      "fails": "The world's rules never get explained anywhere."
+    },
+    {
+      "id": "mountain-as-goal",
+      "name": "The goal is a visible place",
+      "games": [
+        "journey",
+        "zelda-botw"
+      ],
+      "why": "Needs no text and orients for free (the lit peak; towers seen from afar).",
+      "fails": "Goal hidden by terrain; no light or contrast to read it."
+    },
+    {
+      "id": "reactive-narrator",
+      "name": "A voice that reacts to play",
+      "games": [
+        "bastion",
+        "darkest-dungeon"
+      ],
+      "why": "Story without pausing; subtext, not description; the intro voice keeps its promise all game.",
+      "fails": "Narrates what is visible; repeats; tutorializes."
+    },
+    {
+      "id": "anticipation-reveal",
+      "name": "Threat before body",
+      "games": [
+        "dark-souls",
+        "shadow-of-the-colossus",
+        "god-of-war-2018"
+      ],
+      "why": "Dread builds before scale lands (the demon waiting above; the climb to the ledge; the knock at the door).",
+      "fails": "The subject is never readable; the reveal happens in one cut or one line."
+    },
+    {
+      "id": "scale-inversion",
+      "name": "Close camera and impact for a small boss",
+      "games": [
+        "god-of-war-2018"
+      ],
+      "why": "Impact replaces size ('zoom the camera in closer!').",
+      "fails": "The close camera hides the action."
+    },
+    {
+      "id": "boss-title-card",
+      "name": "Name the threat before control returns",
+      "games": [
+        "hollow-knight",
+        "cuphead",
+        "monster-hunter",
+        "dark-souls",
+        "elden-ring"
+      ],
+      "why": "A name turns a fight into an event (name on screen + music; show title; name in-voice and on the bar).",
+      "fails": "No title, or the title appears after control resumes."
+    },
+    {
+      "id": "withheld-name",
+      "name": "Deliberate namelessness, once",
+      "games": [
+        "monster-hunter"
+      ],
+      "why": "Mystery as a hook (Arkveld).",
+      "fails": "Used for every boss — reads as a bug."
+    },
+    {
+      "id": "go-signal",
+      "name": "An audible start",
+      "games": [
+        "cuphead",
+        "hollow-knight"
+      ],
+      "why": "A clean handoff with rhythm (Ready? → WALLOP!; the battle theme starts and gates close).",
+      "fails": "Silence after the reveal; control returns on a held frame."
+    },
+    {
+      "id": "viewpoint-reveal",
+      "name": "Climb → panorama → map",
+      "games": [
+        "assassins-creed",
+        "zelda-botw"
+      ],
+      "why": "Vista + overview + planning.",
+      "fails": "Fifty identical repeats; icons matter more than the landmark (Ubisoft dropped it)."
+    },
+    {
+      "id": "restore-the-land",
+      "name": "The change spreads outward from the player's act",
+      "games": [
+        "okami",
+        "ori-blind-forest"
+      ],
+      "why": "The player act becomes a visible world change (Guardian Sapling purge; the Spirit Tree's light).",
+      "fails": "The change happens off-screen or only on a UI map."
+    },
+    {
+      "id": "first-is-biggest",
+      "name": "Escalate the first instance, then shorten the repeats",
+      "games": [
+        "zelda-botw",
+        "shadow-of-the-colossus"
+      ],
+      "why": "The first instance teaches what the act means (the first tower raises all towers; colossus #1 is 'the hook').",
+      "fails": "Every repeat full length, or the first one small."
+    },
+    {
+      "id": "bittersweet-payoff",
+      "name": "Marked but not triumphant",
+      "games": [
+        "shadow-of-the-colossus"
+      ],
+      "why": "Meaning over fanfare — still marked by a music change.",
+      "fails": "No audio change at all."
+    },
+    {
+      "id": "interactive-climax",
+      "name": "The player performs the peak",
+      "games": [
+        "journey"
+      ],
+      "why": "The memory belongs to the player ('interactivity the climax').",
+      "fails": "The climax moved into a non-interactive cut."
+    }
+  ]
+}

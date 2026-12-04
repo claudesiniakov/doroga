@@ -1,0 +1,20 @@
+{
+  "$doc": "Horizontal re-sequencing (AudioStreamInteractive): explore <-> combat on the next bar, boss on the next beat, back to explore when the boss clip ends. Replace the stream paths with your imported tracks (audio encode <n> --loop, then audio import <n> --name explore --category music --bpm 100; leave beat_count at 0 for encoded loops: a beat_count > 0 moves the loop end). Bar-synced transitions need Ogg/MP3 clips with bpm/beat_count (WAV has no beat grid). fade_beats ~ 0.5-1 s of music. The test plan is rendered offline by `audio music` to prove the switches land on the grid.",
+  "name": "game_music",
+  "type": "interactive",
+  "initial": "explore",
+  "clips": [
+    { "name": "explore", "stream": "res://audio/music/explore/explore.ogg", "bpm": 100, "beats": 16, "bar_beats": 4 },
+    { "name": "combat", "stream": "res://audio/music/combat/combat.ogg", "bpm": 140, "beats": 16, "bar_beats": 4 },
+    { "name": "boss", "stream": "res://audio/music/boss/boss.ogg", "bpm": 150, "beats": 16, "bar_beats": 4 }
+  ],
+  "transitions": [
+    { "from": "explore", "to": "combat", "from_time": "next_bar", "to_time": "start", "fade": "cross", "fade_beats": 1 },
+    { "from": "combat", "to": "explore", "from_time": "next_bar", "to_time": "start", "fade": "cross", "fade_beats": 2 },
+    { "from": "*", "to": "boss", "from_time": "next_beat", "to_time": "start", "fade": "out", "fade_beats": 1 },
+    { "from": "boss", "to": "explore", "from_time": "next_bar", "to_time": "start", "fade": "cross", "fade_beats": 4 }
+  ],
+  "$transitions": "from_time: immediate | next_beat | next_bar | end · to_time: start | same_position | previous_position · fade: disabled | in | out | cross | automatic · from/to '*' = any clip",
+  "states": { "explore": "explore", "combat": "combat", "boss": "boss" },
+  "test": { "switches": [ { "at": 2.3, "to": "combat" }, { "at": 6.1, "to": "explore" } ], "seconds": 12 }
+}

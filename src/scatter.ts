@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import type { RoadWorld } from './road';
+import type { Chunk, RoadWorld } from './road';
 import { EXIT_W } from './road';
 import { ROAD } from './textures';
 import { BiomeId } from './biomes';
@@ -21,41 +21,54 @@ const forestTrees: ForestSpecies[] = ['pine', 'spruce', 'birch', 'oak'];
 const RULES: Record<BiomeId, Rule[]> = {
   forest: [
     ...forestTrees.flatMap((species): Rule[] => [
-      { id: species, species, d: 0.64, o: [10, 68], s: [0.68, 1.35] },
-      { id: `${species}Lo`, species, d: 0.34, o: [68, 245], s: [0.85, 1.5] },
+      { id: species, species, d: 0.68, o: [11, 68], s: [0.68, 1.38] },
+      { id: `${species}Lo`, species, d: 0.36, o: [68, 245], s: [0.85, 1.5] },
     ]),
-    { id: 'bush', d: 0.19, o: [7, 47], s: [0.65, 1.5] },
-    { id: 'rock', d: 0.015, o: [9, 90], s: [0.5, 1.6] },
+    { id: 'bush', d: 0.22, o: [9.5, 47], s: [0.65, 1.4] },
+    { id: 'grassTuft', d: 0.65, o: [9.4, 22], s: [0.8, 1.45] },
+    { id: 'rock', d: 0.03, o: [12.5, 48], s: [0.55, 1.55] },
   ],
   suburb: [
-    { id: 'oak', d: 0.06, o: [10, 80], s: [0.8, 1.3] },
+    { id: 'oak', d: 0.065, o: [11, 80], s: [0.8, 1.3] },
     { id: 'oakLo', d: 0.05, o: [80, 245], s: [0.9, 1.4] },
-    { id: 'birch', d: 0.04, o: [10, 70], s: [0.8, 1.2] },
+    { id: 'cypress', d: 0.055, o: [11, 42], s: [0.78, 1.18] },
+    { id: 'pine', d: 0.04, o: [12, 70], s: [0.75, 1.15] },
     { id: 'pineLo', d: 0.03, o: [90, 245], s: [0.9, 1.4] },
-    { id: 'bush', d: 0.09, o: [8, 60], s: [0.7, 1.3] },
+    { id: 'bush', d: 0.11, o: [9.5, 60], s: [0.7, 1.25] },
+    { id: 'grassTuft', d: 0.36, o: [9.4, 17], s: [0.75, 1.25] },
   ],
   city: [
-    { id: 'oak', d: 0.025, o: [9, 20], s: [0.7, 1.0] },
-    { id: 'bush', d: 0.05, o: [8, 20], s: [0.6, 1.0] },
+    { id: 'oak', d: 0.025, o: [10, 20], s: [0.7, 1.0] },
+    { id: 'bush', d: 0.05, o: [9.5, 20], s: [0.6, 1.0] },
   ],
   desert: [
-    { id: 'bush', d: 0.02, o: [8, 90], s: [0.6, 1.3] },
-    { id: 'dryBush', d: 0.11, o: [7, 130], s: [0.5, 1.2] },
-    { id: 'rock', d: 0.03, o: [9, 160], s: [0.5, 2.0] },
+    { id: 'bush', d: 0.02, o: [9.5, 90], s: [0.6, 1.3] },
+    { id: 'dryBush', d: 0.11, o: [9.4, 130], s: [0.5, 1.2] },
+    { id: 'rock', d: 0.035, o: [12.5, 160], s: [0.5, 1.8] },
     { id: 'redRock', d: 0.006, o: [40, 245], s: [3, 9] },
   ],
   coast: [
-    { id: 'pine', d: 0.19, o: [12, 65], s: [0.65, 1.2], sea: 'land' },
-    { id: 'birch', d: 0.075, o: [10, 55], s: [0.65, 1.05], sea: 'land' },
-    { id: 'pineLo', d: 0.14, o: [65, 220], s: [0.8, 1.4], sea: 'land' },
-    { id: 'bush', d: 0.12, o: [8, 60], s: [0.6, 1.2], sea: 'land' },
-    { id: 'dryBush', d: 0.08, o: [9, 17], s: [0.48, 0.85], sea: 'beach' },
-    { id: 'rock', d: 0.022, o: [11, 23], s: [0.4, 1.25], sea: 'beach' },
-    { id: 'rock', d: 0.012, o: [9, 40], s: [0.4, 1.4], sea: 'land' },
+    { id: 'cypress', d: 0.19, o: [10.5, 38], s: [0.82, 1.28], sea: 'land' },
+    { id: 'spruce', d: 0.09, o: [12.5, 58], s: [0.65, 1.05], sea: 'land' },
+    { id: 'pine', d: 0.21, o: [13, 68], s: [0.7, 1.25], sea: 'land' },
+    { id: 'pineLo', d: 0.16, o: [68, 220], s: [0.8, 1.4], sea: 'land' },
+    { id: 'bush', d: 0.16, o: [9.5, 55], s: [0.65, 1.2], sea: 'land' },
+    { id: 'grassTuft', d: 0.56, o: [9.4, 18], s: [0.75, 1.3], sea: 'land' },
+    { id: 'grassTuft', d: 0.45, o: [9.4, 18], s: [0.7, 1.2], sea: 'beach' },
+    { id: 'dryBush', d: 0.08, o: [9.8, 19], s: [0.5, 0.88], sea: 'beach' },
+    { id: 'rock', d: 0.035, o: [12.5, 29], s: [0.5, 1.45], sea: 'beach' },
+    { id: 'rock', d: 0.024, o: [12.5, 42], s: [0.45, 1.45], sea: 'land' },
   ],
 };
-const NO_SHADOW = new Set<PropId>(['pineLo', 'spruceLo', 'oakLo', 'birchLo', 'rockLo', 'delineator', 'dryBush', 'festiveLights']);
-const TREES = new Set<PropId>([...forestTrees, 'pineLo', 'spruceLo', 'oakLo', 'birchLo', 'bush', 'dryBush']);
+export const NO_SHADOW = new Set<PropId>([
+  'pineLo', 'spruceLo', 'oakLo', 'birchLo', 'rockLo', 'delineator', 'dryBush', 'festiveLights',
+  'grassTuft', 'umbrella', 'pergola', 'sailboat', 'lighthouse', 'stoneWall',
+]);
+export const TREES = new Set<PropId>([
+  ...forestTrees, 'pineLo', 'spruceLo', 'oakLo', 'birchLo', 'bush', 'dryBush', 'cypress', 'grassTuft',
+]);
+
+export type ChunkPropMap = Map<PropId, { matrices: Float32Array; colors: Float32Array; count: number }>;
 
 function forestShare(species: ForestSpecies, s: number, offset: number, seed: number) {
   // Состав леса меняется по обе стороны дороги и в глубину плавно, независимо от границ чанков.
@@ -69,8 +82,12 @@ function forestShare(species: ForestSpecies, s: number, offset: number, seed: nu
 }
 
 const UP = new THREE.Vector3(0, 1, 0);
-const _q = new THREE.Quaternion(), _m = new THREE.Matrix4(), _x = new THREE.Vector3(), _z = new THREE.Vector3();
+const _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _m = new THREE.Matrix4();
+const _x = new THREE.Vector3(), _z = new THREE.Vector3();
 const _pos = new THREE.Vector3(), _sc = new THREE.Vector3(), _basis = new THREE.Matrix4();
+const _tmp = new THREE.Vector3(), _f = new THREE.Vector3(), _r = new THREE.Vector3();
+const _v1 = new THREE.Vector3(), _v2 = new THREE.Vector3(), _v3 = new THREE.Vector3();
+const _col = new THREE.Color();
 
 function quatZ(z: THREE.Vector3, out = _q) {
   _z.copy(z).setY(0).normalize();
@@ -79,76 +96,126 @@ function quatZ(z: THREE.Vector3, out = _q) {
   return out.setFromRotationMatrix(_basis);
 }
 
-export function scatterChunk(world: RoadWorld, k: number, i0: number, i1: number, origin: THREE.Vector3, group: THREE.Group) {
+export function scatterChunk(
+  world: RoadWorld,
+  chunk: Chunk,
+  k: number,
+  i0: number,
+  i1: number,
+  origin: THREE.Vector3,
+  group: THREE.Group,
+): ChunkPropMap {
   const p = world.path, kit = world.kit, half = ROAD.half;
   const rnd = mulberry32((p.seed * 9301 + k * 49297 + 7) >>> 0);
-  const inst = new Map<PropId, { m: THREE.Matrix4[]; c: THREE.Color[] }>();
+  const inst = new Map<PropId, { m: number[]; c: number[] }>();
   const parts: BuildingParts = { wall: [], glass: [], solid: [] };
   const foot: { side: number; s0: number; s1: number; o0: number; o1: number }[] = [];
   const wires: THREE.BufferGeometry[] = [];
   const s0c = i0 * STEP, s1c = i1 * STEP;
 
-  const fwd = (i: number, out = new THREE.Vector3()) => out.set(Math.sin(p.h[i]), 0, Math.cos(p.h[i]));
-  const right = (i: number, out = new THREE.Vector3()) => out.set(-Math.cos(p.h[i]), 0, Math.sin(p.h[i]));
+  const fwd = (i: number, out: THREE.Vector3) => out.set(Math.sin(p.h[i]), 0, Math.cos(p.h[i]));
+  const right = (i: number, out: THREE.Vector3) => out.set(-Math.cos(p.h[i]), 0, Math.sin(p.h[i]));
   const ground = (i: number, so: number, out: THREE.Vector3, sink = 0) => {
     p.point(i, so, 0, out);
-    out.y = world.groundAt(i, so) - sink;
+    out.y = world.groundAt(i, so, chunk) - sink;
     return out;
   };
   const seaSideAt = (i: number) => {
     const seg = p.biomes.coastNear(i * STEP);
     return seg && !Number.isNaN(p.sea[i]) ? seg.seaSide : 0;
   };
-  const put = (id: PropId, pos: THREE.Vector3, q: THREE.Quaternion, scale: number, color?: THREE.Color) => {
+  const put = (id: PropId, pos: THREE.Vector3, q: THREE.Quaternion, scale: number, cr = 1, cg = 1, cb = 1) => {
     let e = inst.get(id);
     if (!e) { e = { m: [], c: [] }; inst.set(id, e); }
-    e.m.push(new THREE.Matrix4().compose(_pos.copy(pos).sub(origin), q, _sc.set(scale, scale, scale)));
-    e.c.push(color ?? new THREE.Color(1, 1, 1));
+    _m.compose(_pos.copy(pos).sub(origin), q, _sc.set(scale, scale, scale));
+    const el = _m.elements;
+    for (let t = 0; t < 16; t++) e.m.push(el[t]);
+    e.c.push(cr, cg, cb);
   };
-  const blocked = (side: number, s: number, o: number, margin: number) =>
-    foot.some((f) => f.side === side && s > f.s0 - margin && s < f.s1 + margin && o > f.o0 - margin && o < f.o1 + margin);
+  const blocked = (side: number, s: number, o: number, margin: number) => {
+    for (let fi = 0; fi < foot.length; fi++) {
+      const ft = foot[fi];
+      if (ft.side === side && s > ft.s0 - margin && s < ft.s1 + margin && o > ft.o0 - margin && o < ft.o1 + margin) return true;
+    }
+    return false;
+  };
   const solidAt = (g: THREE.BufferGeometry, color: number, pos: THREE.Vector3, q: THREE.Quaternion) => {
     _m.compose(_pos.copy(pos).sub(origin), q, _sc.set(1, 1, 1));
     parts.solid.push(withColor(g, color, false).applyMatrix4(_m));
   };
-  const tmp = new THREE.Vector3(), f = new THREE.Vector3(), r = new THREE.Vector3();
   /** Сдвиг правой обочины на ширину полосы съезда. */
   const ex = (i: number, side: number) => (side > 0 ? p.extraAt(i * STEP) : 0);
+
+  // ——— предпроход: маяки на скалистых мысах (ставятся первыми, чтобы ни один зонтик/вышка не залез в буфер 28 м!) ———
+  for (let i = i0; i < i1; i++) {
+    const s = i * STEP;
+    if (s > 100 && s % 760 === 410) {
+      const ss = seaSideAt(i);
+      const w = p.weightsAt(i);
+      if (ss && w.coast > 0.55 && !Number.isNaN(p.sea[i])) {
+        const o = 66 + rnd() * 8;
+        p.point(i, ss * o, 0, _tmp);
+        _tmp.y = p.sea[i] - 0.65;
+        _q2.setFromAxisAngle(UP, p.h[i] + 0.6);
+        put('lighthouse', _tmp, _q2, 1.08);
+        foot.push({ side: ss, s0: s - 30, s1: s + 30, o0: o - 30, o1: o + 30 });
+      }
+    }
+  }
 
   // ——— пояс у дороги ———
   for (let i = i0; i < i1; i++) {
     const s = i * STEP;
     const w = p.weightsAt(i);
     const city = w.city, wires_ = w.suburb + w.desert;
-    fwd(i, f); right(i, r);
+    fwd(i, _f); right(i, _r);
     // сигнальные столбики каждые 50 м
     if (i % 25 === 0) {
-      for (const side of [-1, 1]) if (side < 0 || p.stationFlat(s) < 0.02) put('delineator', ground(i, side * (half + 1.15 + ex(i, side)), tmp, 0.05), quatZ(f.clone().negate()), 1);
+      _v1.copy(_f).negate();
+      quatZ(_v1, _q);
+      for (const side of [-1, 1]) {
+        if (side < 0 || p.stationFlat(s) < 0.02) {
+          put('delineator', ground(i, side * (half + 1.15 + ex(i, side)), _tmp, 0.05), _q, 1);
+        }
+      }
     }
-    // фонари в городе: в шахматном порядке, вынос к дороге
+    // фонари строго ЗА отбойником (+2.65 м от края дороги — никогда не пересекают отбойник!)
     if (i % 18 === 0 && city > 0.35) {
       const side = i % 36 === 0 ? -1 : 1;
-      const xDir = r.clone().multiplyScalar(-side);          // вынос (локальный +X) — к дороге
-      put('lamp', ground(i, side * (half + 1.9 + ex(i, side)), tmp, 0.1), quatZ(new THREE.Vector3().crossVectors(xDir, UP)), 1);
+      _v1.copy(_r).multiplyScalar(-side);          // вынос (локальный +X) — к дороге
+      _v2.crossVectors(_v1, UP);
+      put('lamp', ground(i, side * (half + 2.55 + ex(i, side)), _tmp, 0.1), quatZ(_v2), 1);
+    } else if (i % 36 === 0 && (w.coast > 0.45 || w.suburb > 0.45 || w.forest > 0.55)) {
+      const ssLamp = seaSideAt(i);
+      const side = ssLamp !== 0 ? -ssLamp : (i % 72 === 0 ? -1 : 1);
+      if (side < 0 || p.stationFlat(s) < 0.02) {
+        _v1.copy(_r).multiplyScalar(-side);
+        _v2.crossVectors(_v1, UP);
+        put('lamp', ground(i, side * (half + 2.65 + ex(i, side)), _tmp, 0.1), quatZ(_v2), 1);
+      }
     }
     // ЛЭП справа в пригороде и пустыне: опоры через 50 м, провода к следующей
     if (i % 25 === 12 && wires_ > 0.45) {
       const so = half + 8.5 + ex(i, 1);
-      const base = ground(i, so, new THREE.Vector3(), 0.2);
-      put('powerPole', base, quatZ(f), 1);
+      const base = ground(i, so, _v1, 0.2);
+      put('powerPole', base, quatZ(_f), 1);
       const j = i + 25;
       p.ensure(j * STEP + STEP * 2);
       const wj = p.weightsAt(j);
       if (wj.suburb + wj.desert > 0.45) {
-        const baseJ = ground(j, half + 8.5 + ex(j, 1), new THREE.Vector3(), 0.2);
-        const fj = fwd(j);
+        const baseJ = ground(j, half + 8.5 + ex(j, 1), _v2, 0.2);
+        const fj = fwd(j, _v3);
         for (const zo of [-1, 0, 1]) {
-          const a = base.clone().addScaledVector(f, zo).setY(base.y + 9.62);
-          const b = baseJ.clone().addScaledVector(fj, zo).setY(baseJ.y + 9.62);
+          const ax = base.x + _f.x * zo, ay = base.y + 9.62, az = base.z + _f.z * zo;
+          const bx = baseJ.x + fj.x * zo, by = baseJ.y + 9.62, bz = baseJ.z + fj.z * zo;
           const pts: THREE.Vector3[] = [];
           for (let t = 0; t <= 10; t++) {
             const u = t / 10;
-            pts.push(a.clone().lerp(b, u).setY(a.y + (b.y - a.y) * u - 1.1 * 4 * u * (1 - u)).sub(origin));
+            pts.push(new THREE.Vector3(
+              ax + (bx - ax) * u - origin.x,
+              ay + (by - ay) * u - 1.1 * 4 * u * (1 - u) - origin.y,
+              az + (bz - az) * u - origin.z,
+            ));
           }
           wires.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 12, 0.016, 3, false));
         }
@@ -159,16 +226,76 @@ export function scatterChunk(world: RoadWorld, k: number, i0: number, i1: number
       for (const side of [-1, 1]) {
         if (fbm1(s / 140 + side * 7, 2, p.seed + 4) > 0.15) continue;
         if (p.stationFlat(s) > 0 && side > 0) continue;
-        put('fence', ground(i, side * (12.5 + ex(i, side)), tmp, 0.05), quatZ(f), 1);
+        put('fence', ground(i, side * (12.5 + ex(i, side)), _tmp, 0.05), quatZ(_f), 1);
         foot.push({ side, s0: s - 1, s1: s + 9, o0: 12, o1: 13 });
       }
     }
-    // вышки спасателей на пляже
+    // подпорные стенки, пляжные объекты с жёсткой защитой от пересечений
     const ss = seaSideAt(i);
-    if (ss && i % 60 === 30 && w.coast > 0.6 && rnd() < 0.7) {
-      const o = 24 + rnd() * 5;
-      const g = ground(i, ss * o, tmp, 0.3);
-      if (g.y > p.sea[i] + 0.4) put('lifeguard', g, quatZ(r.clone().multiplyScalar(ss)), 1);
+    if (ss && w.coast > 0.55) {
+      // 1) каменная подпорная стенка вдоль склона со стороны суши
+      if (i % 8 === 0 && fbm1(s / 180, 2, p.seed + 31) > -0.08) {
+        const landSide = -ss;
+        const wallO = half + 6.8 + ex(i, landSide);
+        if (landSide < 0 || p.stationFlat(s) < 0.02) {
+          put('stoneWall', ground(i, landSide * wallO, _tmp, 0.2), quatZ(_f), 1);
+          foot.push({ side: landSide, s0: s - 4, s1: s + 4, o0: wallO - 1.2, o1: wallO + 1.2 });
+        }
+      }
+      // 3) вышка спасателей (с проверкой отсутствия перекрытий)
+      if (i % 70 === 34 && rnd() < 0.7) {
+        const o = 24 + rnd() * 4;
+        if (!blocked(ss, s, o, 6)) {
+          const g = ground(i, ss * o, _tmp, 0.3);
+          if (g.y > p.sea[i] + 0.4) {
+            _v1.copy(_r).multiplyScalar(ss);
+            put('lifeguard', g, quatZ(_v1), 1);
+            foot.push({ side: ss, s0: s - 8, s1: s + 8, o0: o - 7, o1: o + 7 });
+          }
+        }
+      }
+      // 4) деревянная пергола (разнесена от вышки и маяка)
+      if (i % 100 === 62 && rnd() < 0.65) {
+        const o = 19 + rnd() * 3.5;
+        if (!blocked(ss, s, o, 6)) {
+          const g = ground(i, ss * o, _tmp, 0.12);
+          if (g.y > p.sea[i] + 0.45) {
+            _v1.copy(_r).multiplyScalar(ss);
+            put('pergola', g, quatZ(_v1), 1);
+            foot.push({ side: ss, s0: s - 8, s1: s + 8, o0: o - 7, o1: o + 7 });
+          }
+        }
+      }
+      // 5) цветные пляжные зонтики (строго не пересекают вышки, перголы и маяк)
+      if (i % 28 === 12 && rnd() < 0.7) {
+        const baseO = 20 + rnd() * 5.5;
+        if (!blocked(ss, s, baseO, 5.5)) {
+          const count = 2 + Math.floor(rnd() * 2);
+          for (let u = 0; u < count; u++) {
+            const uo = baseO + (rnd() - 0.5) * 3.6;
+            const us = s + u * 4.5;
+            if (blocked(ss, us, uo, 3.5)) continue;
+            const g = ground(i + u * 2, ss * uo, _tmp, 0.16);
+            if (g.y > p.sea[i] + 0.35) {
+              _q2.setFromAxisAngle(UP, rnd() * Math.PI * 2);
+              const warmTint = u % 2 === 0 ? 1.0 : 0.94;
+              put('umbrella', g, _q2, 0.84 + rnd() * 0.12, warmTint, u % 2 === 0 ? 1.0 : 0.76, u % 2 === 0 ? 1.0 : 0.64);
+              foot.push({ side: ss, s0: us - 3, s1: us + 3, o0: uo - 3, o1: uo + 3 });
+            }
+          }
+        }
+      }
+      // 6) белые парусники далеко в открытом море (не задевают мыс маяка!)
+      if (i % 58 === 22 && !Number.isNaN(p.sea[i])) {
+        const o = 115 + rnd() * 90;
+        if (!blocked(ss, s, o, 14)) {
+          p.point(i, ss * o, 0, _tmp);
+          _tmp.y = p.sea[i] - 0.06;
+          const yaw = p.h[i] + (rnd() - 0.5) * 1.1;
+          _q2.setFromAxisAngle(UP, yaw);
+          put('sailboat', _tmp, _q2, 0.92 + rnd() * 0.52);
+        }
+      }
     }
   }
 
@@ -176,16 +303,61 @@ export function scatterChunk(world: RoadWorld, k: number, i0: number, i1: number
   const sign = (s: number, key: string, w: number, h: number, height: number) => {
     const i = Math.round(s / STEP);
     if (i < i0 || i >= i1) return;
-    fwd(i, f);
-    const base = ground(i, half + 2.4 + ex(i, 1), new THREE.Vector3(), 0.1);
-    const q = quatZ(f.clone().negate()).clone();
+    fwd(i, _f);
+    const base = ground(i, half + 2.4 + ex(i, 1), _v1, 0.1);
+    _v2.copy(_f).negate();
+    const q = quatZ(_v2, _q2);
     solidAt(new THREE.CylinderGeometry(0.05, 0.05, height, 8).translate(0, height / 2, 0), 0x9aa0a6, base, q);
     solidAt(new THREE.BoxGeometry(w + 0.04, h + 0.04, 0.04).translate(0, height + h / 2 - 0.1, 0.03), 0x8a8f94, base, q);
     const board = new THREE.Mesh(new THREE.PlaneGeometry(w, h), kit.sign(key));
-    board.position.copy(base).sub(origin).add(new THREE.Vector3(0, height + h / 2 - 0.1, 0)).addScaledVector(f, -0.06);
+    board.position.copy(base).sub(origin).addScaledVector(_f, -0.06);
+    board.position.y += height + h / 2 - 0.1;
     board.quaternion.copy(q);
     group.add(board);
     foot.push({ side: 1, s0: s - 3, s1: s + 3, o0: half + 1, o1: half + 4 });
+  };
+  /** Стальной дорожный портал (арка над всей трассой + синий указатель, ферма слита в solid = 0 лишних draw calls). */
+  const gantry = (s: number, key: string) => {
+    const i = Math.round(s / STEP);
+    if (i < i0 || i >= i1) return;
+    fwd(i, _f); right(i, _r);
+    const leftO = -(half + 1.9);
+    const rightO = half + 1.9 + ex(i, 1);
+    const span = rightO - leftO;
+    const midO = (leftO + rightO) * 0.5;
+    const center = p.point(i, midO, 0, _v1);
+    const gL = ground(i, leftO, _v2, 0.2);
+    const gR = ground(i, rightO, _v3, 0.2);
+    const clearY = 6.3;
+    const topY = clearY + 0.95;
+    const colH_L = Math.max(4, center.y + topY - gL.y);
+    const colH_R = Math.max(4, center.y + topY - gR.y);
+    _v2.copy(_f).negate();
+    const q = quatZ(_v2, _q2);
+    const steel = 0x8e98a4;
+    const steelDark = 0x67707b;
+    // опоры слева и справа (в локальной СК портала: +X = влево по ходу, т.к. +Z = -fwd!)
+    solidAt(new THREE.BoxGeometry(0.42, colH_L, 0.42).translate(span * 0.5, topY - colH_L * 0.5, 0), steelDark, center, q);
+    solidAt(new THREE.BoxGeometry(0.42, colH_R, 0.42).translate(-span * 0.5, topY - colH_R * 0.5, 0), steelDark, center, q);
+    // верхний и нижний пояса фермы
+    solidAt(new THREE.BoxGeometry(span + 0.5, 0.22, 0.36).translate(0, clearY, 0), steel, center, q);
+    solidAt(new THREE.BoxGeometry(span + 0.5, 0.22, 0.36).translate(0, topY, 0), steel, center, q);
+    // вертикальные стойки фермы
+    const bays = Math.max(6, Math.round(span / 2.2));
+    for (let b = 0; b <= bays; b++) {
+      const bx = -span * 0.5 + (b / bays) * span;
+      solidAt(new THREE.BoxGeometry(0.12, 0.92, 0.28).translate(bx, clearY + 0.47, 0), steel, center, q);
+    }
+    // подложка и синий указатель трассы
+    const bw = 7.4, bh = 1.85;
+    solidAt(new THREE.BoxGeometry(bw + 0.16, bh + 0.16, 0.08).translate(0, clearY + 0.56, 0.2), 0x4b535c, center, q);
+    const board = new THREE.Mesh(new THREE.PlaneGeometry(bw, bh), kit.sign(key));
+    board.position.copy(center).sub(origin).addScaledVector(_f, -0.26);
+    board.position.y += clearY + 0.56;
+    board.quaternion.copy(q);
+    group.add(board);
+    foot.push({ side: -1, s0: s - 3, s1: s + 3, o0: half + 1, o1: half + 3.5 });
+    foot.push({ side: 1, s0: s - 3, s1: s + 3, o0: half + 1, o1: half + 4 + ex(i, 1) });
   };
   for (let s = Math.ceil(s0c / 50) * 50; s < s1c; s += 50) {
     const seg = p.biomes.segmentAt(s);
@@ -196,6 +368,13 @@ export function scatterChunk(world: RoadWorld, k: number, i0: number, i1: number
       const next = p.biomes.segmentAt(seg.end + 1);
       sign(s, `dir:${next.town}|${Math.max(1, Math.round((next.start - s) / 1000))} км`, 2.6, 0.95, 1.9);
     }
+    // дорожные порталы каждые 450 м (первый на s = 350 — сразу на горизонте при старте!)
+    if (s >= 350 && (s - 350) % 450 === 0) {
+      const next = p.biomes.segmentAt(seg.end + 1);
+      const kmLeft = Math.max(1, Math.round((seg.end - s) / 1000));
+      const label = seg.id === 'coast' && s < seg.start + 1200 ? seg.town : next.town;
+      gantry(s, `gantry:${label}|${kmLeft} км|↑`);
+    }
   }
 
   // ——— автосервис у съезда и знаки перед ним ———
@@ -204,30 +383,36 @@ export function scatterChunk(world: RoadWorld, k: number, i0: number, i1: number
     if (e) {
       const title = 'АВТОСЕРВИС';
       sign(e.s0 - 500, `dir:${title}|500 м`, 2.6, 0.95, 1.9);
+      gantry(e.s0 - 150, `gantry:${title}|150 м · съезд направо|↘`);
       sign(e.s0 - 30, `dir:${title}|↘`, 2.4, 0.95, 1.9);
       foot.push({ side: 1, s0: e.s0, s1: e.sEnd, o0: 0, o1: half + EXIT_W + 3.5 });
       if (e.sStop >= s0c && e.sStop < s1c) {
         const i = Math.round(e.sStop / STEP);
-        fwd(i, f); right(i, r);
-        const c = p.point(i, half + EXIT_W / 2, 0, new THREE.Vector3());
-        _basis.makeBasis(f, UP, r);
+        fwd(i, _f); right(i, _r);
+        const c = p.point(i, half + EXIT_W / 2, 0, _v1);
+        _basis.makeBasis(_f, UP, _r);
         _q.setFromRotationMatrix(_basis);
         _m.compose(_pos.copy(c).sub(origin), _q, _sc.set(1, 1, 1));
         {
           repairShop(parts, _m);
           // вывеска над воротами
           const sb = new THREE.Mesh(new THREE.PlaneGeometry(9, 2.25), kit.sign('service'));
-          sb.position.copy(c).sub(origin).addScaledVector(r, 11.3).add(new THREE.Vector3(0, 5.35, 0));
-          sb.quaternion.copy(quatZ(r.clone().negate()));
+          sb.position.copy(c).sub(origin).addScaledVector(_r, 11.3);
+          sb.position.y += 5.35;
+          _v2.copy(_r).negate();
+          sb.quaternion.copy(quatZ(_v2));
           group.add(sb);
         }
         foot.push({ side: 1, s0: e.sStop - 45, s1: e.sStop + 45, o0: 0, o1: half + 40 });
         // стела с вывеской
-        const ps = ground(i - 22, half + EXIT_W + 4, new THREE.Vector3(), 0.1);
-        const q = quatZ(fwd(i - 22).negate()).clone();
+        const ps = ground(i - 22, half + EXIT_W + 4, _v1, 0.1);
+        fwd(i - 22, _v3);
+        _v2.copy(_v3).negate();
+        const q = quatZ(_v2, _q2);
         solidAt(new THREE.BoxGeometry(0.5, 7, 0.5).translate(0, 3.5, 0), 0xdedede, ps, q);
         const board = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 0.9), kit.sign('service'));
-        board.position.copy(ps).sub(origin).add(new THREE.Vector3(0, 6.4, 0)).addScaledVector(fwd(i - 22), -0.27);
+        board.position.copy(ps).sub(origin).addScaledVector(_v3, -0.27);
+        board.position.y += 6.4;
         board.quaternion.copy(q);
         group.add(board);
       }
@@ -240,8 +425,8 @@ export function scatterChunk(world: RoadWorld, k: number, i0: number, i1: number
       { kind: 'tower', o: [26, 34], prob: (w) => w.city * 0.95, hMax: 46 },
       { kind: 'tower', o: [66, 86], prob: (w) => w.city * 0.85, hMax: 85 },
       { kind: 'tower', o: [125, 165], prob: (w) => w.city * 0.7, hMax: 125 },
-      { kind: 'house', o: [16, 22], prob: (w, sea) => w.suburb * 0.85 + (sea ? 0 : w.coast * 0.22) + w.desert * 0.05 + w.city * 0.1, hMax: 0 },
-      { kind: 'house', o: [44, 58], prob: (w, sea) => w.suburb * 0.55 + (sea ? 0 : w.coast * 0.12), hMax: 0 },
+      { kind: 'house', o: [16, 23], prob: (w, sea) => w.suburb * 0.85 + (sea ? 0 : w.coast * 0.36) + w.desert * 0.05 + w.city * 0.1, hMax: 0 },
+      { kind: 'house', o: [42, 58], prob: (w, sea) => w.suburb * 0.55 + (sea ? 0 : w.coast * 0.22), hMax: 0 },
     ];
     for (const row of rows) {
       let s = s0c + rnd() * 6;
@@ -257,10 +442,11 @@ export function scatterChunk(world: RoadWorld, k: number, i0: number, i1: number
         const setback = row.o[0] + rnd() * (row.o[1] - row.o[0]);
         const o = setback + depth / 2;
         if (rnd() < row.prob(w, sea) && !blocked(side, sc, o, 2)) {
-          right(i, r);
-          const c = ground(i, side * o, new THREE.Vector3(), tw ? 0.3 : 0.5);
+          right(i, _r);
+          const c = ground(i, side * o, _v1, tw ? 0.3 : 0.5);
           if (Number.isNaN(p.sea[i]) || c.y > p.sea[i] + 0.8) {
-            _m.compose(_pos.copy(c).sub(origin), quatZ(r.clone().multiplyScalar(-side)), _sc.set(1, 1, 1));
+            _v2.copy(_r).multiplyScalar(-side);
+            _m.compose(_pos.copy(c).sub(origin), quatZ(_v2), _sc.set(1, 1, 1));
             if (tw) tower(parts, _m, rnd, row.hMax * (0.55 + 0.45 * w.city), along, depth);
             else house(parts, _m, rnd, along, depth);
             foot.push({ side, s0: s, s1: s + along, o0: setback - 1, o1: setback + depth + 1 });
@@ -279,17 +465,19 @@ export function scatterChunk(world: RoadWorld, k: number, i0: number, i1: number
       const side = rnd() < 0.5 ? -1 : 1;
       const o = 20 + rnd() * 10;
       if (!blocked(side, i * STEP, o, 4) && seaSideAt(i) !== side) {
-        fwd(i, f); right(i, r);
-        const base = ground(i, side * o, new THREE.Vector3(), 0.2);
-        const dir = f.clone().negate().multiplyScalar(Math.cos(0.5)).addScaledVector(r, -side * Math.sin(0.5)).normalize();
-        const q = quatZ(dir).clone();
+        fwd(i, _f); right(i, _r);
+        const base = ground(i, side * o, _v1, 0.2);
+        const dir = _v2.copy(_f).negate().multiplyScalar(Math.cos(0.5)).addScaledVector(_r, -side * Math.sin(0.5)).normalize();
+        const q = quatZ(dir, _q2);
         for (const x of [-2.6, 2.6]) solidAt(new THREE.BoxGeometry(0.3, 5.2, 0.3).translate(x, 2.6, -0.2), 0x6b6f74, base, q);
         solidAt(new THREE.BoxGeometry(8.4, 3.4, 0.25).translate(0, 6.5, -0.15), 0x2a2d31, base, q);
         solidAt(new THREE.BoxGeometry(8.0, 0.12, 0.6).translate(0, 4.75, 0.15), 0x55595e, base, q);
         const ad = new THREE.Mesh(new THREE.PlaneGeometry(8.0, 3.0), kit.ads[Math.floor(rnd() * kit.ads.length)]);
-        ad.position.copy(base).sub(origin).add(new THREE.Vector3(0, 6.5, 0)).addScaledVector(dir, 0.0);
+        ad.position.copy(base).sub(origin);
+        ad.position.y += 6.5;
         ad.quaternion.copy(q);
         ad.castShadow = true;
+        chunk.shadowCasters.push(ad);
         group.add(ad);
         foot.push({ side, s0: i * STEP - 5, s1: i * STEP + 5, o0: o - 3, o1: o + 3 });
       }
@@ -308,12 +496,12 @@ export function scatterChunk(world: RoadWorld, k: number, i0: number, i1: number
       const preferred = holidayRnd() < 0.5 ? -1 : 1;
       for (const side of [preferred, -preferred]) {
         if (seaSideAt(i) === side || blocked(side, s, offset, 3)) continue;
-        const at = ground(i, side * offset, tmp, 0.15);
+        const at = ground(i, side * offset, _tmp, 0.15);
         if (!Number.isNaN(p.sea[i]) && at.y < p.sea[i] + 0.35) continue;
         const scale = 0.56 + holidayRnd() * 0.13;
-        const rotation = new THREE.Quaternion().setFromAxisAngle(UP, holidayRnd() * Math.PI * 2);
-        put('spruce', at, rotation, scale);
-        put('festiveLights', at, rotation, scale);
+        _q2.setFromAxisAngle(UP, holidayRnd() * Math.PI * 2);
+        put('spruce', at, _q2, scale);
+        put('festiveLights', at, _q2, scale);
         foot.push({ side, s0: s - 2, s1: s + 2, o0: offset - 2, o1: offset + 2 });
         break;
       }
@@ -322,7 +510,6 @@ export function scatterChunk(world: RoadWorld, k: number, i0: number, i1: number
 
   // ——— растительность по правилам районов ———
   const len = s1c - s0c;
-  const col = new THREE.Color();
   for (const side of [-1, 1]) {
     for (const biome of Object.keys(RULES) as BiomeId[]) {
       // быстрый отсев: район вообще присутствует в чанке?
@@ -330,6 +517,8 @@ export function scatterChunk(world: RoadWorld, k: number, i0: number, i1: number
       if (wa + wb + wm < 0.01) continue;
       for (const rule of RULES[biome]) {
         const n = Math.round((len * (rule.o[1] - rule.o[0]) * rule.d) / 100);
+        const isTree = TREES.has(rule.id);
+        const isRock = rule.id.startsWith('rock') || rule.id === 'redRock';
         for (let a = 0; a < n; a++) {
           const i = i0 + Math.floor(rnd() * (i1 - i0));
           const o = rule.o[0] + rnd() * (rule.o[1] - rule.o[0]);
@@ -339,15 +528,16 @@ export function scatterChunk(world: RoadWorld, k: number, i0: number, i1: number
           const seaHere = seaSideAt(i) === side;
           if (rule.sea === 'beach' && !seaHere) continue;
           if (seaHere && (rule.sea === 'land' || (!rule.sea && o > 12))) continue;
-          if (blocked(side, i * STEP, o, TREES.has(rule.id) ? 1.5 : 0.5)) continue;
+          if (blocked(side, i * STEP, o, isTree ? 1.5 : 0.5)) continue;
           const sc = rule.s[0] + rnd() * (rule.s[1] - rule.s[0]);
-          const g = ground(i, side * o, tmp, rule.id.startsWith('rock') || rule.id === 'redRock' ? 0.3 * sc : 0.15);
+          const g = ground(i, side * o, _tmp, isRock ? 0.3 * sc : 0.15);
           if (!Number.isNaN(p.sea[i]) && g.y < p.sea[i] + 0.35) continue;
           const ang = rnd() * Math.PI * 2;
-          const q = quatZ(_z.set(Math.sin(ang), 0, Math.cos(ang)).clone());
+          _v1.set(Math.sin(ang), 0, Math.cos(ang));
+          const q = quatZ(_v1);
           const v = 0.85 + rnd() * 0.3;
-          col.setRGB(v * (0.95 + rnd() * 0.1), v * (0.95 + rnd() * 0.1), v * (0.92 + rnd() * 0.1));
-          put(rule.id, g, q, sc, col.clone());
+          _col.setRGB(v * (0.95 + rnd() * 0.1), v * (0.95 + rnd() * 0.1), v * (0.92 + rnd() * 0.1));
+          put(rule.id, g, q, sc, _col.r, _col.g, _col.b);
         }
       }
     }
@@ -363,47 +553,40 @@ export function scatterChunk(world: RoadWorld, k: number, i0: number, i1: number
       const o = half + 1.4 + wild() * 3.2;
       const s = i * STEP;
       if (seaSideAt(i) !== side && !blocked(side, s, o, 2)) {
-        const g = ground(i, side * o, tmp, 0.04);
+        const g = ground(i, side * o, _tmp, 0.04);
         if (Number.isNaN(p.sea[i]) || g.y > p.sea[i] + 0.4) {
           // Боком к дороге: водителю виден силуэт, а не хвост или морда в профиль.
-          const facing = right(i, r).multiplyScalar(-side);
+          const facing = right(i, _r).multiplyScalar(-side);
           put(kind, g, quatZ(facing), 0.98 + wild() * 0.14);
         }
       }
     }
   }
 
-  // ——— сборка мешей ———
+  // ——— сборка данных для мирового PropBatch и склейка зданий ———
+  const batchData: ChunkPropMap = new Map();
   for (const [id, e] of inst) {
-    const summerGeometry = kit.geo[id];
-    const seasonalGeometry = kit.seasonalTrees[id];
-    const material = id === 'festiveLights' ? kit.festiveMat
-      : summerGeometry.hasAttribute('snowMask') ? kit.coniferMat : kit.mat;
-    const im = new THREE.InstancedMesh(seasonalGeometry ? seasonalGeometry[world.treeSeason] : summerGeometry, material, e.m.length);
-    if (seasonalGeometry) im.userData.seasonalGeometry = seasonalGeometry;
-    for (let n = 0; n < e.m.length; n++) { im.setMatrixAt(n, e.m[n]); im.setColorAt(n, e.c[n]); }
-    im.userData.sharedGeo = true;
-    if (id === 'festiveLights') {
-      im.userData.winterOnly = true;
-      im.visible = world.snow;
-    }
-    im.castShadow = !NO_SHADOW.has(id);
-    im.receiveShadow = !TREES.has(id);
-    im.computeBoundingSphere();
-    group.add(im);
+    batchData.set(id, {
+      matrices: new Float32Array(e.m),
+      colors: new Float32Array(e.c),
+      count: e.c.length / 3,
+    });
   }
   const addMerged = (list: THREE.BufferGeometry[], mat: THREE.Material, shadow = true) => {
     if (!list.length) return;
     const g = mergeGeometries(list, false);
+    for (const item of list) item.dispose();
     if (!g) return;
     g.computeBoundingSphere();
     const m = new THREE.Mesh(g, mat);
     m.castShadow = shadow;
     m.receiveShadow = true;
+    if (shadow) chunk.shadowCasters.push(m);
     group.add(m);
   };
   addMerged(parts.wall, kit.houseMat);
   addMerged(parts.glass, kit.towerMat);
   addMerged(parts.solid, kit.solidMat);
   addMerged(wires, kit.wireMat, false);
+  return batchData;
 }

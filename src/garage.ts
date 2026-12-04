@@ -20,10 +20,10 @@ export class GarageScene {
 
   constructor(envGen: THREE.PMREMGenerator, private dom: HTMLElement) {
     this.scene.name = 'garage';
-    this.scene.background = new THREE.Color(0x07080a);
-    this.scene.fog = new THREE.Fog(0x07080a, 14, 38);
+    this.scene.background = new THREE.Color(0x0a0d14);
+    this.scene.fog = new THREE.Fog(0x0a0d14, 15, 40);
     this.scene.environment = envGen.fromScene(new RoomEnvironment(), 0.04).texture;
-    this.scene.environmentIntensity = 0.42;
+    this.scene.environmentIntensity = 0.68;
 
     // пол: тёмный полуглянец
     const floor = new THREE.Mesh(new THREE.CircleGeometry(40, 96),
@@ -46,8 +46,8 @@ export class GarageScene {
     this.turntable.position.y = 0; // подиум стоит на полу
     this.scene.add(this.turntable);
 
-    // световые панели над машиной и по бокам — видны в отражениях лака
-    const panelMat = new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xffffff, emissiveIntensity: 2.6, side: THREE.DoubleSide });
+    // световые панели над машиной — мягкие, без засвета белого лака и карбона
+    const panelMat = new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xeef5ff, emissiveIntensity: 0.95, side: THREE.DoubleSide });
     for (let i = -1; i <= 1; i++) {
       const p = new THREE.Mesh(new THREE.PlaneGeometry(0.35, 7), panelMat);
       p.rotation.x = Math.PI / 2;
@@ -55,19 +55,19 @@ export class GarageScene {
       this.scene.add(p);
     }
 
-    const key = new THREE.SpotLight(0xfff4e8, 45, 30, 0.42, 0.85, 1.6);
-    key.position.set(2.5, 7.5, 3);
+    const key = new THREE.SpotLight(0xfff6ec, 15, 30, 0.52, 0.95, 1.6);
+    key.position.set(3.2, 7.6, 3.6);
     key.castShadow = true;
     key.shadow.mapSize.set(2048, 2048);
     key.shadow.bias = -0.0002;
     key.shadow.normalBias = 0.02;
     key.shadow.radius = 6;
     this.scene.add(key, key.target);
-    const rimL = new THREE.SpotLight(0xffc89a, 60, 30, 0.5, 0.8, 1.8);
-    rimL.position.set(-6, 3, -5);
+    const rimL = new THREE.SpotLight(0x88caff, 14, 30, 0.58, 0.92, 1.8);
+    rimL.position.set(-6, 3.2, -5);
     this.scene.add(rimL, rimL.target);
-    const rimR = new THREE.SpotLight(0x9fc1ff, 45, 30, 0.5, 0.8, 1.8);
-    rimR.position.set(6, 2.5, -4);
+    const rimR = new THREE.SpotLight(0xffd7b0, 12, 30, 0.58, 0.92, 1.8);
+    rimR.position.set(6, 2.8, -4);
     this.scene.add(rimR, rimR.target);
 
     this.bindDrag();

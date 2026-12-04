@@ -1,0 +1,22 @@
+{
+  "$doc": "Laser / shoot: falling sweep. Frequent in shooters: variations + cooldown. sfxr generator laserShoot (MIT, DrPetter); seed picks the base, audio synth <id> --mutate N adds variations of the base. Edit overrides with sfxr parameter names (jsfxr: p_base_freq, p_env_decay, wave_type 0 square 1 saw 2 sine 3 noise).",
+  "generator": "laserShoot",
+  "seed": 2,
+  "category": "sfx",
+  "frequent": true,
+  "keywords": [
+    "laser",
+    "shoot",
+    "shot",
+    "zap",
+    "pew",
+    "blaster",
+    "fire",
+    "выстрел",
+    "лазер"
+  ],
+  "overrides": {},
+  "mutate": {
+    "amount": 0.08
+  }
+}

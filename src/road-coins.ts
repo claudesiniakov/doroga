@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mulberry32 } from './noise';
-import type { RoadPath } from './road';
+import type { RoadFrame, RoadPath } from './road';
 import { ROAD } from './textures';
 
 export const ROAD_COIN_VALUE = 1;
@@ -27,9 +27,11 @@ export class RoadCoins {
   batteryWeight = 0.32;
   private at = 0;
   private lane = 0;
+  private readonly frame: RoadFrame;
 
   constructor(private readonly path: RoadPath, seed: number) {
     this.random = mulberry32(seed * 137 + 37);
+    this.frame = path.frame(0);
     for (const visual of Object.values(this.visuals)) this.holder.add(visual);
     this.group.add(this.holder);
     this.group.visible = false;
@@ -48,8 +50,9 @@ export class RoadCoins {
     this.at = s + MIN_GAP_M + this.random() * GAP_VARIATION_M;
     this.lane = (Math.floor(this.random() * 3) - 1) * ROAD.laneWidth;
     this.kind = this.pickKind();
-    for (const [kind, visual] of Object.entries(this.visuals)) visual.visible = kind === this.kind;
-    const f = this.path.frame(this.at);
+    this.visuals.coin.visible = this.kind === 'coin';
+    this.visuals.battery.visible = this.kind === 'battery';
+    const f = this.path.frame(this.at, this.frame);
     this.holder.position.copy(f.pos).addScaledVector(f.right, this.lane).addScaledVector(f.up, 0.85);
   }
 

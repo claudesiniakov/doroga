@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { Shape } from './traffic-models';
-import { spline } from './car';
+import { Shape } from './car-shape';
+import { spline } from './loft';
 
 /** Общая форма минивэна (машина игрока «Простор 7» и вариант в трафике). +Z — вперёд, +X — левый борт. */
 export const VAN = { R: 0.34, axF: 1.42, axR: -1.53, track: 0.8, halfLen: 2.4 };

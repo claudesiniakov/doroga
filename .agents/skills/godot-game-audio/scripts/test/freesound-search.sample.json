@@ -1,0 +1,36 @@
+{
+  "$comment": "Sample /apiv2/search/ response for the unit test of sources/freesound.mjs. CONSTRUCTED from the field list in the Freesound APIv2 docs (resources_apiv2.html, read 2026-11-09): license is a name, previews has preview-hq-ogg etc. Ids, names and users are made up. Not captured live (no API key on this machine).",
+  "count": 4,
+  "next": null,
+  "previous": null,
+  "results": [
+    {
+      "id": 100001, "name": "Coin pickup bright.wav", "username": "test_user_a", "license": "Creative Commons 0",
+      "duration": 0.42, "type": "wav", "samplerate": 44100, "channels": 1, "filesize": 37120,
+      "tags": ["coin", "pickup", "game"], "avg_rating": 4.5, "num_downloads": 1200,
+      "url": "https://freesound.org/people/test_user_a/sounds/100001/",
+      "previews": { "preview-hq-mp3": "https://cdn.freesound.org/previews/100/100001_1-hq.mp3", "preview-lq-mp3": "https://cdn.freesound.org/previews/100/100001_1-lq.mp3", "preview-hq-ogg": "https://cdn.freesound.org/previews/100/100001_1-hq.ogg", "preview-lq-ogg": "https://cdn.freesound.org/previews/100/100001_1-lq.ogg" }
+    },
+    {
+      "id": 100002, "name": "coin_drop_table", "username": "test_user_b", "license": "Attribution",
+      "duration": 1.1, "type": "flac", "samplerate": 96000, "channels": 2, "filesize": 520000,
+      "tags": ["coin", "drop", "metal"], "avg_rating": 3.9, "num_downloads": 300,
+      "url": "https://freesound.org/people/test_user_b/sounds/100002/",
+      "previews": { "preview-hq-mp3": "https://cdn.freesound.org/previews/100/100002_2-hq.mp3", "preview-lq-mp3": "https://cdn.freesound.org/previews/100/100002_2-lq.mp3", "preview-hq-ogg": "https://cdn.freesound.org/previews/100/100002_2-hq.ogg", "preview-lq-ogg": "https://cdn.freesound.org/previews/100/100002_2-lq.ogg" }
+    },
+    {
+      "id": 100003, "name": "Coins NC only", "username": "test_user_c", "license": "Attribution NonCommercial",
+      "duration": 0.8, "type": "wav", "samplerate": 48000, "channels": 2, "filesize": 150000,
+      "tags": ["coins"], "avg_rating": 4.9, "num_downloads": 9000,
+      "url": "https://freesound.org/people/test_user_c/sounds/100003/",
+      "previews": { "preview-hq-ogg": "https://cdn.freesound.org/previews/100/100003_3-hq.ogg" }
+    },
+    {
+      "id": 100004, "name": "old upload sampling plus", "username": "test_user_d", "license": "http://creativecommons.org/licenses/sampling+/1.0/",
+      "duration": 0.3, "type": "mp3", "samplerate": 44100, "channels": 1, "filesize": 9000,
+      "tags": ["coin"], "avg_rating": 2.0, "num_downloads": 40,
+      "url": "https://freesound.org/people/test_user_d/sounds/100004/",
+      "previews": { "preview-hq-ogg": "https://cdn.freesound.org/previews/100/100004_4-hq.ogg" }
+    }
+  ]
+}

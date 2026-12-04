@@ -1,0 +1,23 @@
+{
+  "$doc": "Hurt / player damage: square wave dropping fast; lower than hit so the two do not mask each other. sfxr generator hitHurt (MIT, DrPetter); seed picks the base, audio synth <id> --mutate N adds variations of the base. Edit overrides with sfxr parameter names (jsfxr: p_base_freq, p_env_decay, wave_type 0 square 1 saw 2 sine 3 noise).",
+  "generator": "hitHurt",
+  "seed": 11,
+  "category": "sfx",
+  "frequent": false,
+  "keywords": [
+    "hurt",
+    "damage",
+    "ouch",
+    "pain",
+    "урон",
+    "боль"
+  ],
+  "overrides": {
+    "wave_type": 0,
+    "p_duty": 0.3,
+    "p_base_freq": 0.35
+  },
+  "mutate": {
+    "amount": 0.08
+  }
+}

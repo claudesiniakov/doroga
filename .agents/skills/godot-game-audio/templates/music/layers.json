@@ -1,0 +1,12 @@
+{
+  "$doc": "Vertical layering (AudioStreamSynchronized, up to 32 layers): stems of ONE loop, same length, played in sync; raise layers with intensity via AudioKit.set_music_layer(index, volume_db). Make stems with audio synth loop --stems (placeholders) or export them from your DAW at identical length. Layers at -60 dB are effectively off.",
+  "name": "combat_layers",
+  "type": "synchronized",
+  "layers": [
+    { "stream": "res://audio/music/combat_drums/combat_drums.ogg", "volume_db": 0 },
+    { "stream": "res://audio/music/combat_bass/combat_bass.ogg", "volume_db": 0 },
+    { "stream": "res://audio/music/combat_lead/combat_lead.ogg", "volume_db": -60 }
+  ],
+  "states": { "combat_layers": null },
+  "test": { "seconds": 8 }
+}

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
-  <meta name="theme-color" content="#102c51" />
+  <meta name="theme-color" content="#0c2647" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -11,14 +11,17 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="ОСАГО" />
   <title>ОСАГО the game</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%2307080a%22/%3E%3Cpath d=%22M13 4h6l5 24H8z%22 fill=%22%23ff8a3d%22/%3E%3Cpath d=%22M15.3 8h1.4v4h-1.4zM15.2 15h1.6v5h-1.6z%22 fill=%22%2307080a%22/%3E%3C/svg%3E" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23005fb7%22/%3E%3Cpath d=%22M13 4h6l5 24H8z%22 fill=%22%23ffffff%22/%3E%3Cpath d=%22M15.3 8h1.4v4h-1.4zM15.2 15h1.6v5h-1.6z%22 fill=%22%23005fb7%22/%3E%3C/svg%3E" />
 </head>
 <body>
   <canvas id="gl"></canvas>
   <div id="touch"></div>
 
   <section id="loading" class="screen show" role="status" aria-live="polite">
-    <div class="brand">ИГРА</div>
+    <div class="brand-lockup">
+      <span class="brand-road" aria-hidden="true"></span>
+      <div class="brand">ОСАГО <span class="brand-tag">the game</span></div>
+    </div>
     <div class="bar"><i id="loadbar"></i></div>
     <div class="sub" id="loadtext">Прокладываем трассу…</div>
   </section>
@@ -28,8 +31,9 @@
       <h1 id="homeTitle">ОСАГО <span class="title-en">the game</span></h1>
       <div class="tabs" id="tabs" role="tablist" aria-label="Меню игры"></div>
       <div class="top-right">
-        <button class="icon-btn fs-btn" id="fsBtn" aria-label="На весь экран" hidden><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
-        <div class="wallet-top"><b class="coin-amount"><span id="walletTop">100</span><span class="coin" role="img" aria-label="монет"></span></b></div>
+        <button class="icon-btn sound-btn" id="muteBtn" type="button" aria-label="Звук" aria-pressed="false"></button>
+        <button class="icon-btn fs-btn" id="fsBtn" type="button" aria-label="На весь экран" hidden><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+        <div class="wallet-top" title="Монеты в кошельке"><b class="coin-amount"><span id="walletTop">100</span><span class="coin" role="img" aria-label="монет"></span></b></div>
       </div>
     </header>
     <div class="ios-hint" id="iosHint" hidden>
@@ -39,73 +43,106 @@
     <div class="home-layout">
       <div class="home-content">
         <div class="slides" id="slides">
-            <section class="slide insurance-slide" data-name="Страховка">
+          <section class="slide insurance-slide" data-name="Страховка">
+            <div class="home-card-head">
               <h2 class="home-section-title" id="insuranceHeading">Страховка на год</h2>
-              <div class="ins">
-                <button class="ins-opt" id="insKasko"><span class="chk"></span><span class="t"><span class="ins-head"><b>КАСКО</b><span class="ins-price"><span id="kaskoPrice">18</span><span class="coin" role="img" aria-label="монет"></span></span></span><small>В игре оплачивает ремонт вашей машины независимо от виновника ДТП и эвакуацию, если машина разбита.</small></span></button>
-                <div class="osago-option">
-                  <button class="ins-opt" id="insOsago"><span class="chk"></span><span class="t"><span class="ins-head"><b>ОСАГО</b><span class="ins-price"><span id="osagoPrice">12</span><span class="coin" role="img" aria-label="монет"></span></span></span><small>Если вы виноваты в ДТП, ОСАГО возмещает каждому потерпевшему ущерб имуществу до 400 000 ₽ и вред жизни или здоровью до 500 000 ₽.</small></span></button>
+              <span class="car-pill">Комета GT</span>
+            </div>
+            <div class="ins">
+              <button class="ins-opt" id="insKasko" type="button">
+                <span class="chk"></span>
+                <span class="t">
+                  <span class="ins-head"><b>КАСКО</b><span class="ins-price"><span id="kaskoPrice">18</span><span class="coin" role="img" aria-label="монет"></span></span></span>
+                  <small>Оплачивает ремонт вашей машины после любого ДТП и эвакуацию при поломке.</small>
+                </span>
+              </button>
+              <div class="osago-option">
+                <button class="ins-opt" id="insOsago" type="button">
+                  <span class="chk"></span>
+                  <span class="t">
+                    <span class="ins-head"><b>ОСАГО</b><span class="ins-price"><span id="osagoPrice">12</span><span class="coin" role="img" aria-label="монет"></span></span></span>
+                    <small>Покрывает ущерб другим участникам ДТП по вашей вине: до 400&nbsp;000&nbsp;₽ за имущество и до 500&nbsp;000&nbsp;₽ за жизнь и здоровье.</small>
+                  </span>
+                </button>
+                <div class="osago-meta">
                   <div class="kbm-current" id="kbmCurrent">
-                    <span id="kbmNow">Ваш текущий КБМ: 1,17 · класс 3</span>
+                    <span id="kbmNow">Ваш КБМ: 1,17 · класс 3</span>
                     <button type="button" class="kbm-why" id="kbmWhy" hidden>Почему?</button>
                   </div>
-                  <button class="osago-help" id="kbmLink" type="button">Как рассчитывается цена?</button>
+                  <button class="osago-help" id="kbmLink" type="button">Как считается цена?</button>
                 </div>
               </div>
-              <div class="startcoins">В кошельке <b class="coin-amount"><span id="walletCard">100</span><span class="coin" role="img" aria-label="монет"></span></b> · на поездку останется <b class="coin-amount"><span id="startCoins">100</span><span class="coin" role="img" aria-label="монет"></span></b></div>
-            </section>
-            <section class="slide" data-name="Рекорды">
-              <h2 class="home-section-title" id="recordsTitle">Топ-100 по дням</h2>
-              <p id="recordsEmpty">Здесь будут результаты завершённых заездов.</p>
-              <div class="records-scroll" id="recordsScroll" hidden>
-                <table class="records-table" aria-labelledby="recordsTitle">
-                  <thead><tr><th scope="col">Место</th><th scope="col">Ник</th><th scope="col">Дни</th></tr></thead>
-                  <tbody id="recordsBody"></tbody>
-                </table>
-              </div>
-            </section>
+            </div>
+            <div class="startcoins">
+              <span>В кошельке <b class="coin-amount"><span id="walletCard">100</span><span class="coin" role="img" aria-label="монет"></span></b></span>
+              <span class="startcoins-sep" aria-hidden="true">·</span>
+              <span>Останется <b class="coin-amount"><span id="startCoins">100</span><span class="coin" role="img" aria-label="монет"></span></b></span>
+            </div>
+          </section>
+          <section class="slide" data-name="Рекорды">
+            <h2 class="home-section-title" id="recordsTitle">Топ-100 по дням</h2>
+            <p id="recordsEmpty">Здесь появятся результаты завершённых заездов.</p>
+            <div class="records-scroll" id="recordsScroll" hidden>
+              <table class="records-table" aria-labelledby="recordsTitle">
+                <thead><tr><th scope="col">Место</th><th scope="col">Ник</th><th scope="col">Дни</th></tr></thead>
+                <tbody id="recordsBody"></tbody>
+              </table>
+            </div>
+          </section>
         </div>
       </div>
       <div class="home-launch">
         <h2 id="homeMode" hidden>Новый страховой год</h2>
-        <button id="go" class="go">Поехать</button>
+        <button id="go" class="go" type="button">Поехать</button>
       </div>
     </div>
   </section>
 
   <section id="hud" class="screen">
-  <div class="police-flash" id="policeFlash" hidden aria-hidden="true"><i></i><i></i></div>
+    <div class="police-flash" id="policeFlash" hidden aria-hidden="true"><i></i><i></i></div>
     <div class="hud-top">
       <div class="hud-left">
         <div class="fuel" id="fuelBox">
-          <span class="ic">🔋</span>
+          <span class="ic" id="fuelIcon" aria-hidden="true"></span>
           <span class="fbar"><i id="fuelBar"></i></span>
           <b id="fuelL">100</b><span class="u">%</span>
         </div>
         <div class="fuel hp" id="hpBox">
-          <span class="ic">🔧</span>
+          <span class="ic" id="hpIcon" aria-hidden="true"></span>
           <span class="fbar"><i id="hpBar"></i></span>
           <b id="hpVal">100</b><span class="u">%</span>
         </div>
         <div class="hud-note" id="hudNote"></div>
       </div>
       <div class="hud-right">
-        <div class="coins"><span class="coin"></span><b id="coins">100</b></div>
-        <div class="hud-row"><span id="calendarDate" class="calendar-month"></span><span class="chips" id="insChips"></span><button id="fsHud" class="icon-btn fs-hud" aria-label="На весь экран" hidden><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><button id="pauseBtn" class="icon-btn" aria-label="Пауза"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button></div>
+        <div class="hud-top-pills">
+          <div class="calendar-pill" id="calendarPill">
+            <span id="calendarDate" class="calendar-month"></span>
+            <span class="year-mini-bar" aria-hidden="true"><i id="yearMiniBar"></i></span>
+          </div>
+          <div class="coins" id="coinsBox"><span class="coin"></span><b id="coins">100</b></div>
+        </div>
+        <div class="hud-row">
+          <span class="chips" id="insChips"></span>
+          <button id="muteHud" class="icon-btn sound-hud" type="button" aria-label="Звук" aria-pressed="false"></button>
+          <button id="fsHud" class="icon-btn fs-hud" type="button" aria-label="На весь экран" hidden><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+          <button id="pauseBtn" class="icon-btn" type="button" aria-label="Пауза"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg></button>
+        </div>
       </div>
     </div>
     <div class="banner" id="banner"></div>
+    <div class="combo-badge" id="comboBadge" aria-live="polite"></div>
     <div class="toast" id="toast" role="status"></div>
     <div class="speedo">
       <svg viewBox="0 0 200 120" class="arc">
         <path d="M20 110 A80 80 0 0 1 180 110" class="track" />
         <path d="M20 110 A80 80 0 0 1 180 110" class="fill" id="speedArc" />
       </svg>
-      <div class="num"><b id="speed">0</b></div>
+      <div class="num"><b id="speed">0</b><span class="num-unit">км/ч</span></div>
       <i class="speed-bar"><i id="speedBar"></i></i>
       <div class="odo">
         <div class="odo-row"><div class="drums" id="odo"><span class="drum"><span class="drum-strip"><span aria-hidden="true">9</span><span aria-hidden="true">0</span><span aria-hidden="true">1</span><span aria-hidden="true">2</span><span aria-hidden="true">3</span><span aria-hidden="true">4</span><span aria-hidden="true">5</span><span aria-hidden="true">6</span><span aria-hidden="true">7</span><span aria-hidden="true">8</span><span aria-hidden="true">9</span><span aria-hidden="true">0</span><span aria-hidden="true">1</span></span></span><span class="drum"><span class="drum-strip"><span aria-hidden="true">9</span><span aria-hidden="true">0</span><span aria-hidden="true">1</span><span aria-hidden="true">2</span><span aria-hidden="true">3</span><span aria-hidden="true">4</span><span aria-hidden="true">5</span><span aria-hidden="true">6</span><span aria-hidden="true">7</span><span aria-hidden="true">8</span><span aria-hidden="true">9</span><span aria-hidden="true">0</span><span aria-hidden="true">1</span></span></span><span class="drum"><span class="drum-strip"><span aria-hidden="true">9</span><span aria-hidden="true">0</span><span aria-hidden="true">1</span><span aria-hidden="true">2</span><span aria-hidden="true">3</span><span aria-hidden="true">4</span><span aria-hidden="true">5</span><span aria-hidden="true">6</span><span aria-hidden="true">7</span><span aria-hidden="true">8</span><span aria-hidden="true">9</span><span aria-hidden="true">0</span><span aria-hidden="true">1</span></span></span><i class="dot"></i><span class="drum tenth"><span class="drum-strip"><span aria-hidden="true">9</span><span aria-hidden="true">0</span><span aria-hidden="true">1</span><span aria-hidden="true">2</span><span aria-hidden="true">3</span><span aria-hidden="true">4</span><span aria-hidden="true">5</span><span aria-hidden="true">6</span><span aria-hidden="true">7</span><span aria-hidden="true">8</span><span aria-hidden="true">9</span><span aria-hidden="true">0</span><span aria-hidden="true">1</span></span></span></div>
-<span class="odo-goal" id="odoGoal">/ 4 км</span></div>
+<span class="odo-goal" id="odoGoal">дн.</span></div>
         <i class="tripbar" hidden><i id="tripBar"></i></i>
       </div>
     </div>
@@ -113,60 +150,77 @@
       <span><kbd>←</kbd><kbd>→</kbd> полоса</span><span><kbd>↑</kbd> газ</span><span><kbd>↓</kbd> тормоз</span><span><kbd>C</kbd> камера</span>
     </div>
     <div id="touchHint" class="controls-hint touch-hint">
-      <span>Свайп в сторону — сменить полосу</span>
-      <span>Потяните «Газ» вверх — разогнаться</span>
+      <span>Свайп вбок — сменить полосу</span>
+      <span>Тяните «Газ» вверх для разгона</span>
     </div>
-    <button class="pedal brake" id="pedBrake" aria-label="Тормоз">ТОРМОЗ</button>
-    <div class="pedal gas collapsed" id="pedGas" role="slider" aria-label="Газ" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="gas-fill"></div><div class="gas-ticks"></div><div class="gas-val"><div><b>0</b>%</div><span>ГАЗ</span></div></div>
+    <button class="pedal brake" id="pedBrake" type="button" aria-label="Тормоз">ТОРМОЗ</button>
+    <div class="pedal gas collapsed" id="pedGas" role="slider" aria-label="Газ" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="gas-fill"></div><div class="gas-ticks"></div><div class="gas-cue" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l-6-6-6 6"/></svg></div><div class="gas-val"><div><b>0</b>%</div><span>ГАЗ</span></div></div>
   </section>
 
   <section id="pause" class="screen">
     <div class="panel menu">
       <h2>Пауза</h2>
-      <button id="resume" class="go">Продолжить</button>
-      <button id="toGarage" class="ghost">Закончить заезд</button>
-      <div class="quality">
-        <span>Графика</span>
-        <div class="seg" id="qualitySeg">
-          <button data-q="low">Низкая</button><button data-q="medium">Средняя</button><button data-q="high">Высокая</button>
+      <button id="resume" class="go" type="button">Продолжить</button>
+      <button id="toGarage" class="ghost" type="button">Закончить заезд</button>
+      <div class="settings-block">
+        <div class="quality">
+          <span>Звук</span>
+          <div class="audio-row">
+            <button id="pauseMute" class="icon-btn pause-mute" type="button" aria-label="Выключить звук"></button>
+            <input id="volSlider" class="vol-slider" type="range" min="0" max="100" value="78" aria-label="Громкость звука" />
+            <span id="volVal" class="vol-val">78%</span>
+          </div>
+        </div>
+        <div class="quality">
+          <span>Графика</span>
+          <div class="seg" id="qualitySeg">
+            <button type="button" data-q="low">Низкая</button><button type="button" data-q="medium">Средняя</button><button type="button" data-q="high">Высокая</button>
+          </div>
+        </div>
+        <div class="quality">
+          <span>Тряска камеры</span>
+          <div class="seg seg-2" id="shakeSeg">
+            <button type="button" data-s="full" class="on">Обычная</button><button type="button" data-s="soft">Мягкая</button>
+          </div>
         </div>
       </div>
+      <div class="build-tag" id="buildTag" hidden></div>
     </div>
   </section>
 
   <section id="policeCheck" class="screen">
     <div class="panel menu">
-      <div class="eyebrow">Проверка документов</div>
-      <h2>Вас останавливает инспектор ДПС</h2>
-      <p class="police-note" id="policeNote">Полиса ОСАГО нет: остановитесь и подпишите протокол. Уход от требования об остановке — нарушение.</p>
-      <button id="policeStop" class="go">Остановиться</button>
-      <button id="policeFlee" class="ghost">Поехать дальше</button>
+      <div class="eyebrow">Проверка ДПС</div>
+      <h2>Инспектор просит остановиться</h2>
+      <p class="police-note" id="policeNote">Полиса ОСАГО нет. Остановитесь для протокола — попытка уехать приведёт к погоне.</p>
+      <button id="policeStop" class="go" type="button">Остановиться</button>
+      <button id="policeFlee" class="ghost" type="button">Поехать дальше</button>
     </div>
   </section>
 
   <section id="policeOk" class="screen">
     <div class="panel menu">
-      <div class="eyebrow">Проверка документов</div>
-      <h2>Всё в порядке</h2>
-      <p class="police-note">ОСАГО действует, нарушений не выявлено. Счастливого пути!</p>
-      <button id="policeOkGo" class="go">Поехать</button>
+      <div class="eyebrow">Проверка ДПС</div>
+      <h2>Документы в порядке</h2>
+      <p class="police-note">Полис ОСАГО действует, нарушений нет. Счастливого пути!</p>
+      <button id="policeOkGo" class="go" type="button">В путь</button>
     </div>
   </section>
 
   <section id="caught" class="screen">
     <div class="panel menu">
       <div class="eyebrow">Погоня</div>
-      <h2>Вас поймали</h2>
-      <p>Заезд завершён: патруль перегородил дорогу.</p>
-      <p class="police-article" id="caughtArticle">Ст. 12.25 ч. 2 КоАП РФ — невыполнение законного требования сотрудника полиции об остановке транспортного средства: штраф от 500 до 800 ₽. В игре — конец заезда и потеря прогресса года.</p>
-      <button id="caughtRestart" class="go">Начать заезд заново</button>
+      <h2>Патруль остановил вас</h2>
+      <p>Патруль перекрыл дорогу, заезд завершён.</p>
+      <p class="police-article" id="caughtArticle">Ч. 2 ст. 12.25 КоАП РФ — невыполнение требования сотрудника полиции об остановке: штраф от 500 до 800 ₽. В игре заезд заканчивается.</p>
+      <button id="caughtRestart" class="go" type="button">Начать заново</button>
     </div>
   </section>
 
   <section id="station" class="screen">
     <div class="panel menu">
       <div class="eyebrow" id="stEyebrow">Автосервис</div>
-      <h2 id="stTitle">Отремонтировать?</h2>
+      <h2 id="stTitle">Ремонт кузова</h2>
       <div class="tabs service-tabs">
         <button id="stRepairTab" type="button" aria-pressed="true">Ремонт</button>
         <button id="stChargeTab" type="button" aria-pressed="false">Заряд</button>
@@ -177,44 +231,45 @@
         <div class="st-row"><span>Цена</span><b id="stPrice">2 монеты за 10 %</b></div>
       </div>
       <div class="station-actions">
-        <button id="stFull" class="go">Полный ремонт</button>
-        <button id="stTen" class="ghost">+10 %</button>
-        <button id="stLeave" class="ghost">Уехать</button>
-        <button id="stEnd" class="ghost" hidden>Закончить заезд</button>
+        <button id="stFull" class="go" type="button">Полный ремонт</button>
+        <button id="stTen" class="ghost" type="button">+10 %</button>
+        <button id="stLeave" class="ghost" type="button">Уехать</button>
+        <button id="stEnd" class="ghost" type="button" hidden>Закончить заезд</button>
       </div>
     </div>
   </section>
 
   <section id="breakdown" class="screen">
     <div class="panel menu">
-      <h2>Машина сломалась</h2>
+      <div class="eyebrow">Поломка на трассе</div>
+      <h2>Машина не на ходу</h2>
       <div class="st-row"><span>Монеты</span><b><span class="coin"></span><span id="towWallet"></span></b></div>
       <div class="st-row"><span>Эвакуация</span><b id="towPrice"></b></div>
       <div class="st-row"><span>Минимальный ремонт</span><b id="towRepair"></b></div>
-      <button id="towCall" class="go">Вызвать помощь</button>
-      <button id="towEnd" class="ghost">Закончить заезд</button>
+      <button id="towCall" class="go" type="button">Вызвать эвакуатор</button>
+      <button id="towEnd" class="ghost" type="button">Закончить заезд</button>
     </div>
   </section>
 
   <section id="over" class="screen" aria-labelledby="ovTitle">
     <div class="panel menu">
       <header class="result-heading">
-        <div class="eyebrow" id="ovEyebrow" hidden>Поездка</div>
+        <div class="eyebrow" id="ovEyebrow" hidden>Заезд</div>
         <h2 id="ovTitle">Заряд кончился</h2>
       </header>
       <div class="result-details">
         <div class="st-row" id="ovKmRow" hidden><span>Проехали</span><b id="ovKm">0 км</b></div>
-        <div class="st-row" id="ovDaysRow"><span>Дней в заезде</span><b id="ovDays">0 дней</b></div>
-        <div class="st-row"><span>Столкновений</span><b id="ovCrashes">0</b></div>
+        <div class="st-row" id="ovDaysRow"><span>Дней в пути</span><b id="ovDays">0 дней</b></div>
+        <div class="st-row"><span>Столкновения</span><b id="ovCrashes">0</b></div>
         <div class="result-payouts" id="ovPayouts">
-          <div class="st-row" id="ovOsagoRow"><span>Выплатило ОСАГО</span><b id="ovOsago"></b></div>
-          <div class="st-row" id="ovKaskoRow"><span>Выплатило КАСКО</span><b id="ovKasko"></b></div>
-          <div class="st-row"><span>Вы выплатили пострадавшим</span><b id="ovOwnVictims"></b></div>
-          <div class="st-row"><span>Ваш ремонт и эвакуация</span><b id="ovOwnService"></b></div>
+          <div class="st-row" id="ovOsagoRow"><span>Покрыло ОСАГО</span><b id="ovOsago"></b></div>
+          <div class="st-row" id="ovKaskoRow"><span>Покрыло КАСКО</span><b id="ovKasko"></b></div>
+          <div class="st-row"><span>Выплаты пострадавшим</span><b id="ovOwnVictims"></b></div>
+          <div class="st-row"><span>Ремонт и эвакуация</span><b id="ovOwnService"></b></div>
         </div>
         <div class="st-row" id="ovRewardRow"><span>Награда</span><b><span class="coin"></span>+<span id="ovReward">100</span></b></div>
         <div class="st-row" id="ovWalletRow" hidden><span>Кошелёк на новый заезд</span><b><span class="coin"></span><span id="ovCoins">100</span></b></div>
-        <div class="st-row" id="ovKbmRow"><span>КБМ на следующий год</span><b id="ovKbm"></b></div>
+        <div class="st-row" id="ovKbmRow"><span>КБМ на новый год</span><b id="ovKbm"></b></div>
       </div>
       <div class="result-actions">
         <form id="recordForm" class="record-form" hidden>
@@ -224,20 +279,21 @@
           </div>
           <p id="recordStatus" role="status" hidden></p>
         </form>
-        <button id="ovAgain" class="go">Ещё раз</button>
-        <button id="ovGarage" class="ghost">На главную</button>
+        <button id="ovAgain" class="go" type="button">Начать новый заезд</button>
+        <button id="ovGarage" class="ghost" type="button">На главную</button>
       </div>
     </div>
   </section>
 
   <section id="yearReport" class="screen" aria-labelledby="yearReportTitle">
     <div class="panel menu year-report">
-      <h2 id="yearReportTitle">Итоги страхового года</h2>
+      <div class="eyebrow">365 дней позади</div>
+      <h2 id="yearReportTitle">Страховой год закрыт</h2>
       <div class="st-row"><span>Пробег за год</span><b id="yearKm"></b></div>
       <div class="st-row"><span>Столкновения</span><b id="yearCrashes"></b></div>
       <div class="st-row"><span>Собрано монет</span><b class="coin-amount"><span id="yearCoins"></span><span class="coin" role="img" aria-label="монет"></span></b></div>
-      <div class="st-row"><span>Награда за год</span><b class="coin-amount">+<span id="yearBonus"></span><span class="coin" role="img" aria-label="монет"></span></b></div>
-      <div class="st-row" id="yearKbmRow"><span>КБМ</span><b id="yearKbm"></b></div>
+      <div class="st-row"><span>Премия за год</span><b class="coin-amount">+<span id="yearBonus"></span><span class="coin" role="img" aria-label="монет"></span></b></div>
+      <div class="st-row" id="yearKbmRow"><span>Новый КБМ</span><b id="yearKbm"></b></div>
       <div class="year-progress" aria-hidden="true"></div>
     </div>
   </section>
@@ -255,17 +311,17 @@
       <dl class="p-fields">
         <dt>Место</dt><dd id="prPlace">трасса, 0,0 км</dd>
         <dt>Транспортное средство</dt><dd id="prCar">—</dd>
-        <dt>Нарушение</dt><dd id="prViolation">управление транспортным средством при заведомо отсутствующем полисе ОСАГО — ч. 2 ст. 12.37 КоАП РФ</dd>
-        <dt>Наказание</dt><dd><b id="prFine">штраф 8 монет</b></dd>
+        <dt>Нарушение</dt><dd id="prViolation">управление без полиса ОСАГО — ч. 2 ст. 12.37 КоАП РФ</dd>
+        <dt>Штраф</dt><dd><b id="prFine">8 монет</b></dd>
       </dl>
       <div class="p-sign"><span>Инспектор ДПС</span><span class="p-scrawl">Инсп.</span><span>Водитель</span><span class="p-line"></span></div>
-      <button id="prSign" class="go">Подписать и оплатить</button>
+      <button id="prSign" class="go" type="button">Подписать и оплатить</button>
     </div>
   </section>
 
   <section id="kbm" class="screen" inert role="dialog" aria-modal="true" aria-labelledby="kbmTitle">
     <div class="panel menu kbm-panel">
-      <button id="kbmClose" class="close-x" aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <button id="kbmClose" class="close-x" type="button" aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       <h2 id="kbmTitle" tabindex="-1">Оформление ОСАГО</h2>
       <div id="osagoLesson" class="osago-lesson" hidden>
         <div id="osagoCount" class="eyebrow" aria-live="polite"></div>
@@ -279,7 +335,7 @@
           <div id="osagoKbmTable" class="osago-table-scroll" tabindex="0" hidden>
             <table id="kbmTable" class="kbm-table" aria-label="Классы КБМ">
               <thead>
-                <tr><th rowspan="2">Класс</th><th rowspan="2">КБМ</th><th colspan="5" class="grp">Следующий класс по числу случаев</th></tr>
+                <tr><th rowspan="2">Класс</th><th rowspan="2">КБМ</th><th colspan="5" class="grp">Следующий класс по числу ДТП</th></tr>
                 <tr><th class="n">0</th><th class="n">1</th><th class="n">2</th><th class="n">3</th><th class="n">4+</th></tr>
               </thead>
               <tbody id="kbmBody"></tbody>
@@ -288,18 +344,18 @@
         </details>
         <div class="osago-actions">
           <button id="osagoBack" type="button" class="ghost">Назад</button>
-          <button id="osagoNext" type="button" class="ghost">Далее</button>
+          <button id="osagoNext" type="button" class="go">Далее</button>
         </div>
         <button id="osagoSkip" type="button" class="osago-skip">Пропустить</button>
       </div>
       <div id="kbmWhyPane" class="kbm-why-pane" hidden>
-        <h2 id="kbmWhyTitle" tabindex="-1">Почему такой КБМ</h2>
+        <h2 id="kbmWhyTitle" tabindex="-1">Почему изменился КБМ</h2>
         <p id="kbmWhyBody"></p>
-        <button id="kbmWhyOk" class="go">Понятно</button>
+        <button id="kbmWhyOk" class="go" type="button">Понятно</button>
       </div>
       <div id="osagoConfirm" class="osago-confirm">
         <p id="osagoCalculation" class="osago-game-value"></p>
-        <button id="kbmBuy" class="go">Выбрать ОСАГО</button>
+        <button id="kbmBuy" class="go" type="button">Выбрать ОСАГО</button>
         <button id="osagoReplay" class="ghost" type="button">Посмотреть расчёт</button>
       </div>
     </div>
@@ -307,7 +363,6 @@
 
   <div id="hit"></div>
   <div id="fade"></div>
-  <div class="build-tag" id="buildTag" hidden></div>
   <script type="module" src="./src/main.ts"></script>
 </body>
 </html>

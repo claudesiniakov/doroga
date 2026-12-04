@@ -1,0 +1,68 @@
+{
+  "$doc": "Genre preset for the game-design skill: starting targets for `design pacing` (limits) and `design sim` (wall_minutes), metrics to log, must-haves, pitfalls, reference cases (`design comps --id`). Starting points from research/ - the project overrides them.",
+  "id": "gacha-rpg",
+  "name": "Gacha RPG",
+  "loops": {
+    "moment": "battle turn / auto battle",
+    "run_min": [
+      1,
+      5
+    ],
+    "session_min": [
+      10,
+      30
+    ],
+    "meta": "banners, team building, events"
+  },
+  "pacing": {
+    "time_to_fun": 60,
+    "first_choice": 120,
+    "max_gap_early": 90
+  },
+  "sim": {
+    "wall_minutes": 20
+  },
+  "odds": {
+    "preset": "genshin-character",
+    "note": "transparent pity carried across banners"
+  },
+  "onboarding": {
+    "$doc": "design teach / audit check limits from research/03-onboarding.md + 04-flow-meta-currencies.md §2 [GF]: early scripted win always; early SAFE loss where death/loss costs something (Elden Ring Grafted Scion, Dark Souls Asylum Demon, Pokemon rival); spendable currencies met in session 1 (hits: ~3, Clash of Clans Gold/Elixir/Gems); on-screen lesson text <= ~8 words (PvZ, George Fan GDC 2012) ~ 60 chars. Total currencies built + planned by D7-D14 (hits: hybrid-casual ~6, Legend of Mushroom ~10 by D14, Genshin 9-10, roguelites 4-7, match-3 3 + an event token; research/04 §2, [I] for genres without a row). The project overrides them.",
+    "require_early_win": true,
+    "require_early_loss": true,
+    "max_currencies_first_session": 4,
+    "max_currencies_total": 10,
+    "text_chars": 60
+  },
+  "flow": {
+    "$doc": "design flow limits from research/04-flow-meta-currencies.md §2 [GF]: taps launch -> core action for a returning player with popups cleared (hub with one Play CTA: Clash Royale, Royal Match, Habby), taps result -> next core action, top-level destinations (<= 5 tabs in hits). Stacked modals max 2 is [I]. The project overrides them.",
+    "taps_to_core": 1,
+    "result_to_core": 2,
+    "max_hub_destinations": 6
+  },
+  "metrics": [
+    "pulls to featured p50/p90",
+    "banner revenue curve",
+    "D30/D60"
+  ],
+  "must_have": [
+    "transparent pity carried across banners",
+    "predictable banner schedule",
+    "high art bar",
+    "disclosed odds (law)"
+  ],
+  "pitfalls": [
+    "power creep (AFK Arena -83% from peak)",
+    "opaque pity"
+  ],
+  "reference_cases": [
+    "genshin-impact",
+    "afk-journey"
+  ],
+  "retention_benchmarks": {
+    "d1": "bottom25 10-11.5% / top25 26.5-27.7%",
+    "d7": "median 3.4-3.9% / top25 7-8%",
+    "session": "median 5-6 min / top25 8-9 min",
+    "source": "GameAnalytics 2025 report (2024 data)"
+  }
+}

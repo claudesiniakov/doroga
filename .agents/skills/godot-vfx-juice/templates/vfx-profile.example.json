@@ -1,0 +1,118 @@
+{
+  "$comment": "VFX profile for the godot-vfx-juice skill. Copy to <project>/docs/art/vfx-profile.json (fx profile init does it). Every key is optional: missing keys fall back to this file. Keys starting with $ are documentation. After editing run: fx profile apply (writes res://vfx/juice_config.tres for the runtime).",
+  "version": 1,
+  "style": {
+    "family": "stylized",
+    "$family_values": "stylized (soft additive glow, chunky shapes) | toon (hard shapes, flat colours, few soft gradients) | pixel (nearest filter, pixel texture, low counts) | realistic (flipbook smoke/fire, lit smoke, restrained colour)",
+    "notes": "",
+    "$notes": "Words for what effects must feel like: references, games, mood. The why lives in docs/art/vfx-style.md."
+  },
+  "renderer": "auto",
+  "$renderer": "auto = read project.godot. forward_plus | mobile | gl_compatibility. Compatibility: no particle trails, no emit_particle(), no 3D SDF collision, no HDR 2D, LDR colours.",
+  "dimension": "auto",
+  "$dimension": "auto | 3d | 2d | both. 2D recipes use px_per_m to convert metres to pixels.",
+  "px_per_m": 64,
+  "view_2d": "side",
+  "$view_2d": "side (platformer: gravity pulls down the screen) | top (top-down: recipes' vertical motion becomes a radial burst, gravity dropped)",
+  "palette": {
+    "$comment": "Named colours recipes refer to as \"$name\". fx profile init fills accent colours from docs/art/asset-profile.json palette / tokens.json when present. Keep gameplay meaning stable: friendly vs enemy must never swap.",
+    "hot": "#ffffff",
+    "accent": "#ffd36b",
+    "fire": "#ff7a29",
+    "ember": "#c2410c",
+    "smoke": "#5b5f66",
+    "dust": "#9e8a6c",
+    "friendly": "#4fc3ff",
+    "enemy": "#ff4a3d",
+    "neutral": "#ffe08a",
+    "heal": "#73ff8c",
+    "magic": "#b98cff",
+    "gold": "#ffd34d",
+    "number_normal": "#fff7e0",
+    "number_crit": "#ff9e26",
+    "number_player": "#ff5a4d",
+    "number_xp": "#99ccff"
+  },
+  "budgets": {
+    "tier": "auto",
+    "$tier": "auto (Compatibility/Mobile renderer -> mobile, else desktop) | desktop | mobile | web",
+    "$comment": "Starting points (heuristics, not engine limits): tune with fx measure on the target device class. overdraw = layers of transparent pixels over the effect's footprint (3D debug draw, calibrated).",
+    "desktop": {
+      "particles_per_effect": 400,
+      "particles_on_screen": 6000,
+      "layers_per_effect": 8,
+      "draw_calls_per_effect": 12,
+      "overdraw_peak": 10,
+      "overdraw_mean": 4,
+      "texture_max": 512,
+      "hit_duration_s": 0.6,
+      "big_duration_s": 2.5,
+      "coverage_hit_max": 0.12,
+      "coverage_big_max": 0.6
+    },
+    "mobile": {
+      "particles_per_effect": 120,
+      "particles_on_screen": 1500,
+      "layers_per_effect": 5,
+      "draw_calls_per_effect": 6,
+      "overdraw_peak": 6,
+      "overdraw_mean": 2.5,
+      "texture_max": 256,
+      "hit_duration_s": 0.5,
+      "big_duration_s": 2,
+      "coverage_hit_max": 0.1,
+      "coverage_big_max": 0.45
+    },
+    "web": {
+      "particles_per_effect": 80,
+      "particles_on_screen": 1000,
+      "layers_per_effect": 4,
+      "draw_calls_per_effect": 5,
+      "overdraw_peak": 5,
+      "overdraw_mean": 2,
+      "texture_max": 256,
+      "hit_duration_s": 0.5,
+      "big_duration_s": 1.8,
+      "coverage_hit_max": 0.1,
+      "coverage_big_max": 0.4
+    }
+  },
+  "juice": {
+    "$comment": "Numbers for the Juice runtime. Presets follow 8 profitable mobile games (references/feel-budget.md §1a): routine hits (light, medium) = white flash on the target (1 frame + fade) + small knockback, NO shake and NO hitstop; heavy = rare big events, shake ending within 0.5 s (trauma / decay_per_s). Shake model: Eiserloh GDC 2016 (references/juice.md). 0.3.0: was light 0.2/3, medium 0.4/6, heavy 0.7/11.",
+    "presets": {
+      "light": {"trauma": 0, "hitstop_frames": 0, "flash": true, "flash_duration": 0.3, "knockback_px": 12, "knockback_m": 0.1},
+      "medium": {"trauma": 0, "hitstop_frames": 0, "flash": true, "flash_duration": 0.35, "knockback_px": 18, "knockback_m": 0.15},
+      "heavy": {"trauma": 0.6, "hitstop_frames": 4, "flash": true, "flash_duration": 0.4, "knockback_px": 28, "knockback_m": 0.25}
+    },
+    "shake": {
+      "max_offset_px": 18,
+      "max_angle_deg": 2.5,
+      "max_roll_deg": 3,
+      "max_offset_m": 0,
+      "frequency_hz": 16,
+      "decay_per_s": 1.5,
+      "exponent": 2
+    },
+    "hitstop": {"time_scale": 0.05, "max_ms": 250},
+    "flash_hold": 0.1
+  },
+  "numbers": {"font_size": 40, "rise_m": 0.9, "duration_s": 0.75},
+  "accessibility": {
+    "$comment": "Defaults for JuiceSettings (players change them in the options menu; saved in user://juice_settings.cfg). XAG 117: camera shake toggle/slider. XAG 118 + WCAG 2.3.1: <= 3 flashes per second, red flash rules.",
+    "shake_scale": 1,
+    "flash_scale": 1,
+    "reduce_motion": false,
+    "flash_max_per_s": 3,
+    "screen_flash_max_alpha": 0.6,
+    "red_flash": "strict",
+    "$red_flash": "strict (skill policy: any area-qualified saturated-red flash fails measure) | wcag (fail only above flash_max_per_s)"
+  },
+  "readability": {
+    "$comment": "Clarity first (Riot VFX style guide): gameplay-relevant shapes stay visible. coverage = share of the screen the effect changes at its peak in fx measure (neutral stage framing).",
+    "friendly_vs_enemy": "colour + shape",
+    "max_value_of_ambient": 0.55
+  },
+  "textures": {"dir": "res://vfx/textures", "filter": "linear"},
+  "output": {"dir": "res://vfx"},
+  "runtime": {"pool_size": 8}
+}

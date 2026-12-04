@@ -1,0 +1,13 @@
+{
+  "$doc": "Schema: references/recipes.md. Metres, seconds, degrees; 2D multiplies by px_per_m. Colours: hex or \"$palette_key[:#fallback]\".",
+  "name": "damage_number",
+  "title": "Damage numbers demo: normal, crit, heal (runtime: Juice.number)",
+  "category": "number",
+  "kind": "number",
+  "dims": ["3d", "2d"],
+  "duration": 1.2,
+  "stage": {"height": 1},
+  "$design": "Numbers pop (scale 0.2 -> 1.35 -> 1 in ~0.2 s), rise with ease-out, fade over the last 40%, ignore time_scale so they read during a hitstop. Crit = bigger + orange, heal = green. Rapid hits fan out sideways. The scene is a demo for film; in game call Juice.number(value, at, kind).",
+  "numbers": [[0, "12", "normal"], [0.2, "48!", "crit"], [0.4, "+25", "heal"]],
+  "layers": []
+}

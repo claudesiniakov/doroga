@@ -1,5 +1,5 @@
-// Сервис-воркер игры: сначала сеть (всегда свежая версия), при отсутствии сети — кеш.
-const CACHE = 'doroga-v2';
+// Сервис-воркер игры: cache-first для хэшированных /assets/*, network-first для HTML и метаданных.
+const CACHE = 'doroga-v3';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil((async () => {
   const keys = await caches.keys();
@@ -10,6 +10,22 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   const url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== location.origin || url.pathname.endsWith('/api/records')) return;
+
+  // Хэшированные ассеты сборки иммутабельны — отдаём сразу из кеша.
+  if (url.pathname.includes('/assets/')) {
+    e.respondWith((async () => {
+      const cached = await caches.match(req);
+      if (cached) return cached;
+      const res = await fetch(req);
+      if (res.ok) {
+        const copy = res.clone();
+        e.waitUntil(caches.open(CACHE).then((cache) => cache.put(req, copy)));
+      }
+      return res;
+    })());
+    return;
+  }
+
   const network = fetch(req);
   e.waitUntil(network.then((res) => {
     if (!res.ok) return;

@@ -1,0 +1,35 @@
+{
+  "$doc": "Audit inventory for `design audit check`: everything the player can see, do, earn or watch, each with where it lives (file:line or doc) and its review state. Built from code + docs + playing the build. screens -> must be nodes in flow.json; mechanics -> must be in teach.json; features -> a feature card each (references/feature-review.md); currencies -> the currency map (references/economy.md §7): EVERY member of the wallet/currency enum and every saved balance, plus the currencies the design docs plan (status: built | planned | unused - unused = in code, never earned or spent); moments -> the moment map (references/moments.md); transitions -> core-loop transitions you WATCHED as a frame series AND traced in code (references/feature-review.md §3).",
+  "game": "Example: mobile auto-battler roguelite",
+  "build": "commit abc1234 / apk 2026-11-10",
+  "first_session_minutes": 10,
+  "screens": [
+    { "id": "home", "name": "Home", "where": "ui/home.tscn" },
+    { "id": "battle", "name": "Battle", "where": "scenes/battle.tscn" }
+  ],
+  "mechanics": [
+    { "id": "skill_tap", "name": "Active skill button", "where": "hud.gd:40" }
+  ],
+  "features": [
+    { "id": "retreat", "name": "Retreat keeps the loot", "pillar": "greed vs fear", "verb": "decide when to leave",
+      "taught": "l_retreat", "feedback": "loot counter flies to the camp", "failure": "die and lose half",
+      "reward": "safe loot", "frequency": "every run", "interacts": ["death_cost", "gold"], "telemetry": "run_end{reason}" }
+  ],
+  "currencies": [
+    { "id": "gold", "name": "Gold", "meaning": "power upgrades", "faucets": ["kills", "chests"], "sinks": ["upgrades"],
+      "shown": "home top bar, result screen", "first_seen": "1:30" }
+  ],
+  "moments": [
+    { "id": "intro", "name": "First launch", "at": "0:00", "importance": "peak", "treatment": "cutscene:intro",
+      "purpose": "the player knows the world, the stakes and the goal, and is already moving" },
+    { "id": "boss1", "name": "First boss", "at": "4:20", "importance": "major", "treatment": "cutscene:boss1_intro",
+      "purpose": "a real threat appears, with a name" },
+    { "id": "chapter1", "name": "Chapter 1 cleared", "at": "6:00", "importance": "peak", "treatment": "celebration:chapter_clear",
+      "purpose": "the biggest payoff of session 1: the world changes and the next goal is shown" }
+  ],
+  "transitions": [
+    { "id": "contact", "from": "walk", "to": "fight", "watched": ".design/watch/contact_sheet.png", "code": "battle.gd:120", "ok": true },
+    { "id": "fight_end", "from": "fight", "to": "walk", "watched": ".design/watch/fight_end_sheet.png", "code": "battle.gd:180", "ok": true },
+    { "id": "death", "from": "fight", "to": "result", "watched": ".design/watch/death_sheet.png", "code": "run.gd:60", "ok": true }
+  ]
+}

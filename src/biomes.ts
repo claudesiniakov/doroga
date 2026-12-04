@@ -68,15 +68,16 @@ export class BiomeMap {
   /** Веса районов в точке s (сумма = 1), с плавным переходом на стыках. */
   weights(s: number, out?: Weights): Weights {
     const w = out ?? ({ coast: 0, city: 0, suburb: 0, desert: 0, forest: 0 } as Weights);
-    for (const id of BIOME_IDS) w[id] = 0;
+    w.coast = w.city = w.suburb = w.desert = w.forest = 0;
     const seg = this.segmentAt(s);
     const prev = seg.index > 0 ? this.segments[seg.index - 1] : null;
-    const next = this.segmentAt(seg.end + 1);
     let a = 1;
     if (prev && s < seg.start + BLEND / 2) {
       const t = smoothstep(seg.start - BLEND / 2, seg.start + BLEND / 2, s);
       w[prev.id] += 1 - t; a = t;
     } else if (s > seg.end - BLEND / 2) {
+      this.ensure(seg.end + 1);
+      const next = this.segments[seg.index + 1];
       const t = smoothstep(seg.end - BLEND / 2, seg.end + BLEND / 2, s);
       w[next.id] += t; a = 1 - t;
     }
@@ -86,9 +87,18 @@ export class BiomeMap {
 
   /** Ближайший сегмент побережья, влияющий на точку s (для уровня моря). */
   coastNear(s: number, ahead = BLEND, behind = BLEND): Segment | null {
-    for (const probe of [s, s + ahead, s - behind]) {
-      if (probe < 0) continue;
-      const seg = this.segmentAt(probe);
+    if (s >= 0) {
+      const seg = this.segmentAt(s);
+      if (seg.id === 'coast') return seg;
+    }
+    const pAhead = s + ahead;
+    if (pAhead >= 0) {
+      const seg = this.segmentAt(pAhead);
+      if (seg.id === 'coast') return seg;
+    }
+    const pBehind = s - behind;
+    if (pBehind >= 0) {
+      const seg = this.segmentAt(pBehind);
       if (seg.id === 'coast') return seg;
     }
     return null;

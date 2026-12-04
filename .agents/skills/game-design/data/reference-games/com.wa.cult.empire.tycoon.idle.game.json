@@ -1,0 +1,103 @@
+{
+ "$doc": "Measured numbers of the first 30 minutes of Idle Cult (ru build). Source: research apk-study SYNTHESIS.md §A-§L (+ the Backpack Brawl video addendum) and games/com.wa.cult.empire.tycoon.idle.game/{live,video}/metrics.json; live/video values win over static ones. Units are in the key names; null = no evidence. Times from app launch unless the key says otherwise; live times include about 9-10 s of agent reaction per decision (upper bounds). Read by design audit check (corridor.*). Numbers only, no content from the game.",
+ "pkg": "com.wa.cult.empire.tycoon.idle.game",
+ "name": "Idle Cult",
+ "short": "IC",
+ "orientation": "portrait",
+ "evidence": [
+  "S",
+  "V"
+ ],
+ "ftue": {
+  "first_game_frame_s": 19.5,
+  "first_game_frame_net_s": 4.5,
+  "first_input_s": 35.1,
+  "first_core_action_s": 160.25,
+  "core_after_first_frame_s": 141,
+  "first_reward_s": 168,
+  "reward_after_core_s": 8,
+  "words_before_first_action": 75,
+  "max_words_line_before_action": 13,
+  "hud_elements_first_frame": 0,
+  "intro_s": 130.5,
+  "first_choice_s": 312,
+  "first_free_choice_s": 312,
+  "first_hub_s": 151,
+  "tutorial_lets_go_s": 356,
+  "first_money_popup_s": 1168,
+  "ads_offers_first_15min": 0,
+  "forced_defeats_first_15min": 0,
+  "name_or_login_before_action": 0
+ },
+ "tutorial": {
+  "steps": 20,
+  "share_gated": 0.2,
+  "share_with_hand": 0.05,
+  "share_tap_anywhere": null,
+  "dim_world": 0,
+  "dim_modal": 0.8,
+  "pointer_vs_target": null,
+  "tap_cycle_s": 0.8,
+  "drag_loop_s": null,
+  "idle_reprompt_s": 5,
+  "global_skip": 0
+ },
+ "voice": {
+  "teacher_is_character": 1,
+  "speakers_first_session": 4,
+  "share_lines_with_face": 0.75,
+  "address_vy": null,
+  "role_vocative": 1,
+  "partnership_we": 0,
+  "typewriter_cps": 33,
+  "dialogue_box_width_pct": 89,
+  "portrait_width_pct": null
+ },
+ "texts": {
+  "instruction_words_median": 7,
+  "instruction_words_p90": null,
+  "instruction_words_max": 24,
+  "story_words_median": 11,
+  "story_words_max": 32,
+  "instruction_exclaim_share": 0.17,
+  "instruction_question_share": 0,
+  "instruction_ellipsis_share": 0.03,
+  "reason_first": 1,
+  "template_share": 0.034,
+  "feeling_share": 0.458,
+  "narrator_lines": 7,
+  "latin_names_in_ru": 1
+ },
+ "pacing": {
+  "blocking_talk_share_first_3min": null,
+  "blocking_talk_share_first_10min": 0.16,
+  "seconds_per_decision": null
+ },
+ "cutscenes": {
+  "count_first_30min": 4,
+  "intro_s": 130.5,
+  "non_intro_median_s": 39.5,
+  "max_s": 130.5,
+  "skip_from_s": null
+ },
+ "feel": {
+  "shake_first_session": 0,
+  "hitstop_frames": 0,
+  "window_open_s": 0.42,
+  "window_overshoot": 1.02,
+  "press_scale": null,
+  "reward_fly_s": 2.28,
+  "damage_number_life_s": null
+ },
+ "ui": {
+  "main_cta_pt": 39,
+  "body_cap_pt": 9,
+  "x_height_pt": null,
+  "smallest_pt": null
+ },
+ "result": {
+  "defeat_cost_s": null,
+  "input_lock_s": null
+ },
+ "measured": "2026-11-13"
+}

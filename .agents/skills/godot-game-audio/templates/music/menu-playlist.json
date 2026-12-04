@@ -1,0 +1,11 @@
+{
+  "$doc": "AudioStreamPlaylist (up to 64 streams): menu / hub rotation with a crossfade (fade_time, default 0.3 s; leave tail audio in the files for the fade). Tracks in a playlist should NOT loop individually.",
+  "name": "menu_playlist",
+  "type": "playlist",
+  "streams": ["res://audio/music/menu_a/menu_a.ogg", "res://audio/music/menu_b/menu_b.ogg"],
+  "loop": true,
+  "shuffle": false,
+  "fade_time": 1.0,
+  "states": { "menu": null },
+  "test": { "seconds": 8 }
+}

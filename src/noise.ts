@@ -64,13 +64,20 @@ export function fbm2(x: number, y: number, octaves = 5, seed = 0): number {
   return sum / norm;
 }
 
+function wrapMod(v: number, p: number): number {
+  if (p > 0 && (p & (p - 1)) === 0) return v & (p - 1);
+  const r = v % p;
+  return r < 0 ? r + p : r;
+}
+
 /** Периодический value-шум 2D (для бесшовных текстур). period — в ячейках. */
 export function tnoise2(x: number, y: number, px: number, py: number, seed = 0): number {
   const ix = Math.floor(x), iy = Math.floor(y);
   const fx = x - ix, fy = y - iy;
-  const ux = fade(fx), uy = fade(fy);
-  const m = (v: number, p: number) => ((v % p) + p) % p;
-  const x0 = m(ix, px), x1 = m(ix + 1, px), y0 = m(iy, py), y1 = m(iy + 1, py);
+  const ux = fx * fx * fx * (fx * (fx * 6 - 15) + 10);
+  const uy = fy * fy * fy * (fy * (fy * 6 - 15) + 10);
+  const x0 = wrapMod(ix, px), x1 = wrapMod(ix + 1, px);
+  const y0 = wrapMod(iy, py), y1 = wrapMod(iy + 1, py);
   const a = hash2(x0, y0, seed), b = hash2(x1, y0, seed);
   const c = hash2(x0, y1, seed), d = hash2(x1, y1, seed);
   return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;

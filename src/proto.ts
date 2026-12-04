@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { Renderer, detectQuality } from './render';
 import { GarageScene } from './garage';
 import { buildPlayerCar } from './player-car';
+import { preloadKometaModel } from './car-vette';
 import { TrafficAssets, type TrafficKind } from './traffic-models';
 import { createMoto, createTiller } from './seasonal-vehicles';
 import cars from './cars.json';
@@ -11,9 +12,9 @@ const renderer = new Renderer(canvas, detectQuality());
 const pmrem = new THREE.PMREMGenerator(renderer.gl);
 const garage = new GarageScene(pmrem, canvas);
 pmrem.dispose();
-renderer.setExposure(1.0);
-renderer.setBloom(0.22, 3.0, 0.4);
-renderer.setVignette(0.45);
+renderer.setExposure(0.92);
+renderer.setBloom(0.06, 4.5, 0.25);
+renderer.setVignette(0.30);
 
 interface Preview {
   root: THREE.Group;
@@ -88,6 +89,7 @@ function showVehicle(id: string) {
   updateControls();
 }
 
+await preloadKometaModel();
 const formerPlayerIds = new Map([['kedr', 'traffic-kedr'], ['prostor', 'van'], ['vaz2107', 'classic']]);
 const carId = params.get('car');
 const requested = carId && (formerPlayerIds.get(carId) ?? carId);

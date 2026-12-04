@@ -1,0 +1,103 @@
+{
+ "$doc": "Measured numbers of the first 30 minutes of Path of Kings (ru build). Source: research apk-study SYNTHESIS.md §A-§L (+ the Backpack Brawl video addendum) and games/com.TornadoBear.WayofKings/{live,video}/metrics.json; live/video values win over static ones. Units are in the key names; null = no evidence. Times from app launch unless the key says otherwise; live times include about 9-10 s of agent reaction per decision (upper bounds). Read by design audit check (corridor.*). Numbers only, no content from the game.",
+ "pkg": "com.TornadoBear.WayofKings",
+ "name": "Path of Kings",
+ "short": "PoK",
+ "orientation": "portrait",
+ "evidence": [
+  "S",
+  "V"
+ ],
+ "ftue": {
+  "first_game_frame_s": 11.5,
+  "first_game_frame_net_s": 11.5,
+  "first_input_s": 21,
+  "first_core_action_s": 21,
+  "core_after_first_frame_s": 9.5,
+  "first_reward_s": 19.5,
+  "reward_after_core_s": -1.5,
+  "words_before_first_action": 0,
+  "max_words_line_before_action": 0,
+  "hud_elements_first_frame": null,
+  "intro_s": 0,
+  "first_choice_s": 79.2,
+  "first_free_choice_s": 172,
+  "first_hub_s": 172,
+  "tutorial_lets_go_s": null,
+  "first_money_popup_s": 305.8,
+  "ads_offers_first_15min": 3,
+  "forced_defeats_first_15min": 0,
+  "name_or_login_before_action": 0
+ },
+ "tutorial": {
+  "steps": 9,
+  "share_gated": 1,
+  "share_with_hand": 0.8,
+  "share_tap_anywhere": 0.2,
+  "dim_world": 0,
+  "dim_modal": 0.72,
+  "pointer_vs_target": 1,
+  "tap_cycle_s": 1,
+  "drag_loop_s": 1,
+  "idle_reprompt_s": null,
+  "global_skip": 0
+ },
+ "voice": {
+  "teacher_is_character": 1,
+  "speakers_first_session": 1,
+  "share_lines_with_face": 0.2,
+  "address_vy": 0,
+  "role_vocative": 0,
+  "partnership_we": 0,
+  "typewriter_cps": 28,
+  "dialogue_box_width_pct": 90,
+  "portrait_width_pct": 40
+ },
+ "texts": {
+  "instruction_words_median": 7,
+  "instruction_words_p90": null,
+  "instruction_words_max": 12,
+  "story_words_median": 20,
+  "story_words_max": 29,
+  "instruction_exclaim_share": 0.58,
+  "instruction_question_share": 0,
+  "instruction_ellipsis_share": 0.21,
+  "reason_first": 0,
+  "template_share": 0,
+  "feeling_share": 0.652,
+  "narrator_lines": 0,
+  "latin_names_in_ru": 1
+ },
+ "pacing": {
+  "blocking_talk_share_first_3min": 0.175,
+  "blocking_talk_share_first_10min": 0.065,
+  "seconds_per_decision": 15.9
+ },
+ "cutscenes": {
+  "count_first_30min": 0,
+  "intro_s": 0,
+  "non_intro_median_s": null,
+  "max_s": null,
+  "skip_from_s": null
+ },
+ "feel": {
+  "shake_first_session": 0,
+  "hitstop_frames": 0,
+  "window_open_s": 0.5,
+  "window_overshoot": null,
+  "press_scale": null,
+  "reward_fly_s": 1.55,
+  "damage_number_life_s": 0.6
+ },
+ "ui": {
+  "main_cta_pt": 72,
+  "body_cap_pt": 14.7,
+  "x_height_pt": 11.1,
+  "smallest_pt": 6.9
+ },
+ "result": {
+  "defeat_cost_s": 2.9,
+  "input_lock_s": null
+ },
+ "measured": "2026-11-13"
+}

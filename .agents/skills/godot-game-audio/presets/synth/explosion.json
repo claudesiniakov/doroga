@@ -1,0 +1,18 @@
+{
+  "$doc": "Explosion: noise with long decay. Big low end: check the phone test. sfxr generator explosion (MIT, DrPetter); seed picks the base, audio synth <id> --mutate N adds variations of the base. Edit overrides with sfxr parameter names (jsfxr: p_base_freq, p_env_decay, wave_type 0 square 1 saw 2 sine 3 noise).",
+  "generator": "explosion",
+  "seed": 4,
+  "category": "sfx",
+  "frequent": false,
+  "keywords": [
+    "explosion",
+    "boom",
+    "blast",
+    "bomb",
+    "взрыв"
+  ],
+  "overrides": {},
+  "mutate": {
+    "amount": 0.08
+  }
+}

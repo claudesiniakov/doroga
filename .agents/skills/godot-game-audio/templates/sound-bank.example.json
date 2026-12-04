@@ -1,0 +1,54 @@
+{
+  "$comment": "Sound bank spec for the godot-game-audio skill: copy to docs/audio/sound-bank.json (audio import adds events for you). `audio bank` decodes every variation through Godot, measures it and builds res://audio/sound_bank.tres. Edit this file, not the .tres. Keys starting with $ are documentation and are ignored.",
+  "version": 1,
+  "out": "res://audio/sound_bank.tres",
+  "events": {
+    "coin": {
+      "category": "sfx",
+      "bus": "SFX",
+      "variations": ["res://audio/sfx/coin/coin_1.wav", "res://audio/sfx/coin/coin_2.wav", "res://audio/sfx/coin/coin_3.wav"],
+      "gain_db": "auto",
+      "random_pitch_semitones": 1,
+      "random_volume_db": 1,
+      "max_polyphony": 6,
+      "cooldown": 0.03,
+      "spatial": "auto",
+      "frequent": true
+    },
+    "explosion": {
+      "category": "sfx",
+      "bus": "SFX",
+      "variations": ["res://audio/sfx/explosion/explosion_1.wav", "res://audio/sfx/explosion/explosion_2.wav"],
+      "gain_db": "auto",
+      "random_pitch_semitones": 1,
+      "random_volume_db": 1,
+      "max_polyphony": 3,
+      "spatial": "3d",
+      "max_distance": 60,
+      "unit_size": 10
+    },
+    "ui_confirm": {
+      "category": "ui",
+      "bus": "UI",
+      "variations": ["res://audio/ui/ui_confirm/ui_confirm.wav"],
+      "gain_db": "auto",
+      "random_pitch_semitones": 0.5,
+      "max_polyphony": 2,
+      "spatial": "none"
+    },
+    "npc_greeting": {
+      "category": "voice",
+      "bus": "Voice",
+      "variations": ["res://audio/voice/npc_greeting/npc_greeting.ogg"],
+      "gain_db": -1.5,
+      "max_polyphony": 1,
+      "spatial": "none"
+    }
+  },
+  "$events": "category: sfx | ui | voice | music | ambience | stinger (sets target loudness and default bus). variations: res:// paths; 2+ become an AudioStreamRandomizer (NO_REPEATS from 3). gain_db: \"auto\" (= category target - mean measured level, recomputed on every audio bank) or a fixed number (audio bank FAILs it when the result misses the target). random_pitch_semitones / random_volume_db: ± range per play. max_polyphony: simultaneous plays of this event (the oldest is stolen). cooldown: seconds before the same event can retrigger. spatial: none | auto (positional when AudioKit.play gets a position) | 2d | 3d; max_distance (0 = default) and unit_size for 3d. frequent: needs >= variations.frequent_min takes. role (optional): reward | tap | tick | voice | music | ambience | sfx, for the category balance checks of audio audit when the id does not say it (references/loudness.md §8).",
+  "music": {
+    "explore": "res://audio/music/game_music.tres#explore",
+    "combat": "res://audio/music/game_music.tres#combat"
+  },
+  "$music": "state name -> music resource (#clip for AudioStreamInteractive). Written by `audio music <spec>`; AudioKit.music(\"combat\") switches clips inside one interactive stream (its transition rules apply) or crossfades between resources."
+}

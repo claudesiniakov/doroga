@@ -1,0 +1,108 @@
+{
+ "$doc": "Measured numbers of the first 30 minutes of Backpack Brawl (ru build). Source: research apk-study SYNTHESIS.md §A-§L (+ the Backpack Brawl video addendum) and games/com.rapidfiregames.backpackbrawl/{live,video}/metrics.json; live/video values win over static ones. Units are in the key names; null = no evidence. Times from app launch unless the key says otherwise; live times include about 9-10 s of agent reaction per decision (upper bounds). Read by design audit check (corridor.*). Numbers only, no content from the game.",
+ "pkg": "com.rapidfiregames.backpackbrawl",
+ "name": "Backpack Brawl",
+ "short": "BB",
+ "orientation": "portrait",
+ "evidence": [
+  "S",
+  "V"
+ ],
+ "ftue": {
+  "first_game_frame_s": null,
+  "first_game_frame_net_s": null,
+  "first_input_s": null,
+  "first_core_action_s": null,
+  "core_after_first_frame_s": null,
+  "first_reward_s": null,
+  "reward_after_core_s": null,
+  "first_fight_after_recording_start_s": 22.3,
+  "first_reward_after_recording_start_s": 34.5,
+  "name_ask_after_recording_start_s": 14.3,
+  "words_before_first_action": null,
+  "max_words_line_before_action": null,
+  "hud_elements_first_frame": null,
+  "intro_s": 0,
+  "first_choice_s": null,
+  "first_free_choice_s": 340,
+  "first_hub_s": 479.2,
+  "tutorial_lets_go_s": 340,
+  "first_money_popup_s": null,
+  "ads_offers_first_15min": null,
+  "forced_defeats_first_15min": 1,
+  "name_or_login_before_action": 0
+ },
+ "tutorial": {
+  "steps": 37,
+  "share_gated": 0.43,
+  "share_with_hand": 0.57,
+  "share_tap_anywhere": 0,
+  "dim_world": 0,
+  "dim_modal": 0.9,
+  "pointer_vs_target": 1.37,
+  "tap_cycle_s": 0.37,
+  "drag_loop_s": null,
+  "idle_reprompt_s": 3,
+  "global_skip": 1,
+  "line_life_s": 2.65
+ },
+ "voice": {
+  "teacher_is_character": 0,
+  "speakers_first_session": 0,
+  "share_lines_with_face": 0,
+  "address_vy": 1,
+  "role_vocative": 0,
+  "partnership_we": 0,
+  "typewriter_cps": null,
+  "dialogue_box_width_pct": null,
+  "portrait_width_pct": null
+ },
+ "texts": {
+  "instruction_words_median": 5,
+  "instruction_words_p90": null,
+  "instruction_words_max": 9,
+  "story_words_median": null,
+  "story_words_max": null,
+  "instruction_exclaim_share": 0.1,
+  "instruction_question_share": 0.01,
+  "instruction_ellipsis_share": 0,
+  "reason_first": 0,
+  "template_share": 0,
+  "feeling_share": 0.135,
+  "narrator_lines": 0,
+  "latin_names_in_ru": 1
+ },
+ "pacing": {
+  "blocking_talk_share_first_3min": null,
+  "blocking_talk_share_first_10min": null,
+  "seconds_per_decision": null
+ },
+ "cutscenes": {
+  "count_first_30min": 0,
+  "intro_s": 0,
+  "non_intro_median_s": null,
+  "max_s": null,
+  "skip_from_s": null
+ },
+ "feel": {
+  "shake_first_session": 0,
+  "hitstop_frames": 0,
+  "window_open_s": 0.5,
+  "window_overshoot": 1.06,
+  "press_scale": 0.88,
+  "reward_fly_s": 0.55,
+  "damage_number_life_s": 0.9
+ },
+ "ui": {
+  "main_cta_pt": 47,
+  "body_cap_pt": null,
+  "x_height_pt": null,
+  "smallest_pt": null
+ },
+ "result": {
+  "defeat_cost_s": 0,
+  "input_lock_s": 3.3,
+  "scripted_loss_pays_same": 1
+ },
+ "measured": "2026-11-13"
+}

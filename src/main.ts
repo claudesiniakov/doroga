@@ -4,13 +4,20 @@ import './interface.css';
 import './home.css';
 import cars from './cars.json';
 import { Renderer, detectQuality, QualityName } from './render';
-import type { CarConfig } from './car';
-import { buildPlayerCar } from './player-car';
+import type { CarConfig, CarModel } from './loft';
+import { buildVette, preloadKometaModel } from './car-vette';
+import { preloadDpsModel } from './traffic-models';
+import { preloadMountainPanoramas } from './props';
+import { onBrandTexturesReady } from './brand/insurance-livery';
+import { generateDriveTexturesAsync } from './textures';
 import { KBM, KBM_START, loadKbm, saveKbm, osagoPrice, osagoFactors, kbmNext, fmtK } from './kbm';
-import { GarageScene } from './garage';
-import type { DriveScene } from './drive';
+import type { GarageScene } from './garage';
+import type { DriveScene, NearMissEvent } from './drive';
+import type { PassByEvent } from './traffic';
 import { START_COINS, DAYS_PER_SECOND, CHARGE_PRICE, KASKO, POLICE_FINE } from './drive-rules';
 import { Input } from './input';
+import { GameAudio } from './audio';
+import { ICON } from './icons';
 import { OSAGO_LESSON } from './osago-lesson';
 import { finishRecordRun, formatRecordDays, loadRecords, MAX_NICKNAME_LENGTH, saveRecord, startRecordRun } from './records';
 import { checkNickname } from '../server/nickname-rules.mjs';
@@ -52,6 +59,74 @@ async function main() {
   const canvas = $<HTMLCanvasElement>('gl');
   const quality: QualityName = detectQuality();
   const renderer = new Renderer(canvas, quality);
+  const audio = new GameAudio(Boolean(SHOT));
+  const vfxQualityOf = (q: QualityName) => (q === 'medium' ? 'mid' : q);
+
+  // Иконки HUD и кнопок звука
+  $('fuelIcon').innerHTML = ICON.battery;
+  $('hpIcon').innerHTML = ICON.wrench;
+  const volSlider = $<HTMLInputElement>('volSlider');
+  const volVal = $('volVal');
+  const muteBtns = [$('muteBtn'), $('muteHud'), $('pauseMute')];
+  const syncAudioUI = () => {
+    const off = audio.muted || audio.volume <= 0.001;
+    const pct = Math.round((audio.muted ? 0 : audio.volume) * 100);
+    volSlider.value = String(Math.round(audio.volume * 100));
+    volVal.textContent = `${pct}%`;
+    for (const btn of muteBtns) {
+      btn.innerHTML = off ? ICON.soundOff : ICON.soundOn;
+      btn.classList.toggle('muted', off);
+      btn.setAttribute('aria-pressed', String(off));
+      btn.setAttribute('aria-label', off ? 'Включить звук' : 'Выключить звук');
+    }
+  };
+  syncAudioUI();
+  const unlockOnce = () => { audio.unlock(); };
+  addEventListener('pointerdown', unlockOnce, { passive: true, once: true });
+  addEventListener('keydown', unlockOnce, { passive: true, once: true });
+  for (const btn of muteBtns) {
+    btn.addEventListener('click', () => {
+      audio.unlock();
+      audio.toggleMute();
+      syncAudioUI();
+      if (!audio.muted) audio.playTap();
+    });
+  }
+  volSlider.addEventListener('input', () => {
+    audio.unlock();
+    audio.setVolume(Number(volSlider.value) / 100);
+    syncAudioUI();
+  });
+  // Мягкая встряска камеры (учитывает prefers-reduced-motion)
+  let softShake = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  try {
+    const saved = localStorage.getItem('doroga.softShake');
+    if (saved === '1' || saved === '0') softShake = saved === '1';
+  } catch { /* нет хранилища */ }
+  const markShake = () => {
+    for (const b of $('shakeSeg').querySelectorAll('button')) {
+      b.classList.toggle('on', (b as HTMLElement).dataset.s === (softShake ? 'soft' : 'full'));
+    }
+  };
+  markShake();
+  $('shakeSeg').addEventListener('click', (e) => {
+    const mode = (e.target as HTMLElement).dataset.s;
+    if (!mode) return;
+    softShake = mode === 'soft';
+    try { localStorage.setItem('doroga.softShake', softShake ? '1' : '0'); } catch { /* нет хранилища */ }
+    drive?.setReducedMotion(softShake);
+    markShake();
+    audio.playTap();
+  });
+
+  // Деликатный клик на интерактивных кнопках меню
+  document.addEventListener('click', (e) => {
+    const btn = (e.target as Element | null)?.closest('button');
+    if (!btn || btn.disabled) return;
+    if (btn.id === 'muteBtn' || btn.id === 'muteHud' || btn.id === 'pauseMute' || btn.id === 'stFull' || btn.id === 'stTen') return;
+    audio.playTap();
+  });
+
   let noticeTimer = 0;
   const notify = (text: string) => {
     const toast = $('toast');
@@ -65,13 +140,14 @@ async function main() {
   };
   renderer.onContextLost = () => {
     if (state === 'drive') pause();
-    notify('Видеокарта пересоздаёт контекст — игра на паузе');
+    notify('Графика перезапускается, игра поставлена на паузу');
   };
   renderer.onContextRestored = () => {
+    garageBackdropDirty = true;
     renderer.resize();
     notify('Графика восстановлена');
   };
-  const pmrem = new THREE.PMREMGenerator(renderer.gl);
+  let pmrem: THREE.PMREMGenerator | undefined = new THREE.PMREMGenerator(renderer.gl);
   if (!SHOT) {
     const built = new Date(__BUILD_TIME__);
     const stamp = new Intl.DateTimeFormat('ru-RU', {
@@ -88,29 +164,60 @@ async function main() {
 
   const configs = cars as CarConfig[];
   const cfg = (SHOT && configs.find((config) => config.id === params.get('car'))) || configs[0];
-  const car = buildPlayerCar(cfg);
-  const garage = SHOT ? new GarageScene(pmrem, document.body) : undefined;
-  garage?.attachCar(car);
+  let car: CarModel;
+  if (cfg.body === 'vette') {
+    await Promise.all([
+      preloadKometaModel(),
+      preloadDpsModel().catch(() => undefined),
+      preloadMountainPanoramas(),
+    ]);
+    car = buildVette({ ...cfg, sponsor: 'absolutins.ru' });
+  } else {
+    await preloadMountainPanoramas();
+    const { buildPlayerCar } = await import('./player-car');
+    car = buildPlayerCar(cfg);
+  }
+  let garage: GarageScene | undefined;
+  if (SHOT) {
+    const { GarageScene } = await import('./garage');
+    garage = new GarageScene(pmrem, document.body);
+    garage.attachCar(car);
+  }
   loadBar(0.35, 'Прокладываем трассу…');
   await nextFrame();
 
   let drive: DriveScene;
-  let driveModule: Promise<typeof import('./drive')> | undefined;
-  const loadDrive = () => driveModule ??= import('./drive').catch((error: unknown) => {
-    driveModule = undefined;
-    throw error;
-  });
-  const prepareDrive = async () => {
-    if (drive) return drive;
-    const { DriveScene } = await loadDrive();
-    if (drive) return drive;
-    const scene = new DriveScene(pmrem, renderer.quality.textureSize, renderer.anisotropy, Number(params.get('seed') || 1337));
-    if (SHOT) scene.setSnow(params.get('snow') !== '0');
-    scene.setShadowMapSize(renderer.quality.shadowMap);
-    scene.resize(innerWidth / innerHeight);
-    Object.assign(scene, { onStation, onPolice, onPoliceCheck, onPoliceOk, onCaught, onPickup, onDamage, onEmpty, onCrash, onYearEnd });
-    drive = scene;
-    return scene;
+  let driveReady: Promise<DriveScene> | undefined;
+  const prepareDrive = () => {
+    if (drive) return Promise.resolve(drive);
+    if (driveReady) return driveReady;
+    driveReady = (async () => {
+      const [{ DriveScene }, precomputed] = await Promise.all([
+        import('./drive'),
+        generateDriveTexturesAsync(renderer.quality.textureSize, !SHOT),
+      ]);
+      const gen = pmrem ?? (pmrem = new THREE.PMREMGenerator(renderer.gl));
+      const scene = new DriveScene(gen, renderer.quality.textureSize, renderer.anisotropy, Number(params.get('seed') || 1337), precomputed);
+      if (!SHOT) {
+        pmrem?.dispose();
+        pmrem = undefined;
+      }
+      if (params.has('snow')) scene.setSnow(params.get('snow') !== '0');
+      scene.setShadowMapSize(renderer.quality.shadowMap);
+      scene.setVfxQuality(vfxQualityOf(renderer.quality.name));
+      scene.setReducedMotion(softShake);
+      scene.resize(innerWidth / innerHeight);
+      Object.assign(scene, {
+        onStation, onPolice, onPoliceCheck, onPoliceOk, onCaught, onPickup, onDamage,
+        onEmpty, onCrash, onYearEnd, onPassBy, onNearMiss, onLaneShift,
+      });
+      drive = scene;
+      return scene;
+    })().catch((error: unknown) => {
+      driveReady = undefined;
+      throw error;
+    });
+    return driveReady;
   };
 
   // ——— кошелёк, поездки, статистика (сохраняются между поездками) ———
@@ -326,6 +433,8 @@ async function main() {
   let hintSeen = false;
   try { hintSeen = localStorage.getItem('doroga.hintSeen') === '1'; } catch { /* нет хранилища */ }
   let renderedBackdrop: State | undefined;
+  let garageBackdropDirty = true;
+  onBrandTexturesReady(() => { garageBackdropDirty = true; });
   const desktopPreview = matchMedia('(pointer: fine) and (min-width: 900px)');
   const previewLeft = () => desktopPreview.matches
     ? (document.querySelector('.home-layout')!.getBoundingClientRect().right + 24) / innerWidth
@@ -335,22 +444,24 @@ async function main() {
   const speedoEl = document.querySelector('.speedo') as HTMLElement;
   const landscapeHud = matchMedia('(max-height: 500px) and (orientation: landscape)');
   const layoutHud = () => {
-    if (!touchControls.matches || !landscapeHud.matches) {
+    if (!landscapeHud.matches) {
       speedoEl.style.left = '';
       speedoEl.style.right = '';
       return;
     }
     const left = document.querySelector('.hud-left')!.getBoundingClientRect();
-    const month = $('calendarDate').getBoundingClientRect();
+    const month = $('calendarPill').getBoundingClientRect();
     const pad = 12;
     speedoEl.style.left = `${Math.round(left.right + pad)}px`;
     speedoEl.style.right = `${Math.round(innerWidth - month.left + pad)}px`;
   };
   const resize = () => {
     renderedBackdrop = undefined;
+    garageBackdropDirty = true;
     renderer.resize();
     garage?.resize(innerWidth / innerHeight);
     drive?.resize(innerWidth / innerHeight, previewLeft());
+    if (state === 'drive') layoutHud();
   };
   let resizeTimer = 0;
   addEventListener('resize', () => {
@@ -365,15 +476,17 @@ async function main() {
   };
 
   const enterGarage = () => {
+    audio.setPaused(true);
     void renderRecords();
     if (garage) garage.attachCar(car);
     else drive?.previewRoad(car, cfg, previewLeft());
+    garageBackdropDirty = true;
     $('garage').classList.remove('is-renewal');
     $('homeMode').hidden = true;
     $('insuranceHeading').textContent = 'Страховка на год';
     openInsuranceTab();
-    renderer.setExposure(garage ? 1.0 : 0.6);
-    renderer.setBloom(0.22, 3.0, 0.4);
+    renderer.setExposure(garage ? 0.94 : 0.6);
+    renderer.setBloom(0.08, 5.5, 0.25);
     renderer.setVignette(0.45);
     input.enabled = false;
     state = 'garage';
@@ -383,7 +496,7 @@ async function main() {
   };
 
   let startingDrive = false;
-  const startDrive = async (skipIntro = false, startS = 30) => {
+  const startDrive = async (skipIntro = false, startS = 210) => {
     if (startingDrive) return;
     startingDrive = true;
     input.enabled = false;
@@ -395,7 +508,6 @@ async function main() {
         loadBar(0.15, 'Готовим заезд…');
         show('loading');
         await nextFrame();
-        await nextFrame();
       }
       await prepareDrive();
       drive.attachCar(car, cfg);
@@ -405,16 +517,18 @@ async function main() {
       drive.startCoins = startCoins;
       if (!SHOT) {
         loadBar(0.45, 'Прокладываем трассу…');
-        await nextFrame();
+        await drive.resetAsync(skipIntro, startS, (p) => loadBar(0.45 + p * 0.35));
+      } else {
+        drive.reset(skipIntro, startS);
       }
-      drive.reset(skipIntro, startS);
       renderer.setExposure(0.6);
       renderer.setBloom(0.18, 4.5, 0.35);
       renderer.setVignette(0.3);
       if (!SHOT) {
-        loadBar(0.8, 'Готовим первый кадр…');
+        loadBar(0.85, 'Готовим первый кадр…');
         await nextFrame();
         if (renderer.gl.getContext().isContextLost()) throw new Error('Потерян контекст WebGL');
+        renderer.gl.compile(drive.scene, drive.camera);
         renderer.render(drive.scene, drive.camera, time);
         if (renderer.gl.getContext().isContextLost()) throw new Error('Потерян контекст WebGL');
         loadBar(1, 'Заезд готов');
@@ -430,6 +544,7 @@ async function main() {
       rankingRun = startRecordRun().catch(() => undefined);
       state = 'drive';
       show('hud');
+      layoutHud();
       if (hintSeen) {
         $('ctrlHint').classList.add('hide');
         $('touchHint').classList.add('hide');
@@ -443,7 +558,7 @@ async function main() {
       if (SHOT) throw error;
       console.error(error);
       enterGarage();
-      $('go').textContent = 'Не удалось выехать · повторить';
+      $('go').textContent = 'Повторить выезд';
     } finally {
       $('loading').classList.remove('starting-drive');
       startingDrive = false;
@@ -502,8 +617,11 @@ async function main() {
     if (state !== 'drive') return;
     state = 'pause';
     input.enabled = false;
+    audio.setPaused(true);
     show('hud', 'pause');
     markQuality();
+    markShake();
+    syncAudioUI();
   };
   const resume = () => {
     if (state !== 'pause') return;
@@ -511,6 +629,7 @@ async function main() {
     input.clear();
     input.enabled = drive.phase === 'drive';
     show('hud');
+    layoutHud();
     clock.update();
   };
   portrait.addEventListener('change', (event) => {
@@ -523,7 +642,10 @@ async function main() {
   try { Object.assign(ins, JSON.parse(localStorage.getItem('doroga.ins') || '{}')); } catch { /* нет хранилища */ }
   function insCost() { return (ins.kasko ? kaskoPrice : 0) + (ins.osago ? osagoPrice(kbm) : 0); }
   // ливрея страховщика — при любой купленной страховке (видна сразу в гараже и в поездке)
-  function applyLivery() { car.setLivery?.(ins.kasko || ins.osago); }
+  function applyLivery() {
+    car.setLivery?.(ins.kasko || ins.osago);
+    garageBackdropDirty = true;
+  }
   function renderIns() {
     // не дороже кошелька: лишнее снимается
     if (insCost() > wallet && ins.kasko) ins.kasko = false;
@@ -536,7 +658,7 @@ async function main() {
     $('insOsago').setAttribute('aria-pressed', String(ins.osago));
     $('osagoPrice').textContent = String(osagoPrice(kbm));
     const change = lastKbmChange && lastKbmChange.from !== lastKbmChange.to ? lastKbmChange : null;
-    $('kbmNow').replaceChildren('Ваш текущий КБМ: ', String(fmtK(KBM[kbm].k)), ' · класс ', KBM[kbm].cls);
+    $('kbmNow').replaceChildren('Ваш КБМ: ', String(fmtK(KBM[kbm].k)), ' · класс ', KBM[kbm].cls);
     if (change) {
       $('kbmNow').append(` · за год: ${fmtK(KBM[change.from].k)} → ${fmtK(KBM[change.to].k)}`);
     }
@@ -778,8 +900,8 @@ async function main() {
   };
   const buyService = (full: boolean) => {
     if (state !== 'station') return;
-    if (stationService === 'repair') drive.repair(full ? 100 : 10);
-    else drive.charge(full ? 100 : 10);
+    const got = stationService === 'repair' ? drive.repair(full ? 100 : 10) : drive.charge(full ? 100 : 10);
+    if (got > 0) audio.playService();
     updateStation();
   };
   $('stRepairTab').addEventListener('click', () => { stationService = 'repair'; updateStation(); });
@@ -798,13 +920,13 @@ async function main() {
       // Полис в порядке: протокол не составляется, штрафа нет.
       $('prTitle').textContent = 'ПРОВЕРКА';
       $('prSub').textContent = 'документов';
-      $('prViolation').textContent = 'полис ОСАГО действует — нарушений не выявлено';
+      $('prViolation').textContent = 'полис ОСАГО действует, нарушений нет';
       $('prFine').textContent = 'нет';
       $('prSign').replaceChildren('Продолжить');
     } else {
       $('prTitle').textContent = 'ПРОТОКОЛ';
       $('prSub').textContent = 'об административном правонарушении';
-      $('prViolation').textContent = 'управление транспортным средством при заведомо отсутствующем полисе ОСАГО — ч. 2 ст. 12.37 КоАП РФ';
+      $('prViolation').textContent = 'управление без полиса ОСАГО — ч. 2 ст. 12.37 КоАП РФ';
       const fine = $('prFine');
       fine.replaceChildren('штраф ', coinAmount(POLICE_FINE));
       if (drive.policeFine < POLICE_FINE) fine.append(' (списано ', coinAmount(drive.policeFine), ' — больше нет)');
@@ -815,27 +937,30 @@ async function main() {
   const onPoliceCheck: NonNullable<DriveScene['onPoliceCheck']> = () => {
     state = 'policeCheck';
     input.enabled = false;
+    audio.setPaused(true);
     $('policeNote').textContent = drive.insurance.osago
-      ? 'ОСАГО действует: инспектор сверит документы и пожелает счастливого пути.'
-      : 'Полиса ОСАГО нет: остановитесь и подпишите протокол. Уход от требования об остановке — нарушение.';
+      ? 'ОСАГО действует — инспектор проверит полис и пожелает счастливого пути.'
+      : 'Полиса ОСАГО нет. Остановитесь для протокола — попытка уехать приведёт к погоне.';
     show('hud', 'policeCheck');
     $('policeStop').focus({ preventScroll: true });
   };
   const onCaught: NonNullable<DriveScene['onCaught']> = () => {
     state = 'caught';
     input.enabled = false;
+    audio.setPaused(true);
     $('policeFlash').hidden = true;
     $('toast').classList.remove('on');
     // Если в погоне было ДТП — это уже неповиновение (19.3 КоАП), а не только уход от остановки.
     $('caughtArticle').textContent = drive.chaseCrashes > 0
-      ? `Ст. 19.3 ч. 1 КоАП РФ — неповиновение законному распоряжению сотрудника полиции: штраф от 500 до 1 000 ₽ или административный арест до 15 суток. Во время погони вы стали участником ДТП (${drive.chaseCrashes}). В игре — конец заезда и потеря прогресса года.`
-      : 'Ст. 12.25 ч. 2 КоАП РФ — невыполнение законного требования сотрудника полиции об остановке транспортного средства: штраф от 500 до 800 ₽. В игре — конец заезда и потеря прогресса года.';
+      ? `Ч. 1 ст. 19.3 КоАП РФ — неповиновение законному распоряжению сотрудника полиции: штраф от 500 до 1 000 ₽ или арест до 15 суток. В погоне произошло ДТП (${drive.chaseCrashes}) — заезд завершён.`
+      : 'Ч. 2 ст. 12.25 КоАП РФ — невыполнение требования сотрудника полиции об остановке: штраф от 500 до 800 ₽. В игре заезд завершён.';
     show('hud', 'caught');
     $('caughtRestart').focus({ preventScroll: true });
   };
   const onPoliceOk: NonNullable<DriveScene['onPoliceOk']> = () => {
     state = 'policeOk';
     input.enabled = false;
+    audio.setPaused(true);
     $('toast').classList.remove('on');
     show('hud', 'policeOk');
     $('policeOkGo').focus({ preventScroll: true });
@@ -864,9 +989,9 @@ async function main() {
     $('policeFlash').hidden = false;
     const toast = $('toast');
     const warn = document.createElement('div');
-    warn.textContent = 'Нарушать закон плохо!';
+    warn.textContent = 'За вами погоня — держите скорость!';
     const chase = document.createElement('div');
-    chase.textContent = 'За вами погоня — не тормозите';
+    chase.textContent = 'Сбавите ход — патруль перекроет трассу';
     toast.replaceChildren(warn, chase);
     toast.classList.remove('ok');
     toast.classList.add('on');
@@ -891,30 +1016,66 @@ async function main() {
     input.enabled = false;
     show('hud');
   });
-  // ——— удары: здоровье и ОСАГО ———
+  // ——— удары, подбор, обгоны и аудио-отклик ———
   let toastTimer = 0;
-  const onPickup: NonNullable<DriveScene['onPickup']> = (_kind, amount) => {
-    const toast = $('toast');
-    const line = document.createElement('div');
-    line.textContent = `+${amount} % заряда`;
-    toast.replaceChildren(line);
-    toast.classList.add('ok');
-    toast.classList.add('on');
-    clearTimeout(toastTimer);
-    toastTimer = window.setTimeout(() => toast.classList.remove('on'), 2600);
+  let comboTimer = 0;
+  let pulseCoinsTimer = 0;
+  let pulseFuelTimer = 0;
+  const comboBadge = $('comboBadge');
+  const coinsBox = $('coinsBox');
+  const pulseEl = (el: HTMLElement, isCoins: boolean) => {
+    el.classList.remove('pulse');
+    void el.offsetWidth;
+    el.classList.add('pulse');
+    if (isCoins) {
+      clearTimeout(pulseCoinsTimer);
+      pulseCoinsTimer = window.setTimeout(() => el.classList.remove('pulse'), 320);
+    } else {
+      clearTimeout(pulseFuelTimer);
+      pulseFuelTimer = window.setTimeout(() => el.classList.remove('pulse'), 360);
+    }
+  };
+  const showCombo = (nodes: (string | Node)[], gold = false, ms = 1650) => {
+    comboBadge.replaceChildren(...nodes);
+    comboBadge.classList.toggle('gold', gold);
+    comboBadge.classList.add('on');
+    clearTimeout(comboTimer);
+    comboTimer = window.setTimeout(() => comboBadge.classList.remove('on'), ms);
+  };
+  const onPassBy = (e: PassByEvent) => {
+    audio.playPassBy(e.side, e.relSpeed, e.nearMiss);
+  };
+  const onNearMiss = (e: NearMissEvent) => {
+    audio.playNearMiss(e.combo, e.side);
+    pulseEl(coinsBox, true);
+    const label = e.combo > 1 ? `Опасный обгон ×${e.combo} · ` : 'Опасный обгон · ';
+    showCombo([label, '+', coinAmount(e.bonus)], true, 1750);
+  };
+  const onLaneShift = (dir: number) => {
+    audio.playLaneShift(dir);
+  };
+  const onPickup: NonNullable<DriveScene['onPickup']> = (kind, amount) => {
+    if (kind === 'coin') {
+      audio.playCoin();
+      pulseEl(coinsBox, true);
+      return;
+    }
+    audio.playBattery();
+    pulseEl($('fuelBox'), false);
+    showCombo([`+${amount} % заряда`], false, 1900);
   };
   const onDamage: NonNullable<DriveScene['onDamage']> = ({ ownDamage, thirdPartyDamage, paidToVictim, covered }) => {
     const t = $('toast');
     const damage = document.createElement('div');
-    damage.textContent = `Урон вашей машине: −${ownDamage} %`;
+    damage.textContent = `Кузов −${ownDamage} %`;
     const payout = document.createElement('div');
-    payout.append(covered ? 'По ОСАГО выплатили пострадавшему: ' : 'Вы выплатили пострадавшему из своих: ', coinAmount(paidToVictim));
+    payout.append(covered ? 'ОСАГО покрыло ущерб другому: ' : 'Ущерб другому из ваших: ', coinAmount(paidToVictim));
     if (paidToVictim < thirdPartyDamage) payout.append(' из ', coinAmount(thirdPartyDamage));
     t.replaceChildren(damage, payout);
     t.classList.toggle('ok', covered);
     t.classList.add('on');
     clearTimeout(toastTimer);
-    toastTimer = window.setTimeout(() => t.classList.remove('on'), 3600);
+    toastTimer = window.setTimeout(() => t.classList.remove('on'), 3400);
   };
   $('stLeave').addEventListener('click', () => {
     if (state !== 'station' || !drive.leaveStation()) return;
@@ -1001,6 +1162,8 @@ async function main() {
   };
   const YEAR_REPORT_MS = 3000;
   const onYearEnd = () => {
+    audio.setPaused(true);
+    audio.playYearWin();
     finishRun(true);
     state = 'yearReport';
     input.enabled = false;
@@ -1062,11 +1225,13 @@ async function main() {
   ovAgain.addEventListener('click', () => { void leaveSummary(false); });
   ovGarage.addEventListener('click', () => { void leaveSummary(true); });
   const onCrash: NonNullable<DriveScene['onCrash']> = (e) => {
+    audio.playCrash(e.severity, e.side, e.sideSign ?? 0);
     const hit = $('hit');
     hit.style.setProperty('--k', String(e.severity));
     hit.classList.add('on');
     requestAnimationFrame(() => requestAnimationFrame(() => hit.classList.remove('on')));
-    if (navigator.vibrate) navigator.vibrate(e.side ? 60 : 120);
+    const activated = !('userActivation' in navigator) || navigator.userActivation.hasBeenActive;
+    if (!SHOT && activated && navigator.vibrate) navigator.vibrate(e.side ? 60 : 120);
   };
   addEventListener('keydown', (e) => {
     const osagoDialog = $('kbm');
@@ -1191,6 +1356,7 @@ if (!SHOT) {
       input.enabled = true;
       clock.update();
       show('hud');
+      layoutHud();
       return;
     }
     if (state !== 'garage') return;
@@ -1217,10 +1383,13 @@ if (!SHOT) {
     if (!q) return;
     renderer.setQuality(q);
     renderedBackdrop = undefined;
-    drive.setShadowMapSize(renderer.quality.shadowMap);
+    garageBackdropDirty = true;
+    drive?.setShadowMapSize(renderer.quality.shadowMap);
+    drive?.setVfxQuality(vfxQualityOf(q));
     markQuality();
   });
 
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const SPEEDO_LEN = 252;
   const speedEl = $('speed'), arcEl = $('speedArc'), odoEl = $('odo'), speedBar = $('speedBar');
   const drums = [...odoEl.querySelectorAll<HTMLElement>('.drum')].reverse();
@@ -1231,8 +1400,7 @@ if (!SHOT) {
   function setOdo(value: number) {
     const v = Math.max(0, value);
     if (v === lastOdo) return;
-    const animate = !SHOT && v === lastOdo + 1 && lastOdo >= 0 &&
-      !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const animate = !SHOT && v === lastOdo + 1 && lastOdo >= 0 && !reducedMotion.matches;
     lastOdo = v;
     if (!SHOT) {
       if (v === 0) {
@@ -1274,8 +1442,20 @@ if (!SHOT) {
 
   const fuelBox = $('fuelBox'), fuelBar = $('fuelBar'), fuelL = $('fuelL'), coinsEl = $('coins'), banner = $('banner');
   const hpBox = $('hpBox'), hpBar = $('hpBar'), hpVal = $('hpVal'), hudNote = $('hudNote');
+  const yearMiniBar = $('yearMiniBar');
+  const months = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
+  const dateLabel = $('calendarDate');
   let chipsKey = '';
   let bannerKey = '';
+  let lastFuelPct = -1;
+  let lastFuelText = '';
+  let lastFuelLow: boolean | undefined;
+  let lastCoins = NaN;
+  let lastHpPct = -1;
+  let lastHpText = '';
+  let lastHpLow: boolean | undefined;
+  let lastHudNote = '';
+  let lastYearPct = -1;
   const setBanner = (html: string, warn = false) => {
     const key = html + warn;
     if (key === bannerKey) return;
@@ -1284,34 +1464,74 @@ if (!SHOT) {
     banner.classList.toggle('warn', warn);
     if (html) banner.innerHTML = html;
   };
+  const icWrench = `<span class="banner-ic">${ICON.wrench}</span>`;
+  const icPolice = `<span class="banner-ic">${ICON.police}</span>`;
   const updateHud = () => {
     const f = drive.fuel / drive.tank;
-    fuelBar.style.width = `${f * 100}%`;
-    fuelL.textContent = String(Math.ceil(drive.fuel));
-    fuelBox.classList.toggle('low', f < 0.2);
-    coinsEl.textContent = String(drive.coins);
+    const fuelPct = Math.round(f * 1000) / 10;
+    if (fuelPct !== lastFuelPct) {
+      lastFuelPct = fuelPct;
+      fuelBar.style.width = `${fuelPct}%`;
+    }
+    const fuelText = String(Math.ceil(drive.fuel));
+    if (fuelText !== lastFuelText) {
+      lastFuelText = fuelText;
+      fuelL.textContent = fuelText;
+    }
+    const fuelLow = f < 0.2;
+    if (fuelLow !== lastFuelLow) {
+      lastFuelLow = fuelLow;
+      fuelBox.classList.toggle('low', fuelLow);
+    }
+    if (drive.coins !== lastCoins) {
+      lastCoins = drive.coins;
+      coinsEl.textContent = String(drive.coins);
+    }
+    const yearStep = Math.round(drive.yearProgress * 200);
+    if (yearStep !== lastYearPct) {
+      lastYearPct = yearStep;
+      yearMiniBar.style.transform = `scaleX(${(yearStep / 200).toFixed(3)})`;
+    }
+    const curDate = touchControls.matches ? months[drive.month] : `${months[drive.month]} · ${drive.yearDay}/365`;
+    if (dateLabel.textContent !== curDate) {
+      dateLabel.textContent = curDate;
+      if (landscapeHud.matches) layoutHud();
+    }
     const hp = drive.health / 100;
-    hpBar.style.width = `${hp * 100}%`;
-    hpVal.textContent = String(Math.round(drive.health));
-    hpBox.classList.toggle('low', hp < 0.35);
+    const hpPct = Math.round(hp * 1000) / 10;
+    if (hpPct !== lastHpPct) {
+      lastHpPct = hpPct;
+      hpBar.style.width = `${hpPct}%`;
+    }
+    const hpText = String(Math.round(drive.health));
+    if (hpText !== lastHpText) {
+      lastHpText = hpText;
+      hpVal.textContent = hpText;
+    }
+    const hpLow = hp < 0.35;
+    if (hpLow !== lastHpLow) {
+      lastHpLow = hpLow;
+      hpBox.classList.toggle('low', hpLow);
+    }
     const ck = `${drive.insurance.kasko}${drive.insurance.osago}`;
     if (ck !== chipsKey) {
       chipsKey = ck;
       $('insChips').innerHTML = (drive.insurance.kasko ? '<i>КАСКО</i>' : '') + (drive.insurance.osago ? '<i>ОСАГО</i>' : '');
+      layoutHud();
     }
     const ph = drive.phase;
-    // Игровое время: одна секунда = один день, поэтому расстояние переводим в дни по текущей скорости.
-    // Дни идут быстрее, поэтому за день машина проезжает больше метров.
-    const daysFor = (meters: number) => Math.max(1, Math.round(meters / Math.max(10, drive.v * DAYS_PER_SECOND)));
-    const toExit = drive.nextExitStartDist, toStation = drive.nextServiceDist;
-    const place = '🔧 Автосервис';
+    // Игровое время: DAYS_PER_SECOND игровых дней в секунду.
+    const daysFor = (meters: number) => Math.max(1, Math.round((meters / Math.max(10, drive.v)) * DAYS_PER_SECOND));
+    const nextEx = drive.world.path.nextExit(drive.s);
+    const toExit = nextEx.s0 - drive.s, toStation = nextEx.sStop - drive.s;
+    const place = `${icWrench}Автосервис`;
     const toPlace = toStation;
     const toPolice = drive.policeS !== null && drive.policeFine === 0 ? drive.policeS - drive.s : Infinity;
-    if (ph === 'policeIn' || ph === 'protocol') setBanner('🚓 Остановка ДПС<small>проверка документов</small>', true);
-    else if (ph === 'drive' && toPolice > 0 && toPolice < 450) setBanner(`🚓 Впереди пост ДПС<small>через ${daysFor(toPolice)} дн. · ${drive.insurance.osago ? 'проверка документов' : 'полиса ОСАГО нет'}</small>`, true);
-    else if (ph === 'pitIn' || ph === 'refuel') setBanner('🔧 Заезжаем в автосервис');
+    if (ph === 'policeIn' || ph === 'protocol') setBanner(`${icPolice}Остановка ДПС<small>проверка документов</small>`, true);
+    else if (ph === 'drive' && toPolice > 0 && toPolice < 450) setBanner(`${icPolice}Впереди пост ДПС<small>через ${daysFor(toPolice)} дн. · ${drive.insurance.osago ? 'проверка полиса' : 'полиса ОСАГО нет'}</small>`, true);
+    else if (ph === 'pitIn' || ph === 'refuel') setBanner(`${icWrench}Заезжаем в автосервис`);
     else if (drive.waitingToMerge) setBanner('Ждём свободную полосу');
-    else if (ph === 'pitOut' || ph === 'policeOut') setBanner('Выезжаем на дорогу');
+    else if (ph === 'pitOut' || ph === 'policeOut') setBanner('Выезжаем на трассу');
     else if (ph === 'empty') setBanner('Заряд кончился', true);
     else if (ph === 'wrecked') setBanner('Машина разбита', true);
     else if (ph === 'drive' && drive.lane === 2) setBanner(`${place}<small>бокс через ${daysFor(toPlace)} дн.</small>`);
@@ -1321,23 +1541,21 @@ if (!SHOT) {
         ? `${place} через ${daysFor(toExit)} дн.<small>перестройтесь в правую полосу</small>`
         : `${place}: съезд открыт<small>${touchControls.matches ? 'свайп вправо' : '→'} — съехать</small>`, urgent);
     } else setBanner('');
-    const notes: string[] = [];
-    if (ph === 'drive' && hp < 0.35) notes.push(`Ремонт через ${daysFor(toStation)} дн.`);
-    hudNote.textContent = notes.join(' · ');
+    const note = ph === 'drive' && hp < 0.35 ? `Сервис через ${daysFor(toStation)} дн.` : '';
+    if (note !== lastHudNote) {
+      lastHudNote = note;
+      hudNote.textContent = note;
+    }
   };
 
-  const months = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
   $('tripBar').parentElement!.hidden = true;
   if (!SHOT) {
     odoEl.querySelector('.dot')?.remove();
     drums[0].classList.replace('tenth', 'units');
     $('odoGoal').textContent = 'дн.';
   }
-  const dateLabel = $('calendarDate');
-  let hudLayoutTick = 0;
   const frame = (dt: number) => {
     time += dt;
-    if (state === 'drive' && hudLayoutTick++ % 30 === 0) layoutHud();
     if (state === 'pause' || state === 'over' || state === 'yearReport' || state === 'renewal' || state === 'policeCheck' || state === 'policeOk' || state === 'caught') {
       if (renderedBackdrop !== state) {
         renderer.render(drive.scene, drive.camera, time);
@@ -1351,11 +1569,15 @@ if (!SHOT) {
       if (garage) {
         garage.update(dt);
         renderer.render(garage.scene, garage.camera, time);
-      } else if (drive) renderer.render(drive.scene, drive.camera, time);
+      } else if (drive && garageBackdropDirty) {
+        renderer.render(drive.scene, drive.camera, time);
+        garageBackdropDirty = false;
+      }
       return;
     }
     if (state === 'station' || state === 'protocol' || state === 'breakdown') {
       // мир живёт: трафик едет мимо, машина стоит
+      audio.setPaused(true);
       drive.update(dt, { throttle: 0, brake: 0, laneShift: 0 }, time);
       updateHud();
     }
@@ -1364,6 +1586,16 @@ if (!SHOT) {
       if (drive.countingProgress && !drive.waitingToMerge) activeRunSeconds += Math.min(dt, 1 / 20) * DAYS_PER_SECOND;
       input.poll();
       drive.update(dt, { throttle: input.throttle, brake: input.brake, laneShift: input.take() }, time);
+      audio.updateDrive(
+        true,
+        drive.v,
+        input.throttle,
+        drive.braking,
+        drive.shoulderFactor,
+        drive.snowFactor,
+        drive.chase.active,
+        drive.lateralIntensity,
+      );
       updateHud();
       if (drive.phase === 'drive' && !input.enabled) input.enabled = true;
       if (drive.phase === 'drive') hintTimer += dt;
@@ -1379,10 +1611,15 @@ if (!SHOT) {
         speedEl.textContent = String(kmh);
         arcEl.style.strokeDashoffset = String(SPEEDO_LEN * (1 - Math.min(1, kmh / cfg.maxSpeedKmh)));
         speedBar.style.width = `${Math.round(Math.min(1, kmh / cfg.maxSpeedKmh) * 100)}%`;
+        speedoEl.classList.toggle('fast', kmh >= 160 && kmh < 200);
+        speedoEl.classList.toggle('redline', kmh >= 200);
       }
       setOdo(Math.floor(activeRunSeconds));
-      const date = months[drive.month];
-      if (dateLabel.textContent !== date) dateLabel.textContent = date;
+      const date = touchControls.matches ? months[drive.month] : `${months[drive.month]} · ${drive.yearDay}/365`;
+      if (dateLabel.textContent !== date) {
+        dateLabel.textContent = date;
+        if (landscapeHud.matches) layoutHud();
+      }
     }
     renderer.render(drive.scene, drive.camera, time);
   };
@@ -1396,22 +1633,43 @@ if (!SHOT) {
     return;
   }
 
+  // Держим брендированный загрузочный экран, пока 3D-трасса и первый кадр с «Кометой GT» полностью не отрисованы — никакого белого фона!
+  if (!SHOT && !garage) {
+    try {
+      loadBar(0.55, 'Загружаем побережье…');
+      const scene = await prepareDrive();
+      loadBar(0.75, 'Готовим трассу…');
+      await scene.previewRoadAsync(car, cfg, previewLeft(), (p) => loadBar(0.75 + p * 0.18));
+      loadBar(0.95, 'Первый кадр…');
+      renderer.setExposure(0.6);
+      renderer.setBloom(0.08, 5.5, 0.25);
+      renderer.setVignette(0.45);
+      scene.precompileShaders(renderer.gl);
+      renderer.render(scene.scene, scene.camera, time);
+      loadBar(1, 'Готово');
+      await nextFrame();
+    } catch (error) {
+      console.error(error);
+    }
+  }
+
   enterGarage();
   // Долгие просадки FPS — понижаем качество на шаг; выбор игрока при этом не перезаписываем.
   let fpsWindow = 0, fpsFrames = 0, slowSeconds = 0, qualityNoticeShown = false;
   const adaptQuality = (elapsed: number) => {
-    if (SHOT || !elapsed || (state !== 'drive' && state !== 'pause')) return;
+    if (SHOT || params.has('q') || !elapsed || state !== 'drive' || drive?.phase !== 'drive') return;
     fpsWindow += elapsed;
     fpsFrames++;
     if (fpsWindow < 1) return;
     const fps = fpsFrames / fpsWindow;
     fpsWindow = 0;
     fpsFrames = 0;
-    slowSeconds = fps < 42 ? slowSeconds + 1 : 0;
-    if (slowSeconds < 3 || renderer.quality.name === 'low') return;
+    slowSeconds = fps < 30 ? slowSeconds + 1 : 0;
+    if (slowSeconds < 4 || renderer.quality.name === 'low') return;
     const next: QualityName = renderer.quality.name === 'high' ? 'medium' : 'low';
     renderer.setQuality(next, false);
     drive?.setShadowMapSize(renderer.quality.shadowMap);
+    drive?.setVfxQuality(vfxQualityOf(next));
     markQuality();
     slowSeconds = 0;
     if (!qualityNoticeShown) {
@@ -1428,7 +1686,10 @@ if (!SHOT) {
 
   // Выгрузка страницы: гасим цикл и освобождаем GPU-ресурсы (bfcache не трогаем).
   const teardown = () => {
+    audio.dispose();
     renderer.gl.setAnimationLoop(null);
+    pmrem?.dispose();
+    pmrem = undefined;
     drive?.dispose();
     garage?.dispose();
     drive = undefined as unknown as DriveScene;
@@ -1438,16 +1699,6 @@ if (!SHOT) {
     if ((event as PageTransitionEvent).persisted) return;
     teardown();
   });
-  await nextFrame();
-  await nextFrame();
-  if (!startingDrive && $('garage').classList.contains('show')) {
-    try {
-      const scene = await prepareDrive();
-      if (!startingDrive && $('garage').classList.contains('show')) scene.previewRoad(car, cfg, previewLeft());
-    } catch (error) {
-      console.error(error);
-    }
-  }
 }
 
 main().catch((e) => {

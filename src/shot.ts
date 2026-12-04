@@ -81,7 +81,7 @@ export async function runShot(kind: string, ctx: {
     for (const kind2 of ['repair'] as const) {
       for (const kmh of [90, 130, 170, 200]) {
         await ctx.startDrive(true, 30);
-        d.policeS = null; d.fuel = 100;
+        d.policeS = null; d.fuel = 100; d.traffic.clear();
         const ex = d.world.path.nextExit(0, kind2);
         d.s = ex.s0 - 300; d.v = kmh / 3.6;
         let shifted = false, result = 'проехал мимо';

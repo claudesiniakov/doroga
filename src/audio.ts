@@ -467,6 +467,38 @@ export class GameAudio {
     this.playOneShot(key, 'sfx', vol, rate, pan * 0.45);
   }
 
+  private lastHornTime = 0;
+
+  /** Двухтоновый предупреждающий гудок встречной машины при выезде в лоб. */
+  playOncomingHorn() {
+    if (this.disabled || !this.ctx || this._muted || !this.sfxBus) return;
+    const now = performance.now();
+    if (now - this.lastHornTime < 1400) return;
+    this.lastHornTime = now;
+    if (this.ctx.state === 'suspended') void this.ctx.resume().catch(() => undefined);
+    const t0 = this.ctx.currentTime;
+    const dur = 0.28;
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = 920;
+    filter.Q.value = 1.6;
+    const gain = this.ctx.createGain();
+    gain.gain.setValueAtTime(0.001, t0);
+    gain.gain.linearRampToValueAtTime(0.24, t0 + 0.025);
+    gain.gain.setValueAtTime(0.22, t0 + dur - 0.05);
+    gain.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+    filter.connect(gain);
+    gain.connect(this.sfxBus);
+    for (const freq of [405, 510]) {
+      const osc = this.ctx.createOscillator();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(freq, t0);
+      osc.connect(filter);
+      osc.start(t0);
+      osc.stop(t0 + dur + 0.02);
+    }
+  }
+
   playService() {
     this.playOneShot('service', 'ui', 0.72, 1.0);
   }

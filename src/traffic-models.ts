@@ -335,8 +335,8 @@ function buildSedan(variant: 'sedan' | 'police' | 'limo' | 'classic' = 'sedan'):
     b.add(panel(0.98, 0.10, 0, 0.43, 1, 0.014), 'black');
     b.add(panel(0.82, 0.018, 0, 0.448, 1, 0.024), 'chrome');
     for (const side of [-1, 1]) {
-      b.add(panel(0.30, 0.085, side * 0.56, 0.64, 1, 0.014), 'black');
-      b.add(panel(0.22, 0.025, side * 0.56, 0.644, 1, 0.024), 'head');
+      b.add(panel(0.32, 0.10, side * 0.56, 0.64, 1, 0.014), 'black');
+      b.add(panel(0.28, 0.062, side * 0.56, 0.646, 1, 0.026), 'head');
 
       b.add(panel(0.30, 0.09, side * 0.55, 0.81, -1, 0.014), 'black');
       tail.add(panel(0.18, 0.038, side * 0.515, 0.812, -1, 0.024), 'head');
@@ -681,6 +681,14 @@ export class TrafficAssets {
   readonly tailOn = new THREE.MeshStandardMaterial({ color: 0x5a0000, emissive: 0xff1a12, emissiveIntensity: 7, roughness: 0.3 });
   readonly blinkOff = new THREE.MeshStandardMaterial({ color: 0x4a2a00, emissive: 0xff8a00, emissiveIntensity: 0.05, roughness: 0.3 });
   readonly blinkOn = new THREE.MeshStandardMaterial({ color: 0x6a3a00, emissive: 0xff9a10, emissiveIntensity: 6, roughness: 0.3 });
+  readonly headOncoming = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff8e6, emissiveIntensity: 9.0, roughness: 0.12, toneMapped: false });
+  readonly headFlash = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 18.0, roughness: 0.08, toneMapped: false });
+  private readonly headGlowMat: THREE.SpriteMaterial;
+  private readonly headGlowFlashMat: THREE.SpriteMaterial;
+  private readonly triangleOuterMat = new THREE.MeshStandardMaterial({ color: 0xd92424, emissive: 0xff2218, emissiveIntensity: 2.2, roughness: 0.25, side: THREE.DoubleSide });
+  private readonly triangleStandMat = new THREE.MeshStandardMaterial({ color: 0x1e2229, roughness: 0.65, metalness: 0.5 });
+  private triangleGeo?: THREE.BufferGeometry;
+  private triangleStandGeo?: THREE.BufferGeometry;
   readonly logos: THREE.Material[];
   readonly plates: THREE.Material[];
   private rnd = mulberry32(99);
@@ -703,6 +711,43 @@ export class TrafficAssets {
       : new THREE.MeshStandardMaterial({ visible: false }));
     this.plates = ['ВРТ 214', 'КМН 508', 'СЕВ 731', 'ТРН 066', 'ОКА 390'].map((t) =>
       new THREE.MeshStandardMaterial({ map: makePlateTexture(t), roughness: 0.4 }));
+    const glowCanvas = document.createElement('canvas');
+    glowCanvas.width = 128; glowCanvas.height = 128;
+    const gg = glowCanvas.getContext('2d')!;
+    const grad = gg.createRadialGradient(64, 64, 4, 64, 64, 62);
+    grad.addColorStop(0, 'rgba(255,255,255,1)');
+    grad.addColorStop(0.24, 'rgba(255,248,224,0.92)');
+    grad.addColorStop(0.55, 'rgba(255,236,184,0.34)');
+    grad.addColorStop(1, 'rgba(255,224,160,0)');
+    gg.fillStyle = grad;
+    gg.fillRect(0, 0, 128, 128);
+    // Тонкий горизонтальный блик ДХО для мгновенной читаемости встречного потока днём
+    const streak = gg.createLinearGradient(6, 64, 122, 64);
+    streak.addColorStop(0, 'rgba(255,255,255,0)');
+    streak.addColorStop(0.5, 'rgba(255,252,240,0.85)');
+    streak.addColorStop(1, 'rgba(255,255,255,0)');
+    gg.fillStyle = streak;
+    gg.fillRect(6, 59, 116, 10);
+    const glowTex = new THREE.CanvasTexture(glowCanvas);
+    glowTex.colorSpace = THREE.SRGBColorSpace;
+    this.headGlowMat = new THREE.SpriteMaterial({
+      map: glowTex,
+      color: 0xfff8e6,
+      transparent: true,
+      opacity: 0.92,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      toneMapped: false,
+    });
+    this.headGlowFlashMat = new THREE.SpriteMaterial({
+      map: glowTex,
+      color: 0xffffff,
+      transparent: true,
+      opacity: 1.0,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      toneMapped: false,
+    });
   }
 
   private pick(list: [string, number][]) {
@@ -1008,6 +1053,7 @@ vec3 dpsLivery(vec3 p, vec3 n, vec3 base) {
     const logo = player?.livery ?? this.logos[Math.floor(this.rnd() * this.logos.length)];
     const plate = player?.plate ?? this.plates[Math.floor(this.rnd() * this.plates.length)];
     const shadowCasters: THREE.Mesh[] = [];
+    let headMesh: THREE.Mesh | undefined;
     for (const [k, g] of t.parts) {
       if (k === 'logo' && kind === 'classic' && !player) continue;
       const mat = k === 'paint' ? paint : k === 'paint2' ? paint2 : k === 'logo' ? (policeStripe ?? logo) : k === 'plate' ? plate : k === 'wood' ? options?.wood : this.mats[k];
@@ -1017,6 +1063,7 @@ vec3 dpsLivery(vec3 p, vec3 n, vec3 base) {
       m.castShadow = k === 'paint' || k === 'paint2';
       m.receiveShadow = k === 'paint' || k === 'paint2';
       if (m.castShadow) shadowCasters.push(m);
+      if (k === 'head') headMesh = m;
       body.add(m);
     }
     for (const detail of t.details ?? []) {
@@ -1043,7 +1090,63 @@ vec3 dpsLivery(vec3 p, vec3 n, vec3 base) {
       (options?.wheelsOnBody ? body : root).add(g);
       return g;
     });
-    return { root, body, tail, blinkL: bl, blinkR: br, axles, template: t, shadowCasters };
+    let headGlow: THREE.Group | undefined;
+    if (!player && (kind === 'sedan' || kind === 'classic' || kind === 'van' || kind === 'truck' || kind === 'kedr' || kind === 'limo')) {
+      headGlow = new THREE.Group();
+      headGlow.visible = false;
+      const hx = kind === 'truck' ? 0.84 : kind === 'van' || kind === 'kedr' ? 0.68 : kind === 'classic' ? 0.50 : 0.56;
+      const hy = kind === 'truck' ? 1.18 : kind === 'van' ? 0.92 : kind === 'kedr' ? 0.84 : kind === 'classic' ? 0.74 : 0.65;
+      const hz = t.length * 0.5 + 0.06;
+      for (const side of [-1, 1]) {
+        const sp = new THREE.Sprite(this.headGlowMat);
+        sp.position.set(side * hx, hy, hz);
+        sp.scale.set(0.95, 0.62, 1);
+        headGlow.add(sp);
+      }
+      body.add(headGlow);
+    }
+    return { root, body, tail, blinkL: bl, blinkR: br, head: headMesh, headGlow, axles, template: t, shadowCasters };
+  }
+
+  /** Светоотражающий знак аварийной остановки (устанавливается на обочине за сломанной машиной). */
+  createWarningTriangle(): THREE.Group {
+    if (!this.triangleGeo) {
+      const outer = new THREE.Shape();
+      outer.moveTo(0, 0.78);
+      outer.lineTo(-0.46, 0.05);
+      outer.lineTo(0.46, 0.05);
+      outer.closePath();
+      const hole = new THREE.Path();
+      hole.moveTo(0, 0.56);
+      hole.lineTo(-0.27, 0.17);
+      hole.lineTo(0.27, 0.17);
+      hole.closePath();
+      outer.holes.push(hole);
+      this.triangleGeo = new THREE.ExtrudeGeometry(outer, { depth: 0.04, bevelEnabled: false });
+      this.triangleGeo.translate(0, 0, -0.02);
+      this.triangleStandGeo = new THREE.BoxGeometry(0.56, 0.05, 0.30);
+      this.triangleStandGeo.translate(0, 0.025, 0);
+    }
+    const g = new THREE.Group();
+    const tri = new THREE.Mesh(this.triangleGeo, this.triangleOuterMat);
+    const stand = new THREE.Mesh(this.triangleStandGeo!, this.triangleStandMat);
+    tri.userData.sharedGeo = stand.userData.sharedGeo = true;
+    g.add(tri, stand);
+    return g;
+  }
+
+  setHeadGlow(glow: THREE.Group | undefined, active: boolean, flashing: boolean) {
+    if (!glow) return;
+    glow.visible = active;
+    if (!active) return;
+    const sx = flashing ? 1.85 : 1.05;
+    const sy = flashing ? 1.25 : 0.68;
+    const mat = flashing ? this.headGlowFlashMat : this.headGlowMat;
+    for (const child of glow.children) {
+      const sp = child as THREE.Sprite;
+      sp.material = mat;
+      sp.scale.set(sx, sy, 1);
+    }
   }
 
   dispose() {
@@ -1075,6 +1178,10 @@ vec3 dpsLivery(vec3 p, vec3 n, vec3 base) {
     disposeMat(this.policeStripeMat);
     this.tailOff.dispose(); this.tailOn.dispose();
     this.blinkOff.dispose(); this.blinkOn.dispose();
+    this.headOncoming.dispose(); this.headFlash.dispose();
+    this.headGlowMat.map?.dispose(); this.headGlowMat.dispose(); this.headGlowFlashMat.dispose();
+    this.triangleOuterMat.dispose(); this.triangleStandMat.dispose();
+    this.triangleGeo?.dispose(); this.triangleStandGeo?.dispose();
   }
 }
 
@@ -1084,6 +1191,8 @@ export interface TrafficVisual<K extends string = TrafficKind> {
   tail: THREE.Mesh;
   blinkL: THREE.Mesh;
   blinkR: THREE.Mesh;
+  head?: THREE.Mesh;
+  headGlow?: THREE.Group;
   axles: THREE.Group[];
   template: TrafficTemplate<K>;
   shadowCasters: THREE.Mesh[];

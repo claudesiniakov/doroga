@@ -137,14 +137,13 @@ export function buildRoadBuffers(size = 1024, seed = 7) {
 
   const w2 = W / 2, h2 = H / 2;
   const w4 = W / 4, h4 = H / 4;
-  const w8 = W / 8, h8 = H / 8;
   const w16 = W / 16, h128 = H / 128;
   const w64 = W / 64, h64 = H / 64;
 
   for (let y = 0; y < H; y++) {
     const vM = y * mPerPxY;
     const ends = vM < dashLen ? smoothstep(0, 0.03, vM) * (1 - smoothstep(dashLen - 0.03, dashLen, vM)) : 0;
-    const y2 = y * 0.5, y4 = y * 0.25, y8 = y * 0.125, y64 = y / 64, y128 = y / 128;
+    const y2 = y * 0.5, y4 = y * 0.25, y64 = y / 64, y128 = y / 128;
     const rowOff = y * W;
     for (let x = 0; x < W; x++) {
       const i = rowOff + x;
@@ -181,20 +180,8 @@ export function buildRoadBuffers(size = 1024, seed = 7) {
         hgt -= cr * 0.15;
       }
 
-      // разметка
-      let paint = edgePaintX[x];
-      if (ends > 0) {
-        const dp = ends * dashPaintX[x];
-        if (dp > paint) paint = dp;
-      }
-      if (paint > 0) {
-        const wear = tfbm2(x * 0.125, y8, w8, h8, 4, 41);
-        const keep = smoothstep(0.28 + track * 0.25, 0.42 + track * 0.25, wear + stone * 0.1);
-        const p = paint * keep;
-        base = base * (1 - p) + (0.74 + (fine - 0.5) * 0.08) * p;
-        r = r * (1 - p) + 0.62 * p;
-        hgt += p * 0.35;
-      }
+      // Дорожная разметка рисуется динамически в шейдере (поддерживает 3 полосы, 2+2 и 1+1 без лишних текстур)
+      void ends; void edgePaintX; void dashPaintX;
 
       const c = clamp(base, 0, 1) * 255;
       const k = i * 4;

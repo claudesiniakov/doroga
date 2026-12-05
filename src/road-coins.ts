@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 import { mulberry32 } from './noise';
-import type { RoadFrame, RoadPath } from './road';
-import { ROAD } from './textures';
+import { ROAD_LAYOUTS, type RoadFrame, type RoadPath } from './road';
 
 export type CoinDenom = 1 | 3 | 5;
 export const ROAD_COIN_VALUE = 1;
@@ -130,8 +129,16 @@ export class RoadCoins {
     const extraGap = this.lastWasChain ? 50 : 0;
     this.lastWasChain = false;
     const baseAt = s + MIN_GAP_M + extraGap + this.random() * GAP_VARIATION_M;
-    const lane = (Math.floor(this.random() * 3) - 1) * ROAD.laneWidth;
+    const layout = this.path.layoutAt(baseAt);
+    const spec = ROAD_LAYOUTS[layout.mode];
     const kind: RoadPickupKind = this.random() < this.batteryWeight ? 'battery' : 'coin';
+    const pickLane = (allowOncoming: boolean) => {
+      if (allowOncoming && spec.oncomingLanes.length > 0 && this.random() < 0.22) {
+        return spec.oncomingLanes[Math.floor(this.random() * spec.oncomingLanes.length)];
+      }
+      return spec.forwardLanes[Math.floor(this.random() * spec.forwardLanes.length)];
+    };
+    const lane = pickLane(false);
 
     this.groupStartAt = baseAt;
     if (kind === 'battery') {
@@ -143,6 +150,7 @@ export class RoadCoins {
     }
 
     const denom = this.pickDenom();
+    const coinLane = denom === 5 ? pickLane(true) : lane;
     // С вероятностью 25% обычная единичка спавнит СРАЗУ всю цепочку из 3 монет вдоль одной полосы (1-1-1 или 1-1-3)!
     if (denom === 1 && this.random() < 0.25) {
       this.lastWasChain = true;
@@ -155,7 +163,7 @@ export class RoadCoins {
     }
 
     this.groupVisDist = denom >= 3 ? 295 : 260;
-    this.placeSlot(this.slots[0], 'coin', denom, baseAt, lane);
+    this.placeSlot(this.slots[0], 'coin', denom, baseAt, coinLane);
     this.hideSlot(this.slots[1]);
     this.hideSlot(this.slots[2]);
   }

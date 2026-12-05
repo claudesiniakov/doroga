@@ -261,17 +261,31 @@ try {
   if (!onlyVideo) {
     await capture('home_desktop_summer', `${base}/?seed=1337&q=high`, { viewport: { width: 1280, height: 720 } },
       { season: 'summer', waitFn: waitHome, afterLoad: (p) => p.waitForTimeout(800) });
+    await capture('home_desktop_autumn', `${base}/?seed=1337&q=high&month=10&day=15`, { viewport: { width: 1280, height: 720 } },
+      { season: 'summer', waitFn: waitHome, afterLoad: (p) => p.waitForTimeout(800) });
     await capture('home_mobile_portrait', `${base}/?seed=1337&q=low`, { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true },
       { season: 'summer', waitFn: waitHome, afterLoad: (p) => p.waitForTimeout(800) });
-    await capture('drive_desktop_summer', `${base}/?shot=drive&s=260&livery=1&steps=60&seed=1337&q=high&snow=0`, { viewport: { width: 1280, height: 720 } },
+    await capture('drive_desktop_summer', `${base}/?shot=drive&s=260&livery=1&steps=60&seed=1337&q=high&month=7&day=15`, { viewport: { width: 1280, height: 720 } },
       { season: 'summer', waitFn: waitReady, checkHud: true });
-    await capture('drive_desktop_forest', `${base}/?shot=drive&biome=forest&livery=1&steps=60&seed=1337&q=high&snow=0`, { viewport: { width: 1280, height: 720 } },
+    await capture('drive_desktop_forest', `${base}/?shot=drive&biome=forest&livery=1&steps=60&seed=1337&q=high&month=7&day=15`, { viewport: { width: 1280, height: 720 } },
       { season: 'summer', waitFn: waitReady, checkHud: true });
-    await capture('drive_desktop_winter', `${base}/?shot=drive&s=1200&livery=1&steps=60&seed=1337&q=high&snow=1`, { viewport: { width: 1280, height: 720 } },
+    await capture('drive_coast_march_thaw', `${base}/?shot=drive&s=260&livery=1&steps=60&seed=1337&q=high&month=3&day=12`, { viewport: { width: 1280, height: 720 } },
+      { season: 'summer', waitFn: waitReady, checkHud: true });
+    await capture('drive_coast_spring', `${base}/?shot=drive&s=260&livery=1&steps=60&seed=1337&q=high&month=5&day=5`, { viewport: { width: 1280, height: 720 } },
+      { season: 'summer', waitFn: waitReady, checkHud: true });
+    await capture('drive_forest_spring', `${base}/?shot=drive&biome=forest&livery=1&steps=60&seed=1337&q=high&month=5&day=5`, { viewport: { width: 1280, height: 720 } },
+      { season: 'summer', waitFn: waitReady, checkHud: true });
+    await capture('drive_coast_autumn', `${base}/?shot=drive&s=260&livery=1&steps=60&seed=1337&q=high&month=10&day=15`, { viewport: { width: 1280, height: 720 } },
+      { season: 'summer', waitFn: waitReady, checkHud: true });
+    await capture('drive_forest_autumn', `${base}/?shot=drive&biome=forest&livery=1&steps=60&seed=1337&q=high&month=10&day=15`, { viewport: { width: 1280, height: 720 } },
+      { season: 'summer', waitFn: waitReady, checkHud: true });
+    await capture('drive_forest_november', `${base}/?shot=drive&biome=forest&livery=1&steps=60&seed=1337&q=high&month=11&day=20`, { viewport: { width: 1280, height: 720 } },
+      { season: 'summer', waitFn: waitReady, checkHud: true });
+    await capture('drive_desktop_winter', `${base}/?shot=drive&s=1200&livery=1&steps=60&seed=1337&q=high&month=1&day=15`, { viewport: { width: 1280, height: 720 } },
       { season: 'winter', waitFn: waitReady, checkHud: true });
-    await capture('drive_mobile_portrait', `${base}/?shot=drive&s=260&livery=1&steps=60&seed=1337&q=low&snow=0`,
+    await capture('drive_mobile_portrait', `${base}/?shot=drive&s=260&livery=1&steps=60&seed=1337&q=low&month=10&day=15`,
       { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }, { season: 'summer', waitFn: waitReady, checkHud: true });
-    await capture('drive_mobile_landscape', `${base}/?shot=drive&s=260&livery=1&steps=60&seed=1337&q=low&snow=0`,
+    await capture('drive_mobile_landscape', `${base}/?shot=drive&s=260&livery=1&steps=60&seed=1337&q=low&month=5&day=5`,
       { viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true }, { season: 'summer', waitFn: waitReady, checkHud: true });
     await capture('proto_kometa', `${base}/proto.html?car=kometa&yaw=0.6&livery=1`, { viewport: { width: 1280, height: 720 } },
       { afterLoad: (p) => p.waitForTimeout(1200) });
@@ -340,7 +354,24 @@ try {
       await p.waitForTimeout(700);
     });
 
-    // 3. Studio turntable showcase of Kometa GT (with & without Absolut livery, all angles)
+    // 3. Full 12-month continuous seasonal cycle video (Jan -> Feb -> March thaw -> Apr/May spring -> Summer -> Sep/Oct golden autumn -> Nov bare/frost -> Dec winter)
+    await recordClip('video_seasons_cycle', `${base}/?seed=1337&q=high&month=1&day=20&seasonSpeed=9`, { season: 'winter', width: 1280, height: 720 }, async (p) => {
+      await p.waitForFunction(waitHome, null, { timeout: 60000 });
+      await p.click('#insKasko');
+      await p.waitForTimeout(350);
+      await p.click('#go');
+      await p.waitForFunction(() => document.querySelector('#hud')?.classList.contains('show'), null, { timeout: 60000 });
+      // Wait through intro (~4.4s) then cruise smoothly through a full 365-day cycle (~21s at seasonSpeed=9 -> ~378 days, ~1.7s/month so every transition beat is clearly visible!)
+      await p.waitForTimeout(4400);
+      await p.keyboard.press('ArrowLeft');
+      await p.waitForTimeout(6500);
+      await p.keyboard.press('ArrowRight');
+      await p.waitForTimeout(7000);
+      await p.keyboard.press('ArrowLeft');
+      await p.waitForTimeout(8000);
+    });
+
+    // 4. Studio turntable showcase of Kometa GT (with & without Absolut livery, all angles)
     await recordClip('video_proto_turntable', `${base}/proto.html?car=kometa&yaw=0.55&livery=1`, { season: 'summer', width: 1280, height: 720 }, async (p) => {
       await p.waitForTimeout(1400);
       // Toggle camera angles via buttons if present

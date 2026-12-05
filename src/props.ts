@@ -826,13 +826,23 @@ export function preloadEnvKit(): Promise<void> {
   return envPreloadPromise;
 }
 
-function extractFoliageGeo(src: THREE.BufferGeometry): THREE.BufferGeometry {
+function extractFoliageGeo(src: THREE.BufferGeometry, propId: PropId): THREE.BufferGeometry {
   const g = src.clone();
   // Разделяем 4-компонентный цвет Blender (RGBA) на RGB vertexColors + отдельный атрибут snowMask (A),
   // чтобы Three.js не включал USE_COLOR_ALPHA и не делал стволы (A=0) прозрачными!
   const col = g.getAttribute('color');
   const pos = g.getAttribute('position');
+  const uv = g.getAttribute('uv');
   const snow = new Float32Array(pos.count);
+  const seasonClass = new Float32Array(pos.count);
+  const isGrassOrDry = propId === 'grassTuft' || propId === 'dryBush';
+  const leafClass =
+    propId === 'birch' || propId === 'birchLo' ? 2.0
+    : propId === 'oak' || propId === 'oakLo' ? 3.0
+    : propId === 'bush' ? 4.0
+    : isGrassOrDry ? 5.0
+    : 1.0;
+
   if (col) {
     const rgb = new Float32Array(pos.count * 3);
     const hasAlpha = col.itemSize >= 4;
@@ -847,7 +857,17 @@ function extractFoliageGeo(src: THREE.BufferGeometry): THREE.BufferGeometry {
     const rgb = new Float32Array(pos.count * 3).fill(1);
     g.setAttribute('color', new THREE.BufferAttribute(rgb, 3));
   }
+  for (let i = 0; i < pos.count; i++) {
+    if (isGrassOrDry) {
+      seasonClass[i] = 5.0;
+    } else if (uv && uv.getX(i) < 0.025 && uv.getY(i) < 0.025) {
+      seasonClass[i] = 0.0; // ствол/кора — сезонный оттенок листвы не применяется
+    } else {
+      seasonClass[i] = leafClass;
+    }
+  }
   g.setAttribute('snowMask', new THREE.BufferAttribute(snow, 1));
+  g.setAttribute('seasonClass', new THREE.BufferAttribute(seasonClass, 1));
   const nor = g.getAttribute('normal');
   if (nor) {
     for (let i = 0; i < nor.count; i++) {
@@ -859,25 +879,6 @@ function extractFoliageGeo(src: THREE.BufferGeometry): THREE.BufferGeometry {
   }
   g.computeBoundingSphere();
   return g;
-}
-
-function recolorFoliageLeaves(base: THREE.BufferGeometry, tintHex: number): THREE.BufferGeometry {
-  const out = base.clone();
-  const col = out.getAttribute('color');
-  const uv = out.getAttribute('uv');
-  if (!col || !uv) return out;
-  const arr = new Float32Array(col.array as Float32Array);
-  const tint = new THREE.Color(tintHex);
-  for (let i = 0; i < col.count; i++) {
-    // Стволы лежат в белом уголке UV (u < 0.02, v < 0.02 при flipY=false) — их не перекрашиваем!
-    if (uv.getX(i) < 0.025 && uv.getY(i) < 0.025) continue;
-    arr[i * 3] *= tint.r;
-    arr[i * 3 + 1] *= tint.g;
-    arr[i * 3 + 2] *= tint.b;
-  }
-  out.setAttribute('color', new THREE.BufferAttribute(arr, 3));
-  out.computeBoundingSphere();
-  return out;
 }
 
 /** Предзагрузка Blender-набора живописной растительности и атласа листвы (0 поп-ина на 1-м кадре). */
@@ -903,7 +904,7 @@ export function preloadFoliageKit(): Promise<void> {
         if (!mesh.isMesh || !mesh.geometry) return;
         const key = mesh.name as PropId;
         if (FOLIAGE_PROP_IDS.has(key)) {
-          map[key] = extractFoliageGeo(mesh.geometry);
+          map[key] = extractFoliageGeo(mesh.geometry, key);
         }
       });
       cachedFoliageGeos = map;
@@ -922,6 +923,10 @@ export class PropKit {
   readonly envTrimMat: THREE.MeshStandardMaterial | null;
   readonly seasonalTrees: Partial<Record<PropId, SeasonalTree>>;
   private readonly snowOnBranches = { value: 0 };
+  private readonly seasonSpring = { value: 0 };
+  private readonly seasonAutumn = { value: 0 };
+  private readonly seasonLateAutumn = { value: 0 };
+  private readonly leafCover = { value: 1 };
   private readonly foliageTime = { value: 0 };
   private readonly windowGlow = { value: 0.42 };
 
@@ -930,13 +935,22 @@ export class PropKit {
     this.windowGlow.value = 0.42 + amount * 0.68;
   }
 
+  setSeasonUniforms(snow: number, spring: number, autumn: number, lateAutumn: number, leafCover: number) {
+    this.snowOnBranches.value = snow;
+    this.seasonSpring.value = spring;
+    this.seasonAutumn.value = autumn;
+    this.seasonLateAutumn.value = lateAutumn;
+    this.leafCover.value = leafCover;
+    this.windowGlow.value = 0.42 + Math.max(snow, lateAutumn * 0.72) * 0.68;
+  }
+
   setFoliageTime(t: number) {
     this.foliageTime.value = t;
   }
 
-  isFoliageProp(id: PropId, season: TreeSeason): boolean {
+  isFoliageProp(id: PropId, bareDeciduous: boolean): boolean {
     if (!this.foliageMat || !cachedFoliageGeos?.[id]) return false;
-    if (season === 'winter' && (id === 'oak' || id === 'oakLo' || id === 'birch' || id === 'birchLo')) return false;
+    if (bareDeciduous && (id === 'oak' || id === 'oakLo' || id === 'birch' || id === 'birchLo')) return false;
     return true;
   }
 
@@ -969,27 +983,26 @@ export class PropKit {
     const makeSeasonal = (
       id: 'oak' | 'oakLo' | 'birch' | 'birchLo',
       fallback: ReturnType<typeof blobTree> | null,
-      springTint: number,
-      autumnTint: number,
       lo: boolean,
       isBirch: boolean,
     ): SeasonalTree => {
       const base = fg?.[id];
       if (base) {
+        // Для foliage-kit.glb сезонная окраска и редение кроны работают непрерывно в шейдере (0 лишних копий геометрии и 0 скачков!)
         return {
           summer: base,
-          spring: recolorFoliageLeaves(base, springTint),
-          autumn: recolorFoliageLeaves(base, autumnTint),
+          spring: base,
+          autumn: base,
           winter: bareTree(lo, isBirch),
         };
       }
       return { ...fallback!, winter: bareTree(lo, isBirch) };
     };
 
-    const oak = makeSeasonal('oak', oakFallback, 0xc8e882, 0xe5963e, false, false);
-    const oakLo = makeSeasonal('oakLo', oakLoFallback, 0xc8e882, 0xe5963e, true, false);
-    const birch = makeSeasonal('birch', birchFallback, 0xd4f08c, 0xf2bf42, false, true);
-    const birchLo = makeSeasonal('birchLo', birchLoFallback, 0xd4f08c, 0xf2bf42, true, true);
+    const oak = makeSeasonal('oak', oakFallback, false, false);
+    const oakLo = makeSeasonal('oakLo', oakLoFallback, true, false);
+    const birch = makeSeasonal('birch', birchFallback, false, true);
+    const birchLo = makeSeasonal('birchLo', birchLoFallback, true, true);
 
     const eg = cachedEnvGeos;
     const villaFallback = prep(at(new THREE.BoxGeometry(8, 5, 6), 0, 2.5, 0), 0xf4eee0);
@@ -1054,31 +1067,57 @@ export class PropKit {
         metalness: 0.0,
         envMapIntensity: 0.55,
       });
-      fm.customProgramCacheKey = () => 'painterly-foliage-cards-v1';
+      fm.customProgramCacheKey = () => 'painterly-foliage-cards-v2-seasons';
       fm.onBeforeCompile = (shader) => {
         shader.uniforms.branchSnow = this.snowOnBranches;
+        shader.uniforms.uSpring = this.seasonSpring;
+        shader.uniforms.uAutumn = this.seasonAutumn;
+        shader.uniforms.uLateAutumn = this.seasonLateAutumn;
+        shader.uniforms.uLeafCover = this.leafCover;
         shader.uniforms.uWindTime = this.foliageTime;
         shader.vertexShader = shader.vertexShader
           .replace(
             '#include <common>',
-            '#include <common>\nattribute float snowMask;\nuniform float uWindTime;\nvarying float branchMask;',
+            `#include <common>
+            attribute float snowMask;
+            attribute float seasonClass;
+            uniform float uWindTime;
+            varying float branchMask;
+            varying float vSeasonClass;
+            varying float vTreeVar;
+            varying vec2 vLeafCell;`,
           )
           .replace(
             '#include <begin_vertex>',
             `#include <begin_vertex>
             branchMask = snowMask;
+            vSeasonClass = seasonClass;
+            vLeafCell = position.xy + vec2(position.z * 0.73, position.z * -0.41);
             float swayW = smoothstep(1.2, 8.0, position.y) * step(0.03, uv.x + uv.y);
             #ifdef USE_INSTANCING
               float instPhase = instanceMatrix[3][0] * 0.17 + instanceMatrix[3][2] * 0.13;
             #else
               float instPhase = 0.0;
             #endif
+            vTreeVar = fract(sin(instPhase * 12.9898 + 4.1414) * 43758.5453);
             float gust = sin(uWindTime * 1.45 + instPhase + position.y * 0.45) * 0.11 * swayW;
             transformed.x += gust;
             transformed.z += gust * 0.45;`,
           );
         shader.fragmentShader = shader.fragmentShader
-          .replace('#include <common>', '#include <common>\nuniform float branchSnow;\nvarying float branchMask;')
+          .replace(
+            '#include <common>',
+            `#include <common>
+            uniform float branchSnow;
+            uniform float uSpring;
+            uniform float uAutumn;
+            uniform float uLateAutumn;
+            uniform float uLeafCover;
+            varying float branchMask;
+            varying float vSeasonClass;
+            varying float vTreeVar;
+            varying vec2 vLeafCell;`,
+          )
           // КРИТИЧНО для DoubleSide bent-normal карточек листвы (метод Zelda BotW / Genshin):
           // запрещаем Three.js переворачивать гнутую нормаль вверх ногами на обратной стороне карточки (убирает тёмные пятна на кронах!).
           .replace(
@@ -1088,7 +1127,88 @@ export class PropKit {
           .replace(
             '#include <color_fragment>',
             `#include <color_fragment>
-            // Ярусный альпийский снег на елях (Концепт #3): сохраняет глубокую тёмно-зелёную хвою под белыми снежными лапами!
+            // 1. Живописное 4-сезонное hue-перекрашивание (сохраняет светлоту и штрихи атласа, не превращая осень в грязный оливковый!)
+            if (vSeasonClass > 0.5) {
+              float leafLuma = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
+              float tipLit = smoothstep(0.14, 0.48, leafLuma);
+
+              if (uSpring > 0.004) {
+                if (vSeasonClass > 1.5 && vSeasonClass < 2.5) {
+                  // Берёза весной: сияющий светло-салатовый молодой лист (эталон Весенней Бухты!)
+                  vec3 spr = leafLuma * vec3(0.92, 1.62, 0.28) + vec3(0.032, 0.088, 0.008) * tipLit;
+                  diffuseColor.rgb = mix(diffuseColor.rgb, spr, uSpring * 0.95);
+                } else if (vSeasonClass > 2.5 && vSeasonClass < 3.5) {
+                  // Дуб весной: свежая сочная изумрудно-салатовая крона, а ~38% деревьев цветут нежным бело-розовым садом!
+                  vec3 sprGreen = leafLuma * vec3(0.78, 1.54, 0.30) + vec3(0.022, 0.068, 0.008) * tipLit;
+                  if (vTreeVar > 0.62) {
+                    vec3 bloomCol = vTreeVar > 0.82
+                      ? (leafLuma * vec3(1.55, 1.12, 1.24) + vec3(0.18, 0.08, 0.11) * tipLit)
+                      : (leafLuma * vec3(1.48, 1.40, 1.44) + vec3(0.20, 0.18, 0.19) * tipLit);
+                    vec3 spr = mix(sprGreen, bloomCol, smoothstep(0.08, 0.34, leafLuma));
+                    diffuseColor.rgb = mix(diffuseColor.rgb, spr, uSpring * 0.94);
+                  } else {
+                    diffuseColor.rgb = mix(diffuseColor.rgb, sprGreen, uSpring * 0.92);
+                  }
+                } else if (vSeasonClass > 3.5 && vSeasonClass < 4.5) {
+                  // Цветущий прибрежный куст: яркая весенняя зелень + пышные бело-розовые соцветия на верхушках!
+                  float isFlower = smoothstep(0.86, 1.04, diffuseColor.r / max(diffuseColor.g, 0.01)) * smoothstep(0.14, 0.32, leafLuma);
+                  float crownBloom = smoothstep(0.24, 0.44, leafLuma) * step(0.35, vTreeVar);
+                  vec3 sprLeaf = leafLuma * vec3(0.72, 1.50, 0.32);
+                  vec3 petalTint = vTreeVar > 0.68 ? vec3(1.42, 0.94, 1.08) : vec3(1.38, 1.34, 1.36);
+                  vec3 sprBloom = max(diffuseColor.rgb * 1.22, vec3(leafLuma) * petalTint) + vec3(0.10, 0.06, 0.08);
+                  diffuseColor.rgb = mix(diffuseColor.rgb, mix(sprLeaf, sprBloom, clamp(isFlower + crownBloom * 0.72, 0.0, 1.0)), uSpring * 0.92);
+                } else if (vSeasonClass > 4.5) {
+                  // Весенняя прибрежная трава: свежая яркая зелень вместо летней пожухлой соломы
+                  vec3 sprGrass = leafLuma * vec3(0.62, 1.52, 0.28);
+                  diffuseColor.rgb = mix(diffuseColor.rgb, sprGrass, uSpring * 0.92);
+                } else {
+                  // Хвойные весной: чуть более свежий и чистый хвойный тон
+                  diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.94, 1.08, 1.02), uSpring * 0.45);
+                }
+              }
+
+              if (uAutumn > 0.004) {
+                if (vSeasonClass > 1.5 && vSeasonClass < 2.5) {
+                  // Берёза осенью: сияющее лимонное и медовое золото (эталон Золотой Бухты!)
+                  vec3 bGold = mix(vec3(1.88, 1.46, 0.08), vec3(1.94, 1.08, 0.07), vTreeVar);
+                  vec3 aut = leafLuma * bGold + vec3(0.115, 0.068, 0.002) * tipLit;
+                  diffuseColor.rgb = mix(diffuseColor.rgb, aut, uAutumn * 0.98);
+                } else if (vSeasonClass > 2.5 && vSeasonClass < 3.5) {
+                  // Дуб осенью: разноцветный лес — янтарь, жжёный апельсин и огненная медь!
+                  vec3 oTone = vTreeVar < 0.40 ? vec3(1.88, 1.00, 0.08)
+                    : (vTreeVar < 0.78 ? vec3(1.84, 0.58, 0.07) : vec3(1.58, 0.36, 0.08));
+                  vec3 aut = leafLuma * oTone + vec3(0.085, 0.030, 0.003) * tipLit;
+                  diffuseColor.rgb = mix(diffuseColor.rgb, aut, uAutumn * 0.98);
+                } else if (vSeasonClass > 3.5 && vSeasonClass < 4.5) {
+                  // Кусты осенью: тёплая золотисто-бронзовая листва (весенние цветы приглушаются в тон!)
+                  vec3 shTone = mix(vec3(1.66, 0.94, 0.12), vec3(1.54, 0.56, 0.11), vTreeVar);
+                  vec3 aut = leafLuma * shTone + vec3(0.04, 0.016, 0.0) * tipLit;
+                  diffuseColor.rgb = mix(diffuseColor.rgb, aut, uAutumn * 0.94);
+                } else if (vSeasonClass > 4.5) {
+                  // Трава осенью: тёплая золотисто-медная сухая осока
+                  vec3 autGrass = leafLuma * vec3(1.56, 0.86, 0.15);
+                  diffuseColor.rgb = mix(diffuseColor.rgb, autGrass, uAutumn * 0.88);
+                } else {
+                  // Хвойные осенью: глубокий благородный хвойный контраст на фоне золотых крон
+                  diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.94, 0.94, 0.90), uAutumn * 0.35);
+                }
+              }
+
+              if (uLateAutumn > 0.004 && vSeasonClass > 1.5) {
+                float curLuma = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
+                vec3 chilled = curLuma * vec3(1.10, 0.72, 0.40);
+                diffuseColor.rgb = mix(diffuseColor.rgb, chilled, uLateAutumn * 0.62);
+              }
+
+              // Плавное редение крон в начале ноября и распускание почек в конце марта (до/после bareTree)
+              if (uLeafCover < 0.99 && vSeasonClass > 1.5 && vSeasonClass < 3.5) {
+                vec2 cl = floor(vLeafCell * 1.55);
+                float clusterRnd = fract(sin(dot(cl, vec2(12.9898, 78.233)) + vTreeVar * 19.3) * 43758.5453);
+                diffuseColor.a *= smoothstep(1.0 - uLeafCover, 1.0 - uLeafCover + 0.22, clusterRnd);
+              }
+            }
+
+            // 2. Ярусный альпийский снег на елях (Концепт #3): сохраняет глубокую тёмно-зелёную хвою под белыми снежными лапами!
             float texLuma = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
             float boughLedge = smoothstep(0.18, 0.58, branchMask) * smoothstep(0.10, 0.34, texLuma);
             // Нижние затенённые лапы остаются сочно-хвойными, верхние залитые светом ветви покрываются пушистым белым снегом
@@ -1164,7 +1284,138 @@ export class PropKit {
     let m = this.signs.get(key);
     if (m) return m;
     const [kind, arg = ''] = key.split(':');
-    const tex = kind === 'speed'
+    const isTrianglePdd = kind === 'pdd' && (arg === '1.21' || arg === '1.20.1' || arg === '1.20.2');
+    const drawTriangle = (g: CanvasRenderingContext2D) => {
+      g.clearRect(0, 0, 256, 256);
+      g.lineJoin = 'round';
+      // Белая подложка треугольника
+      g.beginPath();
+      g.moveTo(128, 18);
+      g.lineTo(240, 232);
+      g.lineTo(16, 232);
+      g.closePath();
+      g.fillStyle = '#ffffff';
+      g.fill();
+      g.lineWidth = 24;
+      g.strokeStyle = '#d62020';
+      g.stroke();
+      g.lineWidth = 4;
+      g.strokeStyle = '#ffffff';
+      g.stroke();
+      // Внутренняя красная кромка ГОСТ
+      g.beginPath();
+      g.moveTo(128, 30);
+      g.lineTo(228, 222);
+      g.lineTo(28, 222);
+      g.closePath();
+      g.lineWidth = 18;
+      g.strokeStyle = '#d62020';
+      g.stroke();
+    };
+    const drawRoundedBlue = (g: CanvasRenderingContext2D) => {
+      g.clearRect(0, 0, 256, 256);
+      const r = 24;
+      const rr = (x: number, y: number, w: number, h: number, rad: number) => {
+        g.beginPath();
+        g.moveTo(x + rad, y);
+        g.arcTo(x + w, y, x + w, y + h, rad);
+        g.arcTo(x + w, y + h, x, y + h, rad);
+        g.arcTo(x, y + h, x, y, rad);
+        g.arcTo(x, y, x + w, y, rad);
+        g.closePath();
+      };
+      rr(8, 8, 240, 240, r);
+      g.fillStyle = '#0d56ab';
+      g.fill();
+      rr(16, 16, 224, 224, r - 6);
+      g.strokeStyle = '#ffffff';
+      g.lineWidth = 8;
+      g.stroke();
+    };
+    const tex = kind === 'pdd'
+      ? canvasTex(256, 256, (g) => {
+        if (arg === '5.6') {
+          // Знак 5.6 «Конец дороги с односторонним движением»
+          drawRoundedBlue(g);
+          g.fillStyle = '#ffffff';
+          g.beginPath();
+          g.moveTo(128, 36);
+          g.lineTo(176, 102);
+          g.lineTo(148, 102);
+          g.lineTo(148, 214);
+          g.lineTo(108, 214);
+          g.lineTo(108, 102);
+          g.lineTo(80, 102);
+          g.closePath();
+          g.fill();
+          // Красная диагональная перечёркивающая полоса
+          g.save();
+          g.beginPath();
+          g.rect(18, 18, 220, 220);
+          g.clip();
+          g.strokeStyle = '#ffffff';
+          g.lineWidth = 34;
+          g.beginPath(); g.moveTo(22, 234); g.lineTo(234, 22); g.stroke();
+          g.strokeStyle = '#d62020';
+          g.lineWidth = 22;
+          g.beginPath(); g.moveTo(22, 234); g.lineTo(234, 22); g.stroke();
+          g.restore();
+        } else if (arg === '1.21') {
+          // Знак 1.21 «Двустороннее движение» (встречные стрелки ↓ ↑)
+          drawTriangle(g);
+          g.fillStyle = '#111111';
+          // Левая стрелка вниз (встречный поток)
+          g.beginPath();
+          g.moveTo(102, 204);
+          g.lineTo(78, 168);
+          g.lineTo(93, 168);
+          g.lineTo(93, 108);
+          g.lineTo(111, 108);
+          g.lineTo(111, 168);
+          g.lineTo(126, 168);
+          g.closePath();
+          g.fill();
+          // Правая стрелка вверх (попутный поток)
+          g.beginPath();
+          g.moveTo(154, 104);
+          g.lineTo(178, 140);
+          g.lineTo(163, 140);
+          g.lineTo(163, 200);
+          g.lineTo(145, 200);
+          g.lineTo(145, 140);
+          g.lineTo(130, 140);
+          g.closePath();
+          g.fill();
+        } else if (arg === '1.20.1') {
+          // Знак 1.20.1 «Сужение дороги с обеих сторон» (симметричное сужение 2+2 -> 1+1)
+          drawTriangle(g);
+          g.strokeStyle = '#111111';
+          g.lineWidth = 14;
+          g.lineCap = 'butt';
+          g.beginPath(); g.moveTo(114, 102); g.lineTo(114, 144); g.lineTo(94, 174); g.lineTo(94, 206); g.stroke();
+          g.beginPath(); g.moveTo(142, 102); g.lineTo(142, 144); g.lineTo(162, 174); g.lineTo(162, 206); g.stroke();
+        } else if (arg === '1.20.2') {
+          // Знак 1.20.2 «Сужение дороги слева»
+          drawTriangle(g);
+          g.strokeStyle = '#111111';
+          g.lineWidth = 14;
+          g.lineCap = 'butt';
+          g.beginPath(); g.moveTo(156, 102); g.lineTo(156, 206); g.stroke();
+          g.beginPath(); g.moveTo(112, 102); g.lineTo(112, 144); g.lineTo(92, 174); g.lineTo(92, 206); g.stroke();
+        } else {
+          // Знак 5.15.3 «Начало полосы» (расширение 1+1 -> 2+2)
+          drawRoundedBlue(g);
+          g.fillStyle = '#ffffff';
+          g.fillRect(150, 82, 22, 130);
+          g.beginPath(); g.moveTo(161, 44); g.lineTo(192, 92); g.lineTo(130, 92); g.closePath(); g.fill();
+          g.strokeStyle = '#ffffff';
+          g.lineWidth = 20;
+          g.lineCap = 'round';
+          g.beginPath(); g.moveTo(154, 204); g.quadraticCurveTo(96, 186, 94, 134); g.lineTo(94, 92); g.stroke();
+          g.beginPath(); g.moveTo(94, 52); g.lineTo(122, 96); g.lineTo(66, 96); g.closePath(); g.fill();
+        }
+      })
+      : kind === 'speed'
       ? canvasTex(256, 256, (g) => {
         g.fillStyle = '#fff'; g.beginPath(); g.arc(128, 128, 124, 0, 7); g.fill();
         g.strokeStyle = '#d0121b'; g.lineWidth = 30; g.beginPath(); g.arc(128, 128, 108, 0, 7); g.stroke();
@@ -1200,10 +1451,10 @@ export class PropKit {
               g.strokeStyle = '#ffffff'; g.lineWidth = 12; g.strokeRect(16, 16, 992, 224);
               g.fillStyle = '#ffffff'; g.textBaseline = 'middle';
               g.textAlign = 'center';
-              g.font = '800 96px "Arial", sans-serif';
-              g.fillText(name, 450, 98);
-              g.font = '700 62px "Arial", sans-serif'; g.fillStyle = '#e0f1ff';
-              g.fillText(km, 450, 182);
+              g.font = '800 92px "Arial", sans-serif';
+              g.fillText(name, 425, 98, 780);
+              g.font = '700 58px "Arial", sans-serif'; g.fillStyle = '#e0f1ff';
+              g.fillText(km, 425, 182, 780);
               // вертикальный разделитель и крупная стрелка направления
               g.fillStyle = 'rgba(255,255,255,0.35)';
               g.fillRect(835, 42, 6, 172);
@@ -1217,7 +1468,13 @@ export class PropKit {
               g.fillStyle = '#fff'; g.font = 'bold 60px "Arial Narrow", Arial'; g.textBaseline = 'middle';
               g.fillText(name, 40, 96); g.textAlign = 'right'; g.fillText(km, 470, 96);
             });
-    m = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.45 });
+    m = new THREE.MeshStandardMaterial({
+      map: tex,
+      roughness: 0.42,
+      transparent: isTrianglePdd,
+      alphaTest: isTrianglePdd ? 0.45 : 0,
+      side: isTrianglePdd ? THREE.DoubleSide : THREE.FrontSide,
+    });
     this.signs.set(key, m);
     return m;
   }
@@ -1254,6 +1511,9 @@ export interface MountainUniforms {
   uForestMap: { value: THREE.Texture };
   uWinterMap: { value: THREE.Texture };
   uSnow: { value: number };
+  uSpring: { value: number };
+  uAutumn: { value: number };
+  uLateAutumn: { value: number };
   uForest: { value: number };
   uFogColor: { value: THREE.Color };
   uRepeatX: { value: number };
@@ -1263,24 +1523,33 @@ export interface MountainUniforms {
 export interface CloudUniforms {
   uSunDir: { value: THREE.Vector3 };
   uSnow: { value: number };
+  uSpring: { value: number };
+  uAutumn: { value: number };
+  uLateAutumn: { value: number };
   uTime: { value: number };
 }
 
 export interface SkyDomeUniforms {
   uSunDir: { value: THREE.Vector3 };
   uSnow: { value: number };
+  uSpring: { value: number };
+  uAutumn: { value: number };
+  uLateAutumn: { value: number };
   uForest: { value: number };
 }
 
 /**
  * Сверхбыстрый живописный купол неба (заменяет тяжёлый физический Rayleigh/Mie Sky.js — экономия ~1.5 мс/кадр).
- * Даёт чистый лазурный зенит, тёплый золотисто-персиковый горизонт, мягкий солнечный ореол и зимнюю альпийскую палитру.
+ * Даёт чистую 4-сезонную палитру: свежая весна, средиземноморское лето, медно-золотая осень, ноябрьское небо и альпийская зима.
  */
 export function stylizedSkyDome(sunDir: THREE.Vector3, radius = 8500) {
   const geo = new THREE.SphereGeometry(radius, 32, 18);
   const uniforms: SkyDomeUniforms = {
     uSunDir: { value: sunDir.clone().normalize() },
     uSnow: { value: 0 },
+    uSpring: { value: 0 },
+    uAutumn: { value: 0 },
+    uLateAutumn: { value: 0 },
     uForest: { value: 0 },
   };
   const mat = new THREE.ShaderMaterial({
@@ -1298,6 +1567,9 @@ export function stylizedSkyDome(sunDir: THREE.Vector3, radius = 8500) {
     fragmentShader: /* glsl */ `
       uniform vec3 uSunDir;
       uniform float uSnow;
+      uniform float uSpring;
+      uniform float uAutumn;
+      uniform float uLateAutumn;
       uniform float uForest;
       varying vec3 vDir;
 
@@ -1306,7 +1578,7 @@ export function stylizedSkyDome(sunDir: THREE.Vector3, radius = 8500) {
         float h = clamp(d.y, 0.0, 1.0);
         float sunCos = max(dot(d, normalize(uSunDir)), 0.0);
 
-        // Лето побережье: глубокое чистое средиземноморское небо + тёплый золотой горизонт
+        // Лето побережье (эталон): глубокое чистое средиземноморское небо + тёплый золотой горизонт
         vec3 sumZenith  = vec3(0.10, 0.36, 0.72);
         vec3 sumMid     = vec3(0.32, 0.62, 0.88);
         vec3 sumHoriz   = vec3(1.18, 0.82, 0.50);
@@ -1316,25 +1588,59 @@ export function stylizedSkyDome(sunDir: THREE.Vector3, radius = 8500) {
         vec3 forMid     = vec3(0.42, 0.64, 0.78);
         vec3 forHoriz   = vec3(1.25, 0.84, 0.48);
 
-        // Зима Альпы: кристально-голубой верх + чистый нежно-персиковый рассветный горизонт
+        // Весна (эталон Весенней Бухты): сочная чистая лазурь + прохладный светлый горизонт
+        vec3 sprZenith  = vec3(0.06, 0.40, 0.88);
+        vec3 sprMid     = vec3(0.32, 0.70, 0.98);
+        vec3 sprHoriz   = vec3(1.00, 0.92, 0.84);
+
+        // Золотая осень (эталон Золотой Бухты): глубокий кобальт-индиго + сияющий медно-абрикосовый закат
+        vec3 autZenith  = vec3(0.06, 0.19, 0.52);
+        vec3 autMid     = vec3(0.38, 0.46, 0.72);
+        vec3 autHoriz   = vec3(1.36, 0.66, 0.28);
+
+        // Поздняя осень (ноябрь): сдержанное серебристо-стальное небо + прохладный янтарный горизонт
+        vec3 latZenith  = vec3(0.16, 0.34, 0.58);
+        vec3 latMid     = vec3(0.46, 0.58, 0.74);
+        vec3 latHoriz   = vec3(0.96, 0.84, 0.74);
+
+        // Зима Альпы (эталон): кристально-голубой верх + чистый нежно-персиковый рассветный горизонт
         vec3 winZenith  = vec3(0.13, 0.38, 0.74);
         vec3 winMid     = vec3(0.45, 0.69, 0.92);
         vec3 winHoriz   = vec3(1.06, 0.88, 0.76);
 
-        vec3 zenith = mix(mix(sumZenith, forZenith, uForest), winZenith, uSnow);
-        vec3 midSky = mix(mix(sumMid, forMid, uForest), winMid, uSnow);
-        vec3 horiz  = mix(mix(sumHoriz, forHoriz, uForest), winHoriz, uSnow);
+        vec3 baseZen = mix(sumZenith, forZenith, uForest);
+        vec3 baseMid = mix(sumMid, forMid, uForest);
+        vec3 baseHor = mix(sumHoriz, forHoriz, uForest);
+
+        baseZen = mix(baseZen, sprZenith, uSpring);
+        baseMid = mix(baseMid, sprMid, uSpring);
+        baseHor = mix(baseHor, sprHoriz, uSpring);
+
+        baseZen = mix(baseZen, autZenith, uAutumn);
+        baseMid = mix(baseMid, autMid, uAutumn);
+        baseHor = mix(baseHor, autHoriz, uAutumn);
+
+        baseZen = mix(baseZen, latZenith, uLateAutumn * 0.72);
+        baseMid = mix(baseMid, latMid, uLateAutumn * 0.72);
+        baseHor = mix(baseHor, latHoriz, uLateAutumn * 0.72);
+
+        vec3 zenith = mix(baseZen, winZenith, uSnow);
+        vec3 midSky = mix(baseMid, winMid, uSnow);
+        vec3 horiz  = mix(baseHor, winHoriz, uSnow);
 
         vec3 col = mix(horiz, midSky, smoothstep(0.0, 0.24, h));
         col = mix(col, zenith, smoothstep(0.18, 0.78, h));
 
-        // Тёплое закатное сияние со стороны солнца (не слепит дорогу, красиво обрамляет горизонт)
+        // Закатное/весеннее сияние со стороны солнца (не слепит дорогу, красиво обрамляет горизонт)
         float glowWide = pow(sunCos, 4.0) * smoothstep(0.55, 0.0, h);
         float glowCore = pow(sunCos, 36.0) * smoothstep(0.45, 0.0, h);
         float sunDisc  = smoothstep(0.9991, 0.9997, sunCos) * smoothstep(0.0, 0.03, d.y);
-        vec3 glowCol = mix(vec3(1.15, 0.68, 0.28), vec3(1.05, 0.76, 0.58), uSnow);
-        col += glowCol * glowWide * 0.48;
-        col += vec3(1.45, 1.08, 0.66) * glowCore * 0.65;
+        vec3 warmGlow = vec3(1.15, 0.68, 0.28);
+        warmGlow = mix(warmGlow, vec3(1.04, 0.88, 0.66), uSpring);
+        warmGlow = mix(warmGlow, vec3(1.30, 0.58, 0.18), uAutumn);
+        vec3 glowCol = mix(warmGlow, vec3(1.05, 0.76, 0.58), uSnow);
+        col += glowCol * glowWide * mix(0.48, 0.34, uSpring * 0.7 + uLateAutumn * 0.6);
+        col += vec3(1.45, 1.08, 0.66) * glowCore * mix(0.65, 0.52, uSpring * 0.5 + uLateAutumn * 0.5);
         col += vec3(2.2, 1.85, 1.25) * sunDisc;
 
         // Нижняя полусфера для корректных отражений PMREM
@@ -1422,6 +1728,9 @@ export function mountainPanorama(
     uForestMap: { value: maps.forest },
     uWinterMap: { value: maps.winter },
     uSnow: { value: 0 },
+    uSpring: { value: 0 },
+    uAutumn: { value: 0 },
+    uLateAutumn: { value: 0 },
     uForest: { value: 0 },
     uFogColor: { value: fog.clone() },
     uRepeatX: { value: repeatX },
@@ -1446,6 +1755,9 @@ export function mountainPanorama(
       uniform sampler2D uForestMap;
       uniform sampler2D uWinterMap;
       uniform float uSnow;
+      uniform float uSpring;
+      uniform float uAutumn;
+      uniform float uLateAutumn;
       uniform float uForest;
       uniform vec3 uFogColor;
       uniform float uRepeatX;
@@ -1463,11 +1775,38 @@ export function mountainPanorama(
         float warmA = mix(sTex.a, fTex.a, uForest);
         vec3 warmRgb = (sTex.rgb * sTex.a * (1.0 - uForest) + fTex.rgb * fTex.a * uForest) / max(warmA, 0.001);
 
-        float a = mix(warmA, wTex.a, uSnow);
+        // Сезонная цветокоррекция склонов (0 доп. текстур):
+        // Весной — свежие весенние зелёные предгорья + прохладные альпийские скалы (а верхние пики — в чётких белых снежных шапках!)
+        // Осенью — освещённые склоны уходят в тёплую медь/руду, а тени — в глубокий кобальт-индиго!
+        float mLuma = dot(warmRgb, vec3(0.2126, 0.7152, 0.0722));
+        float greenSlope = smoothstep(0.01, 0.10, warmRgb.g - warmRgb.b * 0.92)
+          * smoothstep(-0.02, 0.08, warmRgb.g - warmRgb.r * 0.78);
+        float warmFace = smoothstep(0.02, 0.18, warmRgb.r - warmRgb.b);
+        if (uSpring > 0.004) {
+          float foothill = (1.0 - smoothstep(0.14, 0.42, vUv.y));
+          vec3 sprFoothill = mLuma * vec3(0.56, 1.18, 0.50);
+          vec3 sprRock = mLuma * vec3(0.76, 0.90, 1.12);
+          vec3 sprTarget = mix(sprRock, sprFoothill, clamp(foothill * 0.82 + greenSlope * 0.55, 0.0, 0.92));
+          warmRgb = mix(warmRgb, sprTarget, uSpring * 0.86);
+        }
+        if (uAutumn > 0.004) {
+          vec3 autSun = mLuma * vec3(1.42, 0.78, 0.28);
+          vec3 autShade = mLuma * vec3(0.76, 0.80, 1.12);
+          vec3 autTarget = mix(autShade, autSun, clamp(warmFace * 0.85 + greenSlope * 0.75, 0.0, 1.0));
+          warmRgb = mix(warmRgb, autTarget, uAutumn * 0.82);
+        }
+        if (uLateAutumn > 0.004) {
+          warmRgb = mix(warmRgb, vec3(mLuma) * vec3(0.92, 0.90, 0.95), uLateAutumn * 0.42);
+        }
+
+        // Весной при частичном mountainSnow (0.30..0.72) белые альпийские пики ярко и чётко читаются над зелёными предгорьями!
+        float peakCap = smoothstep(0.20, 0.44, vUv.y) * smoothstep(0.10, 0.45, uSnow);
+        float snowWeight = mix(clamp(peakCap * 0.95, 0.0, 0.95), uSnow, smoothstep(0.68, 0.92, uSnow));
+        float a = mix(warmA, wTex.a, snowWeight);
         if (a < 0.03) discard;
 
-        vec3 col = (warmRgb * warmA * (1.0 - uSnow) + wTex.rgb * wTex.a * uSnow) / max(a, 0.001);
-        col *= mix(1.06, 1.04, uSnow);
+        vec3 col = (warmRgb * warmA * (1.0 - snowWeight) + wTex.rgb * wTex.a * snowWeight) / max(a, 0.001);
+        col *= mix(1.06, 1.04, snowWeight);
 
         // Мягкая воздушная перспектива и растворение подножия в горизонтной дымке
         float baseMist = 1.0 - smoothstep(0.0, 0.14, vUv.y);
@@ -1494,6 +1833,9 @@ export function cloudDome(sunDir: THREE.Vector3) {
   const uniforms: CloudUniforms = {
     uSunDir: { value: sunDir.clone().normalize() },
     uSnow: { value: 0 },
+    uSpring: { value: 0 },
+    uAutumn: { value: 0 },
+    uLateAutumn: { value: 0 },
     uTime: { value: 0 },
   };
   const mat = new THREE.ShaderMaterial({
@@ -1512,6 +1854,9 @@ export function cloudDome(sunDir: THREE.Vector3) {
     fragmentShader: /* glsl */ `
       uniform vec3 uSunDir;
       uniform float uSnow;
+      uniform float uSpring;
+      uniform float uAutumn;
+      uniform float uLateAutumn;
       uniform float uTime;
       varying vec3 vDir;
 
@@ -1542,18 +1887,20 @@ export function cloudDome(sunDir: THREE.Vector3) {
         vec3 dir = normalize(vDir);
         if (dir.y < 0.015) discard;
 
-        // Чёткие живописные скульптурные кучевые облака в стиле Солнечной Бухты и Зимнего Маяка
+        // Чёткие живописные скульптурные кучевые облака по 4 сезонам
         vec2 baseUv = dir.xz / (dir.y + 0.19) * 0.72;
         vec2 wind = vec2(uTime * 0.0022, uTime * 0.0008);
-        vec2 stretch = mix(vec2(0.85, 1.12), vec2(1.55, 0.72), uSnow);
+        vec2 stretch = mix(vec2(0.85, 1.12), vec2(1.55, 0.72), max(uSnow, uLateAutumn * 0.5));
         vec2 uv = baseUv * stretch + wind;
 
         float n = fbm2(uv);
         float puffs = vnoise2(uv * 2.45 - wind * 1.1);
         float billow = vnoise2(uv * 5.0 + vec2(3.1, -2.4));
         float shape = n * 0.64 + puffs * 0.27 + billow * 0.09;
-        // Скульптурный чёткий край кучевого облака (читается над горами, не размытая дымка)
-        float density = smoothstep(mix(0.45, 0.48, uSnow), mix(0.54, 0.58, uSnow), shape);
+        // Весной облака чуть воздушнее и реже (открывают чистую лазурь неба!), поздней осенью — чуть плотнее
+        float edgeLo = mix(0.45, 0.48, uSnow) + uSpring * 0.055 - uLateAutumn * 0.04;
+        float edgeHi = mix(0.54, 0.58, uSnow) + uSpring * 0.050 - uLateAutumn * 0.03;
+        float density = smoothstep(edgeLo, edgeHi, shape);
         if (density < 0.01) discard;
 
         vec2 sunStep = normalize(uSunDir.xz + vec2(1e-4)) * 0.24;
@@ -1561,14 +1908,28 @@ export function cloudDome(sunDir: THREE.Vector3) {
         float sunEdge = smoothstep(0.18, 0.76, (n - nSun) * 4.8 + 0.58);
         float sunHalo = pow(max(dot(dir, uSunDir), 0.0), 3.0);
 
-        vec3 litSum = vec3(1.62, 1.32, 0.94);
-        vec3 shdSum = vec3(0.62, 0.68, 0.90);
+        vec3 litBase = vec3(1.62, 1.32, 0.94);
+        vec3 shdBase = vec3(0.62, 0.68, 0.90);
+        // Весна: яркие белоснежные облака с чистой голубой тенью
+        litBase = mix(litBase, vec3(1.60, 1.56, 1.50), uSpring);
+        shdBase = mix(shdBase, vec3(0.58, 0.74, 0.98), uSpring);
+        // Золотая осень: огненно-медные края и насыщенные индиго-тени
+        litBase = mix(litBase, vec3(1.72, 1.12, 0.62), uAutumn);
+        shdBase = mix(shdBase, vec3(0.48, 0.50, 0.78), uAutumn);
+        // Поздняя осень (ноябрь): сдержанные жемчужно-стальные облака
+        litBase = mix(litBase, vec3(1.28, 1.24, 1.24), uLateAutumn * 0.72);
+        shdBase = mix(shdBase, vec3(0.56, 0.62, 0.74), uLateAutumn * 0.72);
+
         vec3 litWin = vec3(1.48, 1.24, 1.12);
         vec3 shdWin = vec3(0.58, 0.70, 0.94);
 
-        vec3 col = mix(mix(shdSum, shdWin, uSnow), mix(litSum, litWin, uSnow), sunEdge);
-        // Яркая золотая кромка облаков на просвет у солнца
-        col += mix(vec3(1.15, 0.74, 0.34), vec3(1.02, 0.70, 0.56), uSnow) * sunHalo * (0.48 + 0.52 * (1.0 - density * 0.5));
+        vec3 col = mix(mix(shdBase, shdWin, uSnow), mix(litBase, litWin, uSnow), sunEdge);
+        // Золотая/медная кромка облаков на просвет у солнца
+        vec3 rimBase = vec3(1.15, 0.74, 0.34);
+        rimBase = mix(rimBase, vec3(1.00, 0.92, 0.78), uSpring);
+        rimBase = mix(rimBase, vec3(1.36, 0.62, 0.22), uAutumn);
+        rimBase = mix(rimBase, vec3(0.88, 0.78, 0.70), uLateAutumn * 0.65);
+        col += mix(rimBase, vec3(1.02, 0.70, 0.56), uSnow) * sunHalo * (0.48 + 0.52 * (1.0 - density * 0.5));
 
         float horizonFade = smoothstep(0.03, 0.11, dir.y) * smoothstep(0.92, 0.34, dir.y);
         float alpha = density * horizonFade * mix(0.98, 0.92, uSnow);

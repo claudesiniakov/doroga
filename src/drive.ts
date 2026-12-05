@@ -1,12 +1,15 @@
 import * as THREE from 'three';
 import { disposeObject } from './dispose';
-import { RoadWorld, RoadFrame, makeRoadMaterials, EXIT_W, Exit, ExitKind } from './road';
+import { RoadWorld, RoadFrame, makeRoadMaterials, EXIT_W, Exit, ExitKind, type RoadTransition } from './road';
+import { createSampledRoadLayout, type SampledRoadLayout } from './road-layout';
+import type { StaticRoadMode } from './year-rules';
 import { ROAD, makeRoadTextures, makeGroundTextures, makeGravelTextures, makeSandTextures, makeWaterNormal, type DriveTextures } from './textures';
 import { CarModel, CarConfig } from './loft';
 import { Traffic, PlayerState, CrashEvent, PassByEvent } from './traffic';
 import { TrafficAssets } from './traffic-models';
 import { mountainPanorama, cloudDome, stylizedSkyDome, type MountainUniforms, type CloudUniforms, type SkyDomeUniforms } from './props';
 import { updateStylizedSeason } from './stylized-lighting';
+import { createSeasonState, sampleSeason, dateToDayOfYear, MONTH_DAYS, YEAR_DAYS, type SeasonState } from './seasons';
 import { clamp, damp, lerp, smoothstep } from './noise';
 import { RoadCoins, type RoadPickup, type RoadPickupKind } from './road-coins';
 import { DriveVfx, type VfxQuality } from './vfx';
@@ -19,14 +22,11 @@ export interface DriveInput {
   laneShift: number;
 }
 
-const SUN_ELEVATION = 16.5;  // градусы — золотой час: длинные выразительные тени поперёк дороги и чистый свет на склонах
 const SUN_AZIMUTH = -100;    // боковой золотой свет справа-чуть-сзади: освещает корму, белые виллы слева и тянет тени вперёд-влево!
 const SKY_SUN_AZIMUTH = -52; // закатный ореол неба и солнечная дорожка на море — спереди-справа над горизонтом (как на концептах)
 const CRUISE = 25;           // м/с = 90 км/ч
 const MIN_SPEED = 11;
-// Одна секунда заезда соответствует одному дню невисокосного года.
-const MONTH_SECONDS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
-const INSURANCE_YEAR_DAYS = 365;
+const INSURANCE_YEAR_DAYS = YEAR_DAYS;
 const POLICE_APPROACH_RATE = 1.7;
 const POLICE_STOP_GAP_M = 12.5;
 const LEFT_SHOULDER = -2;
@@ -45,10 +45,21 @@ export class DriveScene {
   readonly traffic: Traffic;
   readonly vfx = new DriveVfx();
   crashes = 0;
+  /** ДТП по вине НПС (подрезание): не ухудшают КБМ, а с ОСАГО дают направление на ремонт в Автосервис. */
+  victimCrashes = 0;
+  /** Бесплатный лимит ремонта в % кузова по направлению ОСАГО (ПВУ) после ДТП по вине НПС. */
+  osagoRepairCredit = 0;
+  /** Число ДТП по вине игрока (для расчёта КБМ). */
+  get atFaultCrashes() { return Math.max(0, this.crashes - this.victimCrashes); }
   onCrash?: (e: CrashEvent) => void;
   onPassBy?: (e: PassByEvent) => void;
   onSafeStreak?: (e: SafeStreakEvent) => void;
   onLaneShift?: (dir: number) => void;
+  onOncomingWarn?: () => void;
+  onOncomingOvertake?: (bonus: number) => void;
+  private layoutTmp: SampledRoadLayout = createSampledRoadLayout();
+  private lastRoadMode: StaticRoadMode = 'oneway3';
+  private oncomingGraceT = 0;
   private shakeAmp = 0;
   private shakeScale = 1;
   private reducedMotion = false;
@@ -67,10 +78,11 @@ export class DriveScene {
   private seaUniforms = {
     uSeaTime: { value: 0 },
     uSeaSnow: { value: 0 },
+    uSeaSpring: { value: 0 },
+    uSeaAutumn: { value: 0 },
+    uSeaLateAutumn: { value: 0 },
     uSeaSunDir: { value: new THREE.Vector3(0.7, 0.25, 0.65) },
   };
-  private readonly warmFog = new THREE.Color(0xdec7a6);
-  private readonly winterFog = new THREE.Color(0xc4d8ee);
   private readonly bioWeights = { coast: 0, city: 0, suburb: 0, desert: 0, forest: 0 };
   private sea: THREE.Mesh;
   private waterNormal: THREE.Texture;
@@ -78,6 +90,7 @@ export class DriveScene {
   private sky!: THREE.Mesh;
   private skyUniforms!: SkyDomeUniforms;
   private sun = new THREE.DirectionalLight(0xffd49e, 4.6);
+  private hemiLight = new THREE.HemisphereLight(0xb8dcff, 0x9b8662, 1.52);
   private sunDir = new THREE.Vector3();
   private car!: CarModel;
   private cfg!: CarConfig;
@@ -121,21 +134,22 @@ export class DriveScene {
   private readonly roadCoins: RoadCoins;
   private previewing = false;
   private previewLeft?: number;
-  private snowAmount = 0;
-  private snowTarget = 0;
-  private forcedSnow: boolean | null = null;
-  private readonly warmSun = new THREE.Color(0xffd6a8);
-  private readonly coldSun = new THREE.Color(0xe6f1ff);
+  readonly seasonState: SeasonState = createSeasonState();
+  seasonSpeed = 1;
+  private seasonOffsetDays = 0;
+  private forcedDayOfYear: number | null = null;
+  private initialDateOverride: { month: number; day: number } | null = null;
 
-  private updateCalendarSeason(immediate = false) {
-    // Снег с ноября: месяцы 10 (ноябрь), 11 (декабрь), 0 (январь), 1 (февраль).
-    const winter = this.forcedSnow !== null ? this.forcedSnow : (this.month < 2 || this.month >= 10);
-    const season = winter ? 'winter' : this.month < 5 ? 'spring' : this.month < 8 ? 'summer' : 'autumn';
-    this.world.setSeason(season);
-    this.snowTarget = Number(winter);
-    if (immediate) this.applySnow(this.snowTarget);
-    this.traffic.motoSeason = !winter;
-    this.traffic.summer = season === 'summer';
+  private currentSeasonDay(): number {
+    if (this.forcedDayOfYear !== null) return this.forcedDayOfYear;
+    return (this.insuranceStartDay + this.insuranceDays + this.seasonOffsetDays) % YEAR_DAYS;
+  }
+
+  private syncSeason() {
+    const st = sampleSeason(this.currentSeasonDay(), this.seasonState);
+    this.month = st.month;
+    this.calendarDay = st.dayOfMonth;
+    this.applySeason(st);
   }
 
   /** Сколько проверок за год: с ОСАГО — одна, без полиса — четыре. */
@@ -151,19 +165,23 @@ export class DriveScene {
   }
 
   private resetCalendar(date = new Date()) {
-    this.month = date.getMonth();
-    this.calendarDay = Math.min(date.getDate(), MONTH_SECONDS[this.month]);
-    this.insuranceStartDay = this.calendarDay - 1;
-    for (let m = 0; m < this.month; m++) this.insuranceStartDay += MONTH_SECONDS[m];
+    const m = this.initialDateOverride ? this.initialDateOverride.month : date.getMonth();
+    const d = this.initialDateOverride ? this.initialDateOverride.day : date.getDate();
+    this.month = ((Math.floor(m) % 12) + 12) % 12;
+    this.calendarDay = Math.max(1, Math.min(d, MONTH_DAYS[this.month]));
+    this.insuranceStartDay = dateToDayOfYear(this.month, this.calendarDay);
     this.insuranceDays = 0;
+    this.seasonOffsetDays = 0;
     this.schedulePoliceDays();
-    this.updateCalendarSeason(true);
+    this.syncSeason();
   }
 
   private advanceCalendar(elapsed: number) {
-    const oldDay = Math.floor(this.insuranceDays);
     const deltaDays = elapsed * DAYS_PER_SECOND;
     this.insuranceDays = Math.min(INSURANCE_YEAR_DAYS, this.insuranceDays + deltaDays);
+    if (this.seasonSpeed !== 1) {
+      this.seasonOffsetDays += deltaDays * (this.seasonSpeed - 1);
+    }
     // Безаварийная серия: каждые 60 дней спокойной езды без ДТП — бонус (обучает логике КБМ прямо в пути!)
     if (this.phase === 'drive') {
       this.safeStreakDays += deltaDays;
@@ -177,16 +195,7 @@ export class DriveScene {
         this.onSafeStreak?.({ days, bonus });
       }
     }
-    const newDay = Math.floor(this.insuranceDays);
-    if (oldDay === newDay) return;
-    let day = (this.insuranceStartDay + newDay) % INSURANCE_YEAR_DAYS;
-    let month = 0;
-    while (day >= MONTH_SECONDS[month]) day -= MONTH_SECONDS[month++];
-    this.calendarDay = day + 1;
-    if (month !== this.month) {
-      this.month = month;
-      this.updateCalendarSeason();
-    }
+    this.syncSeason();
   }
 
   renewInsurance(insurance: DriveScene['insurance'], coins: number) {
@@ -194,6 +203,17 @@ export class DriveScene {
     this.yearNo++;
     this.traffic.yearNo = this.yearNo;
     this.roadCoins.batteryWeight = Math.max(0.08, 0.32 - 0.04 * (this.yearNo - 1));
+    // Год 3: переход 3 -> 2+2 (знаки 5.6 + 1.21); Год 4: сужение 2+2 -> 1+1; Год 5+: чередование участков
+    if (this.yearNo === 3) {
+      this.world.path.scheduleTransition(this.s + 240, 'twoway4');
+      this.world.rebuildAhead(this.s + 96);
+    } else if (this.yearNo === 4) {
+      this.world.path.scheduleTransition(this.s + 240, 'twoway2');
+      this.world.rebuildAhead(this.s + 96);
+    } else if (this.yearNo >= 5) {
+      this.world.path.enableMixedTransitions(this.s + 240);
+      this.world.rebuildAhead(this.s + 96);
+    }
     this.insurance = insurance;
     this.schedulePoliceDays();
     this.payouts.hadOsago ||= insurance.osago;
@@ -203,6 +223,8 @@ export class DriveScene {
     this.periodStartOdometer = this.odometer;
     this.endReason = null;
     this.crashes = 0;
+    this.victimCrashes = 0;
+    this.osagoRepairCredit = 0;
     this.coinsCollected = 0;
     this.kaskoRepairUsed = false;
     this.policeFine = 0;
@@ -227,8 +249,21 @@ export class DriveScene {
   get tripDone() { return this.odometer - this.periodStartOdometer; }
   get yearProgress() { return clamp(this.insuranceDays / INSURANCE_YEAR_DAYS, 0, 1); }
   get yearDay() { return Math.min(INSURANCE_YEAR_DAYS, Math.floor(this.insuranceDays) + 1); }
+  /** Суммарное число игровых дней с начала заезда (для синхронного одометра). */
+  get totalDays() { return (Math.max(1, this.yearNo) - 1) * INSURANCE_YEAR_DAYS + this.yearDay; }
+  /** Поднимает 3D-машину выше нижней карточки на портретном экране продления (чтобы карточка не закрывала Комету GT). */
+  setRenewalFraming(on: boolean) {
+    const aspect = this.camera.aspect;
+    if (on && aspect < 1) {
+      this.camera.setViewOffset(aspect, 1, 0, 0.32, aspect, 1);
+    } else {
+      this.camera.clearViewOffset();
+    }
+    this.camera.updateProjectionMatrix();
+  }
   get shoulderFactor() { return this.shoulderRoughness; }
-  get snowFactor() { return this.snowAmount; }
+  get snowFactor() { return this.seasonState.snow; }
+  get seasonAccent() { return this.seasonState.hudAccent; }
   /** Был бесплатный ремонт по КАСКО в этой поездке. */
   kaskoRepairUsed = false;
   // ДПС: без ОСАГО — случайная проверка, не больше одной за заезд
@@ -269,8 +304,15 @@ export class DriveScene {
   onStation?: (kind: ExitKind) => void;
   onEmpty?: () => void;
   onYearEnd?: () => void;
-  /** Удар: потеря здоровья и (без ОСАГО) списанные монеты. */
-  onDamage?: (info: { ownDamage: number; thirdPartyDamage: number; paidToVictim: number; covered: boolean }) => void;
+  /** Удар: потеря здоровья, виновник (игрок или НПС) и направление ПВУ по ОСАГО. */
+  onDamage?: (info: {
+    ownDamage: number;
+    thirdPartyDamage: number;
+    paidToVictim: number;
+    covered: boolean;
+    fault: 'player' | 'npc';
+    pvuCredit: number;
+  }) => void;
   get stationKind(): ExitKind | null { return this.pitExit?.kind ?? null; }
   private pitExit: Exit | null = null;
   odometer = 0;
@@ -278,7 +320,7 @@ export class DriveScene {
   constructor(envGen: THREE.PMREMGenerator, textureSize: number, anisotropy: number, seed: number, precomputed?: DriveTextures) {
     this.scene.name = 'drive';
     // живописный быстрый купол неба + солнце (экономия ~1.5 мс/кадр по сравнению с Rayleigh/Mie Sky.js)
-    const phi = THREE.MathUtils.degToRad(90 - SUN_ELEVATION);
+    const phi = THREE.MathUtils.degToRad(90 - 16.5);
     const theta = THREE.MathUtils.degToRad(SUN_AZIMUTH);
     this.sunDir.setFromSphericalCoords(1, phi, theta);
     const skySunDir = new THREE.Vector3().setFromSphericalCoords(
@@ -309,7 +351,7 @@ export class DriveScene {
     this.scene.environmentIntensity = 1.22;
     disposeObject(envScene);
 
-    const fogColor = this.warmFog.clone();
+    const fogColor = new THREE.Color(0xdec7a6);
     this.scene.fog = new THREE.FogExp2(fogColor, 0.00124);
 
     // стилизованный слой закатных и зимних облаков (1 draw call)
@@ -317,8 +359,7 @@ export class DriveScene {
     this.cloudUniforms = this.clouds.userData.cloudUniforms as CloudUniforms;
     this.scene.add(this.clouds);
 
-    // дальний пояс: детализированная бесшовная 360° альпийская панорама (1 draw call, 144 треугольника, Лето ↔ Зима)
-    // Высота 790 м идеально обрамляет главный экран (пики целиком видны ниже верхней панели) и даёт просторное небо в заезде!
+    // дальний пояс: детализированная бесшовная 360° альпийская панорама (1 draw call, 144 треугольника, 4 сезона)
     const mPano = mountainPanorama(3600, 790, -95, fogColor, 3.0, 0.22);
     this.mountains.add(mPano);
     this.mountainUniforms = [mPano.userData.mountainUniforms as MountainUniforms];
@@ -335,8 +376,8 @@ export class DriveScene {
     sh.bias = -0.00028;
     sh.normalBias = 0.028;
     this.scene.add(this.sun, this.sun.target);
-    // чистая небесная подсветка теней — яркое голубое небо + тёплый солнечный отскок земли (никаких провалов в чёрный!)
-    this.scene.add(new THREE.HemisphereLight(0xb8dcff, 0x9b8662, 1.52));
+    // чистая небесная подсветка теней — плавно адаптируется под все 4 сезона!
+    this.scene.add(this.hemiLight);
 
     const roadTex = precomputed?.road ?? makeRoadTextures(textureSize);
     const groundTex = precomputed?.ground ?? makeGroundTextures(textureSize >= 1024 ? 512 : 256);
@@ -348,6 +389,7 @@ export class DriveScene {
     this.traffic = new Traffic(this.world.path, new TrafficAssets());
     this.traffic.onCrash = (e) => this.crash(e);
     this.traffic.onPassBy = (e) => this.handlePassBy(e);
+    this.traffic.onOncomingWarn = () => this.onOncomingWarn?.();
     this.scene.add(this.traffic.group);
     this.roadCoins = new RoadCoins(this.world.path, seed);
     this.scene.add(this.roadCoins.group);
@@ -368,10 +410,13 @@ export class DriveScene {
       normalScale: new THREE.Vector2(0.55, 0.55),
       envMapIntensity: 0.18,
     });
-    seaMat.customProgramCacheKey = () => 'living-sea-v3';
+    seaMat.customProgramCacheKey = () => 'living-sea-v4-seasons';
     seaMat.onBeforeCompile = (shader) => {
       shader.uniforms.uSeaTime = this.seaUniforms.uSeaTime;
       shader.uniforms.uSeaSnow = this.seaUniforms.uSeaSnow;
+      shader.uniforms.uSeaSpring = this.seaUniforms.uSeaSpring;
+      shader.uniforms.uSeaAutumn = this.seaUniforms.uSeaAutumn;
+      shader.uniforms.uSeaLateAutumn = this.seaUniforms.uSeaLateAutumn;
       shader.uniforms.uSeaSunDir = this.seaUniforms.uSeaSunDir;
       shader.vertexShader = shader.vertexShader
         .replace('#include <common>', '#include <common>\nvarying vec3 vSeaWorldPos;')
@@ -382,6 +427,9 @@ export class DriveScene {
           `#include <common>
           uniform float uSeaTime;
           uniform float uSeaSnow;
+          uniform float uSeaSpring;
+          uniform float uSeaAutumn;
+          uniform float uSeaLateAutumn;
           uniform vec3 uSeaSunDir;
           varying vec3 vSeaWorldPos;`,
         )
@@ -391,12 +439,23 @@ export class DriveScene {
           vec3 seaMaskRGB = texture2D(alphaMap, vAlphaMapUv).rgb;
           float seaShallow = seaMaskRGB.b;
           float seaShore = seaMaskRGB.r;
-          // Живая волновая модуляция оттенка моря + бирюзовое мелководье
+          // Живая волновая модуляция оттенка моря + 4-сезонная вода (весенняя бирюза / лето / стальная осень / зима)
           float waveA = sin(vSeaWorldPos.z * 0.14 + vSeaWorldPos.x * 0.08 - uSeaTime * 2.0);
           float waveB = cos(vSeaWorldPos.z * 0.31 - vSeaWorldPos.x * 0.23 + uSeaTime * 1.45);
           float waveC = sin(vSeaWorldPos.x * 0.52 + vSeaWorldPos.z * 0.44 - uSeaTime * 2.5);
-          vec3 deepCol = mix(vec3(0.008, 0.095, 0.285), vec3(0.012, 0.068, 0.215), uSeaSnow);
-          vec3 shallowCol = mix(vec3(0.022, 0.36, 0.48), vec3(0.055, 0.21, 0.36), uSeaSnow);
+          vec3 baseDeep = vec3(0.008, 0.095, 0.285);
+          vec3 baseShallow = vec3(0.022, 0.36, 0.48);
+          // Весна: прохладная свежая адриатическая бирюза
+          baseDeep = mix(baseDeep, vec3(0.010, 0.145, 0.35), uSeaSpring);
+          baseShallow = mix(baseShallow, vec3(0.036, 0.42, 0.50), uSeaSpring);
+          // Осень: глубокий прохладный стальной кобальт
+          baseDeep = mix(baseDeep, vec3(0.012, 0.068, 0.215), uSeaAutumn * 0.85);
+          baseShallow = mix(baseShallow, vec3(0.038, 0.22, 0.34), uSeaAutumn * 0.85);
+          // Поздняя осень (ноябрь): сдержанная свинцово-синяя вода
+          baseDeep = mix(baseDeep, vec3(0.018, 0.062, 0.165), uSeaLateAutumn * 0.72);
+          baseShallow = mix(baseShallow, vec3(0.055, 0.165, 0.255), uSeaLateAutumn * 0.72);
+          vec3 deepCol = mix(baseDeep, vec3(0.012, 0.068, 0.215), uSeaSnow);
+          vec3 shallowCol = mix(baseShallow, vec3(0.055, 0.21, 0.36), uSeaSnow);
           diffuseColor.rgb = mix(deepCol, shallowCol, smoothstep(0.08, 0.86, seaShallow));
           diffuseColor.rgb *= 0.90 + 0.16 * (waveA * 0.6 + waveB * 0.4);
           // Двойная линия белого прибоя: пена у самой кромки пляжа + накатывающий гребень волны
@@ -415,13 +474,17 @@ export class DriveScene {
             float rB = cos(vSeaWorldPos.x * 0.78 - vSeaWorldPos.z * 0.61 - uSeaTime * 2.4);
             vec3 seaN = normalize(vec3((rA + rB * 0.6) * 0.11, 1.0, (rB - rA * 0.5) * 0.11));
             vec3 seaR = reflect(-seaV, seaN);
-            // Направленный солнечный блик + тёплая золотистая закатная рябь по гребням волн с любого ракурса
+            // Направленный солнечный блик + сезонная дорожка на волнах
             float sunAlign = max(dot(seaR, uSeaSunDir), 0.0);
             float horizonGlint = pow(1.0 - clamp(dot(seaV, seaN), 0.0, 1.0), 2.8);
             float crestSpark = smoothstep(0.25, 0.92, rA * 0.55 + rB * 0.45);
             float directGlitter = pow(sunAlign, 38.0) * 1.85 + pow(sunAlign, 9.0) * 0.25;
             float sunsetPath = horizonGlint * (0.18 + 0.58 * crestSpark) * smoothstep(0.88, 0.15, seaShore);
-            vec3 glitterCol = mix(vec3(1.22, 0.80, 0.42), vec3(1.05, 0.80, 0.78), uSeaSnow);
+            vec3 baseGlitter = vec3(1.22, 0.80, 0.42);
+            baseGlitter = mix(baseGlitter, vec3(1.06, 0.98, 0.88), uSeaSpring);
+            baseGlitter = mix(baseGlitter, vec3(1.36, 0.66, 0.26), uSeaAutumn);
+            baseGlitter = mix(baseGlitter, vec3(0.88, 0.86, 0.90), uSeaLateAutumn * 0.65);
+            vec3 glitterCol = mix(baseGlitter, vec3(1.05, 0.80, 0.78), uSeaSnow);
             outgoingLight += glitterCol * (directGlitter + sunsetPath) * (1.0 - foamMask * 0.75);
             outgoingLight += vec3(0.14, 0.16, 0.18) * foamMask;
           }
@@ -436,29 +499,67 @@ export class DriveScene {
     this.auxFrame = this.world.path.frame(0);
   }
 
+  /** Принудительный режим Зима (15 января) / Лето (15 июля) для обратной совместимости с ?snow=0|1. */
   setSnow(on: boolean) {
-    this.forcedSnow = on;
-    this.world.setSeason(on ? 'winter' : 'summer');
-    this.snowTarget = Number(on);
-    this.applySnow(this.snowTarget);
+    this.forcedDayOfYear = on ? dateToDayOfYear(0, 15) : dateToDayOfYear(6, 15);
+    this.syncSeason();
   }
 
-  private applySnow(amount: number) {
-    this.snowAmount = amount;
-    updateStylizedSeason(amount);
-    this.world.mats.setSnow(amount);
-    this.world.kit.setTreeSnow(amount);
-    this.sun.color.copy(this.warmSun).lerp(this.coldSun, amount);
-    this.sun.intensity = lerp(4.6, 3.9, amount);
+  /** Установка стартовой (или замороженной для снимка) календарной даты: month 0..11, day 1..31. */
+  setCalendarOverride(month0to11: number, day1to31 = 15, freeze = false) {
+    const m = ((Math.floor(month0to11) % 12) + 12) % 12;
+    const d = Math.max(1, Math.min(MONTH_DAYS[m], Math.floor(day1to31)));
+    this.initialDateOverride = { month: m, day: d };
+    this.forcedDayOfYear = freeze ? dateToDayOfYear(m, d) : null;
+    this.insuranceStartDay = dateToDayOfYear(m, d);
+    this.insuranceDays = 0;
+    this.seasonOffsetDays = 0;
+    this.syncSeason();
+  }
+
+  private applySeason(st: SeasonState) {
+    updateStylizedSeason(st.snow, st.styleShadowTint, st.styleSunTint);
+    this.world.setSeasonState(st);
+
+    // Плавная сезонная высота и палитра солнца + небесного заполняющего света
+    const phi = THREE.MathUtils.degToRad(90 - st.sunElevationDeg);
+    const theta = THREE.MathUtils.degToRad(SUN_AZIMUTH);
+    this.sunDir.setFromSphericalCoords(1, phi, theta);
+    this.sun.color.copy(st.sunColor);
+    this.sun.intensity = st.sunIntensity;
+    this.hemiLight.color.copy(st.hemiSky);
+    this.hemiLight.groundColor.copy(st.hemiGround);
+    this.hemiLight.intensity = st.hemiIntensity;
+
     const fog = this.scene.fog as THREE.FogExp2 | null;
-    if (fog) fog.color.copy(this.warmFog).lerp(this.winterFog, amount);
+    if (fog) {
+      fog.color.copy(st.fogColor);
+      fog.density = st.fogDensity;
+    }
     for (const u of this.mountainUniforms) {
-      u.uSnow.value = amount;
+      u.uSnow.value = st.mountainSnow;
+      u.uSpring.value = st.spring;
+      u.uAutumn.value = st.autumn;
+      u.uLateAutumn.value = st.lateAutumn;
       if (fog) u.uFogColor.value.copy(fog.color);
     }
-    this.skyUniforms.uSnow.value = amount;
-    this.cloudUniforms.uSnow.value = amount;
-    this.seaUniforms.uSeaSnow.value = amount;
+    this.skyUniforms.uSnow.value = st.snow;
+    this.skyUniforms.uSpring.value = st.spring;
+    this.skyUniforms.uAutumn.value = st.autumn;
+    this.skyUniforms.uLateAutumn.value = st.lateAutumn;
+
+    this.cloudUniforms.uSnow.value = st.snow;
+    this.cloudUniforms.uSpring.value = st.spring;
+    this.cloudUniforms.uAutumn.value = st.autumn;
+    this.cloudUniforms.uLateAutumn.value = st.lateAutumn;
+
+    this.seaUniforms.uSeaSnow.value = st.snow;
+    this.seaUniforms.uSeaSpring.value = st.spring;
+    this.seaUniforms.uSeaAutumn.value = st.autumn;
+    this.seaUniforms.uSeaLateAutumn.value = st.lateAutumn;
+
+    this.traffic.motoSeason = st.motoSeason;
+    this.traffic.summer = st.tillerSeason;
   }
 
   setShadowMapSize(n: number) {
@@ -515,8 +616,8 @@ export class DriveScene {
     this.traffic.drivingActive = false;
     this.previewLeft = previewLeft;
     this.camera.up.set(0, 1, 0);
-    // Главный экран всегда встречает игрока фирменным закатным летним побережьем (зима приходит в ходе страхового года)
-    this.resetCalendar(new Date(2026, 6, 15));
+    // Главный экран и старт заезда используют текущую календарную дату (бесшовный переход в путь)
+    this.resetCalendar();
     const s = DEFAULT_START_S;
     const f = this.world.path.frame(s, this.auxFrame);
     this.attachCar(car, config);
@@ -635,6 +736,9 @@ export class DriveScene {
     this.s = startS;
     this.yearNo = 1;
     this.traffic.yearNo = 1;
+    this.world.path.resetTransitions();
+    this.lastRoadMode = 'oneway3';
+    this.oncomingGraceT = 0;
     this.roadCoins.batteryWeight = 0.32;
     this.v = skipIntro ? CRUISE : 0;
     this.lane = 1;
@@ -687,6 +791,8 @@ export class DriveScene {
 
   private finishReset() {
     this.crashes = 0;
+    this.victimCrashes = 0;
+    this.osagoRepairCredit = 0;
     this.shakeAmp = this.shoulderRoughness = 0;
     this.traffic.populate(this.playerState(), 0);
     this.placeCar(0);
@@ -718,8 +824,9 @@ export class DriveScene {
       if (input.laneShift && this.phase === 'drive') this.shiftLane(Math.sign(input.laneShift));
       this.hitstopT = Math.max(0, this.hitstopT - dt);
       this.applyCamera(time);
+      const stHit = this.seasonState;
       this.vfx.update(dt * 0.25, time, this.camera, this.car.root.position, this.frame.fwd, this.frame.right,
-        this.v, this.snowAmount, this.shoulderRoughness, this.health, true);
+        this.v, stHit.snow, this.shoulderRoughness, this.health, true, stHit.snowfall, stHit.leafFall, stHit.blossom, stHit.wetness);
       return;
     }
     const policeLeft = this.policeS === null ? Infinity : this.policeS - POLICE_STOP_GAP_M - this.s;
@@ -757,10 +864,6 @@ export class DriveScene {
         this.chase.offered = false;
       }
     }
-    if (this.snowAmount !== this.snowTarget) {
-      const distance = this.snowTarget - this.snowAmount;
-      this.applySnow(this.snowAmount + Math.sign(distance) * Math.min(Math.abs(distance), dt / 2.5));
-    }
     const cfg = this.cfg;
     const vmax = cfg.maxSpeedKmh / 3.6;
     let a = 0;
@@ -795,7 +898,10 @@ export class DriveScene {
       // Левый поворотник и плавный разгон вперёд по полосе разгона / обочине перед перестроением — без «крабового» бокового скольжения на 0 км/ч!
       this.blinkerMode = -1;
       this.blinkerTimer = 0.4;
-      if (!this.mergeStarted && this.traffic.canMerge(this.playerState(), 1)) {
+      const curMode = this.world.path.layoutAt(this.s, this.layoutTmp).mode;
+      const mergeLaneId = this.rightmostForwardLane(curMode);
+      const mergeX = this.laneOffsetFor(mergeLaneId, this.layoutTmp);
+      if (!this.mergeStarted && this.traffic.canMerge(this.playerState(), mergeX, true)) {
         this.mergeStarted = true;
       }
       if (!this.mergeStarted) {
@@ -804,9 +910,9 @@ export class DriveScene {
       } else {
         a = clamp((CRUISE - this.v) * 0.85 + 3.2, 0, 6.2);
         const mergeV = this.phase === 'policeOut' ? 1.2 : 8.5;
-        if (this.lane !== 1 && this.v >= mergeV) this.lane = 1;
+        if (this.lane !== mergeLaneId && this.v >= mergeV) this.lane = mergeLaneId;
         const clearedPolice = this.phase !== 'policeOut' || this.policeS === null || this.s > this.policeS + 3.5;
-        if (this.lane === 1 && Math.abs(this.d - ROAD.laneWidth) < 0.25 && clearedPolice) {
+        if (this.lane === mergeLaneId && Math.abs(this.d - mergeX) < 0.25 && clearedPolice) {
           this.phase = 'drive';
           this.blinkerTimer = 0.5;
         }
@@ -829,9 +935,29 @@ export class DriveScene {
       }
     } else {
       const path = this.world.path;
+      const curLayout = path.layoutAt(this.s, this.layoutTmp);
+      // При смене конфигурации дороги (3 -> 2+2 -> 1+1) плавно перепривязываем полосу игрока на попутную сторону
+      if (curLayout.mode !== this.lastRoadMode) {
+        const prevMode = this.lastRoadMode;
+        this.lastRoadMode = curLayout.mode;
+        if (this.lane !== 2 && this.lane !== RIGHT_SHOULDER && this.lane !== LEFT_SHOULDER) {
+          if (prevMode === 'oneway3' && curLayout.mode === 'twoway4') {
+            this.lane = this.lane <= 0 ? 1 : 3;
+          } else if (curLayout.mode === 'twoway2') {
+            this.lane = this.d < -0.5 ? 0 : 1;
+          } else if (prevMode === 'twoway2' && curLayout.mode === 'twoway4') {
+            this.lane = this.d < 0 ? 0 : 1;
+          }
+        }
+      }
+      if (curLayout.mode !== 'oneway3' && this.d < -0.35) this.oncomingGraceT = 1.8;
+      else if (this.oncomingGraceT > 0) this.oncomingGraceT = Math.max(0, this.oncomingGraceT - dt);
+
       if (input.laneShift && this.phase === 'drive') this.shiftLane(Math.sign(input.laneShift));
       // съезд кончается — вливаемся обратно (только если съезд уже позади, а не на заходе)
-      if (this.lane === 2 && !this.exitOpen && path.extraAt(this.s + 25) < EXIT_W * 0.45) this.lane = 1;
+      if (this.lane === 2 && !this.exitOpen && path.extraAt(this.s + 25) < EXIT_W * 0.45) {
+        this.lane = this.rightmostForwardLane(curLayout.mode);
+      }
       // в полосе съезда перед боксом — заезд в автосервис
       const ex = path.exitNear(this.s, 75);
       // если игрок уже на правой обочине в зоне открытого съезда — плавно уводим на съезд
@@ -852,8 +978,9 @@ export class DriveScene {
       else if (input.brake > 0) { a = -cfg.brake * input.brake; brake = input.brake; }
       else a = clamp((CRUISE - this.v) * 0.35, -2.2, 1.8);
     }
+    const curLayoutNow = this.world.path.layoutAt(this.s, this.layoutTmp);
     this.shoulderRoughness = this.phase === 'drive' && this.lane !== 2
-      ? smoothstep(ROAD.half - ROAD.shoulder, SHOULDER_OFFSET, Math.abs(this.d)) : 0;
+      ? smoothstep(curLayoutNow.halfWidth - ROAD.shoulder, curLayoutNow.shoulderOffset, Math.abs(this.d)) : 0;
     if (this.shoulderRoughness > 0) {
       const shoulderAccel = Math.min(a, Math.max(-5, (SHOULDER_SPEED - this.v) * 0.85));
       a = lerp(a, shoulderAccel, this.shoulderRoughness);
@@ -886,7 +1013,7 @@ export class DriveScene {
     // перестроение: быстрая, собранная, критически демпфированная S-траектория (zeta = 1.12 — ~0.40 с на полосу, 0.00 мм перелёта!)
     const target = this.laneOffset();
     const agility = 0.42 / Math.max(0.32, cfg.laneChangeTime);
-    const grip = lerp(1.0, 0.88, this.snowAmount) * lerp(1.0, 0.82, this.shoulderRoughness);
+    const grip = this.seasonState.gripScale * lerp(1.0, 0.82, this.shoulderRoughness);
     const speedScale = this.phase === 'intro' || this.leavingStop
       ? 0.58
       : lerp(0.92, 1.06, smoothstep(14, 55, this.v));
@@ -924,7 +1051,7 @@ export class DriveScene {
 
     // курс: чёткий спортивный доворот вдоль траектории без виляния кормой
     const kinYaw = Math.atan2(this.dv, Math.max(this.v, 14));
-    const slipTarget = clamp(this.latAcc * (0.0004 + this.snowAmount * 0.0014), -0.02, 0.02);
+    const slipTarget = clamp(this.latAcc * (0.0004 + this.seasonState.snow * 0.0014 + this.seasonState.wetness * 0.0004), -0.02, 0.02);
     this.slipYaw = damp(this.slipYaw, slipTarget, 14, dt);
     const targetYaw = clamp(kinYaw * 0.62 + this.slipYaw, -0.16, 0.16);
     this.yawOff = damp(this.yawOff, targetYaw, 22, dt);
@@ -987,8 +1114,10 @@ export class DriveScene {
       const r = this.traffic.resolve(this.playerState());
       this.s += r.ds;
       if (r.v !== null) this.v = r.v;
-      if (r.lane !== null) {
-        this.lane = r.lane;
+      const pushedLane = r.lane !== null ? r.lane : r.pushToX !== undefined
+        ? this.laneForX(this.world.path.layoutAt(this.s, this.layoutTmp).mode, r.pushToX) : null;
+      if (pushedLane !== null) {
+        this.lane = pushedLane;
         const pushDir = Math.sign(this.laneOffset() - this.d) || 1;
         this.dv = pushDir * Math.max(2.6, Math.abs(this.dv) * 0.45);
         this.latAcc *= -0.35;
@@ -1002,8 +1131,9 @@ export class DriveScene {
     this.updateCamera(dt, time);
     this.updateFar(time);
     const activeVfx = this.phase === 'drive' || this.phase === 'intro' || this.phase === 'pitOut' || this.phase === 'policeOut' || this.phase === 'empty' || this.phase === 'wrecked';
+    const st = this.seasonState;
     this.vfx.update(dt, time, this.camera, this.car.root.position, this.frame.fwd, this.frame.right,
-      this.v, this.snowAmount, this.shoulderRoughness, this.health, activeVfx);
+      this.v, st.snow, this.shoulderRoughness, this.health, activeVfx, st.snowfall, st.leafFall, st.blossom, st.wetness);
 
     if (reachedPoliceStop && this.phase === 'policeIn') {
       this.phase = 'protocol';
@@ -1042,19 +1172,71 @@ export class DriveScene {
   }
 
   private handlePassBy(e: PassByEvent) {
+    if (e.oncomingOvertake) {
+      const bonus = 3;
+      this.coins += bonus;
+      this.coinsCollected += bonus;
+      this.oncomingGraceT = 0;
+      this.onOncomingOvertake?.(bonus);
+    }
     this.onPassBy?.(e);
+  }
+
+  /** Игрок сейчас едет по встречной полосе (для предупреждения HUD). */
+  get onOncomingSide(): boolean {
+    if (this.phase !== 'drive') return false;
+    const layout = this.world.path.layoutAt(this.s, this.layoutTmp);
+    return layout.mode !== 'oneway3' && this.d < -0.35;
+  }
+
+  /** Ближайший переход схемы полос впереди (для баннера со знаками ПДД). */
+  get upcomingTransition(): RoadTransition | null {
+    for (const tr of this.world.path.transitions) {
+      const dist = tr.sStart - this.s;
+      if (dist > -20 && dist < 210) return tr;
+    }
+    return null;
+  }
+
+  private rightmostForwardLane(mode: StaticRoadMode): number {
+    return mode === 'twoway4' ? 3 : 1;
+  }
+
+  private laneOrderFor(mode: StaticRoadMode): readonly number[] {
+    if (mode === 'twoway4') return [LEFT_SHOULDER, -1, 0, 1, 3, RIGHT_SHOULDER];
+    if (mode === 'twoway2') return [LEFT_SHOULDER, 0, 1, RIGHT_SHOULDER];
+    return [LEFT_SHOULDER, -1, 0, 1, RIGHT_SHOULDER];
+  }
+
+  private laneForX(mode: StaticRoadMode, x: number): number {
+    const order = this.laneOrderFor(mode);
+    const lay = this.world.path.layoutAt(this.s, this.layoutTmp);
+    let best = order[0];
+    let bestD = Infinity;
+    for (const id of order) {
+      const d = Math.abs(this.laneOffsetFor(id, lay) - x);
+      if (d < bestD) { bestD = d; best = id; }
+    }
+    return best;
   }
 
   private shiftLane(direction: number) {
     const prev = this.lane;
-    if (this.lane === RIGHT_SHOULDER) {
-      if (direction < 0) this.lane = 1;
+    const mode = this.world.path.layoutAt(this.s, this.layoutTmp).mode;
+    const rightFwd = this.rightmostForwardLane(mode);
+    if (this.lane === 2) {
+      if (direction < 0) this.lane = rightFwd;
+    } else if (this.lane === RIGHT_SHOULDER) {
+      if (direction < 0) this.lane = rightFwd;
       else if (this.exitOpen) this.lane = 2;
-    } else if (this.lane === 2) {
-      if (direction < 0) this.lane = 1;
+    } else if (this.lane === rightFwd && direction > 0 && this.exitOpen) {
+      this.lane = 2;
     } else {
-      const next = clamp(this.lane + direction, LEFT_SHOULDER, 2);
-      this.lane = next === 2 && !this.exitOpen ? RIGHT_SHOULDER : next;
+      const order = this.laneOrderFor(mode);
+      let idx = order.indexOf(this.lane);
+      if (idx < 0) idx = order.indexOf(rightFwd);
+      const nextIdx = clamp(idx + direction, 0, order.length - 1);
+      this.lane = order[nextIdx];
     }
     if (this.lane !== prev) {
       this.blinkerMode = direction < 0 ? -1 : 1;
@@ -1063,13 +1245,26 @@ export class DriveScene {
     }
   }
 
-  private laneOffset() {
-    switch (this.lane) {
-      case LEFT_SHOULDER: return -SHOULDER_OFFSET;
-      case RIGHT_SHOULDER: return SHOULDER_OFFSET;
-      case 2: return ROAD.half + EXIT_W / 2;
-      default: return this.lane * ROAD.laneWidth;
+  private laneOffsetFor(laneId: number, layout: SampledRoadLayout): number {
+    if (laneId === LEFT_SHOULDER) return -layout.shoulderOffset;
+    if (laneId === RIGHT_SHOULDER) return layout.shoulderOffset;
+    if (laneId === 2) return layout.halfWidth + EXIT_W / 2;
+    if (layout.mode === 'twoway4') {
+      if (laneId === -1) return -5.25;
+      if (laneId === 0) return -1.75;
+      if (laneId === 1) return 1.75;
+      if (laneId === 3) return 5.25;
+      return 1.75;
     }
+    if (layout.mode === 'twoway2') {
+      if (laneId === 0) return -1.75;
+      return 1.75;
+    }
+    return laneId * ROAD.laneWidth;
+  }
+
+  private laneOffset() {
+    return this.laneOffsetFor(this.lane, this.world.path.layoutAt(this.s, this.layoutTmp));
   }
 
   private _q = new THREE.Quaternion();
@@ -1079,7 +1274,7 @@ export class DriveScene {
 
   private placeCar(_dt: number) {
     const f = this.world.path.frame(this.s, this.frame);
-    const half = ROAD.half;
+    const half = this.world.path.halfWidthAt(this.s);
     const crown = 0.07 * (1 - Math.min(1, (this.d / half) ** 2));
     this.car.root.position.copy(f.pos).addScaledVector(f.right, this.d).addScaledVector(f.up, crown);
     // курс машины = направление дороги + сглаженный угол перестроения и увода
@@ -1228,8 +1423,10 @@ export class DriveScene {
     root.visible = ps !== null && ps - this.s < 1100 && ps - this.s > -120;
     if (!root.visible) return;
     const f = this.world.path.frame(ps!, this.auxFrame);
-    const crown = 0.07 * (1 - (SHOULDER_OFFSET / ROAD.half) ** 2);
-    root.position.copy(f.pos).addScaledVector(f.right, SHOULDER_OFFSET).addScaledVector(f.up, crown);
+    const pHalf = this.world.path.halfWidthAt(ps!);
+    const pShoulder = pHalf - 0.85;
+    const crown = 0.07 * (1 - (pShoulder / pHalf) ** 2);
+    root.position.copy(f.pos).addScaledVector(f.right, pShoulder).addScaledVector(f.up, crown);
     this._x.crossVectors(f.up, f.fwd).normalize();
     this._m.makeBasis(this._x, f.up, f.fwd);
     root.quaternion.setFromRotationMatrix(this._m);
@@ -1363,9 +1560,16 @@ export class DriveScene {
 
   private repairValue(pct: number) { return Math.ceil(pct / 10 - 1e-6) * this.repairPrice; }
 
-  /** Цена ремонта на pct процентов (с КАСКО — бесплатно). */
+  /** Сколько % кузова сейчас можно бесплатно восстановить по направлению ОСАГО (ПВУ). */
+  get availablePvuRepair() {
+    return Math.min(this.osagoRepairCredit, Math.max(0, 100 - this.health));
+  }
+
+  /** Цена ремонта на pct процентов (с КАСКО — бесплатно; сначала списывается направление ОСАГО). */
   repairCost(pct: number) {
-    return this.insurance.kasko ? 0 : this.repairValue(pct);
+    if (this.insurance.kasko) return 0;
+    const paidPct = Math.max(0, pct - this.availablePvuRepair);
+    return paidPct <= 0 ? 0 : this.repairValue(paidPct);
   }
 
   /** Расход заряда на км с учётом скорости: выше 90 км/ч — дороже. */
@@ -1394,22 +1598,35 @@ export class DriveScene {
     return want;
   }
 
-  /** Отремонтировать до pct процентов (шагами по 10 %, сколько хватит монет). Возвращает восстановленные %. */
+  /** Отремонтировать до pct процентов (сначала по направлению ОСАГО, затем КАСКО или монеты). Возвращает восстановленные %. */
   repair(pct: number): number {
-    let want = Math.min(pct, 100 - this.health);
+    const need = Math.max(0, 100 - this.health);
+    let want = Math.min(pct, need);
     if (want <= 0) return 0;
-    if (!this.insurance.kasko) want = Math.min(want, Math.floor(this.coins / this.repairPrice) * 10);
-    if (want <= 0) return 0;
-    const value = this.repairValue(want);
-    if (this.insurance.kasko) {
-      this.payouts.kasko += value;
-      this.kaskoRepairUsed = true;
-    } else {
-      this.coins -= value;
-      this.payouts.ownService += value;
+    const pvuMax = this.availablePvuRepair;
+    const pvuUse = Math.min(want, pvuMax);
+    let rest = want - pvuUse;
+    if (!this.insurance.kasko && rest > 0) {
+      rest = Math.min(rest, Math.floor(this.coins / this.repairPrice) * 10);
     }
-    this.health = Math.min(100, this.health + want);
-    return want;
+    const total = pvuUse + rest;
+    if (total <= 0) return 0;
+    if (pvuUse > 0) {
+      this.osagoRepairCredit = Math.max(0, this.osagoRepairCredit - pvuUse);
+      this.payouts.osago += this.repairValue(pvuUse);
+    }
+    if (rest > 0) {
+      const value = this.repairValue(rest);
+      if (this.insurance.kasko) {
+        this.payouts.kasko += value;
+        this.kaskoRepairUsed = true;
+      } else {
+        this.coins -= value;
+        this.payouts.ownService += value;
+      }
+    }
+    this.health = Math.min(100, this.health + total);
+    return total;
   }
 
   get assistanceCost() { return this.insurance.kasko ? 0 : ROADSIDE_ASSISTANCE_PRICE; }
@@ -1470,16 +1687,28 @@ export class DriveScene {
   private playerState(): PlayerState {
     const p = this.player;
     p.s = this.s; p.v = this.v; p.d = this.d; p.lane = this.lane;
-    p.mergeLane = this.leavingStop && this.lane === 1 ? 1 : undefined;
+    const curLayout = this.world.path.layoutAt(this.s, this.layoutTmp);
+    const mergeId = this.rightmostForwardLane(curLayout.mode);
+    p.mergeLane = this.leavingStop && this.lane === mergeId ? mergeId : undefined;
+    p.mergeX = this.leavingStop && this.lane === mergeId ? this.laneOffsetFor(mergeId, curLayout) : undefined;
+    p.holdingLane = Math.abs(this.d - this.laneOffset()) < 0.72 && Math.abs(this.dv) < 1.8;
+    p.health = this.health;
+    p.policeS = this.policeS;
+    p.wasOncomingRecently = this.oncomingGraceT > 0;
     return p;
   }
 
   /** Удар о машину трафика: потеря скорости, отброс, встряска, искры и аварийка. */
   private crash(e: CrashEvent) {
     if (this.phase !== 'drive' && this.phase !== 'pitOut' && this.phase !== 'policeOut') return;
+    const fault: 'player' | 'npc' = e.fault === 'npc' ? 'npc' : 'player';
     this.crashes++;
-    this.safeStreakDays = 0;
-    this.safeStreakStep = 0;
+    if (fault === 'npc') {
+      this.victimCrashes++;
+    } else {
+      this.safeStreakDays = 0;
+      this.safeStreakStep = 0;
+    }
     if (this.chase.active) this.chaseCrashes++;
     this.shakeAmp = 0.35 + e.severity * 0.65;
     this.pitchV += (e.side ? 0 : 0.5) * e.severity;
@@ -1491,6 +1720,16 @@ export class DriveScene {
     this.vfx.emitCrashSparks(this.car.root.position, this.frame.fwd, this.frame.right, this.v, e.severity, sideSign);
     const ownDamage = Math.min(this.health, Math.round(e.side ? 12 + 10 * e.severity : 12 + 23 * e.severity));
     this.health -= ownDamage;
+    if (fault === 'npc') {
+      const covered = this.insurance.osago;
+      const pvuCredit = covered ? ownDamage : 0;
+      if (pvuCredit > 0) {
+        this.osagoRepairCredit = Math.min(100, this.osagoRepairCredit + pvuCredit);
+      }
+      this.onDamage?.({ ownDamage, thirdPartyDamage: 0, paidToVictim: 0, covered, fault: 'npc', pvuCredit });
+      this.onCrash?.(e);
+      return;
+    }
     const thirdPartyDamage = Math.round(e.side ? 4 + 10 * e.severity : 5 + 25 * e.severity);
     const covered = this.insurance.osago;
     const paidToVictim = covered ? thirdPartyDamage : Math.min(this.coins, thirdPartyDamage);
@@ -1499,7 +1738,7 @@ export class DriveScene {
       this.coins -= paidToVictim;
       this.payouts.ownVictims += paidToVictim;
     }
-    this.onDamage?.({ ownDamage, thirdPartyDamage, paidToVictim, covered });
+    this.onDamage?.({ ownDamage, thirdPartyDamage, paidToVictim, covered, fault: 'player', pvuCredit: 0 });
     this.onCrash?.(e);
   }
 

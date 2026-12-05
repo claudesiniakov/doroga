@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "updated_at": "2026-12-04T10:37:16.832Z",
+  "updated_at": "2026-12-05T13:21:30.353Z",
   "lessons": [
     {
       "id": "L-001",
@@ -209,6 +209,54 @@
       "recurrence_count": 1,
       "created_at": "2026-12-04T10:37:16.782Z",
       "updated_at": "2026-12-04T10:37:16.831Z"
+    },
+    {
+      "id": "L-014",
+      "domain": "world",
+      "tag": "coastal-seasons-distinctness-and-spray-gate",
+      "source": "Unprimed Blind World Critic R1",
+      "symptom": "Coast Spring looked too close to Summer (no blossoms/snowy peaks), Coast Autumn was evergreen-dominated, winter/summer props swapped simultaneously, and snow tire spray spawned on clear March/Nov asphalt",
+      "cause": "Too few deciduous trees on coast biome, mountains-summer.webp lacked spring snowcap/cool-foothill grading, discrete prop thresholds clustered within 3 days, and snow spray threshold (0.22) fired before road lanes had snow",
+      "rule": "Ensure coast biome has >=25% broadleaf oak/birch with bright spring blossoms & vibrant autumn gold, crisp spring snowcaps on distant peaks, staggered 2-3 week prop transitions (bare -> snow -> cabins/spruces), and gate tire snow spray strictly to road-lane snow (>0.52)",
+      "bad_image": "docs/learning/visual-cases/L-014_bad.png",
+      "good_image": "docs/learning/visual-cases/L-014_good.png",
+      "automated_check": "web-qa.mjs --video + Unprimed Blind World Critic R2 SHIP (8.9/10, 0 blockers, 0 majors, Spring 8.7/10, Autumn 9.1/10, Nov 9.2/10, Video 8.8/10)",
+      "status": "PROVEN",
+      "recurrence_count": 1,
+      "created_at": "2026-12-04T13:12:21.902Z",
+      "updated_at": "2026-12-04T13:38:33.914Z"
+    },
+    {
+      "id": "L-015",
+      "domain": "ui",
+      "tag": "oncoming-readability-and-mobile-renewal-framing",
+      "source": "Unprimed Blind Video & UI Critic R1 FIX_FIRST (7.4/10)",
+      "symptom": "Oncoming headlights looked dark/flat in daylight, 1+1 shoulders blended with black travel lanes, mobile portrait renewal card buried the 3D hero car and hid wallet summary, and odometer had 10x decimal mismatch in shot mode",
+      "cause": "Standard MeshStandardMaterial headlights lacked daytime DRL glow/halos, road shader rendered uniform asphalt across shoulders without dusty contrast, renewal screen froze chase camera without portrait viewOffset, and SHOT mode kept .dot on the odometer while passing dt=0",
+      "rule": "Always equip oncoming vehicles with bright daytime DRL emissive + glow sprites, render distinct dusty shoulder surface outside edge lines on 1+1/2+2 roads, apply portrait camera viewOffset on renewal screens so the hero car stays above the card with wallet summary visible, and drive odometer from exact game days without .dot",
+      "bad_image": "docs/learning/visual-cases/L-015_bad.png",
+      "good_image": "docs/learning/visual-cases/L-015_good.png",
+      "automated_check": "verify_m2.mjs + Unprimed Blind Video & UI Critic R3 SHIP (9.1/10, 0 blockers, 0 majors)",
+      "status": "PROVEN",
+      "recurrence_count": 1,
+      "created_at": "2026-12-05T12:39:34.945Z",
+      "updated_at": "2026-12-05T13:21:30.280Z"
+    },
+    {
+      "id": "L-016",
+      "domain": "world",
+      "tag": "spatial-road-taper-and-early-ai-merge",
+      "source": "Unprimed Blind Video & UI Critic R2 FIX_FIRST (7.6/10)",
+      "symptom": "Road markings appeared to pop/lag across transition sign boundaries and a forward AI car crossed sign 5.6 in the left oncoming lane",
+      "cause": "140m smoothstep crossfade blended conflicting lane markings over too long a distance with fixed edge coordinates, and forward AI only checked layoutAt(v.s) instead of looking ahead before sign 5.6",
+      "rule": "Drive road edge lines and dusty shoulders from continuous per-vertex edgeX = halfWidth(s) - shoulder over a crisp 75m funnel taper, switch interior lane markings crisply right at the sign boundary (sStart), and have forward AI look 180m ahead to merge right before any two-way transition",
+      "bad_image": "docs/learning/visual-cases/L-016_bad.png",
+      "good_image": "docs/learning/visual-cases/L-016_good.png",
+      "automated_check": "verify_m2.mjs + Unprimed Blind Video & UI Critic R3 SHIP (9.1/10, 0 blockers, 0 majors)",
+      "status": "PROVEN",
+      "recurrence_count": 1,
+      "created_at": "2026-12-05T12:57:00.453Z",
+      "updated_at": "2026-12-05T13:21:30.352Z"
     }
   ]
 }

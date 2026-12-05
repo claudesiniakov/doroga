@@ -46,22 +46,39 @@
           <section class="slide insurance-slide" data-name="Страховка">
             <div class="home-card-head">
               <h2 class="home-section-title" id="insuranceHeading">Страховка на год</h2>
-              <span class="car-pill">Комета GT</span>
+              <span class="car-pill" id="homeCarPill">Комета GT</span>
+            </div>
+            <div class="year-goal-card" id="yearGoalCard">
+              <div class="year-goal-head">
+                <span class="year-goal-label" id="yearGoalLabel">Цель 1-го года · ОСАГО + КАСКО</span>
+                <b class="coin-amount"><span id="yearGoalVal">20 / 38</span><span class="coin" role="img" aria-label="монет"></span></b>
+              </div>
+              <span class="year-goal-bar" aria-hidden="true"><i id="yearGoalBar"></i></span>
+            </div>
+            <div class="year-escalation" id="yearEscalation" hidden>
+              <div class="year-esc-head">
+                <span class="year-esc-badge" id="yearEscBadge">Год 2</span>
+                <b class="year-esc-title" id="yearEscTitle">Плотный поток и ПВУ</b>
+              </div>
+              <ul class="year-esc-list" id="yearEscList"></ul>
             </div>
             <div class="ins">
               <button class="ins-opt" id="insKasko" type="button">
                 <span class="chk"></span>
                 <span class="t">
-                  <span class="ins-head"><b>КАСКО</b><span class="ins-price"><span id="kaskoPrice">18</span><span class="coin" role="img" aria-label="монет"></span></span></span>
+                  <span class="ins-head"><b>КАСКО</b><span class="ins-price"><span id="kaskoPrice">15</span><span class="coin" role="img" aria-label="монет"></span></span></span>
                   <small>Оплачивает ремонт вашей машины после любого ДТП и эвакуацию при поломке.</small>
                 </span>
               </button>
-              <div class="osago-option">
+              <div class="osago-option" id="osagoOption">
                 <button class="ins-opt" id="insOsago" type="button">
                   <span class="chk"></span>
                   <span class="t">
-                    <span class="ins-head"><b>ОСАГО</b><span class="ins-price"><span id="osagoPrice">12</span><span class="coin" role="img" aria-label="монет"></span></span></span>
-                    <small>Покрывает ущерб другим участникам ДТП по вашей вине: до 400&nbsp;000&nbsp;₽ за имущество и до 500&nbsp;000&nbsp;₽ за жизнь и здоровье.</small>
+                    <span class="ins-head">
+                      <span class="ins-name-wrap"><b>ОСАГО</b><span class="ins-lock-badge" id="osagoNeedBadge" hidden></span></span>
+                      <span class="ins-price"><span id="osagoPrice">23</span><span class="coin" role="img" aria-label="монет"></span></span>
+                    </span>
+                    <small>Ущерб другим по вашей вине и ремонт в сервисе, если виновен другой.</small>
                   </span>
                 </button>
                 <div class="osago-meta">
@@ -74,9 +91,9 @@
               </div>
             </div>
             <div class="startcoins">
-              <span>В кошельке <b class="coin-amount"><span id="walletCard">100</span><span class="coin" role="img" aria-label="монет"></span></b></span>
+              <span>В кошельке <b class="coin-amount"><span id="walletCard">20</span><span class="coin" role="img" aria-label="монет"></span></b></span>
               <span class="startcoins-sep" aria-hidden="true">·</span>
-              <span>Останется <b class="coin-amount"><span id="startCoins">100</span><span class="coin" role="img" aria-label="монет"></span></b></span>
+              <span>Останется <b class="coin-amount"><span id="startCoins">20</span><span class="coin" role="img" aria-label="монет"></span></b></span>
             </div>
           </section>
           <section class="slide" data-name="Рекорды">
@@ -227,7 +244,8 @@
       </div>
       <div class="station-details">
         <div class="tank-big"><span class="fbar big" id="stBarWrap"><i id="stTankBar"></i></span><div class="tank-nums"><b id="stTank">100</b> <span id="stUnit">%</span></div></div>
-        <div class="st-row"><span>Монеты</span><b><span class="coin"></span><span id="stCoins">100</span></b></div>
+        <div class="st-row st-pvu-row" id="stPvuRow" hidden><span>Направление ОСАГО</span><b id="stPvuVal">+0 % бесплатно</b></div>
+        <div class="st-row"><span>Монеты</span><b><span class="coin"></span><span id="stCoins">20</span></b></div>
         <div class="st-row"><span>Цена</span><b id="stPrice">2 монеты за 10 %</b></div>
       </div>
       <div class="station-actions">
@@ -287,13 +305,14 @@
 
   <section id="yearReport" class="screen" aria-labelledby="yearReportTitle">
     <div class="panel menu year-report">
-      <div class="eyebrow">365 дней позади</div>
+      <div class="eyebrow" id="yearReportEyebrow">365 дней позади</div>
       <h2 id="yearReportTitle">Страховой год закрыт</h2>
       <div class="st-row"><span>Пробег за год</span><b id="yearKm"></b></div>
       <div class="st-row"><span>Столкновения</span><b id="yearCrashes"></b></div>
       <div class="st-row"><span>Собрано монет</span><b class="coin-amount"><span id="yearCoins"></span><span class="coin" role="img" aria-label="монет"></span></b></div>
       <div class="st-row"><span>Премия за год</span><b class="coin-amount">+<span id="yearBonus"></span><span class="coin" role="img" aria-label="монет"></span></b></div>
       <div class="st-row" id="yearKbmRow"><span>Новый КБМ</span><b id="yearKbm"></b></div>
+      <div class="year-next-preview" id="yearNextPreview" hidden></div>
       <div class="year-progress" aria-hidden="true"></div>
     </div>
   </section>

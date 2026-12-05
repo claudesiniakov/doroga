@@ -311,6 +311,43 @@
 #station .fbar { background: rgba(12, 38, 71, 0.10); }
 #station .fbar i { background: linear-gradient(90deg, #16a36a, #34d399); }
 #station .fbar.hp i { background: linear-gradient(90deg, var(--ui-blue), var(--ui-sky)); }
+.st-pvu-row {
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: rgba(22, 163, 106, 0.11);
+  border: 1px solid rgba(22, 163, 106, 0.25);
+  color: #0f764a;
+}
+.st-pvu-row[hidden] { display: none; }
+.st-pvu-row b { color: #0f764a; font-weight: 800; }
+.year-next-preview {
+  margin-top: 4px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: var(--ui-pale);
+  border: 1px solid rgba(0, 95, 183, 0.20);
+  color: var(--ui-blue);
+  font-size: 13px;
+  font-weight: 750;
+  text-align: center;
+}
+.year-next-preview[hidden] { display: none; }
+#hud .hud-note {
+  padding: 3px 9px;
+  border-radius: 8px;
+  background: rgba(12, 38, 71, 0.78);
+  border: 1px solid rgba(190, 224, 255, 0.22);
+  color: #eaf4ff;
+  text-shadow: none;
+}
+#hud .hud-note.goal-ready {
+  color: #a7f3d0;
+  border-color: rgba(52, 211, 153, 0.45);
+}
+#hud .hud-note.pvu-ready {
+  color: #bbf7d0;
+  border-color: rgba(52, 211, 153, 0.55);
+}
 
 /* ——— Протокол ДПС ——— */
 .paper {
@@ -464,9 +501,14 @@
   transition: stroke-dashoffset 0.08s linear, stroke 0.25s ease;
 }
 
+#hud .banner {
+  background: rgba(12, 38, 71, 0.90);
+  color: #ffffff;
+  border-color: rgba(140, 210, 255, 0.48);
+}
 #hud :is(.banner.warn, .toast:not(.ok)) {
   border-color: rgba(255, 128, 108, 0.78);
-  background: rgba(76, 18, 18, 0.86);
+  background: rgba(76, 18, 18, 0.88);
 }
 #hud .toast.ok {
   background: rgba(12, 46, 82, 0.88);
@@ -520,6 +562,14 @@
     left: calc(8px + var(--safe-l));
     min-width: 74px;
     padding: 4px 8px;
+    z-index: 2;
+  }
+  #hud .hud-note {
+    position: fixed;
+    top: calc(84px + var(--safe-t));
+    left: calc(8px + var(--safe-l));
+    font-size: 10.5px;
+    padding: 2px 7px;
     z-index: 2;
   }
   #hud .hud-row .chips {

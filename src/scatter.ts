@@ -34,6 +34,7 @@ const RULES: Record<BiomeId, Rule[]> = {
   suburb: [
     { id: 'oak', d: 0.065, o: [11, 80], s: [0.8, 1.3] },
     { id: 'oakLo', d: 0.05, o: [80, 245], s: [0.9, 1.4] },
+    { id: 'birch', d: 0.05, o: [11, 65], s: [0.82, 1.25] },
     { id: 'cypress', d: 0.055, o: [11, 42], s: [0.78, 1.18] },
     { id: 'pine', d: 0.04, o: [12, 70], s: [0.75, 1.15] },
     { id: 'pineLo', d: 0.03, o: [90, 245], s: [0.9, 1.4] },
@@ -51,14 +52,18 @@ const RULES: Record<BiomeId, Rule[]> = {
     { id: 'redRock', d: 0.006, o: [40, 245], s: [3, 9] },
   ],
   coast: [
-    { id: 'cypress', d: 0.22, o: [10.5, 42], s: [0.84, 1.32], sea: 'land' },
-    { id: 'spruce', d: 0.14, o: [12.0, 56], s: [0.78, 1.24], sea: 'land' },
-    { id: 'pine', d: 0.24, o: [13, 68], s: [0.75, 1.28], sea: 'land' },
-    { id: 'pineLo', d: 0.16, o: [68, 220], s: [0.85, 1.45], sea: 'land' },
-    { id: 'bush', d: 0.42, o: [9.2, 34], s: [0.76, 1.34], sea: 'land' },
-    { id: 'grassTuft', d: 0.62, o: [9.3, 18], s: [0.85, 1.38], sea: 'land' },
-    { id: 'grassTuft', d: 0.56, o: [9.4, 20], s: [0.82, 1.36], sea: 'beach' },
-    { id: 'dryBush', d: 0.06, o: [10.2, 19], s: [0.55, 0.88], sea: 'beach' },
+    { id: 'cypress', d: 0.18, o: [10.5, 42], s: [0.84, 1.30], sea: 'land' },
+    { id: 'spruce', d: 0.07, o: [13.5, 58], s: [0.78, 1.22], sea: 'land' },
+    { id: 'pine', d: 0.20, o: [13, 68], s: [0.75, 1.28], sea: 'land' },
+    { id: 'pineLo', d: 0.14, o: [68, 220], s: [0.85, 1.45], sea: 'land' },
+    // ~30% лиственных (дубы + берёзы) на сухих склонах побережья — весной цветущие и салатовые, осенью золотые и медные, в марте/ноябре голые!
+    { id: 'oak', d: 0.15, o: [11.5, 56], s: [0.78, 1.24], sea: 'land' },
+    { id: 'oakLo', d: 0.08, o: [56, 195], s: [0.85, 1.32], sea: 'land' },
+    { id: 'birch', d: 0.12, o: [11.2, 48], s: [0.80, 1.22], sea: 'land' },
+    { id: 'bush', d: 0.48, o: [9.4, 34], s: [0.78, 1.36], sea: 'land' },
+    { id: 'grassTuft', d: 0.56, o: [10.2, 20], s: [0.68, 1.16], sea: 'land' },
+    { id: 'grassTuft', d: 0.46, o: [10.8, 22], s: [0.64, 1.08], sea: 'beach' },
+    { id: 'dryBush', d: 0.06, o: [10.4, 19], s: [0.55, 0.88], sea: 'beach' },
     { id: 'rock', d: 0.048, o: [12.0, 30], s: [0.68, 1.55], sea: 'beach' },
     { id: 'rock', d: 0.032, o: [12.0, 40], s: [0.58, 1.45], sea: 'land' },
   ],
@@ -147,6 +152,7 @@ export function scatterChunk(
   };
   /** Сдвиг правой обочины на ширину полосы съезда. */
   const ex = (i: number, side: number) => (side > 0 ? p.extraAt(i * STEP) : 0);
+  const halfAt = (i: number) => p.halfWidthAt(i * STEP);
 
   // ——— предпроход: маяки на скалистых мысах (ставятся первыми, чтобы ни один зонтик/вышка не залез в буфер 28 м!) ———
   for (let i = i0; i < i1; i++) {
@@ -178,7 +184,7 @@ export function scatterChunk(
       quatZ(_v1, _q);
       for (const side of [-1, 1]) {
         if (side < 0 || p.stationFlat(s) < 0.02) {
-          put('delineator', ground(i, side * (half + 1.15 + ex(i, side)), _tmp, 0.05), _q, 1);
+          put('delineator', ground(i, side * (halfAt(i) + 1.15 + ex(i, side)), _tmp, 0.05), _q, 1);
         }
       }
     }
@@ -187,26 +193,26 @@ export function scatterChunk(
       const side = i % 36 === 0 ? -1 : 1;
       _v1.copy(_r).multiplyScalar(-side);          // вынос (локальный +X) — к дороге
       _v2.crossVectors(_v1, UP);
-      put('lamp', ground(i, side * (half + 2.55 + ex(i, side)), _tmp, 0.1), quatZ(_v2), 1);
+      put('lamp', ground(i, side * (halfAt(i) + 2.55 + ex(i, side)), _tmp, 0.1), quatZ(_v2), 1);
     } else if (i % 36 === 0 && (w.coast > 0.45 || w.suburb > 0.45 || w.forest > 0.55)) {
       const ssLamp = seaSideAt(i);
       const side = ssLamp !== 0 ? -ssLamp : (i % 72 === 0 ? -1 : 1);
       if (side < 0 || p.stationFlat(s) < 0.02) {
         _v1.copy(_r).multiplyScalar(-side);
         _v2.crossVectors(_v1, UP);
-        put('lamp', ground(i, side * (half + 2.65 + ex(i, side)), _tmp, 0.1), quatZ(_v2), 1);
+        put('lamp', ground(i, side * (halfAt(i) + 2.65 + ex(i, side)), _tmp, 0.1), quatZ(_v2), 1);
       }
     }
     // ЛЭП справа в пригороде и пустыне: опоры через 50 м, провода к следующей
     if (i % 25 === 12 && wires_ > 0.45) {
-      const so = half + 8.5 + ex(i, 1);
+      const so = halfAt(i) + 8.5 + ex(i, 1);
       const base = ground(i, so, _v1, 0.2);
       put('powerPole', base, quatZ(_f), 1);
       const j = i + 25;
       p.ensure(j * STEP + STEP * 2);
       const wj = p.weightsAt(j);
       if (wj.suburb + wj.desert > 0.45) {
-        const baseJ = ground(j, half + 8.5 + ex(j, 1), _v2, 0.2);
+        const baseJ = ground(j, halfAt(j) + 8.5 + ex(j, 1), _v2, 0.2);
         const fj = fwd(j, _v3);
         for (const zo of [-1, 0, 1]) {
           const ax = base.x + _f.x * zo, ay = base.y + 9.62, az = base.z + _f.z * zo;
@@ -229,8 +235,9 @@ export function scatterChunk(
       for (const side of [-1, 1]) {
         if (fbm1(s / 140 + side * 7, 2, p.seed + 4) > 0.15) continue;
         if (p.stationFlat(s) > 0 && side > 0) continue;
-        put('fence', ground(i, side * (12.5 + ex(i, side)), _tmp, 0.05), quatZ(_f), 1);
-        foot.push({ side, s0: s - 1, s1: s + 9, o0: 12, o1: 13 });
+        const fenceO = Math.max(12.5, halfAt(i) + 4.0) + ex(i, side);
+        put('fence', ground(i, side * fenceO, _tmp, 0.05), quatZ(_f), 1);
+        foot.push({ side, s0: s - 1, s1: s + 9, o0: fenceO - 0.5, o1: fenceO + 0.8 });
       }
     }
     // подпорные стенки, пляжные объекты с жёсткой защитой от пересечений
@@ -306,8 +313,9 @@ export function scatterChunk(
   const sign = (s: number, key: string, w: number, h: number, height: number) => {
     const i = Math.round(s / STEP);
     if (i < i0 || i >= i1) return;
+    const hHere = halfAt(i);
     fwd(i, _f);
-    const base = ground(i, half + 2.4 + ex(i, 1), _v1, 0.1);
+    const base = ground(i, hHere + 2.4 + ex(i, 1), _v1, 0.1);
     _v2.copy(_f).negate();
     const q = quatZ(_v2, _q2);
     solidAt(new THREE.CylinderGeometry(0.05, 0.05, height, 8).translate(0, height / 2, 0), 0x9aa0a6, base, q);
@@ -317,15 +325,43 @@ export function scatterChunk(
     board.position.y += height + h / 2 - 0.1;
     board.quaternion.copy(q);
     group.add(board);
-    foot.push({ side: 1, s0: s - 3, s1: s + 3, o0: half + 1, o1: half + 4 });
+    foot.push({ side: 1, s0: s - 3, s1: s + 3, o0: hHere + 1, o1: hHere + 4 });
+  };
+  /** Стойка со знаками ПДД (5.6, 1.21, 1.20.2, 5.15.3) на правой или левой обочине. */
+  const pddSignPost = (s: number, side: -1 | 1, keys: readonly string[]) => {
+    const i = Math.round(s / STEP);
+    if (i < i0 || i >= i1) return;
+    const hHere = halfAt(i);
+    fwd(i, _f); right(i, _r);
+    const lat = side * (hHere + 2.15 + ex(i, side));
+    const base = ground(i, lat, _v1, 0.1);
+    _v2.copy(_f).negate();
+    const q = quatZ(_v2, _q2);
+    const poleH = 2.6 + (keys.length > 1 ? 0.55 : 0);
+    solidAt(new THREE.CylinderGeometry(0.055, 0.055, poleH, 8).translate(0, poleH / 2, 0), 0x9aa0a6, base, q);
+    const sz = 1.18;
+    keys.forEach((key, idx) => {
+      const yOff = keys.length > 1 ? 2.15 + (1 - idx) * (sz + 0.12) : 2.35;
+      const isTri = key.includes('1.21') || key.includes('1.20.1') || key.includes('1.20.2');
+      if (!isTri) {
+        solidAt(new THREE.BoxGeometry(sz + 0.04, sz + 0.04, 0.04).translate(0, yOff, 0.03), 0x8a8f94, base, q);
+      }
+      const board = new THREE.Mesh(new THREE.PlaneGeometry(sz, sz), kit.sign(key));
+      board.position.copy(base).sub(origin).addScaledVector(_f, -0.06);
+      board.position.y += yOff;
+      board.quaternion.copy(q);
+      group.add(board);
+    });
+    foot.push({ side, s0: s - 3, s1: s + 3, o0: hHere + 1, o1: hHere + 4 });
   };
   /** Стальной дорожный портал (арка над всей трассой + синий указатель, ферма слита в solid = 0 лишних draw calls). */
   const gantry = (s: number, key: string) => {
     const i = Math.round(s / STEP);
     if (i < i0 || i >= i1) return;
+    const hHere = halfAt(i);
     fwd(i, _f); right(i, _r);
-    const leftO = -(half + 1.9);
-    const rightO = half + 1.9 + ex(i, 1);
+    const leftO = -(hHere + 1.9);
+    const rightO = hHere + 1.9 + ex(i, 1);
     const span = rightO - leftO;
     const midO = (leftO + rightO) * 0.5;
     const center = p.point(i, midO, 0, _v1);
@@ -370,12 +406,37 @@ export function scatterChunk(
       const next = p.biomes.segmentAt(seg.end + 1);
       sign(s, `dir:${next.town}|${Math.max(1, Math.round((next.start - s) / 1000))} км`, 2.6, 0.95, 1.9);
     }
-    // дорожные порталы каждые 450 м (первый на s = 350 — сразу на горизонте при старте!)
-    if (s >= 350 && (s - 350) % 450 === 0) {
+    // дорожные порталы каждые 450 м (первый на s = 350 — сразу на горизонте при старте; не ставим рядом с порталом перехода полос!)
+    if (s >= 350 && (s - 350) % 450 === 0 && !p.transitions.some((tr) => Math.abs(s - (tr.sStart - 75)) < 180)) {
       const next = p.biomes.segmentAt(seg.end + 1);
       const kmLeft = Math.max(1, Math.round((seg.end - s) / 1000));
       const label = seg.id === 'coast' && s < seg.start + 1200 ? seg.town : next.town;
       gantry(s, `gantry:${label}|${kmLeft} км|↑`);
+    }
+  }
+
+  // ——— знаки ПДД перехода полос (5.6, 1.21, 1.20.2, 5.15.3) ———
+  for (const tr of p.transitions) {
+    if (tr.sEnd < s0c - 20 || tr.sStart - 160 > s1c) continue;
+    if (tr.from === 'oneway3' && tr.to === 'twoway4') {
+      // По ПДД: заранее ставится предупреждающий знак 1.21 + портал, а на границе начала встречки — 5.6 + 1.21
+      pddSignPost(tr.sStart - 125, 1, ['pdd:1.21']);
+      pddSignPost(tr.sStart - 125, -1, ['pdd:1.21']);
+      gantry(tr.sStart - 75, 'gantry:ДВУСТОРОННЕЕ ДВИЖЕНИЕ|2+2 · ВСТРЕЧНЫЙ ПОТОК|⇅');
+      pddSignPost(tr.sStart - 12, 1, ['pdd:5.6', 'pdd:1.21']);
+      pddSignPost(tr.sStart - 12, -1, ['pdd:5.6']);
+    } else if (tr.to === 'twoway2') {
+      // Сужение 2+2 -> 1+1: симметричный знак ГОСТ 1.20.1 заранее и 1.20.1 + 1.21 прямо перед воронкой сужения
+      pddSignPost(tr.sStart - 125, 1, ['pdd:1.20.1']);
+      pddSignPost(tr.sStart - 125, -1, ['pdd:1.20.1']);
+      gantry(tr.sStart - 75, 'gantry:СУЖЕНИЕ ДОРОГИ|1+1 · ОБГОН ПО ВСТРЕЧКЕ|⇅');
+      pddSignPost(tr.sStart - 12, 1, ['pdd:1.20.1', 'pdd:1.21']);
+      pddSignPost(tr.sStart - 12, -1, ['pdd:1.20.1']);
+    } else if (tr.to === 'twoway4') {
+      // Расширение 1+1 -> 2+2 (Год 5+): знак 5.15.3
+      pddSignPost(tr.sStart - 110, 1, ['pdd:5.15.3', 'pdd:1.21']);
+      gantry(tr.sStart - 60, 'gantry:РАСШИРЕНИЕ ДОРОГИ|2+2 ПОЛОСЫ|↑');
+      pddSignPost(tr.sStart - 14, 1, ['pdd:5.15.3']);
     }
   }
 
@@ -387,11 +448,12 @@ export function scatterChunk(
       sign(e.s0 - 500, `dir:${title}|500 м`, 2.6, 0.95, 1.9);
       gantry(e.s0 - 150, `gantry:${title}|150 м · съезд направо|↘`);
       sign(e.s0 - 30, `dir:${title}|↘`, 2.4, 0.95, 1.9);
-      foot.push({ side: 1, s0: e.s0, s1: e.sEnd, o0: 0, o1: half + EXIT_W + 3.5 });
+      const hExit = p.halfWidthAt(e.sStop);
+      foot.push({ side: 1, s0: e.s0, s1: e.sEnd, o0: 0, o1: hExit + EXIT_W + 3.5 });
       if (e.sStop >= s0c && e.sStop < s1c) {
         const i = Math.round(e.sStop / STEP);
         fwd(i, _f); right(i, _r);
-        const c = p.point(i, half + EXIT_W / 2, 0, _v1);
+        const c = p.point(i, hExit + EXIT_W / 2, 0, _v1);
         _basis.makeBasis(_f, UP, _r);
         _q.setFromRotationMatrix(_basis);
         _m.compose(_pos.copy(c).sub(origin), _q, _sc.set(1, 1, 1));
@@ -405,9 +467,9 @@ export function scatterChunk(
           sb.quaternion.copy(quatZ(_v2));
           group.add(sb);
         }
-        foot.push({ side: 1, s0: e.sStop - 45, s1: e.sStop + 45, o0: 0, o1: half + 40 });
+        foot.push({ side: 1, s0: e.sStop - 45, s1: e.sStop + 45, o0: 0, o1: hExit + 40 });
         // стела с вывеской
-        const ps = ground(i - 22, half + EXIT_W + 4, _v1, 0.1);
+        const ps = ground(i - 22, hExit + EXIT_W + 4, _v1, 0.1);
         fwd(i - 22, _v3);
         _v2.copy(_v3).negate();
         const q = quatZ(_v2, _q2);

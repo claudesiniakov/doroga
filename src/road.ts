@@ -4,9 +4,21 @@ import { fbm1, fbm2, clamp, smoothstep, lerp, mulberry32 } from './noise';
 import { ROAD, RoadTextures } from './textures';
 import { BiomeMap, Weights } from './biomes';
 import { PropId, PropKit, type TreeSeason } from './props';
+import type { SeasonState } from './seasons';
 import { scatterChunk, NO_SHADOW, TREES, type ChunkPropMap } from './scatter';
 import { addSnowCover } from './snow';
 import { applyStylizedShading } from './stylized-lighting';
+import {
+  ROAD_LAYOUTS,
+  TRANSITION_LEN,
+  createSampledRoadLayout,
+  sampleRoadLayout,
+  type RoadTransition,
+  type SampledRoadLayout,
+} from './road-layout';
+import type { StaticRoadMode } from './year-rules';
+
+export { ROAD_LAYOUTS, TRANSITION_LEN, type RoadTransition, type SampledRoadLayout };
 
 export const STEP = 2;            // шаг выборки центральной линии, м
 export const CHUNK_STEPS = 48;    // 96 м на чанк (кратно периоду разметки 12 м)
@@ -59,14 +71,71 @@ export class RoadPath {
   private wTmp: Weights = { coast: 0, city: 0, suburb: 0, desert: 0, forest: 0 };
   readonly exits: Exit[] = [];
   private exitRnd: () => number;
+  readonly transitions: RoadTransition[] = [];
+  private layoutTmp: SampledRoadLayout = createSampledRoadLayout();
+  private mixedEnabled = false;
+  private mixedRnd: () => number;
 
   constructor(readonly seed: number) {
     this.biomes = new BiomeMap(seed);
     this.exitRnd = mulberry32(seed * 13 + 1);
+    this.mixedRnd = mulberry32(seed * 29 + 7);
     this.y0 = terrainHeight(0, 0, seed);
     this.y[0] = this.y0;
     const c0 = this.biomes.coastNear(0, 1500, 300);
     if (c0) { this.coastBase.set(c0.index, this.y0); this.sea[0] = this.y0 - 3.2; }
+  }
+
+  /** Сбросить все переходы (старт нового заезда: 1-й год всегда 3 попутные полосы). */
+  resetTransitions() {
+    this.transitions.length = 0;
+    this.mixedEnabled = false;
+  }
+
+  /** Включить автоматическое чередование 2+2 ↔ 1+1 (Год 5+). */
+  enableMixedTransitions(fromS: number) {
+    this.mixedEnabled = true;
+    this.ensureMixedTransitions(fromS);
+  }
+
+  /** Подобрать безопасную координату sStart (вне съездов к Автосервису) и запланировать переход схемы полос. */
+  scheduleTransition(sStart: number, to: StaticRoadMode): RoadTransition | null {
+    const curMode = this.layoutAt(sStart).mode;
+    if (curMode === to) return null;
+    let s = Math.max(240, Math.round(sStart / STEP) * STEP);
+    // Не накладываем сужение/расширение полотна на съезд к Автосервису
+    for (let guard = 0; guard < 4; guard++) {
+      const ex = this.exitNear(s, 180) ?? this.exitNear(s + TRANSITION_LEN, 40);
+      if (!ex) break;
+      s = Math.round((ex.sEnd + 160) / STEP) * STEP;
+    }
+    const last = this.transitions[this.transitions.length - 1];
+    if (last && s < last.sEnd + 220) s = Math.round((last.sEnd + 220) / STEP) * STEP;
+    const tr: RoadTransition = { sStart: s, sEnd: s + TRANSITION_LEN, from: curMode, to };
+    this.transitions.push(tr);
+    return tr;
+  }
+
+  ensureMixedTransitions(s: number) {
+    if (!this.mixedEnabled) return;
+    while (true) {
+      const last = this.transitions[this.transitions.length - 1];
+      const anchor = last ? last.sEnd : s;
+      if (anchor > s + 2400) break;
+      const curMode = last ? last.to : this.layoutAt(s).mode;
+      const nextMode: StaticRoadMode = curMode === 'twoway2' ? 'twoway4' : 'twoway2';
+      const nextStart = anchor + 1250 + this.mixedRnd() * 450;
+      this.scheduleTransition(nextStart, nextMode);
+    }
+  }
+
+  layoutAt(s: number, out: SampledRoadLayout = this.layoutTmp): SampledRoadLayout {
+    return sampleRoadLayout(s, this.transitions, out);
+  }
+
+  halfWidthAt(s: number): number {
+    if (!this.transitions.length) return ROAD.half;
+    return sampleRoadLayout(s, this.transitions, this.layoutTmp).halfWidth;
   }
 
   private ensureExits(s: number) {
@@ -338,7 +407,8 @@ export interface RoadMaterials {
   ground: THREE.MeshStandardMaterial;
   rail: THREE.MeshStandardMaterial;
   post: THREE.MeshStandardMaterial;
-  setSnow(amount: number): void;
+  setSnow(amount: number, wet?: number): void;
+  setGroundSeason(spring: number, autumn: number, lateAutumn: number): void;
   setAutumnGrass(enabled: boolean): void;
   dispose(): void;
 }
@@ -353,41 +423,124 @@ export function makeRoadMaterials(tex: RoadTextures, ground: { map: THREE.Textur
     map: tex.map, normalMap: tex.normalMap, roughnessMap: tex.roughnessMap,
     roughness: 1, metalness: 0, normalScale: new THREE.Vector2(0.6, 0.6), envMapIntensity: 0.55,
   });
-  // крупная «грязь» на весь чанк поверх мелкой текстуры + тёплый солнечный тон асфальта (чтобы синие тени читались контрастно)
+  // крупная «грязь» на весь чанк поверх мелкой текстуры + динамическая шейдерная разметка (3 полосы / 2+2 / 1+1)
   road.onBeforeCompile = (sh) => {
     sh.uniforms.grimeMap = { value: tex.grimeMap };
+    sh.vertexShader = sh.vertexShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+        attribute vec3 aRoadMeta;
+        attribute vec3 aLayoutW;
+        varying vec3 vRoadMeta;
+        varying vec3 vLayoutW;`,
+      )
+      .replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+        vRoadMeta = aRoadMeta;
+        vLayoutW = aLayoutW;`,
+      );
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform sampler2D grimeMap;')
-      .replace('#include <map_fragment>',
-        '#include <map_fragment>\n diffuseColor.rgb *= texture2D(grimeMap, vMapUv * vec2(1.0, 0.125)).rgb * vec3(1.68, 1.62, 1.54);');
+      .replace(
+        '#include <common>',
+        `#include <common>
+        uniform sampler2D grimeMap;
+        varying vec3 vRoadMeta;
+        varying vec3 vLayoutW;
+        float roadLineMask(float dist, float halfW) {
+          float aa = max(0.018, fwidth(dist) * 1.15);
+          return 1.0 - smoothstep(halfW - aa, halfW + aa, dist);
+        }`,
+      )
+      .replace(
+        '#include <map_fragment>',
+        `#include <map_fragment>
+        vec3 grimeSample = texture2D(grimeMap, vMapUv * vec2(1.0, 0.125)).rgb;
+        diffuseColor.rgb *= grimeSample * vec3(1.68, 1.62, 1.54);
+        {
+          float rd = vRoadMeta.x;
+          float rs = vRoadMeta.y;
+          float edgeHere = vRoadMeta.z;
+          if (abs(rd) < 20.0) {
+            // Пыльная грубозернистая обочина строго следует за сужающейся/расширяющейся краевой линией edgeHere!
+            float shMask = smoothstep(edgeHere + 0.06, edgeHere + 0.24, abs(rd));
+            if (shMask > 0.004) {
+              float rumble = 0.94 + 0.06 * sin(rs * 7.5);
+              vec3 dustyShoulder = mix(diffuseColor.rgb * 1.48, vec3(0.46, 0.44, 0.40), 0.44) * rumble;
+              diffuseColor.rgb = mix(diffuseColor.rgb, dustyShoulder, shMask * 0.86);
+            }
+            float cyc = mod(rs, ${ROAD.period.toFixed(1)});
+            float dash = smoothstep(0.0, 0.06, cyc) * (1.0 - smoothstep(2.94, 3.0, cyc));
+            // Непрерывная сплошная краевая линия — физически повторяет конус расширения/сужения!
+            float paint = roadLineMask(abs(abs(rd) - edgeHere), 0.082);
+            // Внутренние линии рисуются только внутри проезжей части (abs(rd) < edgeHere - 0.18)
+            float insideCarriageway = 1.0 - smoothstep(edgeHere - 0.35, edgeHere - 0.10, abs(rd));
+            // 1) Односторонняя 3-полосная (Год 1-2): пунктир ±1.75
+            if (vLayoutW.x > 0.004) {
+              float d1 = roadLineMask(abs(abs(rd) - 1.75), 0.068) * dash;
+              paint = max(paint, d1 * vLayoutW.x * insideCarriageway);
+            }
+            // 2) Двусторонняя 2+2 (Год 3): пунктир ±3.50, двойная сплошная (1.3) по центру ±0.14
+            if (vLayoutW.y > 0.004) {
+              float d2 = roadLineMask(abs(abs(rd) - 3.50), 0.068) * dash;
+              float dbl = roadLineMask(abs(abs(rd) - 0.14), 0.072);
+              paint = max(paint, max(d2, dbl) * vLayoutW.y * insideCarriageway);
+            }
+            // 3) Двусторонняя 1+1 (Год 4): прерывистая ось обгона (1.5) по центру 0.0
+            if (vLayoutW.z > 0.004) {
+              float c3 = roadLineMask(abs(rd), 0.078) * dash;
+              paint = max(paint, c3 * vLayoutW.z * insideCarriageway);
+            }
+            if (paint > 0.004) {
+              float wear = clamp(0.78 + (grimeSample.r - 0.5) * 0.40, 0.62, 1.0);
+              diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.86, 0.87, 0.88), clamp(paint * wear, 0.0, 0.96));
+            }
+          }
+        }`,
+      );
   };
-  road.customProgramCacheKey = () => 'road-grime-warm-v2';
+  road.customProgramCacheKey = () => 'road-grime-markings-v4';
 
   const gravelM = new THREE.MeshStandardMaterial({ map: gravel.map, normalMap: gravel.normalMap, roughness: 0.95 });
   const groundM = new THREE.MeshStandardMaterial({
     map: ground.map, normalMap: ground.normalMap, roughness: 0.97, vertexColors: true,
     normalScale: new THREE.Vector2(0.8, 0.8),
   });
+  const springGrass = { value: 0 };
   const autumnGrass = { value: 0 };
-  // Трава ↔ песок по альфе цвета вершин + быстрая аналитическая макро-вариация (2 текстурных сэмпла вместо 4: −40% bandwidth).
+  const lateAutumnGrass = { value: 0 };
+  // Трава ↔ песок по альфе цвета вершин + плавная 4-сезонная палитра (весна / лето / золотая осень / поздняя осень).
   groundM.onBeforeCompile = (sh) => {
     sh.uniforms.sandMap = { value: sand.map };
+    sh.uniforms.springGrass = springGrass;
     sh.uniforms.autumnGrass = autumnGrass;
+    sh.uniforms.lateAutumnGrass = lateAutumnGrass;
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform sampler2D sandMap;\nuniform float autumnGrass;')
+      .replace('#include <common>', '#include <common>\nuniform sampler2D sandMap;\nuniform float springGrass;\nuniform float autumnGrass;\nuniform float lateAutumnGrass;')
       .replace('#include <map_fragment>',
         /* glsl */ `
           float macro = 0.90 + 0.14 * sin(vMapUv.x * 1.15 + sin(vMapUv.y * 0.72) * 1.4) * cos(vMapUv.y * 0.85 - vMapUv.x * 0.45);
           vec4 grassColor = texture2D(map, vMapUv) * vec4(vec3(macro), 1.0);
           vec4 sandColor = texture2D(sandMap, vMapUv * 0.48) * vec4(vec3(0.94 + 0.10 * macro), 1.0);
           float grassShade = dot(grassColor.rgb, vec3(0.2126, 0.7152, 0.0722));
-          vec3 dryGrass = grassShade * vec3(1.85, 1.30, 0.37);
-          grassColor.rgb = mix(grassColor.rgb, dryGrass, autumnGrass);
+          if (springGrass > 0.004) {
+            vec3 freshGrass = grassShade * vec3(0.68, 1.62, 0.34);
+            grassColor.rgb = mix(grassColor.rgb, freshGrass, springGrass * 0.88);
+          }
+          if (autumnGrass > 0.004) {
+            vec3 dryGrass = grassShade * vec3(1.86, 1.24, 0.34);
+            grassColor.rgb = mix(grassColor.rgb, dryGrass, autumnGrass * 0.94);
+          }
+          if (lateAutumnGrass > 0.004) {
+            vec3 coolEarth = grassShade * vec3(1.16, 0.92, 0.64);
+            grassColor.rgb = mix(grassColor.rgb, coolEarth, lateAutumnGrass * 0.78);
+          }
           diffuseColor *= mix(grassColor, sandColor * 1.24, clamp(vColor.a, 0.0, 1.0));
         `)
       .replace('#include <color_fragment>', 'diffuseColor.rgb *= vColor.rgb;');
   };
-  groundM.customProgramCacheKey = () => 'ground-seasonal-grass-v2';
+  groundM.customProgramCacheKey = () => 'ground-seasonal-grass-v3';
   const rail = new THREE.MeshStandardMaterial({ color: 0xb4b9bc, metalness: 0.85, roughness: 0.36, side: THREE.DoubleSide });
   const post = new THREE.MeshStandardMaterial({ color: 0x8d9295, metalness: 0.7, roughness: 0.55 });
   // разрывы краевой линии у съезда: полоса асфальта поверх линии с альфа-маской 6 м / 6 м
@@ -414,6 +567,11 @@ export function makeRoadMaterials(tex: RoadTextures, ground: { map: THREE.Textur
   applyStylizedShading(groundM, 0.90);
   applyStylizedShading(rail, 0.55);
   applyStylizedShading(post, 0.55);
+  const setGroundSeason = (spring: number, autumn: number, lateAutumn: number) => {
+    springGrass.value = spring;
+    autumnGrass.value = autumn;
+    lateAutumnGrass.value = lateAutumn;
+  };
   const setAutumnGrass = (enabled: boolean) => { autumnGrass.value = Number(enabled); };
   const dispose = () => {
     for (const t of [tex.map, tex.normalMap, tex.roughnessMap, tex.grimeMap,
@@ -422,7 +580,7 @@ export function makeRoadMaterials(tex: RoadTextures, ground: { map: THREE.Textur
     }
     for (const m of [road, gravelM, groundM, rail, post, exitLine, dashCover]) m.dispose();
   };
-  return { road, gravel: gravelM, ground: groundM, rail, post, exitLine, dashCover, setSnow, setAutumnGrass, dispose };
+  return { road, gravel: gravelM, ground: groundM, rail, post, exitLine, dashCover, setSnow, setGroundSeason, setAutumnGrass, dispose };
 }
 
 // поперечный профиль W-образного отбойника: (вбок от дороги, вверх), м
@@ -447,7 +605,21 @@ interface PropBucket {
   dirty: boolean;
 }
 
-const SUMMER_ONLY = new Set<PropId>(['lifeguard', 'umbrella', 'sailboat', 'pergola', 'stoneWall']);
+const BEACH_SUMMER_ONLY = new Set<PropId>(['lifeguard', 'umbrella', 'pergola']);
+const SAILBOAT_SEASON = new Set<PropId>(['sailboat']);
+const WARM_COAST_PROPS = new Set<PropId>(['stoneWall']);
+const DECIDUOUS_PROPS = new Set<PropId>(['oak', 'oakLo', 'birch', 'birchLo']);
+const WINTER_SWAP_PROPS = new Set<PropId>(['pine', 'pineLo', 'cypress', 'villa']);
+
+interface PropSeasonFlags {
+  season: TreeSeason;
+  bareDeciduous: boolean;
+  winterTrees: boolean;
+  festiveLights: boolean;
+  warmCoastProps: boolean;
+  sailSeason: boolean;
+  beachSeason: boolean;
+}
 
 /**
  * Мировой батчер инстансированных пропов: сводит одинаковые деревья/кусты/столбики со всех чанков
@@ -457,8 +629,15 @@ class PropBatch {
   readonly group = new THREE.Group();
   private origin = new THREE.Vector3();
   private hasOrigin = false;
-  private season: TreeSeason = 'summer';
-  private snow = false;
+  private flags: PropSeasonFlags = {
+    season: 'summer',
+    bareDeciduous: false,
+    winterTrees: false,
+    festiveLights: false,
+    warmCoastProps: true,
+    sailSeason: true,
+    beachSeason: true,
+  };
   private nearCenter = -999999;
   private chunkRecords = new Map<number, ChunkPropRecord>();
   private nearBuckets = new Map<PropId, PropBucket>();
@@ -470,6 +649,26 @@ class PropBatch {
 
   private isNear(chunkIndex: number): boolean {
     return chunkIndex >= this.nearCenter - 1 && chunkIndex <= this.nearCenter + 1;
+  }
+
+  private isPropVisible(id: PropId): boolean {
+    if (id === 'festiveLights') return this.flags.festiveLights;
+    if (BEACH_SUMMER_ONLY.has(id)) return this.flags.beachSeason;
+    if (SAILBOAT_SEASON.has(id)) return this.flags.sailSeason;
+    if (WARM_COAST_PROPS.has(id)) return this.flags.warmCoastProps;
+    return true;
+  }
+
+  private geometryFor(id: PropId): THREE.BufferGeometry {
+    const seasonalGeo = this.kit.seasonalTrees[id];
+    if (!seasonalGeo) return this.kit.geo[id];
+    if (DECIDUOUS_PROPS.has(id)) {
+      return this.flags.bareDeciduous ? seasonalGeo.winter : seasonalGeo[this.flags.season === 'winter' ? 'autumn' : this.flags.season];
+    }
+    if (WINTER_SWAP_PROPS.has(id)) {
+      return this.flags.winterTrees ? seasonalGeo.winter : seasonalGeo.summer;
+    }
+    return seasonalGeo[this.flags.season];
   }
 
   private getBucket(id: PropId, near: boolean): PropBucket {
@@ -489,17 +688,15 @@ class PropBatch {
 
   private materialFor(id: PropId): THREE.Material {
     if (id === 'festiveLights') return this.kit.festiveMat;
-    if (this.kit.isFoliageProp(id, this.season)) return this.kit.foliageMat!;
+    if (this.kit.isFoliageProp(id, this.flags.bareDeciduous)) return this.kit.foliageMat!;
     if (this.kit.isEnvProp(id)) return this.kit.envTrimMat!;
     const summerGeo = this.kit.geo[id];
     return summerGeo.hasAttribute('snowMask') ? this.kit.coniferMat : this.kit.mat;
   }
 
   private createMesh(id: PropId, capacity: number, castShadow: boolean): THREE.InstancedMesh {
-    const summerGeo = this.kit.geo[id];
-    const seasonalGeo = this.kit.seasonalTrees[id];
     const mat = this.materialFor(id);
-    const mesh = new THREE.InstancedMesh(seasonalGeo ? seasonalGeo[this.season] : summerGeo, mat, capacity);
+    const mesh = new THREE.InstancedMesh(this.geometryFor(id), mat, capacity);
     mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 3), 3);
     mesh.count = 0;
     mesh.visible = false;
@@ -513,20 +710,48 @@ class PropBatch {
     return mesh;
   }
 
-  setSeason(season: TreeSeason) {
-    this.season = season;
-    this.snow = season === 'winter';
+  setSeasonFlags(next: PropSeasonFlags) {
+    const f = this.flags;
+    if (
+      f.season === next.season &&
+      f.bareDeciduous === next.bareDeciduous &&
+      f.winterTrees === next.winterTrees &&
+      f.festiveLights === next.festiveLights &&
+      f.warmCoastProps === next.warmCoastProps &&
+      f.sailSeason === next.sailSeason &&
+      f.beachSeason === next.beachSeason
+    ) {
+      return;
+    }
+    f.season = next.season;
+    f.bareDeciduous = next.bareDeciduous;
+    f.winterTrees = next.winterTrees;
+    f.festiveLights = next.festiveLights;
+    f.warmCoastProps = next.warmCoastProps;
+    f.sailSeason = next.sailSeason;
+    f.beachSeason = next.beachSeason;
     const updateBucket = (bucket: PropBucket) => {
-      const seasonalGeo = this.kit.seasonalTrees[bucket.id];
-      if (seasonalGeo) {
-        bucket.mesh.geometry = seasonalGeo[season];
+      if (this.kit.seasonalTrees[bucket.id]) {
+        bucket.mesh.geometry = this.geometryFor(bucket.id);
         bucket.mesh.material = this.materialFor(bucket.id);
       }
-      if (bucket.id === 'festiveLights') bucket.mesh.visible = this.snow && bucket.mesh.count > 0;
-      if (SUMMER_ONLY.has(bucket.id)) bucket.mesh.visible = !this.snow && bucket.mesh.count > 0;
+      bucket.mesh.visible = this.isPropVisible(bucket.id) && bucket.mesh.count > 0;
     };
     for (const b of this.nearBuckets.values()) updateBucket(b);
     for (const b of this.farBuckets.values()) updateBucket(b);
+  }
+
+  setSeason(season: TreeSeason) {
+    const winter = season === 'winter';
+    this.setSeasonFlags({
+      season,
+      bareDeciduous: winter,
+      winterTrees: winter,
+      festiveLights: winter,
+      warmCoastProps: !winter,
+      sailSeason: season === 'summer' || season === 'spring',
+      beachSeason: season === 'summer',
+    });
   }
 
   setChunk(chunkIndex: number, origin: THREE.Vector3, props: ChunkPropMap) {
@@ -647,7 +872,7 @@ class PropBatch {
       offset += entry.count;
     }
     bucket.mesh.count = total;
-    bucket.mesh.visible = (bucket.id !== 'festiveLights' || this.snow) && (!SUMMER_ONLY.has(bucket.id) || !this.snow);
+    bucket.mesh.visible = this.isPropVisible(bucket.id);
     bucket.mesh.instanceMatrix.needsUpdate = true;
     bucket.mesh.instanceColor!.needsUpdate = true;
   }
@@ -731,8 +956,16 @@ export class RoadWorld {
   setSeason(season: TreeSeason) {
     if (this.treeSeason === season) return;
     this.treeSeason = season;
-    this.mats.setAutumnGrass(season === 'autumn');
+    this.mats.setGroundSeason(season === 'spring' ? 1 : 0, season === 'autumn' ? 1 : 0, 0);
     this.propBatch.setSeason(season);
+  }
+
+  setSeasonState(state: SeasonState) {
+    this.treeSeason = state.season;
+    this.mats.setSnow(state.snow, state.wetness);
+    this.mats.setGroundSeason(state.spring, state.autumn, state.lateAutumn);
+    this.kit.setSeasonUniforms(state.snow, state.spring, state.autumn, state.lateAutumn, state.leafCover);
+    this.propBatch.setSeasonFlags(state);
   }
 
   readonly kit: PropKit;
@@ -766,8 +999,22 @@ export class RoadWorld {
     this.mats.dispose();
   }
 
+  /** Перестроить чанки впереди от fromS (вызывается при планировании перехода полос нового года). */
+  rebuildAhead(fromS: number) {
+    const minChunk = Math.max(0, Math.floor(fromS / CHUNK_LEN));
+    for (const [k, c] of this.chunks) {
+      if (k >= minChunk) {
+        this.propBatch.removeChunk(k);
+        c.dispose();
+        this.chunks.delete(k);
+      }
+    }
+    this.propBatch.flush();
+  }
+
   /** Подгрузка/выгрузка чанков вокруг позиции s. */
   update(s: number, carPos: THREE.Vector3) {
+    this.path.ensureMixedTransitions(s);
     this.path.ensure(s + AHEAD + CHUNK_LEN * 2);
     const first = Math.max(0, Math.floor((s - BEHIND) / CHUNK_LEN));
     const last = Math.floor((s + AHEAD) / CHUNK_LEN);
@@ -828,11 +1075,13 @@ export class RoadWorld {
 
   /** Точка земли ленты рельефа (как её строит меш): so — смещение со знаком стороны. */
   groundRaw(i: number, so: number, out: THREE.Vector3) {
-    const p = this.path, half = ROAD.half;
+    const p = this.path;
+    const s = i * STEP;
+    const half = p.halfWidthAt(s);
     const o = Math.abs(so);
     // справа обочина сдвигается на ширину полосы съезда; у сервиса рельеф ровный
-    const e = so > 0 ? p.extraAt(i * STEP) : 0;
-    const flat = so > 0 ? p.stationFlat(i * STEP) : 0;
+    const e = so > 0 ? p.extraAt(s) : 0;
+    const flat = so > 0 ? p.stationFlat(s) : 0;
     const oRel = o - e;
     p.point(i, so, 0, out);
     const roadLevel = out.y - 0.15;
@@ -844,14 +1093,17 @@ export class RoadWorld {
     return out;
   }
 
-  /** Смещения колонок ленты рельефа у индекса i (справа — со сдвигом на полосу съезда). */
+  /** Смещения колонок ленты рельефа у индекса i (с учётом переменной ширины дороги и полосы съезда). */
   groundOffs(i: number, side: number): number[] {
-    const e = side > 0 ? this.path.extraAt(i * STEP) : 0;
-    if (e === 0) return GROUND_OFFS;
+    const s = i * STEP;
+    const delta = this.path.halfWidthAt(s) - ROAD.half;
+    const e = side > 0 ? this.path.extraAt(s) : 0;
+    const shift = delta + e;
+    if (shift === 0) return GROUND_OFFS;
     const out = this.offsTmp;
     for (let j = 0; j < GROUND_OFFS.length; j++) {
       const o = GROUND_OFFS[j];
-      out[j] = o + e * (1 - smoothstep(30, 90, o));
+      out[j] = o + shift * (1 - smoothstep(30, 90, o));
     }
     return out;
   }
@@ -929,22 +1181,50 @@ export class RoadWorld {
     p.ensure((i1 + 2) * STEP);
     const origin = new THREE.Vector3(p.x[i0], p.y[i0], p.z[i0]);
     c.group.position.copy(origin);
-    const half = ROAD.half;
+    const halfAt = (i: number) => p.halfWidthAt(i * STEP);
     const vOf = (i: number, period: number) => ((i - i0) * STEP) / period;
 
-    // 1) асфальт: 12 колонок, поперечный уклон от оси (двускатный профиль)
+    // 1) асфальт: 12 колонок, поперечный уклон от оси (двускатный профиль) + динамические атрибуты разметки
     const RC = 12;
-    const roadOff = (j: number) => -half + (2 * half * j) / (RC - 1);
-    const crown = (o: number) => 0.07 * (1 - (o / half) ** 2);
+    const roadOff = (i: number, j: number) => {
+      const h = halfAt(i);
+      return -h + (2 * h * j) / (RC - 1);
+    };
+    const crown = (i: number, o: number) => {
+      const h = halfAt(i);
+      return 0.07 * (1 - (o / h) ** 2);
+    };
     const road = ribbon(i0, i1, RC, origin,
-      (i, j, out) => p.point(i, roadOff(j), crown(roadOff(j)), out),
+      (i, j, out) => {
+        const o = roadOff(i, j);
+        return p.point(i, o, crown(i, o), out);
+      },
       (i, j, out, off) => { out[off] = j / (RC - 1); out[off + 1] = vOf(i, ROAD.period); });
+    const rows = CHUNK_STEPS + 1;
+    const roadMeta = new Float32Array(rows * RC * 3);
+    const layoutW = new Float32Array(rows * RC * 3);
+    const samp = createSampledRoadLayout();
+    for (let r = 0; r < rows; r++) {
+      const i = i0 + r;
+      const s = i * STEP;
+      p.layoutAt(s, samp);
+      for (let j = 0; j < RC; j++) {
+        const idx = r * RC + j;
+        roadMeta[idx * 3] = -samp.halfWidth + (2 * samp.halfWidth * j) / (RC - 1);
+        roadMeta[idx * 3 + 1] = s;
+        roadMeta[idx * 3 + 2] = samp.edgeLine;
+        layoutW[idx * 3] = samp.wOneway3;
+        layoutW[idx * 3 + 1] = samp.wTwoway4;
+        layoutW[idx * 3 + 2] = samp.wTwoway2;
+      }
+    }
+    road.setAttribute('aRoadMeta', new THREE.BufferAttribute(roadMeta, 3));
+    road.setAttribute('aLayoutW', new THREE.BufferAttribute(layoutW, 3));
     const roadMesh = new THREE.Mesh(road, this.mats.road);
     roadMesh.receiveShadow = true;
     c.group.add(roadMesh);
 
     const NC = GROUND_OFFS.length;
-    const rows = CHUNK_STEPS + 1;
     const groundY = new Float32Array(2 * rows * NC);
     c.groundY = groundY;
 
@@ -956,15 +1236,15 @@ export class RoadWorld {
     // 2) щебёночные полосы и кюветы, 3) рельеф, 4) отбойники — собираем обе стороны и сливаем по материалу
     for (const side of [-1, 1]) {
       const sideIdx = side < 0 ? 0 : 1;
-      const gOff = [half, half + 0.5, half + 1.3];
+      const gRel = [0, 0.5, 1.3];
       const ex = (i: number) => (side > 0 ? p.extraAt(i * STEP) : 0);
       gravelGeos.push(ribbon(i0, i1, 3, origin,
         (i, j, out) => {
-          const o = gOff[side < 0 ? 2 - j : j];
-          const drop = o <= half ? 0 : -0.05 - (o - half - 0.5) * 0.12;
-          return p.point(i, side * (o + ex(i)), drop, out);
+          const rel = gRel[side < 0 ? 2 - j : j];
+          const drop = rel <= 0 ? 0 : -0.05 - (rel - 0.5) * 0.12;
+          return p.point(i, side * (halfAt(i) + rel + ex(i)), drop, out);
         },
-        (i, j, out, off) => { out[off] = gOff[side < 0 ? 2 - j : j] / 1.5; out[off + 1] = vOf(i, 2); }));
+        (i, j, out, off) => { out[off] = (halfAt(i) + gRel[side < 0 ? 2 - j : j]) / 1.5; out[off + 1] = vOf(i, 2); }));
 
       // лента рельефа: кювет у дороги → плавный переход к естественному рельефу
       const oAt = (j: number) => GROUND_OFFS[side < 0 ? NC - 1 - j : j];
@@ -990,7 +1270,6 @@ export class RoadWorld {
         (i, j, pt, out, off) => writeGroundRGBA(out, off, p, i, pt.x, pt.z, side * oAtI(i, j)), false, 4));
 
       // 4) отбойник (на обеих сторонах, непрерывный)
-      const railO = half + 1.1;
       const NP = RAIL_PROFILE.length;
       const railHere = (i: number) => side < 0 || p.stationFlat(i * STEP) < 0.02;
       for (let a = i0; a < i1;) {
@@ -1001,7 +1280,7 @@ export class RoadWorld {
           railGeos.push(ribbon(a, b, NP, origin,
             (i, j, out) => {
               const [lat, up] = RAIL_PROFILE[j];
-              return p.point(i, side * (railO + ex(i) - lat), up - 0.05, out);
+              return p.point(i, side * (halfAt(i) + 1.1 + ex(i) - lat), up - 0.05, out);
             },
             (i, j, out, off) => { out[off] = j / (NP - 1); out[off + 1] = vOf(i, 4); }, undefined, side < 0));
         }
@@ -1013,7 +1292,7 @@ export class RoadWorld {
       for (let n = 0; n < count; n++) {
         const i = i0 + n * 2;
         if (!railHere(i)) continue;
-        p.point(i, side * (railO + ex(i) + 0.12), -0.1, _postPt);
+        p.point(i, side * (halfAt(i) + 1.1 + ex(i) + 0.12), -0.1, _postPt);
         _postQ.setFromAxisAngle(_postAxis, p.h[i] + (side > 0 ? Math.PI : 0));
         _postM.compose(_postPt.sub(origin), _postQ, _postSc);
         const e = _postM.elements;
@@ -1073,21 +1352,26 @@ export class RoadWorld {
     if (hasExit) {
       const exW = (i: number) => p.extraAt(i * STEP);
       const lane = ribbon(i0, i1, 4, origin,
-        (i, j, out) => p.point(i, half + (exW(i) * j) / 3, 0, out),
+        (i, j, out) => p.point(i, halfAt(i) + (exW(i) * j) / 3, 0, out),
         (i, j, out, off) => { out[off] = 0.905 + 0.09 * (j / 3); out[off + 1] = vOf(i, ROAD.period); });
+      const laneVerts = lane.getAttribute('position').count;
+      const laneMeta = new Float32Array(laneVerts * 3);
+      const laneLW = new Float32Array(laneVerts * 3);
+      for (let v = 0; v < laneVerts; v++) { laneMeta[v * 3] = 99; laneMeta[v * 3 + 2] = 5.25; laneLW[v * 3] = 1; }
+      lane.setAttribute('aRoadMeta', new THREE.BufferAttribute(laneMeta, 3));
+      lane.setAttribute('aLayoutW', new THREE.BufferAttribute(laneLW, 3));
       const lm = new THREE.Mesh(lane, this.mats.road);
       lm.receiveShadow = true;
       c.group.add(lm);
       const edge = ribbon(i0, i1, 2, origin,
         (i, j, out) => {
           const e = exW(i);
-          return p.point(i, half + Math.max(0, e - 0.32 + j * 0.15) * Math.min(1, e / 0.5), 0.006, out);
+          return p.point(i, halfAt(i) + Math.max(0, e - 0.32 + j * 0.15) * Math.min(1, e / 0.5), 0.006, out);
         },
         (i, j, out, off) => { out[off] = j; out[off + 1] = vOf(i, ROAD.period); });
       c.group.add(new THREE.Mesh(edge, this.mats.exitLine));
-      const edgeL = half - ROAD.shoulder;
       const dash = ribbon(i0, i1, 2, origin,
-        (i, j, out) => p.point(i, edgeL - 0.13 + j * 0.26, 0.004 + (exW(i) > 1 ? 0 : -0.05), out),
+        (i, j, out) => p.point(i, (halfAt(i) - ROAD.shoulder) - 0.13 + j * 0.26, 0.004 + (exW(i) > 1 ? 0 : -0.05), out),
         (i, _j, out, off) => { out[off] = 0.915; out[off + 1] = vOf(i, ROAD.period); });
       const dm = new THREE.Mesh(dash, this.mats.dashCover);
       dm.receiveShadow = true;

@@ -13,4 +13,8 @@ export const ICON = {
   exit: svg('<path d="M5 19V9a4 4 0 0 1 4-4h9"/><path d="M14.5 1.8L18.5 5l-4 3.2"/>'),
   calendar: svg('<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/>'),
   alert: svg('<path d="M12 4L3.5 19h17L12 4Z"/><path d="M12 10v4.2M12 16.8h.01"/>'),
+  traffic: svg('<rect x="4" y="9" width="16" height="7" rx="2"/><path d="M6.5 9l1.8-3.5h7.4L17.5 9M7.5 16v2M16.5 16v2M7.5 12.5h.01M16.5 12.5h.01"/>'),
+  hazard: svg('<path d="M12 3.8L3 19.2h18L12 3.8Z"/><path d="M12 9.2L7.8 16.5h8.4L12 9.2Z"/>'),
+  oncoming: svg('<path d="M8 19V5M8 5l-3.2 3.4M8 5l3.2 3.4"/><path d="M16 5v14M16 19l-3.2-3.4M16 19l3.2-3.4"/>'),
+  roadNarrow: svg('<path d="M6 20L9.5 12V4"/><path d="M18 20L14.5 12V4"/><path d="M12 18v-3M12 11V8"/>'),
 } as const;

@@ -217,6 +217,131 @@
   letter-spacing: 0.02em;
 }
 
+/* ——— Цель 1-го года и эскалация на экране продления ——— */
+.year-goal-card {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 10px;
+  padding: 9px 12px;
+  border-radius: 13px;
+  background: linear-gradient(135deg, rgba(0, 95, 183, 0.07) 0%, rgba(46, 168, 246, 0.11) 100%);
+  border: 1px solid rgba(0, 95, 183, 0.18);
+}
+.year-goal-card[hidden] { display: none; }
+.year-goal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--ui-ink);
+}
+.year-goal-label { font-weight: 700; color: var(--ui-blue); }
+.year-goal-bar {
+  display: block;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(12, 38, 71, 0.10);
+  overflow: hidden;
+}
+.year-goal-bar i {
+  display: block;
+  height: 100%;
+  width: 52%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--ui-blue), var(--ui-sky));
+  transition: width 0.25s ease;
+}
+.year-goal-card.done {
+  background: linear-gradient(135deg, rgba(22, 163, 106, 0.09) 0%, rgba(52, 211, 153, 0.12) 100%);
+  border-color: rgba(22, 163, 106, 0.28);
+}
+.year-goal-card.done .year-goal-label { color: #117a4f; }
+.year-goal-card.done .year-goal-bar i { background: linear-gradient(90deg, #16a36a, #34d399); }
+
+.year-escalation {
+  display: grid;
+  gap: 7px;
+  margin-bottom: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(0, 95, 183, 0.08) 0%, rgba(245, 158, 11, 0.09) 100%);
+  border: 1px solid rgba(0, 95, 183, 0.22);
+}
+.year-escalation[hidden] { display: none; }
+.year-esc-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.year-esc-badge {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--ui-blue);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+}
+.year-esc-title {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--ui-ink);
+}
+.year-esc-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 5px;
+}
+.year-esc-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  font-size: 12px;
+  line-height: 1.32;
+  color: var(--ui-ink);
+}
+.year-esc-ic {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  margin-top: 1px;
+  color: var(--ui-blue);
+  display: inline-flex;
+}
+.year-esc-ic svg { width: 15px; height: 15px; }
+
+.ins-name-wrap {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+.ins-lock-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.16);
+  color: #9a5700;
+  font-size: 11px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+.ins-lock-badge[hidden] { display: none; }
+#garage .osago-option.locked {
+  border-style: dashed;
+  background: rgba(242, 247, 252, 0.65);
+}
+#garage .osago-option.locked .ins-price {
+  background: rgba(12, 38, 71, 0.08);
+  color: var(--ui-muted);
+}
+
 #garage .ins {
   display: grid;
   margin: 0;
@@ -517,15 +642,21 @@
     left: calc(var(--home-gutter) + var(--safe-l));
     right: calc(var(--home-gutter) + var(--safe-r));
     width: auto;
-    max-height: min(49dvh, 415px);
+    max-height: min(55dvh, 468px);
     border-radius: 22px;
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
     background: rgba(255, 255, 255, 0.95);
   }
   #garage .slide { padding: 14px 14px 8px; }
-  .home-card-head { margin-bottom: 10px; }
+  .home-card-head { margin-bottom: 8px; }
   .home-section-title { font-size: 18px; }
+  .year-goal-card { margin-bottom: 7px; padding: 7px 10px; gap: 4px; }
+  .year-goal-head { font-size: 11.5px; }
+  .year-escalation { margin-bottom: 7px; padding: 8px 10px; gap: 5px; }
+  .year-esc-title { font-size: 12.5px; }
+  .year-esc-list { gap: 3px; }
+  .year-esc-list li { font-size: 11px; line-height: 1.26; }
   #garage .ins { gap: 8px; }
   #garage .ins-opt { padding: 10px 10px; border-radius: 14px; }
   #garage .ins-opt b { font-size: 15px; }
@@ -535,6 +666,20 @@
   #garage .startcoins { margin-top: 8px; padding: 7px 10px; font-size: 12px; }
   .home-launch { padding: 6px 14px 12px; }
   #garage #go { height: 48px; font-size: 16px; border-radius: 14px; }
+  #garage.is-renewal .home-layout { max-height: min(56dvh, 475px); }
+  #garage.is-renewal .slide { padding: 11px 13px 6px; }
+  #garage.is-renewal .home-card-head { margin-bottom: 6px; }
+  #garage.is-renewal .year-escalation { margin-bottom: 6px; padding: 6px 9px; gap: 3px; }
+  #garage.is-renewal .year-esc-list { gap: 2px; }
+  #garage.is-renewal .year-esc-list li { font-size: 10.5px; line-height: 1.22; }
+  #garage.is-renewal .ins { gap: 6px; }
+  #garage.is-renewal .ins-opt { padding: 8px 10px; }
+  #garage.is-renewal .ins-opt small { font-size: 11px; line-height: 1.25; }
+  #garage.is-renewal .osago-meta { padding: 4px 10px 6px 39px; }
+  #garage.is-renewal .startcoins { margin-top: 6px; padding: 6px 10px; font-size: 11.5px; }
+  #garage.is-renewal #homeMode { display: none; }
+  #garage.is-renewal .home-launch { padding: 5px 13px 10px; }
+  #garage.is-renewal #go { height: 44px; font-size: 15.5px; }
   #garage .records-scroll { max-height: 24dvh; }
 }
 
@@ -569,8 +714,14 @@
   }
   #garage .slides { display: block; overflow: visible; }
   #garage .slide { flex: none; width: 100%; padding: 11px 13px 6px; }
-  .home-card-head { margin-bottom: 8px; }
+  .home-card-head { margin-bottom: 6px; }
   .home-section-title { font-size: 16px; }
+  .year-goal-card { margin-bottom: 6px; padding: 6px 9px; gap: 4px; }
+  .year-goal-head { font-size: 11px; }
+  .year-escalation { margin-bottom: 6px; padding: 6px 9px; gap: 4px; }
+  .year-esc-title { font-size: 12px; }
+  .year-esc-list { gap: 2px; }
+  .year-esc-list li { font-size: 10.5px; line-height: 1.2; }
   .car-pill { font-size: 10.5px; padding: 2px 8px; }
   #garage .ins { gap: 6px; }
   #garage .ins-opt { padding: 8px 10px; border-radius: 12px; }

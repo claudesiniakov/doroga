@@ -23,11 +23,20 @@ const WINTER_SHADOW = new THREE.Color(0.90, 0.99, 1.18);
 const SUMMER_SUN = new THREE.Color(1.07, 1.02, 0.93);
 const WINTER_SUN = new THREE.Color(1.03, 1.02, 1.00);
 
-/** Плавно обновляет живописную палитру теней и света при переходе Лето ↔ Зима. */
-export function updateStylizedSeason(snowAmount: number) {
+/** Плавно обновляет живописную палитру теней и света по полному состоянию сезона. */
+export function updateStylizedSeason(
+  snowAmount: number,
+  shadowTint?: THREE.Color,
+  sunTint?: THREE.Color,
+) {
   stylizedUniforms.uStyleSnow.value = snowAmount;
-  stylizedUniforms.uStyleShadowTint.value.copy(SUMMER_SHADOW).lerp(WINTER_SHADOW, snowAmount);
-  stylizedUniforms.uStyleSunTint.value.copy(SUMMER_SUN).lerp(WINTER_SUN, snowAmount);
+  if (shadowTint && sunTint) {
+    stylizedUniforms.uStyleShadowTint.value.copy(shadowTint);
+    stylizedUniforms.uStyleSunTint.value.copy(sunTint);
+  } else {
+    stylizedUniforms.uStyleShadowTint.value.copy(SUMMER_SHADOW).lerp(WINTER_SHADOW, snowAmount);
+    stylizedUniforms.uStyleSunTint.value.copy(SUMMER_SUN).lerp(WINTER_SUN, snowAmount);
+  }
 }
 
 /**

@@ -9,6 +9,8 @@ import { TrafficAssets } from './traffic-models';
 export async function runShot(kind: string, ctx: {
   renderer: Renderer; garage: GarageScene; drive: DriveScene; frame: (dt: number) => void;
   startDrive: (skip?: boolean, s?: number) => Promise<void>; enterGarage: () => void;
+  setTestWallet?: (coins: number) => void;
+  openTestRenewal?: (nextYear: number, coins?: number) => void;
 }) {
   const p = new URLSearchParams(location.search);
   const steps = Number(p.get('steps') || 90);
@@ -100,6 +102,7 @@ export async function runShot(kind: string, ctx: {
     }
     console.warn('EXITSIM ' + log.join(' | '));
   } else if (kind === 'police') {
+    ctx.setTestWallet?.(80);
     const d = ctx.drive, log: string[] = [];
     const osago = document.getElementById('insOsago')!;
     // с ОСАГО — патруля нет ни в одном заезде
@@ -215,6 +218,7 @@ export async function runShot(kind: string, ctx: {
     requestAnimationFrame(loop);
     return;
   } else if (kind === 'kbmtest') {
+    ctx.setTestWallet?.(100);
     // Досрочный перезапуск: без ДТП с ОСАГО → с 2 ДТП с ОСАГО → с 3 ДТП без ОСАГО.
     localStorage.removeItem('doroga.kbm');
     const log: string[] = [];
@@ -256,6 +260,7 @@ export async function runShot(kind: string, ctx: {
     }
     console.warn('BLINK ' + out.join(' | '));
   } else if (kind === 'repair') {
+    ctx.setTestWallet?.(100);
     const d = ctx.drive;
     const log: string[] = [];
     const ex = d.world.path.nextExit(0, 'repair');
@@ -430,6 +435,247 @@ export async function runShot(kind: string, ctx: {
       cam.updateProjectionMatrix();
       ctx.renderer.render(ctx.garage.scene, cam, 0);
     }
+  } else if (kind === 'oncoming') {
+    // Комплексный тест и визуальная сцена Вехи 2: переходы 3 -> 2+2 (знаки 5.6 + 1.21) -> 1+1, 0 NaN нормалей, встречный поток и обгон!
+    const d = ctx.drive;
+    const mode = p.get('mode') || 'test';
+    await ctx.startDrive(true, 400);
+    d.setSnow(false);
+    d.traffic.clear();
+    d.renewInsurance({ kasko: true, osago: true, osagoPrice: 23 }, 60); // Год 2
+    d.renewInsurance({ kasko: true, osago: true, osagoPrice: 20 }, 70); // Год 3 -> планирует переход oneway3 -> twoway4
+    const tr3 = d.world.path.transitions[0];
+    if (mode === 'signs') {
+      // Статичный кадр прямо перед знаками 5.6 + 1.21 (граница перехода) и началом двойной сплошной + расширения 2+2
+      d.s = tr3.sStart - 28;
+      d.lane = 1; d.d = 3.5; d.v = 25;
+      d.world.prime(d.s, d.world.path.frame(d.s).pos);
+      d.traffic.clear();
+      d.traffic.debugPlaceOncoming('sedan', tr3.sStart + 52, -1.75, 85);
+      d.traffic.debugPlaceOncoming('truck', tr3.sStart + 108, -5.25, 76);
+      for (let i = 0; i < 6; i++) ctx.frame(1 / 60);
+      (window as any).__ready = true;
+      return;
+    }
+    if (mode === 'narrow_signs') {
+      // Кадр сужения дороги 2+2 -> 1+1 в 4-м году (знаки 1.20.1 + 1.21 и чёткая 76-метровая воронка сужения отбойников и кромок)
+      d.s = tr3.sEnd + 180;
+      d.renewInsurance({ kasko: true, osago: true, osagoPrice: 18 }, 80);
+      const tr4 = d.world.path.transitions[d.world.path.transitions.length - 1];
+      d.s = tr4.sStart - 28;
+      d.lane = 1; d.d = 1.75; d.v = 27;
+      d.world.prime(d.s, d.world.path.frame(d.s).pos);
+      d.traffic.clear();
+      d.traffic.debugPlaceOncoming('sedan', tr4.sStart + 72, -1.75, 84);
+      for (let i = 0; i < 6; i++) ctx.frame(1 / 60);
+      (window as any).__ready = true;
+      return;
+    }
+    if (mode === 'twoway4') {
+      // Кадр на двусторонней трассе 2+2 с двойной сплошной и встречным потоком с яркими фарами
+      d.s = tr3.sEnd + 110;
+      d.lane = 3; d.d = 5.25; d.v = 28;
+      d.world.prime(d.s, d.world.path.frame(d.s).pos);
+      d.traffic.clear();
+      d.traffic.debugPlace('sedan', d.s + 42, 0, 82);
+      // поправляем попутную машину в правую полосу 2+2
+      d.traffic.clear();
+      d.traffic.debugPlaceOncoming('sedan', d.s + 38, -1.75, 88);
+      d.traffic.debugPlaceOncoming('truck', d.s + 86, -5.25, 75);
+      d.traffic.debugPlaceOncoming('van', d.s + 145, -1.75, 85);
+      for (let i = 0; i < 8; i++) ctx.frame(1 / 60);
+      (window as any).__ready = true;
+      return;
+    }
+    if (mode === 'video_y3' || mode === 'video_y4' || mode === 'video_y4_narrow') {
+      // Живая интерактивная запись видео: 3-й год (3 -> 2+2 со знаками 5.6 + 1.21), 4-й год (сужение 2+2 -> 1+1 со знаками 1.20.1 + 1.21) и обгон по встречке 1+1
+      if (mode === 'video_y3') {
+        d.s = tr3.sStart - 155;
+        d.lane = 1; d.d = 3.5; d.v = 34;
+        d.world.prime(d.s, d.world.path.frame(d.s).pos);
+        d.traffic.clear();
+        // Живой поток: попутные заранее перестраиваются в правую полосу с поворотником ДО знака 5.6 + встречные с яркими ДХО на 2+2!
+        d.traffic.debugPlace('classic', d.s + 68, 0, 96);
+        d.traffic.debugPlace('van', d.s + 125, 1, 92);
+        d.traffic.debugPlaceOncoming('sedan', tr3.sStart + 165, -1.75, 88);
+        d.traffic.debugPlaceOncoming('truck', tr3.sStart + 250, -5.25, 76);
+        d.traffic.debugPlaceOncoming('van', tr3.sStart + 335, -1.75, 86);
+        d.traffic.debugPlaceOncoming('classic', tr3.sStart + 420, -5.25, 82);
+      } else if (mode === 'video_y4_narrow') {
+        d.s = tr3.sEnd + 180;
+        d.renewInsurance({ kasko: true, osago: true, osagoPrice: 18 }, 80);
+        const tr4 = d.world.path.transitions[d.world.path.transitions.length - 1];
+        d.s = tr4.sStart - 102;
+        d.lane = 3; d.d = 5.25; d.v = 30;
+        d.world.prime(d.s, d.world.path.frame(d.s).pos);
+        d.traffic.clear();
+        // Попутная в крайнем правом ряду 2+2 заранее с левым поворотником уходит в 1.75 перед воронкой 1.20.1 и едет в темпе игрока!
+        d.traffic.debugPlace('sedan', d.s + 58, 0, 114);
+        const leadCar = (d.traffic as any).list[0];
+        if (leadCar) { leadCar.laneX = leadCar.targetX = leadCar.d = 5.25; }
+        d.traffic.debugPlaceOncoming('truck', tr4.sStart + 210, -1.75, 78);
+        d.traffic.debugPlaceOncoming('sedan', tr4.sStart + 360, -1.75, 86);
+      } else {
+        d.s = tr3.sEnd + 180;
+        d.renewInsurance({ kasko: true, osago: true, osagoPrice: 18 }, 80);
+        const tr4 = d.world.path.transitions[d.world.path.transitions.length - 1];
+        d.s = tr4.sEnd + 60;
+        d.lane = 1; d.d = 1.75; d.v = 34;
+        d.world.prime(d.s, d.world.path.frame(d.s).pos);
+        d.traffic.clear();
+        // Медленный попутный фургон впереди (в правой полосе +1.75) + встречная машина в 230 м для зрелищного обгона!
+        d.traffic.debugPlace('van', d.s + 38, 0, 68);
+        const leadVan = (d.traffic as any).list[0];
+        if (leadVan) { leadVan.laneX = leadVan.targetX = leadVan.d = 1.75; }
+        d.traffic.debugPlaceOncoming('sedan', d.s + 265, -1.75, 84);
+        d.traffic.debugPlaceOncoming('truck', d.s + 520, -1.75, 76);
+      }
+      let frameIdx = 0;
+      const runLoop = () => {
+        frameIdx++;
+        let shift = 0;
+        if (mode === 'video_y4') {
+          if (frameIdx === 48) shift = -1; // Выход на встречку для обгона фургона
+          if (frameIdx === 178) shift = 1; // Чёткий возврат в попутную полосу перед встречкой!
+        } else if (mode === 'video_y4_narrow') {
+          if (frameIdx === 55) shift = -1; // Игрок заранее перестраивается из правого ряда 2+2 в единый ряд 1+1
+        }
+        d.update(1 / 60, { throttle: mode === 'video_y4_narrow' ? 0 : 0.35, brake: 0, laneShift: shift }, frameIdx / 60);
+        ctx.frame(0);
+        if (frameIdx < 420) requestAnimationFrame(runLoop);
+      };
+      (window as any).__ready = true;
+      requestAnimationFrame(runLoop);
+      return;
+    }
+    if (mode === 'twoway2') {
+      // Год 4: узкая 1+1, игрок идёт на обгон по встречке навстречу автомобилю с мигающими фарами
+      d.s = tr3.sEnd + 180;
+      d.renewInsurance({ kasko: true, osago: true, osagoPrice: 18 }, 80); // Год 4 -> планирует twoway4 -> twoway2
+      const tr4 = d.world.path.transitions[d.world.path.transitions.length - 1];
+      d.s = tr4.sEnd + 110;
+      d.lane = 0; d.d = -1.75; d.v = 33;
+      d.world.prime(d.s, d.world.path.frame(d.s).pos);
+      d.traffic.clear();
+      d.traffic.debugPlaceOncoming('sedan', d.s + 68, -1.75, 86);
+      d.traffic.debugPlaceOncoming('truck', d.s + 185, -1.75, 74);
+      for (let i = 0; i < 8; i++) ctx.frame(1 / 60);
+      (window as any).__ready = true;
+      return;
+    }
+    // Автоматический диагностический прогон: нормали на обоих переходах, встречка, мигание, обгон и лобовое
+    const log: string[] = [];
+    d.s = tr3.sStart - 40;
+    d.world.prime(d.s, d.world.path.frame(d.s).pos);
+    let zeroN = 0, nanN = 0;
+    const scanNormals = () => {
+      zeroN = 0; nanN = 0;
+      d.scene.traverse((o) => {
+        const m = o as THREE.Mesh;
+        const n = m.isMesh ? m.geometry?.getAttribute('normal') : null;
+        if (!n) return;
+        for (let k = 0; k < n.count; k++) {
+          const q = n.getX(k) ** 2 + n.getY(k) ** 2 + n.getZ(k) ** 2;
+          if (!Number.isFinite(q)) nanN++; else if (q < 1e-10) zeroN++;
+        }
+      });
+    };
+    scanNormals();
+    log.push(`Y3-переход(s=${tr3.sStart}..${tr3.sEnd}): half=${d.world.path.halfWidthAt(tr3.sEnd + 10)}, zeroN=${zeroN}, nanN=${nanN}`);
+
+    // Проверка Года 4 (1+1) + нормали + мигание + обгон + бонус +3
+    d.s = tr3.sEnd + 200;
+    d.renewInsurance({ kasko: true, osago: true, osagoPrice: 18 }, 80); // Год 4
+    const tr4 = d.world.path.transitions[d.world.path.transitions.length - 1];
+    d.s = tr4.sEnd + 100;
+    d.world.prime(d.s, d.world.path.frame(d.s).pos);
+    scanNormals();
+    log.push(`Y4-переход(s=${tr4.sStart}..${tr4.sEnd}): half=${d.world.path.halfWidthAt(tr4.sEnd + 10)}, zeroN=${zeroN}, nanN=${nanN}`);
+
+    // Обгон по встречке: вышли на встречку, встречная мигнула и просигналила, вернулись в правый ряд, разошлись -> +3 монеты!
+    d.traffic.clear();
+    d.lane = 0; d.d = -1.75; d.v = 34;
+    let warns = 0, overtakeBonuses = 0;
+    d.onOncomingWarn = () => { warns++; };
+    d.onOncomingOvertake = (b) => { overtakeBonuses += b; };
+    d.traffic.debugPlaceOncoming('sedan', d.s + 110, -1.75, 86);
+    let t = 0;
+    for (let i = 0; i < 45; i++) { t += 1 / 60; d.update(1 / 60, { throttle: 0, brake: 0, laneShift: 0 }, t); }
+    // Возвращаемся в правую полосу
+    d.update(1 / 60, { throttle: 0, brake: 0, laneShift: 1 }, t);
+    for (let i = 0; i < 150; i++) { t += 1 / 60; d.update(1 / 60, { throttle: 0, brake: 0, laneShift: 0 }, t); }
+    log.push(`обгон-встречка: warns=${warns}, bonus=${overtakeBonuses}, crashes=${d.crashes}, d=${d.d.toFixed(2)}`);
+
+    // Проверка Года 5+ (смешанный режим): планируются чередующиеся переходы
+    d.renewInsurance({ kasko: true, osago: true, osagoPrice: 17 }, 90);
+    d.world.path.ensureMixedTransitions(d.s);
+    log.push(`Y5-смешанный: transitions=${d.world.path.transitions.length}`);
+    console.warn('ONCOMING ' + log.join(' | '));
+  } else if (kind === 'renewal') {
+    const nextYear = Math.max(2, Number(p.get('year') || 2));
+    const coins = Number(p.get('coins') || 45);
+    await ctx.startDrive(true, 400);
+    ctx.frame(1 / 60);
+    ctx.openTestRenewal?.(nextYear, coins);
+    ctx.renderer.render(ctx.drive.scene, ctx.drive.camera, 0);
+  } else if (kind === 'pvu') {
+    const d = ctx.drive;
+    const log: string[] = [];
+    // 1. Проверка стартовой экономики 1-го года: 20 монет, КАСКО (15) доступно, ОСАГО (23) заблокировано
+    ctx.enterGarage();
+    const kaskoDisabled = (document.getElementById('insKasko') as HTMLButtonElement).disabled;
+    const osagoLocked = document.getElementById('osagoOption')!.classList.contains('locked');
+    const goalText = document.getElementById('yearGoalVal')!.textContent;
+    log.push(`старт: kaskoDisabled=${kaskoDisabled}, osagoLocked=${osagoLocked}, goal=${goalText}`);
+
+    // 2. Проверка ПВУ во 2-м году с ОСАГО (без КАСКО): подрезание НПС → КБМ цел, направление = точно урон, ремонт бесплатный
+    ctx.setTestWallet?.(60);
+    const kaskoBtn = document.getElementById('insKasko')!;
+    if (kaskoBtn.classList.contains('on')) kaskoBtn.click();
+    const osagoBtn = document.getElementById('insOsago')!;
+    if (!osagoBtn.classList.contains('on')) { osagoBtn.click(); document.getElementById('kbmBuy')!.click(); }
+    const ex = d.world.path.nextExit(0, 'repair');
+    await ctx.startDrive(true, Math.max(220, ex.s0 - 240));
+    d.renewInsurance({ kasko: false, osago: true, osagoPrice: 23 }, 40);
+    d.traffic.clear();
+    d.lane = 0; d.d = 0; d.v = 26;
+    const coinsBeforeCutIn = d.coins;
+    let lastFault = '';
+    let lastPvu = 0;
+    const prevDamage = d.onDamage;
+    d.onDamage = (info) => { lastFault = info.fault; lastPvu = info.pvuCredit; prevDamage?.(info); };
+    d.traffic.debugPlaceCutIn('sedan', d.s + 2.2, 1, 0, 92);
+    let t = 0;
+    for (let i = 0; i < 180 && d.victimCrashes === 0; i++) {
+      t += 1 / 60;
+      d.update(1 / 60, { throttle: 0, brake: 0, laneShift: 0 }, t);
+    }
+    const lostHp = 100 - d.health;
+    log.push(`ПВУ-подрезание: fault=${lastFault}, victim=${d.victimCrashes}, atFault=${d.atFaultCrashes}, lostHp=${lostHp}, credit=${d.osagoRepairCredit}, pvuEvent=${lastPvu}, coinsSpent=${coinsBeforeCutIn - d.coins}`);
+
+    // Ремонт в Автосервисе: только по ОСАГО бесплатно
+    const cBeforeRep = d.coins;
+    const repaired = d.repair(d.osagoRepairCredit);
+    log.push(`ремонт-ПВУ: repaired=${repaired}, health=${d.health}, creditLeft=${d.osagoRepairCredit}, coinsSpent=${cBeforeRep - d.coins}, osagoPayout=${d.payouts.osago}`);
+
+    // 3. Проверка стоящей машины на аварийке на обочине во 2-м году
+    d.traffic.clear();
+    d.lane = 4; d.d = 6.75 - 0.85; d.v = 18;
+    d.traffic.debugPlaceHazard('van', d.s + 14, 1);
+    const atFaultBefore = d.atFaultCrashes;
+    for (let i = 0; i < 120 && d.atFaultCrashes === atFaultBefore; i++) {
+      t += 1 / 60;
+      d.update(1 / 60, { throttle: 0, brake: 0, laneShift: 0 }, t);
+    }
+    log.push(`аварийка-обочина: atFaultDelta=${d.atFaultCrashes - atFaultBefore}, fault=${lastFault}, pushedLane=${d.lane}`);
+    // Показать красивый кадр со стоящей машиной на аварийке для визуальной проверки
+    if (p.get('frame') === 'hazard') {
+      d.traffic.clear();
+      d.health = 100; d.lane = 1; d.d = 3.5; d.v = 25;
+      d.traffic.debugPlaceHazard('sedan', d.s + 26, 1);
+      ctx.frame(1 / 60);
+    }
+    console.warn('PVU ' + log.join(' | '));
   } else {
     const intro = kind === 'intro';
     if (p.get('livery') === '1') {
@@ -449,6 +695,13 @@ export async function runShot(kind: string, ctx: {
       }
     }
     await ctx.startDrive(!intro, startAt);
+    if (p.has('month')) {
+      const mReq = Number(p.get('month'));
+      const dReq = Number(p.get('day') || 15);
+      if (Number.isFinite(mReq) && mReq >= 1 && mReq <= 12) {
+        ctx.drive.setCalendarOverride(mReq - 1, Number.isFinite(dReq) ? dReq : 15, true);
+      }
+    }
     if (p.get('cam') === 'far') ctx.drive.toggleCamera();
     const lane = Number(p.get('lane') || 1);
     ctx.drive.lane = lane;

@@ -60,28 +60,43 @@ const SOFT_FRAG = /* glsl */ `
 `;
 
 const SNOW_VERT = /* glsl */ `
+  attribute float aSeed;
   uniform float uSize;
+  uniform float uTime;
   varying float vFade;
+  varying float vSeed;
+  varying float vAngle;
   void main() {
+    vSeed = aSeed;
+    vAngle = uTime * (1.8 + aSeed * 2.4) + aSeed * 6.2831;
     vec4 mv = modelViewMatrix * vec4(position, 1.0);
     gl_Position = projectionMatrix * mv;
     float dist = max(1.5, -mv.z);
-    vFade = smoothstep(46.0, 12.0, dist) * smoothstep(1.2, 3.8, dist);
-    gl_PointSize = clamp(uSize * (260.0 / dist), 1.5, 9.0);
+    vFade = smoothstep(46.0, 12.0, dist) * smoothstep(2.4, 5.2, dist);
+    gl_PointSize = clamp(uSize * (260.0 / dist), 1.5, 10.5);
   }
 `;
 
 const SNOW_FRAG = /* glsl */ `
   uniform float uOpacity;
+  uniform float uShape;
+  uniform vec3 uColorA;
+  uniform vec3 uColorB;
   varying float vFade;
+  varying float vSeed;
+  varying float vAngle;
   void main() {
     float a = uOpacity * vFade;
     if (a <= 0.005) discard;
     vec2 uv = gl_PointCoord - 0.5;
-    float r2 = dot(uv, uv);
+    float c = cos(vAngle), s = sin(vAngle);
+    vec2 ruv = vec2(uv.x * c - uv.y * s, uv.x * s + uv.y * c);
+    vec2 shaped = mix(uv, vec2(ruv.x * 1.65, ruv.y * 0.95), uShape);
+    float r2 = dot(shaped, shaped);
     if (r2 > 0.25) discard;
-    float soft = smoothstep(0.25, 0.03, r2);
-    gl_FragColor = vec4(0.94, 0.97, 1.0, soft * a);
+    float soft = smoothstep(0.25, mix(0.03, 0.14, uShape), r2);
+    vec3 col = mix(uColorA, uColorB, vSeed);
+    gl_FragColor = vec4(col, soft * a);
   }
 `;
 
@@ -177,17 +192,24 @@ export class DriveVfx {
     if (this.sparkMesh.instanceColor) this.sparkMesh.instanceColor.needsUpdate = true;
     this.group.add(this.sparkMesh);
 
-    // --- Snowfall ---
+    // --- Seasonal Weather Particles (Snowfall / Autumn Leaves / Spring Petals — 1 draw call!) ---
+    const snowSeeds = new Float32Array(SNOW_CAP);
     for (let i = 0; i < SNOW_CAP; i++) {
       this.snowOffsets[i * 3] = (Math.random() - 0.5) * 34;
       this.snowOffsets[i * 3 + 1] = Math.random() * 14;
       this.snowOffsets[i * 3 + 2] = (Math.random() - 0.5) * 44;
+      snowSeeds[i] = Math.random();
     }
     this.snowGeo.setAttribute('position', new THREE.BufferAttribute(this.snowPos, 3));
+    this.snowGeo.setAttribute('aSeed', new THREE.BufferAttribute(snowSeeds, 1));
     this.snowMat = new THREE.ShaderMaterial({
       uniforms: {
         uOpacity: { value: 0 },
         uSize: { value: 0.21 },
+        uTime: { value: 0 },
+        uShape: { value: 0 },
+        uColorA: { value: new THREE.Color(0.94, 0.97, 1.0) },
+        uColorB: { value: new THREE.Color(0.86, 0.94, 1.0) },
       },
       vertexShader: SNOW_VERT,
       fragmentShader: SNOW_FRAG,
@@ -343,32 +365,45 @@ export class DriveVfx {
     shoulderRoughness: number,
     health: number,
     activeDrive: boolean,
+    snowfall = snowAmount,
+    leafFall = 0,
+    _blossom = 0,
+    wetness = 0,
   ) {
     const rateScale = this.quality === 'high' ? 1 : this.quality === 'mid' ? 0.65 : 0.35;
     const kmh = speedMs * 3.6;
 
-    // 1. Шлейф из-под задних колёс (снег или обочина)
-    if (activeDrive && kmh > 26 && (snowAmount > 0.22 || shoulderRoughness > 0.08)) {
+    // 1. Шлейф из-под задних колёс: снежный шлейф строго когда на полосах лежит снег (snowAmount > 0.52), плюс пыль обочины!
+    const hasRoadSnow = snowAmount > 0.52;
+    const wetSpray = wetness > 0.35 && !hasRoadSnow && kmh > 115;
+    if (activeDrive && kmh > 26 && (hasRoadSnow || shoulderRoughness > 0.08 || wetSpray)) {
       const isShoulder = shoulderRoughness > 0.12;
+      const isSnowSpray = !isShoulder && hasRoadSnow;
+      const roadSnowFactor = clamp((snowAmount - 0.52) / 0.36, 0, 1);
       const intensity = isShoulder
         ? shoulderRoughness * clamp((kmh - 20) / 55, 0.2, 1)
-        : snowAmount * clamp((kmh - 28) / 85, 0.18, 1);
-      const emitRate = (isShoulder ? 28 : 48) * intensity * rateScale;
+        : isSnowSpray
+          ? roadSnowFactor * clamp((kmh - 28) / 85, 0.18, 1)
+          : wetness * clamp((kmh - 110) / 80, 0.12, 0.65);
+      const emitRate = (isShoulder ? 28 : isSnowSpray ? 48 : 16) * intensity * rateScale;
       this.sprayAccum += dt * emitRate;
       while (this.sprayAccum >= 1) {
         this.sprayAccum -= 1;
         const side = Math.random() < 0.5 ? -0.84 : 0.84;
-        const px = carPos.x - fwd.x * 1.75 + right.x * side + (Math.random() - 0.5) * 0.28;
-        const py = carPos.y + 0.24 + Math.random() * 0.18;
-        const pz = carPos.z - fwd.z * 1.75 + right.z * side + (Math.random() - 0.5) * 0.28;
+        const px = carPos.x - fwd.x * 1.75 + right.x * side + (Math.random() - 0.5) * 0.24;
+        const py = carPos.y + (isSnowSpray || isShoulder ? 0.24 : 0.12) + Math.random() * 0.12;
+        const pz = carPos.z - fwd.z * 1.75 + right.z * side + (Math.random() - 0.5) * 0.24;
         const backV = speedMs * 0.26;
         const vx = fwd.x * backV + right.x * (side * (0.95 + Math.random() * 1.05));
         const vy = 0.78 + Math.random() * 1.15;
         const vz = fwd.z * backV + right.z * (side * (0.95 + Math.random() * 1.05));
         if (isShoulder) {
           this.spawnPlume(px, py, pz, vx, vy, vz, 0.45 + Math.random() * 0.28, 0.45, 1.55, 0.72, 0.64, 0.52, 0.36 * intensity, 2.5, -1.2);
-        } else {
+        } else if (isSnowSpray) {
           this.spawnPlume(px, py, pz, vx, vy, vz, 0.54 + Math.random() * 0.34, 0.72, 2.55, 0.93, 0.96, 1.0, 0.56 * intensity, 1.9, -0.32);
+        } else {
+          // Едва заметная водяная пыль строго на высокой скорости (>115 км/ч)
+          this.spawnPlume(px, py, pz, vx, vy * 0.28, vz, 0.22 + Math.random() * 0.12, 0.16, 0.44, 0.86, 0.91, 0.96, 0.09 * intensity, 3.2, -0.9);
         }
       }
     }
@@ -473,27 +508,55 @@ export class DriveVfx {
     this.sparkMesh.count = written;
     if (written > 0) this.sparkMesh.instanceMatrix.needsUpdate = true;
 
-    // 3. Зимний снегопад (бесконечно обёрнутый вокруг камеры)
-    const showSnow = snowAmount > 0.03;
-    this.snowMesh.visible = showSnow;
-    if (showSnow) {
-      this.snowMat.uniforms.uOpacity.value = snowAmount * (this.reducedMotion ? 0.38 : 0.68);
+    // 3. Сезонные атмосферные частицы (1 draw call): зимний снег и золотой осенний листопад (весной небо чистое, без «майского снега»!)
+    const useSnow = snowfall > 0.03;
+    const useLeaves = !useSnow && leafFall > 0.03;
+    const showWeather = useSnow || useLeaves;
+    this.snowMesh.visible = showWeather;
+    if (showWeather) {
+      this.snowMat.uniforms.uTime.value = time;
+      const colA = this.snowMat.uniforms.uColorA.value as THREE.Color;
+      const colB = this.snowMat.uniforms.uColorB.value as THREE.Color;
+      let activeCount = this.snowCount;
+      let fallSpeed = 2.3;
+      let swayAmp = 0.35;
+      let boxY = 14;
+      let yBaseOff = -2.5;
+      if (useSnow) {
+        this.snowMat.uniforms.uOpacity.value = snowfall * (this.reducedMotion ? 0.38 : 0.68);
+        this.snowMat.uniforms.uSize.value = 0.21;
+        this.snowMat.uniforms.uShape.value = 0.0;
+        colA.setRGB(0.94, 0.97, 1.0);
+        colB.setRGB(0.86, 0.94, 1.0);
+      } else {
+        // Живописный золотой и медно-рыжий осенний листопад вдоль трассы (как на эталоне Золотой Бухты!)
+        activeCount = Math.max(36, Math.round(this.snowCount * 0.72));
+        this.snowMat.uniforms.uOpacity.value = leafFall * (this.reducedMotion ? 0.48 : 0.92);
+        this.snowMat.uniforms.uSize.value = 0.38;
+        this.snowMat.uniforms.uShape.value = 1.0;
+        colA.setRGB(1.0, 0.82, 0.12);
+        colB.setRGB(0.98, 0.36, 0.07);
+        fallSpeed = 1.45;
+        swayAmp = 1.35;
+        boxY = 9.0;
+        yBaseOff = -2.2;
+      }
+      this.snowGeo.setDrawRange(0, activeCount);
       const cx = camera.position.x;
       const cy = camera.position.y;
       const cz = camera.position.z;
-      const bx = 34, by = 14, bz = 44;
-      const fallY = time * 2.3;
+      const bx = 34, by = boxY, bz = 44;
+      const fallY = time * fallSpeed;
       const driftX = Math.sin(time * 0.65) * 1.4;
-      const n = this.snowCount;
-      for (let i = 0; i < n; i++) {
+      for (let i = 0; i < activeCount; i++) {
         const j = i * 3;
-        const ox = this.snowOffsets[j] + driftX + Math.sin(time * 1.1 + i) * 0.35;
-        const oy = this.snowOffsets[j + 1] - fallY;
+        const ox = this.snowOffsets[j] + driftX + Math.sin(time * 1.1 + i * 1.37) * swayAmp;
+        const oy = this.snowOffsets[j + 1] - fallY + (useLeaves ? Math.cos(time * 1.6 + i) * 0.28 : 0);
         const oz = this.snowOffsets[j + 2];
         // Модульное обёртывание относительно мировой позиции камеры:
-        // снежинки движутся мимо стекла естественно при любой скорости машины.
+        // частицы движутся мимо машины естественно при любой скорости.
         const wx = cx + ((((ox - cx) % bx) + bx) % bx) - bx * 0.5;
-        const wy = cy - 2.5 + ((((oy - cy) % by) + by) % by);
+        const wy = cy + yBaseOff + ((((oy - cy) % by) + by) % by);
         const wz = cz + ((((oz - cz) % bz) + bz) % bz) - bz * 0.5;
         this.snowPos[j] = wx;
         this.snowPos[j + 1] = wy;

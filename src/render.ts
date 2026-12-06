@@ -132,13 +132,17 @@ export class Renderer {
   private bloomStrength = 0.22;
   private bloomThreshold = 1.8;
   private bloomRadius = 1.35;
-  private targetWidth = 1;
-  private targetHeight = 1;
+  private targetWidth = 0;
+  private targetHeight = 0;
+  private appliedPr = 0;
+  private appliedCssW = 0;
+  private appliedCssH = 0;
+  private pendingResize = true;
   private drsScale = 1.0;
   private lastSceneCalls = 0;
   private lastSceneTris = 0;
   quality: Quality;
-  exposure = 0.95;
+  exposure = 0.96;
 
   setExposure(e: number) {
     this.exposure = e;
@@ -219,7 +223,7 @@ export class Renderer {
 
     this.sceneTarget = this.createSceneTarget(1, 1, this.quality.msaa);
     this.applyQuality();
-    this.resize();
+    this.flushResize();
   }
 
   private createSceneTarget(w: number, h: number, samples: number) {
@@ -247,13 +251,14 @@ export class Renderer {
   }
 
   getDrsScale() { return this.drsScale; }
+  hasPendingResize() { return this.pendingResize; }
 
-  /** Плавное динамическое масштабирование разрешения (DRS) без скачка пресета качества. */
+  /** Плавное динамическое масштабирование разрешения (DRS) без скачка пресета качества и без чёрного кадра. */
   setDrsScale(scale: number) {
     const clamped = Math.max(0.68, Math.min(1.0, scale));
     if (Math.abs(clamped - this.drsScale) < 0.01) return;
     this.drsScale = clamped;
-    this.resize();
+    this.pendingResize = true;
   }
 
   getStats(): RenderPerfStats {
@@ -295,15 +300,28 @@ export class Renderer {
     }
   }
 
+  /** Помечает необходимость ресайза: фактический gl.setSize выполняется строго перед gl.render() в том же кадре (0 чёрных вспышек!). */
   resize() {
+    this.pendingResize = true;
+  }
+
+  /** Применяет отложенный ресайз буферов строго в начале render() непосредственно перед отрисовкой сцены. */
+  private flushResize() {
+    this.pendingResize = false;
     const w = Math.max(1, innerWidth);
     const h = Math.max(1, innerHeight);
     const budgetPr = Math.sqrt(this.quality.maxPixels / (w * h));
     const pr = Math.max(0.55, Math.min(devicePixelRatio || 1, this.quality.pixelRatio, budgetPr) * this.drsScale);
-    this.gl.setPixelRatio(pr);
-    this.gl.setSize(w, h, false);
     const pw = Math.max(1, Math.floor(w * pr));
     const ph = Math.max(1, Math.floor(h * pr));
+    if (pw === this.targetWidth && ph === this.targetHeight && w === this.appliedCssW && h === this.appliedCssH && Math.abs(pr - this.appliedPr) < 1e-4) {
+      return;
+    }
+    this.appliedCssW = w;
+    this.appliedCssH = h;
+    this.appliedPr = pr;
+    this.gl.setPixelRatio(pr);
+    this.gl.setSize(w, h, false);
     this.targetWidth = pw;
     this.targetHeight = ph;
     this.sceneTarget.setSize(pw, ph);
@@ -343,6 +361,7 @@ export class Renderer {
   }
 
   render(scene: THREE.Scene, camera: THREE.Camera, time: number) {
+    if (this.pendingResize) this.flushResize();
     const gl = this.gl;
     // На low/medium рендерим напрямую в аппаратно-сглаженный backbuffer (1 проход, нативный MSAA).
     // Художественный тёпло-холодный split-tone встроен в материалы через stylized-lighting.ts!

@@ -71,8 +71,8 @@ export function applyStylizedShading(
           vec3 styTint = mix(uStyleShadowTint, uStyleSunTint, stySplit);
           float styAmt = clamp(uStyleStrength * ${strength.toFixed(2)}, 0.0, 1.0);
           gl_FragColor.rgb *= mix(vec3(1.0), styTint, styAmt);
-          // Деликатный небесный подъём самых глубоких теней (исключает провал в чёрный на low/medium/high)
-          gl_FragColor.rgb += vec3(0.012, 0.020, 0.036) * (1.0 - stySplit) * styAmt;
+          // Деликатный небесный подъём самых глубоких теней (исключает провал в чёрный и делает картинку светлее на low/medium/high)
+          gl_FragColor.rgb += vec3(0.024, 0.034, 0.052) * (1.0 - stySplit) * styAmt;
         }
         #include <dithering_fragment>`,
       );

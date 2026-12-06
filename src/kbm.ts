@@ -25,7 +25,7 @@ export const KBM: KbmRow[] = [
 ];
 
 export const KBM_START = 4; // класс 3 — новичок
-export const OSAGO_BASE = 20;
+export const OSAGO_BASE = 8.5; // при стартовом классе 3 (КБМ 1,17) даёт ровно 10 монет
 
 export const osagoFactors = (idx: number) => [OSAGO_BASE, 1, KBM[idx].k, 1, 1, 1, 1];
 export const osagoPrice = (idx: number) => Math.max(1, Math.round(osagoFactors(idx).reduce((price, factor) => price * factor, 1)));

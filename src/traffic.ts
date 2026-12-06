@@ -3,6 +3,7 @@ import { RoadPath, RoadFrame, ROAD_LAYOUTS } from './road';
 import { ROAD } from './textures';
 import { TrafficAssets, TrafficKind, TrafficVisual } from './traffic-models';
 import { clamp, mulberry32 } from './noise';
+import type { OncomingHornEvent, SpatialTrafficSlot, TrafficAudioClass } from './audio';
 
 type SeasonalKind = 'moto' | 'tiller';
 type RoadTrafficKind = TrafficKind | SeasonalKind;
@@ -10,6 +11,9 @@ type RoadTrafficKind = TrafficKind | SeasonalKind;
 const LANE = ROAD.laneWidth;
 const SPAWN_MIN = 520, SPAWN_MAX = 820;   // впереди, за пределами чёткой видимости
 const DESPAWN_BEHIND = 160, DESPAWN_AHEAD = 1100;
+/** Опорная скорость шкалы HUD 0–100 (Комета GT = 220 км/ч): 1 ед. условной скорости = 2,2 км/ч. */
+const PACE_REF_KMH = 220;
+const paceToMs = (pace: number) => (pace * PACE_REF_KMH) / 100 / 3.6;
 
 function nearestOf(lanes: readonly number[], x: number): number {
   let best = lanes[0];
@@ -31,11 +35,14 @@ export interface PlayerState {
   health?: number;
   /** Позиция поста ДПС, чтобы не ставить машины на аварийке рядом с патрулём. */
   policeS?: number | null;
-  /** Игрок только что выходил на встречную полосу (для комбо-бонуса «Обгон по встречке»). */
-  wasOncomingRecently?: boolean;
+  /** Игрок выполняет аккуратный съезд на обочину (ДПС или пустой заряд) — трафик сзади уступает коридор. */
+  pullingOver?: boolean;
+  /** Целевая координата съезда на обочину (м). */
+  pullOverTargetX?: number;
 }
 
 class Vehicle {
+  id = 0;
   s = 0; v = 0; v0 = 0;
   lane = 0; d = 0; dv = 0;
   targetLane = 0;
@@ -44,7 +51,10 @@ class Vehicle {
   targetX = 0;
   /** Направление движения: +1 попутно, -1 встречное. */
   dir: 1 | -1 = 1;
+  /** Мировой вектор скорости для расчёта 3D Доплера в аудио-движке (м/с). */
+  vx = 0; vy = 0; vz = 0;
   headFlashing = false;
+  hornTriggered = false;
   blinker = 0;        // -1/0/+1
   blinkT = 0;         // время с включения поворотника
   cooldown = 0;
@@ -92,7 +102,13 @@ export interface CrashEvent {
   /** Лобовой удар со встречной машиной. */
   headOn?: boolean;
 }
-export interface PassByEvent { side: -1 | 1; relSpeed: number; distance: number; oncomingOvertake?: boolean; }
+export interface PassByEvent { side: -1 | 1; relSpeed: number; distance: number; }
+export interface PullOverPlan {
+  targetD: number;
+  frontGap: number;
+  frontSpeed: number;
+  shoulderBlocked: boolean;
+}
 
 interface FallenMoto {
   v: Vehicle;
@@ -169,11 +185,12 @@ export class Traffic {
   private cutInCooldown = 16;
   private nextHazardS = 0;
   private trianglePool: THREE.Group[] = [];
+  private nextVehicleId = 1;
   /** В этом кадре игрок задевает хотя бы одну машину — нужно расталкивание. */
   overlapping = false;
   onCrash?: (e: CrashEvent) => void;
   onPassBy?: (e: PassByEvent) => void;
-  onOncomingWarn?: () => void;
+  onOncomingWarn?: (ev: OncomingHornEvent) => void;
 
   constructor(private path: RoadPath, readonly assets: TrafficAssets) {
     this.group.name = 'traffic';
@@ -238,7 +255,25 @@ export class Traffic {
   /** Для снимков и тестов: поставить машину в конкретное место. */
   debugPlace(kind: TrafficKind, s: number, lane: number, kmh: number) {
     const v = new Vehicle(kind, this.acquire(kind));
+    v.id = this.nextVehicleId++;
     v.s = s; v.lane = v.targetLane = lane; v.laneX = v.targetX = v.d = lane * LANE;
+    v.v0 = v.v = kmh / 3.6;
+    v.cooldown = 999;
+    this.list.push(v);
+    this.place(v, 0, 0);
+  }
+
+  /** Для тестов: поставить мотоцикл в конкретную полосу (подгружает модель, если ещё не готова). */
+  async debugPlaceMoto(s: number, lane: number, kmh = 95) {
+    if (!this.seasonal) {
+      this.seasonal = await import('./seasonal-vehicles');
+    }
+    const v = new Vehicle('moto', this.acquire('moto'));
+    v.id = this.nextVehicleId++;
+    v.dir = 1;
+    v.s = s;
+    v.lane = v.targetLane = lane;
+    v.laneX = v.targetX = v.d = lane * LANE;
     v.v0 = v.v = kmh / 3.6;
     v.cooldown = 999;
     this.list.push(v);
@@ -248,6 +283,7 @@ export class Traffic {
   /** Для тестов встречки: поставить встречную машину в заданной поперечной координате x (м). */
   debugPlaceOncoming(kind: TrafficKind, s: number, x: number, kmh: number) {
     const v = new Vehicle(kind, this.acquire(kind));
+    v.id = this.nextVehicleId++;
     v.dir = -1;
     v.s = s;
     v.lane = v.targetLane = Math.round(x / LANE);
@@ -261,6 +297,7 @@ export class Traffic {
   /** Для тестов ПВУ: поставить машину-подрезальщика в соседнюю полосу и сразу начать перестроение в полосу игрока. */
   debugPlaceCutIn(kind: TrafficKind, s: number, fromLane: number, toLane: number, kmh: number) {
     const v = new Vehicle(kind, this.acquire(kind));
+    v.id = this.nextVehicleId++;
     v.s = s; v.lane = fromLane; v.targetLane = toLane;
     v.laneX = fromLane * LANE; v.targetX = toLane * LANE; v.d = v.laneX;
     v.v0 = v.v = kmh / 3.6;
@@ -277,6 +314,7 @@ export class Traffic {
   debugPlaceHazard(kind: TrafficKind, s: number, side: -1 | 1, shoulderOffset?: number) {
     const off = shoulderOffset ?? (this.path.halfWidthAt(s) - 0.85);
     const v = new Vehicle(kind, this.acquire(kind));
+    v.id = this.nextVehicleId++;
     v.s = s;
     v.lane = side > 0 ? 4 : -2;
     v.targetLane = v.lane;
@@ -350,7 +388,8 @@ export class Traffic {
     const rightIdx = fwdLanes.length - 1;
     let laneIdx = Math.floor(this.rnd() * fwdLanes.length);
     if (kind === 'tiller') laneIdx = rightIdx;
-    else if (truck && fwdLanes.length > 1) laneIdx = this.rnd() < 0.7 ? rightIdx : Math.max(0, rightIdx - 1);
+    else if (truck && fwdLanes.length > 1) laneIdx = this.rnd() < (fwdLanes.length === 2 ? 0.9 : 0.72) ? rightIdx : Math.max(0, rightIdx - 1);
+    else if (kind === 'classic' && fwdLanes.length > 1 && this.rnd() < 0.65) laneIdx = rightIdx;
     let laneX = fwdLanes[laneIdx];
     // Не спавним попутную машину в полосе, которая через <180 м станет встречной или исчезнет при сужении
     if (aheadMode !== curMode) {
@@ -366,14 +405,36 @@ export class Traffic {
     if (!this.laneFreeX(laneX, s, gap, gap, p, undefined, 1)) return false;
     if (this.wouldBlockAllX(laneX, s, 40, fwdLanes)) return false;
     const v = new Vehicle(kind, this.acquire(kind));
+    v.id = this.nextVehicleId++;
     v.dir = 1;
     v.s = s;
     v.laneX = v.targetX = v.d = laneX;
     v.lane = v.targetLane = Math.round(laneX / LANE);
-    const speedRank = fwdLanes.length === 1 ? 2 : fwdLanes.length === 2 ? (laneIdx === 0 ? 0 : 2) : laneIdx;
-    const base = kind === 'tiller' ? 28 : kind === 'moto' ? 97 + this.rnd() * 18 : truck ? (tow ? 65 : 72) + this.rnd() * 14
-      : [102, 88, 76][speedRank] + (this.rnd() - 0.5) * 18 - (kind === 'classic' ? 9 : kind === 'van' || kind === 'kedr' ? 5 : 0);
-    v.v0 = v.v = base / 3.6;
+    const speedRank = fwdLanes.length === 1 ? 1 : fwdLanes.length === 2 ? (laneIdx === 0 ? 0 : 2) : laneIdx;
+    // Разнообразные скорости потока: строго в диапазоне 25–50 условной скорости HUD (55–110 км/ч)
+    let pace: number;
+    if (kind === 'tiller') {
+      pace = 25;
+    } else if (kind === 'moto') {
+      pace = 45 + this.rnd() * 5;
+    } else if (tow) {
+      pace = 25 + this.rnd() * 4;
+    } else if (truck) {
+      pace = 25 + this.rnd() * 8;
+    } else if (kind === 'classic') {
+      const clsRange: readonly [number, number] = speedRank === 0 ? [38, 45] : speedRank === 1 ? [32, 40] : [26, 34];
+      pace = clsRange[0] + this.rnd() * (clsRange[1] - clsRange[0]);
+    } else if (kind === 'van' || kind === 'kedr') {
+      const suvRange: readonly [number, number] = speedRank === 0 ? [42, 49] : speedRank === 1 ? [34, 44] : [26, 35];
+      pace = suvRange[0] + this.rnd() * (suvRange[1] - suvRange[0]);
+    } else if (fwdLanes.length === 1) {
+      // На 1+1 широкий разброс 25..47: есть тихоходы для обгона и бодрые седаны
+      pace = 25 + this.rnd() * 22;
+    } else {
+      const laneRange: readonly [number, number] = speedRank === 0 ? [44, 50] : speedRank === 1 ? [35, 45] : [26, 36];
+      pace = laneRange[0] + this.rnd() * (laneRange[1] - laneRange[0]);
+    }
+    v.v0 = v.v = paceToMs(clamp(pace, 25, 50));
     v.cooldown = 3 + this.rnd() * 5;
     v.passed = v.s <= p.s;
     this.list.push(v);
@@ -406,12 +467,13 @@ export class Traffic {
     const r = this.rnd();
     const kind: TrafficKind = r < 0.22 ? 'truck' : r < 0.36 ? 'van' : r < 0.50 ? 'classic' : r < 0.65 ? 'kedr' : 'sedan';
     const v = new Vehicle(kind, this.acquire(kind));
+    v.id = this.nextVehicleId++;
     v.dir = -1;
     v.s = s;
     v.laneX = v.targetX = v.d = laneX;
     v.lane = v.targetLane = Math.round(laneX / LANE);
-    const kmh = kind === 'truck' ? 72 + this.rnd() * 12 : 82 + this.rnd() * 18;
-    v.v0 = v.v = kmh / 3.6;
+    const oncomingPace = kind === 'truck' ? 28 + this.rnd() * 8 : 32 + this.rnd() * 16;
+    v.v0 = v.v = paceToMs(clamp(oncomingPace, 25, 50));
     v.cooldown = 99;
     v.passed = false;
     this.list.push(v);
@@ -523,7 +585,7 @@ export class Traffic {
     this.cutInCooldown = 2.5;
   }
 
-  /** Обгоны и опасные сближения (Near Miss) для звука пролёта и комбо-бонуса «Обгон по встречке». */
+  /** Обгоны и сближения с трафиком (без денежного бонуса за встречку). */
   private detectPassBy(p: PlayerState) {
     if (!this.onPassBy || p.v < 20) return;
     for (const v of this.list) {
@@ -535,14 +597,73 @@ export class Traffic {
       const dd = v.d - p.d;
       const absDd = Math.abs(dd);
       if (absDd > LANE * 1.95) continue;
-      const oncomingOvertake = v.dir < 0 && Boolean(p.wasOncomingRecently) && p.d > 0.25 && absDd < 4.4;
       this.onPassBy({
         side: dd < 0 ? -1 : 1,
         relSpeed,
         distance: absDd,
-        oncomingOvertake,
       });
     }
+  }
+
+  private _pullPlan: PullOverPlan = { targetD: 0, frontGap: Infinity, frontSpeed: 0, shoulderBlocked: false };
+
+  /**
+   * Планировщик безопасного съезда на правую обочину (ДПС / разряд батареи):
+   * проверяет машины впереди, справа и стоящие на обочине, чтобы не ехать сквозь трафик.
+   */
+  safePullOverPlan(p: PlayerState, rightShoulderX: number): PullOverPlan {
+    const out = this._pullPlan;
+    let maxSafeD = rightShoulderX;
+    let frontGap = Infinity;
+    let frontSpeed = p.v;
+    let shoulderBlocked = false;
+
+    const halfW = p.width * 0.5;
+    const halfL = p.length * 0.5;
+
+    for (const v of this.list) {
+      const ds = v.s - p.s;
+      const minLatSep = v.width * 0.5 + halfW + 0.55;
+      const minLonSep = v.length * 0.5 + halfL;
+
+      // 1) Машина впереди в нашем текущем поперечном коридоре
+      if (ds > 0 && Math.abs(v.d - p.d) < minLatSep) {
+        const gap = ds - minLonSep;
+        if (gap < frontGap) {
+          frontGap = gap;
+          frontSpeed = v.dir < 0 ? -v.v : v.v;
+        }
+      }
+
+      // 2) Стоящая на правой обочине машина на аварийке
+      if (v.hazard && v.d > 0) {
+        const lookAhead = Math.max(42, p.v * 2.4);
+        if (ds > -(minLonSep + 4.5) && ds < lookAhead) {
+          shoulderBlocked = true;
+          const leftClear = v.d - (v.width * 0.5 + halfW + 0.75);
+          if (leftClear < maxSafeD) maxSafeD = leftClear;
+        }
+        continue;
+      }
+
+      // 3) Попутные машины справа на пути к обочине (текущая и прогнозная позиция через 0.85 с)
+      if (v.dir > 0 && v.d > p.d + 0.35 && v.d <= rightShoulderX + 1.2) {
+        const predDs = (v.s + v.v * 0.85) - (p.s + p.v * 0.85);
+        const lo = Math.min(ds, predDs);
+        const hi = Math.max(ds, predDs);
+        const blockedLon = hi > -(minLonSep + 3.2) && lo < (minLonSep + 6.5);
+        if (blockedLon) {
+          const leftClear = v.d - (v.width * 0.5 + halfW + 0.65);
+          if (leftClear < maxSafeD) maxSafeD = leftClear;
+        }
+      }
+    }
+
+    out.targetD = clamp(maxSafeD, Math.min(p.d, rightShoulderX), rightShoulderX);
+    out.frontGap = frontGap;
+    out.frontSpeed = frontSpeed;
+    out.shoulderBlocked = shoulderBlocked;
+    return out;
   }
 
   private _leadCur = { gap: Infinity, v: 0 };
@@ -559,9 +680,14 @@ export class Traffic {
       const g = ds - (o.length + v.length) / 2;
       if (g < gap) { gap = g; lv = o.v; }
     }
-    if (dir > 0 && p.s > v.s && ((p.mergeX !== undefined && Math.abs(p.mergeX - x) < 1.2) || Math.abs(p.d - x) < LANE * 0.6)) {
-      const g = p.s - v.s - (p.length + v.length) / 2;
-      if (g < gap) { gap = g; lv = p.v; }
+    if (dir > 0 && p.s > v.s) {
+      const inPlayerLane = (p.mergeX !== undefined && Math.abs(p.mergeX - x) < 1.2) || Math.abs(p.d - x) < LANE * 0.6;
+      const inPullOverCorridor = Boolean(p.pullingOver) && p.pullOverTargetX !== undefined
+        && x >= Math.min(p.d, p.pullOverTargetX) - 1.35 && x <= Math.max(p.d, p.pullOverTargetX) + 1.35;
+      if (inPlayerLane || inPullOverCorridor) {
+        const g = p.s - v.s - (p.length + v.length) / 2;
+        if (g < gap) { gap = g; lv = p.v; }
+      }
     }
     out.gap = gap;
     out.v = lv;
@@ -609,13 +735,25 @@ export class Traffic {
     v.d += v.dv * dt;
     v.roll = clamp(acc * 0.008, -0.05, 0.05);
 
-    // Если игрок идёт навстречу в той же полосе — мигаем дальним светом и сигналим!
+    // Если игрок идёт навстречу в той же полосе — мигаем дальним светом (с 210 м) и сигналим из 3D-позиции встречки (со 145 м)!
     const dsAhead = v.s - p.s;
-    const headOnThreat = dsAhead > 22 && dsAhead < 210 && Math.abs(p.d - v.d) < 2.25;
-    if (headOnThreat && !v.headFlashing) {
-      this.onOncomingWarn?.();
-    }
+    const inSameLane = Math.abs(p.d - v.d) < 2.25;
+    const headOnThreat = dsAhead > 22 && dsAhead < 210 && inSameLane;
     v.headFlashing = headOnThreat;
+    if (dsAhead > 16 && dsAhead < 145 && inSameLane && !v.hornTriggered) {
+      v.hornTriggered = true;
+      const pos = v.vis.root.position;
+      this.onOncomingWarn?.({
+        vehicleId: v.id,
+        isTruck: v.kind === 'truck' || v.kind === 'van' || v.kind === 'tow',
+        x: pos.x,
+        y: pos.y + 1.1,
+        z: pos.z,
+        vx: v.vx,
+        vy: v.vy,
+        vz: v.vz,
+      });
+    }
   }
 
   /** Модель следования IDM + решения о перестроении попутного трафика. */
@@ -665,14 +803,18 @@ export class Traffic {
       const aTarget = this.idmAccel(v.v, v.v0, aMax, invTwoSqrtAB, s0, T, target.gap, target.v);
       if (aTarget < a) a = aTarget;
     }
-    // не перекрывать последнюю свободную попутную полосу (когда их ≥ 2)
+    // не перекрывать последнюю свободную попутную полосу «стеной» машин с близкой скоростью (быстрым не мешаем обгонять!)
     if (fwdLanes.length >= 2) {
       let busy = 0;
       for (let li = 0; li < fwdLanes.length; li++) {
         const lx = fwdLanes[li];
         if (Math.abs(lx - v.laneX) < 1.1) continue;
         for (const o of this.list) {
-          if (o !== v && !o.hazard && o.dir > 0 && o.occupiesX(lx) && o.s > v.s - 3 && o.s < v.s + (o.length + v.length) * 0.5 + 6) {
+          if (
+            o !== v && !o.hazard && o.dir > 0 && o.occupiesX(lx)
+            && o.s > v.s - 3 && o.s < v.s + (o.length + v.length) * 0.5 + 6
+            && Math.abs(o.v - v.v) < 3.5
+          ) {
             busy++;
             break;
           }
@@ -737,7 +879,7 @@ export class Traffic {
       }
     } else if (v.cooldown <= 0 && fwdLanes.length >= 2 && curIdx >= 0) {
       v.cooldown = 1.5;
-      const slowAhead = cur.gap < 70 && cur.v < v.v0 - 2.5;
+      const slowAhead = cur.gap < 78 && cur.v < v.v0 - 1.8;
       let opt0 = -1, opt1 = -1;
       if (slowAhead) { opt0 = curIdx - 1; opt1 = curIdx + 1; }
       else if (this.rnd() < Math.min(0.6, 0.25 + 0.06 * (Math.max(1, this.yearNo) - 1))) opt0 = curIdx + 1;
@@ -746,6 +888,8 @@ export class Traffic {
         if (toIdx < 0 || toIdx >= fwdLanes.length) continue;
         if ((truck && toIdx === 0 && fwdLanes.length >= 3) || v.kind === 'tiller') continue;
         const toX = fwdLanes[toIdx];
+        // Если игрок съезжает на обочину рядом, не лезем ему вправо в коридор съезда
+        if (p.pullingOver && p.pullOverTargetX !== undefined && toIdx > curIdx && Math.abs(v.s - p.s) < 65 && toX >= p.d - 1.0) continue;
         if (approachingShift && (toX < aheadFwd[0] - 0.5 || toX > aheadFwd[aheadFwd.length - 1] + 0.5)) continue;
         const lead = this.leaderX(v, toX, p, this._leadTmp);
         if (slowAhead && lead.gap < cur.gap + 15) continue;
@@ -773,6 +917,10 @@ export class Traffic {
     const crown = 0.07 * (1 - Math.min(1, (v.d / half) ** 2));
     const root = v.vis.root;
     root.position.copy(f.pos).addScaledVector(f.right, v.d).addScaledVector(f.up, crown);
+    const worldSpeed = v.hazard ? 0 : v.v * v.dir;
+    v.vx = f.fwd.x * worldSpeed;
+    v.vy = f.fwd.y * worldSpeed;
+    v.vz = f.fwd.z * worldSpeed;
     const yaw = Math.atan2(v.dv, Math.max(v.v, 3));
     if (v.dir < 0) {
       this._f.copy(f.fwd).negate().applyAxisAngle(f.up, yaw);
@@ -836,11 +984,9 @@ export class Traffic {
         continue;
       }
       if (v.dir < 0) {
-        // Лобовое/скользящее столкновение со встречной машиной
-        const closing = p.v + v.v;
-        const severity = side ? 0.58 : clamp(closing / 28, 0.65, 1);
+        // Любое столкновение со встречной машиной — всегда тотал
         v.hitCooldown = 1.25;
-        this.onCrash?.({ severity, side, sideSign, fault: 'player', headOn: true });
+        this.onCrash?.({ severity: 1, side, sideSign, fault: 'player', headOn: true });
         continue;
       }
       const npcAtFault = !v.hazard && v.cutInActive && p.holdingLane !== false;
@@ -902,6 +1048,70 @@ export class Traffic {
       f.v.vis.blinkL.material = f.v.vis.blinkR.material = this.assets.blinkOff;
       if (f.t > 9 || f.s < p.s - DESPAWN_BEHIND) { this.release(f.v); this.flying.splice(i, 1); }
     }
+  }
+
+  /**
+   * Заполняет до maxCount ближайших движущихся машин трафика для 3D-аудио (zero-alloc!).
+   */
+  collectSpatialAudio(camX: number, camY: number, camZ: number, out: SpatialTrafficSlot[], maxCount: number): number {
+    let count = 0;
+    const maxDistSq = 112 * 112;
+    for (let i = 0; i < this.list.length; i++) {
+      const v = this.list[i];
+      if (v.hazard || v.v < 1.0) continue;
+      const p = v.vis.root.position;
+      const dx = p.x - camX;
+      const dy = p.y - camY;
+      const dz = p.z - camZ;
+      const distSq = dx * dx + dy * dy + dz * dz;
+      if (distSq > maxDistSq) continue;
+
+      let insertIdx = count;
+      if (count === maxCount) {
+        if (distSq >= out[maxCount - 1].distSq) continue;
+        insertIdx = maxCount - 1;
+      } else {
+        count++;
+      }
+      while (insertIdx > 0 && distSq < out[insertIdx - 1].distSq) {
+        const dst = out[insertIdx];
+        const src = out[insertIdx - 1];
+        dst.id = src.id; dst.kind = src.kind;
+        dst.x = src.x; dst.y = src.y; dst.z = src.z;
+        dst.vx = src.vx; dst.vy = src.vy; dst.vz = src.vz;
+        dst.speed = src.speed; dst.distSq = src.distSq;
+        insertIdx--;
+      }
+      const slot = out[insertIdx];
+      slot.id = v.id;
+      slot.kind = (v.kind === 'truck' || v.kind === 'tow' || v.kind === 'van' || v.kind === 'limo')
+        ? 'truck'
+        : (v.kind === 'moto' || v.kind === 'tiller')
+          ? 'moto'
+          : 'car' as TrafficAudioClass;
+      slot.x = p.x; slot.y = p.y + 1.0; slot.z = p.z;
+      slot.vx = v.vx; slot.vy = v.vy; slot.vz = v.vz;
+      slot.speed = v.v;
+      slot.distSq = distSq;
+    }
+    return count;
+  }
+
+  /** Возвращает текущие мировые координаты и скорость конкретной машины по ID (для трекинга 3D-гудка). */
+  findVehicleKinematics(
+    vehicleId: number,
+    outPos: { x: number; y: number; z: number },
+    outVel: { x: number; y: number; z: number },
+  ): boolean {
+    for (let i = 0; i < this.list.length; i++) {
+      const v = this.list[i];
+      if (v.id !== vehicleId) continue;
+      const p = v.vis.root.position;
+      outPos.x = p.x; outPos.y = p.y + 1.1; outPos.z = p.z;
+      outVel.x = v.vx; outVel.y = v.vy; outVel.z = v.vz;
+      return true;
+    }
+    return false;
   }
 
   /** Расталкивание после удара: возвращает поправку для игрока. */

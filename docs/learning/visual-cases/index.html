@@ -21,7 +21,7 @@
 </head>
 <body>
   <h1>Wall of Shame vs Gold Standard — Выученные уроки (doroga)</h1>
-  <p>Всего уроков: 16. Обновлено: 2026-12-05T13:21:30.419Z</p>
+  <p>Всего уроков: 23. Обновлено: 2026-12-06T10:28:00.963Z</p>
   
       <section class="card status-proven">
         <header>
@@ -260,6 +260,66 @@
         <div class="pair">
           <div class="col bad"><h4>BAD (Забраковано)</h4><img src="L-016_bad.png" alt="BAD"></div>
           <div class="col good"><h4>GOOD (Эталон)</h4><img src="L-016_good.png" alt="GOOD"></div>
+        </div>
+      </section>
+
+      <section class="card status-proven">
+        <header>
+          <span class="id">L-017</span>
+          <span class="domain">perf / no-canvas-resize-after-render</span>
+          <span class="badge">PROVEN (x1)</span>
+        </header>
+        <p><strong>Симптом:</strong> Occasional 1-frame black screen flash during gameplay</p>
+        <p><strong>Правило:</strong> Always defer canvas/DRS resize to flushResize() at the start of renderer.render() right before gl.render(), and run adaptQuality() BEFORE frame() with hysteresis cooldown</p>
+        <p><strong>Гейт:</strong> <code>shot=fixes DRS_NO_BLACK (pending=false, centerLuma=133) + Blind Video Critic SHIP (9.2/10, 0 black flashes)</code></p>
+        <div class="pair">
+          <div class="col bad"><h4>BAD (Забраковано)</h4><div class="empty">Нет кадра</div></div>
+          <div class="col good"><h4>GOOD (Эталон)</h4><img src="L-017_good.png" alt="GOOD"></div>
+        </div>
+      </section>
+
+      <section class="card status-proven">
+        <header>
+          <span class="id">L-021</span>
+          <span class="domain">ui / selected-osago-double-border-and-modal-toast</span>
+          <span class="badge">PROVEN (x1)</span>
+        </header>
+        <p><strong>Симптом:</strong> Selected OSAGO card renders a double blue border from inner focus/active styles; crash toast peeks behind #over modal and keyboard hint bar stays visible under modals</p>
+        <p><strong>Правило:</strong> Move focus-visible and active border styling solely to the outer .osago-option wrapper, clear #toast and #banner + sync updateHud() on modal entry, and hide #ctrlHint beneath modals</p>
+        <p><strong>Гейт:</strong> <code>verify6.mjs + Unprimed Blind Video &amp; UI Critic R2 SHIP (9.2/10, 0 blockers, 0 majors)</code></p>
+        <div class="pair">
+          <div class="col bad"><h4>BAD (Забраковано)</h4><img src="L-021_bad.png" alt="BAD"></div>
+          <div class="col good"><h4>GOOD (Эталон)</h4><img src="L-021_good.png" alt="GOOD"></div>
+        </div>
+      </section>
+
+      <section class="card status-proven">
+        <header>
+          <span class="id">L-022</span>
+          <span class="domain">handling / npc-speed-spread-dps-debt-and-pit-cancel</span>
+          <span class="badge">PROVEN (x1)</span>
+        </header>
+        <p><strong>Симптом:</strong> NPC traffic clumped around ~25 pace; DPS forgave unpaid fines instead of negative debt; shoulder auto-sucked into service without left-steer cancel; oncoming crash survived instead of total; moto lacked health compensation</p>
+        <p><strong>Правило:</strong> Span NPC speeds 25-50 HUD pace with velocity-aware anti-wall braking; deduct full DPS fine into negative balance with debt notice and non-duplicating CTA while guarding spendable=Math.max(0,coins); separate shoulder from service lane with left-steer pitIn cancel; make oncoming always total-loss and add moto health compensation</p>
+        <p><strong>Гейт:</strong> <code>shot=fixes (NPC_SPEEDS min=26.5 max=48.0 std=7.8, START_ECON 40/10/40, DPS_DEBT coins=-5 debt=5, MOTO_HEALTH +18, ONCOMING_TOTAL hp=0 reason=total, SHOULDER_PIT shoulderAutoPit=false cancelled=true) + Blind Critic R2 SHIP (9.2/10)</code></p>
+        <div class="pair">
+          <div class="col bad"><h4>BAD (Забраковано)</h4><img src="L-022_bad.png" alt="BAD"></div>
+          <div class="col good"><h4>GOOD (Эталон)</h4><img src="L-022_good.png" alt="GOOD"></div>
+        </div>
+      </section>
+
+      <section class="card status-proven">
+        <header>
+          <span class="id">L-023</span>
+          <span class="domain">audio / no-scifi-ufo-ev-sound</span>
+          <span class="badge">PROVEN (x1)</span>
+        </header>
+        <p><strong>Симптом:</strong> User rejected EV drive audio as awful futuristic sci-fi hum because ev_hum_low/mid/high were sliced from adobe-science-fiction Hovering Drone / Power Source</p>
+        <p><strong>Правило:</strong> NEVER use adobe-science-fiction hovering drones or sci-fi chords for a real-world EV like Tesla; source real mechanical electric-motor/gear/tire/wind recordings from adobe-transportation/motors/weather, keep coasting dominated by tire-roll + airflow, and scale clean single-speed motor whine strictly with throttle torque and gentle regen braking</p>
+        <p><strong>Гейт:</strong> <code>audio.mjs critic check SHIP (after=4, tie=0, before=0, fatigue 1-2/5, 0 synth_in_realistic) + audio.mjs listen sweep PASS</code></p>
+        <div class="pair">
+          <div class="col bad"><h4>BAD (Забраковано)</h4><img src="L-023_bad.md" alt="BAD"></div>
+          <div class="col good"><h4>GOOD (Эталон)</h4><img src="L-023_good.md" alt="GOOD"></div>
         </div>
       </section>
 </body>

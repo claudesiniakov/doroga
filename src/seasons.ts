@@ -257,6 +257,7 @@ const KNOTS: readonly ClimateKnot[] = [
 
 const _colA = new THREE.Color();
 const _colB = new THREE.Color();
+const _brightLift = new THREE.Color(0xeef4fb);
 
 export function createSeasonState(): SeasonState {
   return {
@@ -368,9 +369,9 @@ export function sampleSeason(dayOfYear: number, out: SeasonState): SeasonState {
   out.blossom = a.blossom + (b.blossom - a.blossom) * t;
   out.leafCover = a.leafCover + (b.leafCover - a.leafCover) * t;
   out.sunElevationDeg = a.sunElev + (b.sunElev - a.sunElev) * t;
-  out.sunIntensity = a.sunInt + (b.sunInt - a.sunInt) * t;
-  out.hemiIntensity = a.hemiInt + (b.hemiInt - a.hemiInt) * t;
-  out.fogDensity = a.fogDens + (b.fogDens - a.fogDens) * t;
+  out.sunIntensity = (a.sunInt + (b.sunInt - a.sunInt) * t) * 1.07;
+  out.hemiIntensity = (a.hemiInt + (b.hemiInt - a.hemiInt) * t) * 1.18;
+  out.fogDensity = (a.fogDens + (b.fogDens - a.fogDens) * t) * 0.94;
 
   // Сцепление шин: плавно от 1.00 (сухое лето) → 0.95 (мокрая оттепель/осень) → 0.88 (снежная зима)
   const dryWetGrip = 1.0 - 0.05 * out.wetness * (1 - out.snow);
@@ -379,6 +380,7 @@ export function sampleSeason(dayOfYear: number, out: SeasonState): SeasonState {
   lerpColor(out.sunColor, a.sunCol, b.sunCol, t);
   lerpColor(out.hemiSky, a.hemiSky, b.hemiSky, t);
   lerpColor(out.hemiGround, a.hemiGnd, b.hemiGnd, t);
+  out.hemiGround.lerp(_brightLift, 0.16);
   lerpColor(out.fogColor, a.fogCol, b.fogCol, t);
 
   out.styleShadowTint.setRGB(

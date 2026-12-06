@@ -6,6 +6,7 @@ import type { StaticRoadMode } from './year-rules';
 import { ROAD, makeRoadTextures, makeGroundTextures, makeGravelTextures, makeSandTextures, makeWaterNormal, type DriveTextures } from './textures';
 import { CarModel, CarConfig } from './loft';
 import { Traffic, PlayerState, CrashEvent, PassByEvent } from './traffic';
+import type { GameAudio, OncomingHornEvent, SpatialTrafficSlot } from './audio';
 import { TrafficAssets } from './traffic-models';
 import { mountainPanorama, cloudDome, stylizedSkyDome, type MountainUniforms, type CloudUniforms, type SkyDomeUniforms } from './props';
 import { updateStylizedSeason } from './stylized-lighting';
@@ -13,7 +14,7 @@ import { createSeasonState, sampleSeason, dateToDayOfYear, MONTH_DAYS, YEAR_DAYS
 import { clamp, damp, lerp, smoothstep } from './noise';
 import { RoadCoins, type RoadPickup, type RoadPickupKind } from './road-coins';
 import { DriveVfx, type VfxQuality } from './vfx';
-import { START_COINS, DAYS_PER_SECOND, CHARGE_PER_KM, CHARGE_PRICE, REPAIR_PRICE, POLICE_FINE, ROADSIDE_ASSISTANCE_PRICE } from './drive-rules';
+import { START_COINS, DAYS_PER_SECOND, CHARGE_PER_KM, CHARGE_PRICE, REPAIR_PRICE, POLICE_FINE, ROADSIDE_ASSISTANCE_PRICE, MOTO_HEALTH_COMPENSATION } from './drive-rules';
 
 export interface DriveInput {
   throttle: number;
@@ -27,7 +28,7 @@ const SKY_SUN_AZIMUTH = -52; // закатный ореол неба и солн
 const CRUISE = 25;           // м/с = 90 км/ч
 const MIN_SPEED = 11;
 const INSURANCE_YEAR_DAYS = YEAR_DAYS;
-const POLICE_APPROACH_RATE = 1.7;
+const POLICE_APPROACH_RATE = 1.15;
 const POLICE_STOP_GAP_M = 12.5;
 const LEFT_SHOULDER = -2;
 const RIGHT_SHOULDER = 4;
@@ -55,11 +56,10 @@ export class DriveScene {
   onPassBy?: (e: PassByEvent) => void;
   onSafeStreak?: (e: SafeStreakEvent) => void;
   onLaneShift?: (dir: number) => void;
-  onOncomingWarn?: () => void;
-  onOncomingOvertake?: (bonus: number) => void;
+  onOncomingWarn?: (ev: OncomingHornEvent) => void;
   private layoutTmp: SampledRoadLayout = createSampledRoadLayout();
   private lastRoadMode: StaticRoadMode = 'oneway3';
-  private oncomingGraceT = 0;
+  private pullOverD: number | null = null;
   private shakeAmp = 0;
   private shakeScale = 1;
   private reducedMotion = false;
@@ -228,6 +228,9 @@ export class DriveScene {
     this.coinsCollected = 0;
     this.kaskoRepairUsed = false;
     this.policeFine = 0;
+    this.policePaid = 0;
+    this.policeDebt = 0;
+    this.totalLoss = false;
     // Патруль прошлого года не переносим: у нового года своё расписание.
     this.policeS = null;
     this.chase.active = false;
@@ -272,6 +275,13 @@ export class DriveScene {
   yearNo = 1;
   policeS: number | null = null;
   policeFine = 0;
+  /** Сколько монет списалось сразу из положительного остатка при выписке протокола ДПС. */
+  policePaid = 0;
+  /** Долг по штрафу ДПС, если на момент выписки протокола не хватило монет. */
+  policeDebt = 0;
+  private totalLoss = false;
+  get isTotalLoss() { return this.totalLoss; }
+  get onRightShoulder() { return this.lane === RIGHT_SHOULDER; }
   /** Дни года (0…365), в которые патруль выходит на дорогу. */
   private policeDays: number[] = [];
   private policeIndex = 0;
@@ -300,18 +310,21 @@ export class DriveScene {
   health = 100;
   insurance = { kasko: false, osago: false, osagoPrice: 10 };
   /** Причина конца заезда. */
-  endReason: 'charge' | 'wreck' | 'year' | null = null;
+  endReason: 'charge' | 'wreck' | 'total' | 'year' | null = null;
   onStation?: (kind: ExitKind) => void;
   onEmpty?: () => void;
   onYearEnd?: () => void;
-  /** Удар: потеря здоровья, виновник (игрок или НПС) и направление ПВУ по ОСАГО. */
+  /** Удар: потеря здоровья, виновник (игрок или НПС), вред здоровью и направление ПВУ по ОСАГО. */
   onDamage?: (info: {
     ownDamage: number;
     thirdPartyDamage: number;
+    healthDamage: number;
     paidToVictim: number;
     covered: boolean;
     fault: 'player' | 'npc';
     pvuCredit: number;
+    knockedMoto: boolean;
+    headOn: boolean;
   }) => void;
   get stationKind(): ExitKind | null { return this.pitExit?.kind ?? null; }
   private pitExit: Exit | null = null;
@@ -348,7 +361,7 @@ export class DriveScene {
     horizonRing.position.y = 32;
     envScene.add(horizonRing);
     this.scene.environment = envGen.fromScene(envScene, 0.025).texture;
-    this.scene.environmentIntensity = 1.22;
+    this.scene.environmentIntensity = 1.38;
     disposeObject(envScene);
 
     const fogColor = new THREE.Color(0xdec7a6);
@@ -389,7 +402,7 @@ export class DriveScene {
     this.traffic = new Traffic(this.world.path, new TrafficAssets());
     this.traffic.onCrash = (e) => this.crash(e);
     this.traffic.onPassBy = (e) => this.handlePassBy(e);
-    this.traffic.onOncomingWarn = () => this.onOncomingWarn?.();
+    this.traffic.onOncomingWarn = (ev) => this.onOncomingWarn?.(ev);
     this.scene.add(this.traffic.group);
     this.roadCoins = new RoadCoins(this.world.path, seed);
     this.scene.add(this.roadCoins.group);
@@ -738,7 +751,7 @@ export class DriveScene {
     this.traffic.yearNo = 1;
     this.world.path.resetTransitions();
     this.lastRoadMode = 'oneway3';
-    this.oncomingGraceT = 0;
+    this.pullOverD = null;
     this.roadCoins.batteryWeight = 0.32;
     this.v = skipIntro ? CRUISE : 0;
     this.lane = 1;
@@ -767,6 +780,9 @@ export class DriveScene {
     this.kaskoRepairUsed = false;
     this.pitExit = null;
     this.policeFine = 0;
+    this.policePaid = 0;
+    this.policeDebt = 0;
+    this.totalLoss = false;
     this.chase.active = false;
     this.chase.offered = false;
     this.chase.peak = 0;
@@ -832,9 +848,9 @@ export class DriveScene {
     const policeLeft = this.policeS === null ? Infinity : this.policeS - POLICE_STOP_GAP_M - this.s;
     if (this.phase === 'drive' && this.policeS !== null && this.policeFine === 0 &&
       this.health > 0 && this.fuel > 0 && this.v > 0 && policeLeft > 0) {
-      // Сжимаем прежний путь от начала манёвра до точки остановки, сохраняя зазор до патруля.
+      // Даём достаточную дистанцию для аккуратного перестроения вправо без пересечения попутных машин.
       const oldStoppingDistance = 60 + this.v ** 2 / 8 - POLICE_STOP_GAP_M;
-      if (policeLeft <= oldStoppingDistance / 4) {
+      if (policeLeft <= oldStoppingDistance / 2.2) {
         if (!this.chase.active && !this.chase.offered) {
           // Спрашиваем игрока; кадр замирает, пока он выбирает.
           this.chase.offered = true;
@@ -844,7 +860,7 @@ export class DriveScene {
         }
         if (!this.chase.active) {
           this.phase = 'policeIn';
-          this.lane = RIGHT_SHOULDER;
+          this.pullOverD = this.d;
         }
       }
     }
@@ -876,23 +892,55 @@ export class DriveScene {
       if (t > 1.2) this.lane = 1;
       if (this.introT >= this.introDur) this.phase = 'drive';
     } else if (this.phase === 'policeIn') {
-      // Тормозим с ускорением, рассчитанным для оставшегося пути до точки остановки.
-      a = policeLeft > 0 ? -(this.v ** 2) / (2 * policeLeft) : 0;
-      brake = 1;
+      // Аккуратный объезд попутного трафика при съезде на правую обочину к посту ДПС
+      const curLayoutPol = this.world.path.layoutAt(this.s, this.layoutTmp);
+      const rightSh = curLayoutPol.shoulderOffset;
+      const plan = this.traffic.safePullOverPlan(this.playerState(), rightSh);
+      this.pullOverD = plan.targetD;
+      if (Math.abs(this.d - rightSh) < 0.7) this.lane = RIGHT_SHOULDER;
+      // Тормозим к точке остановки, дополнительно уступая впереди идущей машине, чтобы не проезжать сквозь неё
+      a = policeLeft > 0 ? -(this.v ** 2) / (2 * policeLeft) : -8;
+      const safeFrontGap = Math.max(7.5, this.v * 0.72);
+      if (plan.frontGap < safeFrontGap) {
+        const matchA = clamp((plan.frontSpeed - this.v) * 1.6 - 2.2, -9.5, -1.5);
+        if (matchA < a) a = matchA;
+      }
+      brake = clamp(-a / 6, 0.35, 1);
     } else if (this.phase === 'protocol') {
       this.v = 0; a = 0; brake = 1;
     } else if (this.phase === 'pitIn') {
-      // плавная остановка ровно у бокса автосервиса
-      const left = Math.max(0, this.pitExit!.sStop - this.s);
-      const vTarget = Math.sqrt(2 * 3.6 * left);
-      a = clamp((vTarget - this.v) * 2.6, -9.5, 0.5);
-      brake = a < -0.35 ? clamp(-a / 6, 0.25, 1) : 0;
-      // не проезжаем бокс: упор точно у него
-      if (this.s >= this.pitExit!.sStop - 0.2) { this.s = this.pitExit!.sStop; this.v = 0; }
-      if ((left < 0.4 && this.v < 0.6) || this.v === 0) {
-        this.v = 0; a = 0;
-        this.phase = 'refuel';
-        this.onStation?.(this.pitExit!.kind);
+      // Пока не доехали до бокса, игрок может отменить заезд движением влево (обратно на обочину)
+      if (input.laneShift < 0 && this.pitExit && this.s < this.pitExit.sStop - 0.5) {
+        this.phase = 'drive';
+        this.pitExit = null;
+        this.lane = RIGHT_SHOULDER;
+        this.blinkerMode = -1;
+        this.blinkerTimer = 1.35;
+        this.onLaneShift?.(-1);
+        if (input.throttle > 0) {
+          const vt = CRUISE + (vmax - CRUISE) * input.throttle;
+          a = this.v < vt
+            ? cfg.accel * Math.pow(Math.max(0, 1 - this.v / vmax), 0.6) * Math.min(1, (vt - this.v) / 3 + 0.15)
+            : clamp((vt - this.v) * 0.35, -2.2, 0);
+        } else if (input.brake > 0) {
+          a = -cfg.brake * input.brake;
+          brake = input.brake;
+        } else {
+          a = clamp((CRUISE - this.v) * 0.35, -2.2, 1.8);
+        }
+      } else {
+        // плавная остановка ровно у бокса автосервиса
+        const left = Math.max(0, this.pitExit!.sStop - this.s);
+        const vTarget = Math.sqrt(2 * 3.6 * left);
+        a = clamp((vTarget - this.v) * 2.6, -9.5, 0.5);
+        brake = a < -0.35 ? clamp(-a / 6, 0.25, 1) : 0;
+        // не проезжаем бокс: упор точно у него
+        if (this.s >= this.pitExit!.sStop - 0.2) { this.s = this.pitExit!.sStop; this.v = 0; }
+        if ((left < 0.4 && this.v < 0.6) || this.v === 0) {
+          this.v = 0; a = 0;
+          this.phase = 'refuel';
+          this.onStation?.(this.pitExit!.kind);
+        }
       }
     } else if (this.leavingStop) {
       // Левый поворотник и плавный разгон вперёд по полосе разгона / обочине перед перестроением — без «крабового» бокового скольжения на 0 км/ч!
@@ -923,13 +971,51 @@ export class DriveScene {
       if (this.v + a * dt <= 0.05) { this.v = 0; a = 0; }
     } else if (this.phase === 'refuel' || this.phase === 'stopped') {
       this.v = 0; a = 0; brake = 1;
-    } else if (this.phase === 'empty' || this.phase === 'wrecked') {
-      // бак пуст — накат; машина разбита — резко тормозим; финиш — плавно тормозим
-      a = this.phase === 'empty' ? -1.6 - this.v * 0.02 : -6;
-      brake = this.phase === 'empty' ? 0 : 1;
+    } else if (this.phase === 'empty') {
+      // Заряд кончился: машина сама аккуратно уходит вправо на обочину, не врезаясь в трафик и стоящие авто
+      const curLayoutEmp = this.world.path.layoutAt(this.s, this.layoutTmp);
+      const rightSh = curLayoutEmp.shoulderOffset;
+      const plan = this.traffic.safePullOverPlan(this.playerState(), rightSh);
+      this.pullOverD = plan.targetD;
+      const onShoulder = Math.abs(this.d - rightSh) < 0.55;
+      if (onShoulder) {
+        this.lane = RIGHT_SHOULDER;
+        this.blinkerMode = 2; // аварийка на обочине
+        this.blinkerTimer = 0.4;
+        a = -3.4;
+        brake = 0.55;
+      } else {
+        this.blinkerMode = 1; // правый поворотник при съезде на обочину
+        this.blinkerTimer = 0.4;
+        a = -1.35 - this.v * 0.015;
+        brake = 0.12;
+        // Если прямо впереди машина (или встречка) — притормаживаем сильнее, чтобы не проехать сквозь неё!
+        const safeFrontGap = Math.max(8.5, this.v * 0.92);
+        if (plan.frontGap < safeFrontGap) {
+          a = clamp((plan.frontSpeed - this.v) * 1.6 - 2.4, -8.5, -2.0);
+          brake = clamp(-a / 6, 0.45, 1);
+        }
+      }
+      // Если ещё на проезжей части и впереди чисто — держим минимальный накат (~3.2 м/с), пока не завершим съезд на обочину
+      const needMoreRoll = !onShoulder && plan.frontGap > 10 && !plan.shoulderBlocked && this.v < 3.4;
+      if (needMoreRoll) {
+        a = Math.max(a, 0);
+        brake = 0;
+      }
+      if (!needMoreRoll && this.v + a * dt <= 0.05) {
+        this.v = 0; a = 0;
+        this.pullOverD = null;
+        this.endReason = 'charge';
+        this.phase = 'stopped';
+        this.onEmpty?.();
+      }
+    } else if (this.phase === 'wrecked') {
+      // машина разбита — резко тормозим
+      a = -6;
+      brake = 1;
       if (this.v + a * dt <= 0.05) {
         this.v = 0; a = 0;
-        this.endReason = this.phase === 'empty' ? 'charge' : 'wreck';
+        this.endReason = this.totalLoss ? 'total' : 'wreck';
         this.phase = 'stopped';
         this.onEmpty?.();
       }
@@ -950,21 +1036,16 @@ export class DriveScene {
           }
         }
       }
-      if (curLayout.mode !== 'oneway3' && this.d < -0.35) this.oncomingGraceT = 1.8;
-      else if (this.oncomingGraceT > 0) this.oncomingGraceT = Math.max(0, this.oncomingGraceT - dt);
+      this.pullOverD = null;
 
       if (input.laneShift && this.phase === 'drive') this.shiftLane(Math.sign(input.laneShift));
       // съезд кончается — вливаемся обратно (только если съезд уже позади, а не на заходе)
       if (this.lane === 2 && !this.exitOpen && path.extraAt(this.s + 25) < EXIT_W * 0.45) {
         this.lane = this.rightmostForwardLane(curLayout.mode);
       }
-      // в полосе съезда перед боксом — заезд в автосервис
+      // в полосе съезда перед боксом — заезд в автосервис (езда по правой обочине НЕ затягивает в сервис)
       const ex = path.exitNear(this.s, 75);
-      // если игрок уже на правой обочине в зоне открытого съезда — плавно уводим на съезд
-      if (this.phase === 'drive' && this.lane === RIGHT_SHOULDER && ex && this.s >= ex.s0 && this.s < ex.sStop - 20 && this.exitOpen) {
-        this.lane = 2;
-      }
-      // в полосе съезда до колонки — сразу заезд (машина сама тормозит и встаёт у колонки)
+      // в полосе съезда до бокса — заезд (машина плавно тормозит и встаёт у бокса, но можно выйти влево на обочину)
       if (this.phase === 'drive' && this.lane === 2 && ex && this.s > ex.s0 - 65 && this.s < ex.sStop - 2) {
         this.pitExit = ex;
         this.phase = 'pitIn';
@@ -1005,7 +1086,10 @@ export class DriveScene {
     // расход: 2 л на км
     if (this.phase !== 'intro') {
       this.fuel = Math.max(0, this.fuel - (ds / 1000) * this.chargePerKm);
-      if (this.fuel <= 0 && (this.phase === 'drive' || this.phase === 'pitOut' || this.phase === 'policeOut' || this.phase === 'policeIn')) this.phase = 'empty';
+      if (this.fuel <= 0 && (this.phase === 'drive' || this.phase === 'pitOut' || this.phase === 'policeOut' || this.phase === 'policeIn')) {
+        this.phase = 'empty';
+        this.pullOverD = this.d;
+      }
       if (this.health <= 0 && (this.phase === 'drive' || this.phase === 'pitOut' || this.phase === 'policeOut' || this.phase === 'empty')) this.phase = 'wrecked';
       // финиш поездки
     }
@@ -1018,16 +1102,19 @@ export class DriveScene {
       ? 0.58
       : lerp(0.92, 1.06, smoothstep(14, 55, this.v));
     const isPoliceOut = this.phase === 'policeOut';
-    const maxLatA = isPoliceOut ? 7.5 : (this.phase === 'intro' || this.leavingStop ? 4.8 : 78.0 * agility * grip * speedScale);
-    const baseMaxLatV = isPoliceOut ? 3.6 : (this.phase === 'intro' || this.leavingStop ? 2.5 : 16.5 * agility * Math.sqrt(grip) * speedScale);
+    const isPullOver = this.phase === 'policeIn' || this.phase === 'empty';
+    const maxLatA = isPoliceOut ? 7.5 : isPullOver ? 16.0 : (this.phase === 'intro' || this.leavingStop ? 4.8 : 78.0 * agility * grip * speedScale);
+    const baseMaxLatV = isPoliceOut ? 3.6 : isPullOver ? 5.6 : (this.phase === 'intro' || this.leavingStop ? 2.5 : 16.5 * agility * Math.sqrt(grip) * speedScale);
     // При медленном выезде с обочины/сервиса ограничиваем боковую скорость пропорционально продольной;
     // при объезде патруля ДПС угол выезда чуть круче (~23°), чтобы чисто уйти в правую полосу ДО бампера патруля!
     const maxLatV = isPoliceOut
       ? Math.min(baseMaxLatV, Math.max(0.55, this.v * 0.44))
-      : this.leavingStop || this.phase === 'intro'
-        ? Math.min(baseMaxLatV, Math.max(0.25, this.v * 0.23))
-        : baseMaxLatV;
-    const wLat = (this.phase === 'intro' ? 3.2 : isPoliceOut ? 5.2 : this.leavingStop ? 3.6 : 15.2) * Math.sqrt(agility * grip);
+      : isPullOver
+        ? Math.min(baseMaxLatV, Math.max(1.3, this.v * 0.36))
+        : this.leavingStop || this.phase === 'intro'
+          ? Math.min(baseMaxLatV, Math.max(0.25, this.v * 0.23))
+          : baseMaxLatV;
+    const wLat = (this.phase === 'intro' ? 3.2 : isPoliceOut ? 5.2 : isPullOver ? 6.4 : this.leavingStop ? 3.6 : 15.2) * Math.sqrt(agility * grip);
     const zeta = 1.12;
     const steps = 4;
     const step = motionDt / steps;
@@ -1136,14 +1223,21 @@ export class DriveScene {
       this.v, st.snow, this.shoulderRoughness, this.health, activeVfx, st.snowfall, st.leafFall, st.blossom, st.wetness);
 
     if (reachedPoliceStop && this.phase === 'policeIn') {
+      this.pullOverD = null;
+      this.lane = RIGHT_SHOULDER;
       this.phase = 'protocol';
       if (this.insurance.osago) {
         // Полис есть — протокол не составляется.
         this.policeFine = 0;
+        this.policePaid = 0;
+        this.policeDebt = 0;
         this.onPoliceOk?.();
       } else {
-        this.policeFine = Math.min(POLICE_FINE, this.coins);
-        this.coins -= this.policeFine;
+        const before = Math.max(0, this.coins);
+        this.policeFine = POLICE_FINE;
+        this.policePaid = Math.min(POLICE_FINE, before);
+        this.coins -= POLICE_FINE;
+        this.policeDebt = this.coins < 0 ? -this.coins : 0;
         this.onPolice?.();
       }
     }
@@ -1172,13 +1266,6 @@ export class DriveScene {
   }
 
   private handlePassBy(e: PassByEvent) {
-    if (e.oncomingOvertake) {
-      const bonus = 3;
-      this.coins += bonus;
-      this.coinsCollected += bonus;
-      this.oncomingGraceT = 0;
-      this.onOncomingOvertake?.(bonus);
-    }
     this.onPassBy?.(e);
   }
 
@@ -1225,12 +1312,10 @@ export class DriveScene {
     const mode = this.world.path.layoutAt(this.s, this.layoutTmp).mode;
     const rightFwd = this.rightmostForwardLane(mode);
     if (this.lane === 2) {
-      if (direction < 0) this.lane = rightFwd;
+      if (direction < 0) this.lane = RIGHT_SHOULDER;
     } else if (this.lane === RIGHT_SHOULDER) {
       if (direction < 0) this.lane = rightFwd;
-      else if (this.exitOpen) this.lane = 2;
-    } else if (this.lane === rightFwd && direction > 0 && this.exitOpen) {
-      this.lane = 2;
+      else if (direction > 0 && this.exitOpen) this.lane = 2;
     } else {
       const order = this.laneOrderFor(mode);
       let idx = order.indexOf(this.lane);
@@ -1264,6 +1349,9 @@ export class DriveScene {
   }
 
   private laneOffset() {
+    if ((this.phase === 'policeIn' || this.phase === 'empty') && this.pullOverD !== null) {
+      return this.pullOverD;
+    }
     return this.laneOffsetFor(this.lane, this.world.path.layoutAt(this.s, this.layoutTmp));
   }
 
@@ -1316,8 +1404,8 @@ export class DriveScene {
     }
     const k = smoothstep(CRUISE * 0.6, 58, this.v);
     const portraitLift = this.camera.aspect < 1 ? clamp(1 - this.camera.aspect, 0, 0.65) : 0;
-    const dist = (this.camFar ? 8.2 : 6.0) + k * 0.95 + portraitLift * 2.2;
-    const height = (this.camFar ? 2.45 : 1.72) + k * 0.14 + this.camLift + portraitLift * 0.85;
+    const dist = (this.camFar ? 7.3 : 5.35) + k * 0.85 + portraitLift * 2.0;
+    const height = (this.camFar ? 2.82 : 2.08) + k * 0.14 + this.camLift + portraitLift * 0.85;
     // Камера спокойно и плавно следует за машиной (без раскачивания горизонта)
     const latLag = clamp(this.camLat - this.d, -0.85, 0.85);
     out.copy(f.fwd).multiplyScalar(-dist)
@@ -1325,7 +1413,7 @@ export class DriveScene {
       .addScaledVector(f.right, latLag * 0.28 - this.d * 0.04);
     out.y = Math.max(out.y, height * 0.72);
     const lookSide = clamp(this.yawOff * 1.8 + this.frame.curvature * 140, -1.6, 1.6);
-    look.copy(f.fwd).multiplyScalar(7.5).addScaledVector(f.up, 0.92).addScaledVector(f.right, lookSide);
+    look.copy(f.fwd).multiplyScalar(7.8).addScaledVector(f.up, 0.82).addScaledVector(f.right, lookSide);
   }
 
   private snapCamera() {
@@ -1340,8 +1428,8 @@ export class DriveScene {
     const f = this.frame;
     const e = smoothstep(0.8, this.introDur, t);
     const ang = lerp(0.62, Math.PI, e); // от ~35° (спереди, со стороны дороги) к 180° (сзади)
-    const r = lerp(5.6, 6.1, e);
-    const h = lerp(0.7, 1.85, e);
+    const r = lerp(5.6, 5.42, e);
+    const h = lerp(0.7, 2.10, e);
     const carRight = this._x.crossVectors(f.fwd, f.up).normalize();
     out.copy(f.fwd).multiplyScalar(Math.cos(ang) * r)
       .addScaledVector(carRight, -Math.sin(ang) * r)
@@ -1450,6 +1538,8 @@ export class DriveScene {
     this.mergeStarted = false;
     this.phase = 'policeOut';
     this.policeFine = 0;
+    this.policePaid = 0;
+    this.policeDebt = 0;
     if (!this.insurance.osago) {
       // Протокол за отсутствие полиса уже подписан — до конца года не останавливают.
       this.policeDays = [];
@@ -1472,7 +1562,7 @@ export class DriveScene {
     const left = this.policeS === null ? Infinity : this.policeS - POLICE_STOP_GAP_M - this.s;
     if (left > 2 && this.v > 1) {
       this.phase = 'policeIn';
-      this.lane = RIGHT_SHOULDER;
+      this.pullOverD = this.d;
       return;
     }
     // Уже у патруля или стоим — встаём на обочину сразу.
@@ -1484,10 +1574,15 @@ export class DriveScene {
     if (this.insurance.osago) {
       // Полис есть — даже остановившись у патруля, слышим «счастливого пути».
       this.policeFine = 0;
+      this.policePaid = 0;
+      this.policeDebt = 0;
       this.onPoliceOk?.();
     } else {
-      this.policeFine = Math.min(POLICE_FINE, this.coins);
-      this.coins -= this.policeFine;
+      const before = Math.max(0, this.coins);
+      this.policeFine = POLICE_FINE;
+      this.policePaid = Math.min(POLICE_FINE, before);
+      this.coins -= POLICE_FINE;
+      this.policeDebt = this.coins < 0 ? -this.coins : 0;
       this.onPolice?.();
     }
   }
@@ -1589,7 +1684,8 @@ export class DriveScene {
   charge(pct: number): number {
     let want = Math.min(pct, 100 - this.fuel);
     if (want <= 0) return 0;
-    want = Math.min(want, Math.floor(this.coins / CHARGE_PRICE) * 10);
+    const spendable = Math.max(0, this.coins);
+    want = Math.min(want, Math.floor(spendable / CHARGE_PRICE) * 10);
     if (want <= 0) return 0;
     const value = this.chargeCost(want);
     this.coins -= value;
@@ -1607,7 +1703,8 @@ export class DriveScene {
     const pvuUse = Math.min(want, pvuMax);
     let rest = want - pvuUse;
     if (!this.insurance.kasko && rest > 0) {
-      rest = Math.min(rest, Math.floor(this.coins / this.repairPrice) * 10);
+      const spendable = Math.max(0, this.coins);
+      rest = Math.min(rest, Math.floor(spendable / this.repairPrice) * 10);
     }
     const total = pvuUse + rest;
     if (total <= 0) return 0;
@@ -1639,7 +1736,8 @@ export class DriveScene {
 
   /** Эвакуация не добавляет километраж и сохраняет состояние машины. */
   towToService(): boolean {
-    if (this.phase !== 'stopped' || this.endReason !== 'wreck' || this.coins < this.assistanceMinimumCost) return false;
+    if (this.phase !== 'stopped' || this.endReason !== 'wreck') return false;
+    if (this.assistanceMinimumCost > 0 && this.coins < this.assistanceMinimumCost) return false;
     const exit = this.assistanceDestination;
     if (this.insurance.kasko) {
       this.payouts.kasko += ROADSIDE_ASSISTANCE_PRICE;
@@ -1673,10 +1771,12 @@ export class DriveScene {
     return true;
   }
 
-  /** Можно ли сейчас перестроиться на съезд (полоса открыта впереди). */
+  /** Можно ли сейчас перестроиться на съезд (полоса открыта впереди и бокс ещё не проехали). */
   get exitOpen() {
     const p = this.world.path;
-    return p.extraAt(this.s + 40) > EXIT_W * 0.8 && p.extraAt(this.s + 90) > EXIT_W * 0.8;
+    const ex = p.exitNear(this.s, 75);
+    return ex !== null && this.s < ex.sStop - 18
+      && p.extraAt(this.s + 40) > EXIT_W * 0.8 && p.extraAt(this.s + 90) > EXIT_W * 0.8;
   }
 
   /** Расстояние до ближайшей колонки впереди, м. */
@@ -1694,7 +1794,8 @@ export class DriveScene {
     p.holdingLane = Math.abs(this.d - this.laneOffset()) < 0.72 && Math.abs(this.dv) < 1.8;
     p.health = this.health;
     p.policeS = this.policeS;
-    p.wasOncomingRecently = this.oncomingGraceT > 0;
+    p.pullingOver = this.phase === 'policeIn' || this.phase === 'empty';
+    p.pullOverTargetX = p.pullingOver ? curLayout.shoulderOffset : undefined;
     return p;
   }
 
@@ -1718,6 +1819,37 @@ export class DriveScene {
     if (!e.side && e.severity > 0.55 && !this.reducedMotion) this.hitstopT = 0.028;
     const sideSign = e.sideSign ?? (Math.random() < 0.5 ? -1 : 1);
     this.vfx.emitCrashSparks(this.car.root.position, this.frame.fwd, this.frame.right, this.v, e.severity, sideSign);
+    if (e.headOn) {
+      // Столкновение со встречной машиной — всегда тотал (полная гибель ТС)
+      this.totalLoss = true;
+      const ownDamage = this.health;
+      this.health = 0;
+      const thirdPartyDamage = 40;
+      const covered = this.insurance.osago;
+      const paidToVictim = covered ? thirdPartyDamage : Math.min(Math.max(0, this.coins), thirdPartyDamage);
+      if (covered) this.payouts.osago += paidToVictim;
+      else {
+        this.coins -= paidToVictim;
+        this.payouts.ownVictims += paidToVictim;
+      }
+      if (this.insurance.kasko) {
+        this.payouts.kasko += this.repairValue(100);
+        this.kaskoRepairUsed = true;
+      }
+      this.onDamage?.({
+        ownDamage,
+        thirdPartyDamage,
+        healthDamage: 0,
+        paidToVictim,
+        covered,
+        fault: 'player',
+        pvuCredit: 0,
+        knockedMoto: false,
+        headOn: true,
+      });
+      this.onCrash?.(e);
+      return;
+    }
     const ownDamage = Math.min(this.health, Math.round(e.side ? 12 + 10 * e.severity : 12 + 23 * e.severity));
     this.health -= ownDamage;
     if (fault === 'npc') {
@@ -1726,23 +1858,81 @@ export class DriveScene {
       if (pvuCredit > 0) {
         this.osagoRepairCredit = Math.min(100, this.osagoRepairCredit + pvuCredit);
       }
-      this.onDamage?.({ ownDamage, thirdPartyDamage: 0, paidToVictim: 0, covered, fault: 'npc', pvuCredit });
+      this.onDamage?.({
+        ownDamage,
+        thirdPartyDamage: 0,
+        healthDamage: 0,
+        paidToVictim: 0,
+        covered,
+        fault: 'npc',
+        pvuCredit,
+        knockedMoto: false,
+        headOn: false,
+      });
       this.onCrash?.(e);
       return;
     }
-    const thirdPartyDamage = Math.round(e.side ? 4 + 10 * e.severity : 5 + 25 * e.severity);
+    const vehicleDamage = Math.round(e.side ? 4 + 10 * e.severity : 5 + 25 * e.severity);
+    const healthDamage = e.knockedMoto ? MOTO_HEALTH_COMPENSATION : 0;
+    const thirdPartyDamage = vehicleDamage + healthDamage;
     const covered = this.insurance.osago;
-    const paidToVictim = covered ? thirdPartyDamage : Math.min(this.coins, thirdPartyDamage);
+    const paidToVictim = covered ? thirdPartyDamage : Math.min(Math.max(0, this.coins), thirdPartyDamage);
     if (covered) this.payouts.osago += paidToVictim;
     else {
       this.coins -= paidToVictim;
       this.payouts.ownVictims += paidToVictim;
     }
-    this.onDamage?.({ ownDamage, thirdPartyDamage, paidToVictim, covered, fault: 'player', pvuCredit: 0 });
+    this.onDamage?.({
+      ownDamage,
+      thirdPartyDamage,
+      healthDamage,
+      paidToVictim,
+      covered,
+      fault: 'player',
+      pvuCredit: 0,
+      knockedMoto: Boolean(e.knockedMoto),
+      headOn: false,
+    });
     this.onCrash?.(e);
   }
 
   private _camUp = new THREE.Vector3(0, 1, 0);
+  private _audioFwd = new THREE.Vector3();
+  private readonly _audioSlots: SpatialTrafficSlot[] = Array.from({ length: 6 }, () => ({
+    id: -1, kind: 'car', x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, speed: 0, distSq: Infinity,
+  }));
+  private readonly _hornLookup = (
+    id: number,
+    outPos: { x: number; y: number; z: number },
+    outVel: { x: number; y: number; z: number },
+  ) => this.traffic.findVehicleKinematics(id, outPos, outVel);
+
+  /** Синхронизирует 3D-слушатель камеры, 6 ближайших машин трафика, встречные гудки и сирену (zero-alloc). */
+  syncSpatialAudio(audio: GameAudio, active: boolean) {
+    const camPos = this.camera.position;
+    this.camera.getWorldDirection(this._audioFwd);
+    const up = this.camera.up;
+    const camVx = this.frame.fwd.x * this.v;
+    const camVy = this.frame.fwd.y * this.v;
+    const camVz = this.frame.fwd.z * this.v;
+    const slotCount = active
+      ? this.traffic.collectSpatialAudio(camPos.x, camPos.y, camPos.z, this._audioSlots, this._audioSlots.length)
+      : 0;
+    const chasePos = this.chase.active && this.chaseCar?.vis.root.visible
+      ? this.chaseCar.vis.root.position
+      : null;
+    audio.updateSpatial(
+      active,
+      camPos.x, camPos.y, camPos.z,
+      this._audioFwd.x, this._audioFwd.y, this._audioFwd.z,
+      up.x, up.y, up.z,
+      camVx, camVy, camVz,
+      this._audioSlots,
+      slotCount,
+      this._hornLookup,
+      chasePos,
+    );
+  }
 
   private applyCamera(time: number) {
     const p = this.car.root.position;

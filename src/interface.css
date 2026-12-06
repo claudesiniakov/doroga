@@ -364,6 +364,12 @@
 .paper .p-num { color: var(--ui-warning); }
 .paper .p-fields dt { color: var(--ui-muted); }
 .paper .p-fields dd { font-family: inherit; font-weight: 500; }
+.paper .p-debt {
+  display: block;
+  margin-top: 4px;
+  color: #c81e1e;
+  font-weight: 700;
+}
 
 /* ——— HUD заезда: светло-брендовое глубокое стекло для контраста на ярком небе ——— */
 #hud {
@@ -447,6 +453,17 @@
   border-color: #ffd15c;
   box-shadow: 0 0 18px rgba(255, 200, 64, 0.45);
 }
+#hud .coins.debt {
+  border-color: rgba(255, 118, 102, 0.85);
+  background: rgba(94, 20, 20, 0.88);
+  color: #ffd7d1;
+}
+#hud .coins.debt b {
+  color: #ff9a8d;
+}
+#hud .hud-note.debt-note {
+  color: #ff9a8d;
+}
 #hud .fuel.pulse {
   transform: scale(1.06);
   border-color: #5eead4;
@@ -516,6 +533,7 @@
 }
 #hud :is(.banner small, .controls-hint) { color: var(--ink-2); }
 #hud .controls-hint { border-radius: 12px; }
+#hud.has-modal :is(.controls-hint, .touch-hint) { opacity: 0; pointer-events: none; }
 #hud kbd { background: rgba(122, 208, 255, 0.16); border-color: rgba(190, 224, 255, 0.35); }
 #hud .pedal.brake.on { background: #005fb7; color: #fff; border-color: var(--ui-sky); }
 #hud .gas-fill { background: linear-gradient(to top, #005fb7, rgba(46, 168, 246, 0.55)); }

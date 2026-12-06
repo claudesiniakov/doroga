@@ -11,7 +11,7 @@ export async function runShot(kind: string, ctx: {
   renderer: Renderer; garage: GarageScene; drive: DriveScene; audio?: GameAudio; frame: (dt: number) => void;
   startDrive: (skip?: boolean, s?: number) => Promise<void>; enterGarage: () => void;
   setTestWallet?: (coins: number) => void;
-  openTestRenewal?: (nextYear: number, coins?: number) => void;
+  openTestRenewal?: (nextYear: number, coins?: number, health?: number, prevHadKasko?: boolean) => void;
 }) {
   const p = new URLSearchParams(location.search);
   const steps = Number(p.get('steps') || 90);
@@ -492,20 +492,32 @@ export async function runShot(kind: string, ctx: {
       (window as any).__ready = true;
       return;
     }
-    if (mode === 'video_y3' || mode === 'video_y4' || mode === 'video_y4_narrow') {
-      // Живая интерактивная запись видео: 3-й год (3 -> 2+2 со знаками 5.6 + 1.21), 4-й год (сужение 2+2 -> 1+1 со знаками 1.20.1 + 1.21) и обгон по встречке 1+1
-      if (mode === 'video_y3') {
-        d.s = tr3.sStart - 155;
-        d.lane = 1; d.d = 3.5; d.v = 34;
+    if (mode === 'video_y3' || mode === 'video_y3_left_safe' || mode === 'video_y4' || mode === 'video_y4_narrow') {
+      // Живая интерактивная запись видео: 3-й год (3 -> 2+2 со знаками 5.6 + 1.21), безопасный проход из левой полосы, 4-й год (сужение 2+2 -> 1+1) и обгон по встречке 1+1
+      if (mode === 'video_y3' || mode === 'video_y3_left_safe') {
+        d.s = mode === 'video_y3_left_safe' ? tr3.sStart - 85 : tr3.sStart - 155;
+        if (mode === 'video_y3_left_safe') {
+          d.lane = -1; d.d = -3.5; d.v = 33;
+        } else {
+          d.lane = 1; d.d = 3.5; d.v = 34;
+        }
         d.world.prime(d.s, d.world.path.frame(d.s).pos);
         d.traffic.clear();
-        // Живой поток: попутные заранее перестраиваются в правую полосу с поворотником ДО знака 5.6 + встречные с яркими ДХО на 2+2!
-        d.traffic.debugPlace('classic', d.s + 68, 0, 96);
-        d.traffic.debugPlace('van', d.s + 125, 1, 92);
-        d.traffic.debugPlaceOncoming('sedan', tr3.sStart + 165, -1.75, 88);
-        d.traffic.debugPlaceOncoming('truck', tr3.sStart + 250, -5.25, 76);
-        d.traffic.debugPlaceOncoming('van', tr3.sStart + 335, -1.75, 86);
-        d.traffic.debugPlaceOncoming('classic', tr3.sStart + 420, -5.25, 82);
+        // Живой поток справа: в video_y3_left_safe машины идут рядом справа, проверяем что игрока НЕ впечатывает в них!
+        if (mode === 'video_y3_left_safe') {
+          d.traffic.debugPlace('sedan', d.s + 14, 0, 108);
+          d.traffic.debugPlace('van', d.s + 38, 1, 104);
+          d.traffic.debugPlace('classic', d.s + 78, 1, 98);
+          d.traffic.debugPlaceOncoming('sedan', tr3.sStart + 280, -1.75, 86);
+          d.traffic.debugPlaceOncoming('truck', tr3.sStart + 420, -5.25, 76);
+        } else {
+          d.traffic.debugPlace('classic', d.s + 68, 0, 96);
+          d.traffic.debugPlace('van', d.s + 125, 1, 92);
+          d.traffic.debugPlaceOncoming('sedan', tr3.sStart + 165, -1.75, 88);
+          d.traffic.debugPlaceOncoming('truck', tr3.sStart + 250, -5.25, 76);
+          d.traffic.debugPlaceOncoming('van', tr3.sStart + 335, -1.75, 86);
+          d.traffic.debugPlaceOncoming('classic', tr3.sStart + 420, -5.25, 82);
+        }
       } else if (mode === 'video_y4_narrow') {
         d.s = tr3.sEnd + 180;
         d.renewInsurance({ kasko: true, osago: true, osagoPrice: 18 }, 80);
@@ -544,6 +556,9 @@ export async function runShot(kind: string, ctx: {
           if (frameIdx === 178) shift = 1; // Чёткий возврат в попутную полосу перед встречкой!
         } else if (mode === 'video_y4_narrow') {
           if (frameIdx === 55) shift = -1; // Игрок заранее перестраивается из правого ряда 2+2 в единый ряд 1+1
+        } else if (mode === 'video_y3_left_safe') {
+          // После спокойного входа в 2+2 по левой полосе и обгона попутного фургона игрок САМ уходит вправо в свободное окно
+          if (frameIdx === 245) shift = 1;
         }
         d.update(1 / 60, { throttle: mode === 'video_y4_narrow' ? 0 : 0.35, brake: 0, laneShift: shift }, frameIdx / 60);
         ctx.frame(0);
@@ -795,9 +810,10 @@ export async function runShot(kind: string, ctx: {
     kaskoBtn.click(); // снять КАСКО
     log.push(`START_ECON: initDis=${initKaskoDis}/${initOsagoLock} afterOsago=${afterOsagoKaskoDis}("${afterOsagoKaskoBadge}") afterKasko=${afterKaskoOsagoLock}("${afterKaskoOsagoBadge}")`);
 
-    // 8. ДПС списывает в минус: "Нечем платить. Вы должны: 5" + защита отрицательного баланса
+    // 8. ДПС и ДТП без ОСАГО списывают в минус + перенос долга со ставкой ЦБ 21 % + защита трат в долгу
     await ctx.startDrive(true, 400);
     d.traffic.clear();
+    d.insurance = { kasko: false, osago: false, osagoPrice: 10 };
     d.coins = 3;
     d.policeS = d.s + 100;
     d.stopAtPolice();
@@ -808,7 +824,7 @@ export async function runShot(kind: string, ctx: {
     const debtBeforeSign = d.policeDebt;
     const hudDebtCls = document.getElementById('coinsBox')!.classList.contains('debt');
     const hudCoinsTxt = document.getElementById('coins')!.textContent;
-    // Проверка безопасности отрицательного баланса: ремонт за монеты не уводит глубже и не чинит, а удар без ОСАГО не дарит монеты!
+    // Проверка безопасности отрицательного баланса: ремонт за монеты в долгу запрещён, а ДТП без ОСАГО углубляет долг!
     d.health = 60;
     const repInDebt = d.repair(10);
     const coinsAfterRep = d.coins;
@@ -819,7 +835,17 @@ export async function runShot(kind: string, ctx: {
     d.traffic.debugPlace('sedan', d.s + 8, 0, 50);
     for (let i = 0; i < 60 && d.crashes === 0; i++) d.update(1 / 60, { throttle: 0, brake: 0, laneShift: 0 }, 70 + i / 60);
     const coinsAfterDebtCrash = d.coins;
-    log.push(`DPS_DEBT: coins=${coinsAfterDps} debt=${debtBeforeSign} hudDebt=${hudDebtCls}("${hudCoinsTxt}") fine="${prFineText}" repInDebt=${repInDebt} coinsAfterRep=${coinsAfterRep} afterCrash=${coinsAfterDebtCrash}`);
+    const crashDebtToast = document.getElementById('toast')!.textContent ?? '';
+    // Проверяем перенос долга на новый год со ставкой ЦБ 21 %: coins = -35 + 20 = -15 -> -3 (21%) -> wallet = -18
+    d.coins = -35;
+    d.health = 100;
+    d.fuel = 100;
+    (d as any).insuranceDays = 364.95;
+    for (let i = 0; i < 20 && d.phase !== 'yearBreak'; i++) ctx.frame(1 / 60);
+    const cbrRowHidden = document.getElementById('yearDebtInterestRow')!.hidden;
+    const cbrRowText = document.getElementById('yearDebtInterest')!.textContent ?? '';
+    const walletAfterCbr = Number(localStorage.getItem('doroga.wallet'));
+    log.push(`CRASH_DEBT_CBR: dpsCoins=${coinsAfterDps} debt=${debtBeforeSign} hudDebt=${hudDebtCls}("${hudCoinsTxt}") fine="${prFineText}" repInDebt=${repInDebt} coinsAfterRep=${coinsAfterRep} afterCrash=${coinsAfterDebtCrash} toastHasDebt=${crashDebtToast.includes('Долг')} cbrHidden=${cbrRowHidden} cbrVal="${cbrRowText}" walletAfterCbr=${walletAfterCbr}`);
 
     // 9. Мотоциклист → возмещение за здоровье (без ОСАГО и с ОСАГО)
     await ctx.startDrive(true, 600);
@@ -837,7 +863,7 @@ export async function runShot(kind: string, ctx: {
     d.onDamage = prevDmg;
     log.push(`MOTO_HEALTH: healthDmg=${motoHealthDmg} totalDmg=${motoTotalDmg} paidOwn=${motoPaidOwn} toast="${motoToastNoOsago}"`);
 
-    // 10. Встречка → всегда тотал (health=0, endReason='total', без #breakdown, сразу #over с «Тотал»)
+    // 10. Встречка → снимает 100 % кузова, но открывает #breakdown с эвакуатором (не сразу #over!)
     await ctx.startDrive(true, 500);
     d.renewInsurance({ kasko: true, osago: true, osagoPrice: 10 }, 40); // Год 2
     d.renewInsurance({ kasko: true, osago: true, osagoPrice: 10 }, 40); // Год 3 (2+2)
@@ -847,18 +873,86 @@ export async function runShot(kind: string, ctx: {
     d.s = trTot.sEnd + 120;
     d.world.prime(d.s, d.world.path.frame(d.s).pos);
     d.traffic.clear();
-    // 1 кадр синхронизирует lastRoadMode -> twoway4, затем выходим на встречку
     d.update(1 / 60, { throttle: 0, brake: 0, laneShift: 0 }, 89);
     d.traffic.clear();
     d.lane = 0; d.d = -1.75; d.v = 30;
     d.traffic.debugPlaceOncoming('sedan', d.s + 18, -1.75, 80);
     for (let i = 0; i < 420 && d.phase !== 'stopped'; i++) d.update(1 / 60, { throttle: 0, brake: 0, laneShift: 0 }, 90 + i / 60);
-    const totalTitle = document.getElementById('ovTitle')!.textContent ?? '';
     const overShown = document.getElementById('over')!.classList.contains('show');
     const breakdownShown = document.getElementById('breakdown')!.classList.contains('show');
-    log.push(`ONCOMING_TOTAL: hp=${d.health} reason=${d.endReason} over=${overShown} breakdown=${breakdownShown} title="${totalTitle}" kaskoPayout=${d.payouts.kasko}`);
+    const towEyebrow = document.getElementById('towEyebrow')!.textContent ?? '';
+    const kaskoBeforeTow = d.payouts.kasko;
+    const towed = d.towToService();
+    const kaskoAfterTow = d.payouts.kasko;
+    log.push(`ONCOMING_TOW: hp=${d.health} reason=${d.endReason} breakdown=${breakdownShown} over=${overShown} eyebrow="${towEyebrow}" towed=${towed} phaseAfterTow=${d.phase} kasko=${kaskoBeforeTow}->${kaskoAfterTow}`);
 
-    // 11. Обочина отдельно от автосервиса + отмена заезда влево
+    // 11. Блокировка КАСКО на повреждённом авто на экране продления + платный ремонт до 100 %
+    await ctx.startDrive(true, 400);
+    ctx.openTestRenewal?.(2, 55, 60, false);
+    const kaskoBtnR = document.getElementById('insKasko') as HTMLButtonElement;
+    const repBar = document.getElementById('kaskoRepairBar')!;
+    const repBtn = document.getElementById('kaskoRepairBtn') as HTMLButtonElement;
+    const lockedBeforeRep = kaskoBtnR.disabled && !repBar.hidden;
+    const repBtnTxt = repBtn.textContent ?? '';
+    repBtn.click();
+    const hpAfterRep = d.health;
+    const walletAfterRep = Number(localStorage.getItem('doroga.wallet'));
+    const unlockedAfterRep = !kaskoBtnR.disabled && repBar.hidden;
+    // Если в прошлом году уже было КАСКО — непрерывное продление не блокируется
+    ctx.openTestRenewal?.(3, 55, 60, true);
+    const continuousAllowed = !kaskoBtnR.disabled && repBar.hidden;
+    log.push(`KASKO_DAMAGE_LOCK: locked=${lockedBeforeRep} btn="${repBtnTxt}" hpAfter=${hpAfterRep} walletAfter=${walletAfterRep} unlocked=${unlockedAfterRep} continuous=${continuousAllowed}`);
+
+    // 12. Безопасный проход переходов 3 -> 2+2 (из левой полосы) и 2+2 -> 1+1 (сужение при занятой соседней): 0 столкновений!
+    await ctx.startDrive(true, 400);
+    d.renewInsurance({ kasko: true, osago: true, osagoPrice: 10 }, 60); // Год 2
+    d.renewInsurance({ kasko: true, osago: true, osagoPrice: 10 }, 60); // Год 3 -> 2+2
+    (d as any).policeDays = [];
+    d.policeS = null;
+    const trY3 = d.world.path.transitions[d.world.path.transitions.length - 1];
+    d.s = trY3.sStart - 45;
+    d.world.prime(d.s, d.world.path.frame(d.s).pos);
+    d.traffic.clear();
+    d.lane = -1; d.d = -3.5; d.v = 30;
+    // Плотнейший попутный поток прямо справа от игрока!
+    d.traffic.debugPlace('sedan', d.s + 2, 0, 108);
+    d.traffic.debugPlace('van', d.s + 18, 1, 106);
+    d.traffic.debugPlace('classic', d.s + 34, 0, 105);
+    let y3Overlaps = 0;
+    const crashesBeforeY3 = d.crashes;
+    for (let i = 0; i < 360 && d.s < trY3.sEnd + 35; i++) {
+      d.update(1 / 60, { throttle: 0, brake: 0, laneShift: 0 }, 200 + i / 60);
+      y3Overlaps += countOverlap();
+    }
+    const y3Crashes = d.crashes - crashesBeforeY3;
+    const y3FinalD = d.d;
+
+    // Теперь 2+2 -> 1+1: игрок в крайнем правом ряду (+5.25), прямо слева в +1.75 едет машина!
+    d.s = trY3.sEnd + 220;
+    d.renewInsurance({ kasko: true, osago: true, osagoPrice: 10 }, 60); // Год 4 -> 1+1
+    (d as any).policeDays = [];
+    d.policeS = null;
+    const trY4 = d.world.path.transitions[d.world.path.transitions.length - 1];
+    d.s = trY4.sStart - 25;
+    d.world.prime(d.s, d.world.path.frame(d.s).pos);
+    d.traffic.clear();
+    d.lane = 3; d.d = 5.25; d.v = 28;
+    d.update(1 / 60, { throttle: 0, brake: 0, laneShift: 0 }, 250);
+    d.traffic.clear();
+    d.traffic.debugPlace('sedan', d.s + 1, 0, 101);
+    const sideCar = (d.traffic as any).list[0];
+    if (sideCar) { sideCar.laneX = sideCar.targetX = sideCar.d = 1.75; }
+    let y4Overlaps = 0;
+    const crashesBeforeY4 = d.crashes;
+    for (let i = 0; i < 360 && d.s < trY4.sEnd + 30; i++) {
+      d.update(1 / 60, { throttle: 0, brake: 0, laneShift: 0 }, 260 + i / 60);
+      y4Overlaps += countOverlap();
+    }
+    const y4Crashes = d.crashes - crashesBeforeY4;
+    const y4FinalD = d.d;
+    log.push(`TRANSITION_NO_YANK: y3Crashes=${y3Crashes} y3Overlaps=${y3Overlaps} y3D=${y3FinalD.toFixed(2)} y4Crashes=${y4Crashes} y4Overlaps=${y4Overlaps} y4D=${y4FinalD.toFixed(2)} y4Lane=${d.lane}`);
+
+    // 13. Обочина отдельно от автосервиса + отмена заезда влево
     await ctx.startDrive(true, 30);
     d.traffic.clear();
     (d as any).policeDays = [];
@@ -937,7 +1031,18 @@ export async function runShot(kind: string, ctx: {
       for (let i = 0; i < 60 && d.crashes === 0; i++) d.update(1 / 60, { throttle: 0, brake: 0, laneShift: 0 }, i / 60);
       for (let i = 0; i < 12; i++) d.update(1 / 60, { throttle: 0, brake: 0, laneShift: 0 }, 2 + i / 60);
       ctx.frame(1 / 60);
-    } else if (frameKind === 'total') {
+    } else if (frameKind === 'crash_debt') {
+      await ctx.startDrive(true, 540);
+      d.setSnow(false);
+      d.traffic.clear();
+      d.insurance = { kasko: true, osago: false, osagoPrice: 10 };
+      d.coins = 0;
+      d.lane = 0; d.d = 0; d.v = 32;
+      d.traffic.debugPlace('sedan', d.s + 9, 0, 58);
+      for (let i = 0; i < 60 && d.crashes === 0; i++) d.update(1 / 60, { throttle: 0, brake: 0, laneShift: 0 }, i / 60);
+      for (let i = 0; i < 8; i++) d.update(1 / 60, { throttle: 0, brake: 0, laneShift: 0 }, 2 + i / 60);
+      ctx.frame(1 / 60);
+    } else if (frameKind === 'headon_breakdown' || frameKind === 'total') {
       await ctx.startDrive(true, 500);
       d.setSnow(false);
       d.renewInsurance({ kasko: true, osago: true, osagoPrice: 10 }, 40);
@@ -953,6 +1058,22 @@ export async function runShot(kind: string, ctx: {
       d.lane = 0; d.d = -1.75; d.v = 30;
       d.traffic.debugPlaceOncoming('sedan', d.s + 18, -1.75, 80);
       for (let i = 0; i < 420 && d.phase !== 'stopped'; i++) d.update(1 / 60, { throttle: 0, brake: 0, laneShift: 0 }, 1 + i / 60);
+      ctx.frame(1 / 60);
+    } else if (frameKind === 'renewal_damaged') {
+      await ctx.startDrive(true, 400);
+      d.setSnow(false);
+      ctx.frame(1 / 60);
+      ctx.openTestRenewal?.(2, 55, 60, false);
+      ctx.renderer.render(ctx.drive.scene, ctx.drive.camera, 0);
+    } else if (frameKind === 'year_debt_cbr') {
+      await ctx.startDrive(true, 420);
+      d.setSnow(false);
+      d.traffic.clear();
+      d.coins = -35;
+      d.health = 100;
+      d.fuel = 100;
+      (d as any).insuranceDays = 364.95;
+      for (let i = 0; i < 20 && d.phase !== 'yearBreak'; i++) ctx.frame(1 / 60);
       ctx.frame(1 / 60);
     } else if (frameKind === 'pit_banner') {
       await ctx.startDrive(true, 30);

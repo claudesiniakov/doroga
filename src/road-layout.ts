@@ -63,6 +63,8 @@ export interface SampledRoadLayout {
   wTwoway4: number;
   wTwoway2: number;
   inTransition: boolean;
+  /** Прогресс геометрического конуса перехода 0..1 (вне перехода — 0). */
+  transitionT: number;
   /** За этой границей (если не null) уже действует двусторонний участок. */
   activeTransition: RoadTransition | null;
 }
@@ -77,6 +79,7 @@ export function createSampledRoadLayout(): SampledRoadLayout {
     wTwoway4: 0,
     wTwoway2: 0,
     inTransition: false,
+    transitionT: 0,
     activeTransition: null,
   };
 }
@@ -97,6 +100,7 @@ export function sampleRoadLayout(
   out.wTwoway4 = 0;
   out.wTwoway2 = 0;
   out.inTransition = false;
+  out.transitionT = 0;
   out.activeTransition = null;
 
   if (!transitions.length) {
@@ -132,6 +136,7 @@ export function sampleRoadLayout(
       addWeight(out, tr.from, 1 - tMark);
       addWeight(out, tr.to, tMark);
       out.inTransition = true;
+      out.transitionT = tGeom;
       out.activeTransition = tr;
       return out;
     }

@@ -341,6 +341,19 @@ export class Traffic {
     return true;
   }
 
+  /** Свободна ли полоса с центром x около координаты s (для безопасного сужения дороги без удара в соседа). */
+  isLaneBandClear(x: number, s: number, gapAhead: number, gapBehind: number): boolean {
+    for (const o of this.list) {
+      if (o.hazard) continue;
+      const occupies = o.occupiesX(x) || Math.abs(o.d - x) < 2.25;
+      if (!occupies) continue;
+      const ds = o.s - s;
+      const halfL = o.length * 0.5 + 2.3;
+      if (ds > -(gapBehind + halfL) && ds < (gapAhead + halfL)) return false;
+    }
+    return true;
+  }
+
   private laneFreeX(x: number, s: number, gapAhead: number, gapBehind: number, p: PlayerState, except?: Vehicle, dir: 1 | -1 = 1) {
     for (const o of this.list) {
       if (o === except || o.hazard || o.dir !== dir || !o.occupiesX(x)) continue;
@@ -447,6 +460,12 @@ export class Traffic {
     const s = p.s + 680 + this.rnd() * 240;
     const layout = this.path.layoutAt(s);
     if (layout.mode === 'oneway3' || layout.inTransition) return false;
+    // Чистый буфер видимости сразу за переходом 3 -> 2+2: встречка не появляется «в упор» к знакам 5.6/1.21
+    for (const tr of this.path.transitions) {
+      if (tr.from === 'oneway3' && tr.to !== 'oneway3') {
+        if (p.s < tr.sStart - 220 || s < tr.sEnd + 180) return false;
+      }
+    }
     const spec = ROAD_LAYOUTS[layout.mode];
     if (!spec.oncomingLanes.length) return false;
     const maxOncoming = layout.mode === 'twoway4' ? 6 : 4;
@@ -760,10 +779,11 @@ export class Traffic {
   private drive(v: Vehicle, dt: number, p: PlayerState) {
     const curMode = this.path.layoutAt(v.s).mode;
     const fwdLanes = ROAD_LAYOUTS[curMode].forwardLanes;
-    const aheadMode = this.path.layoutAt(v.s + 165).mode;
+    const aheadMode = this.path.layoutAt(v.s + 220).mode;
     const aheadFwd = ROAD_LAYOUTS[aheadMode].forwardLanes;
     const approachingShift = aheadMode !== curMode;
-    // За 165 м до перехода (3 -> 2+2 или 2+2 -> 1+1) попутные машины заранее включают поворотник и перестраиваются в допустимую полосу!
+    let yieldForTransition = false;
+    // За 220 м до перехода (3 -> 2+2 или 2+2 -> 1+1) попутные машины заранее включают поворотник и перестраиваются ТОЛЬКО в свободное окно!
     if (approachingShift) {
       const minAllowed = aheadFwd[0] - 0.5;
       const maxAllowed = aheadFwd[aheadFwd.length - 1] + 0.5;
@@ -772,23 +792,36 @@ export class Traffic {
           ? nearestOf(aheadFwd, Math.max(v.targetX, aheadFwd[0]))
           : nearestOf(aheadFwd, aheadFwd[aheadFwd.length - 1]);
         v.blinker = dest > v.d ? 1 : -1;
-        v.blinkT = 0.8;
-        v.targetX = dest;
-        v.targetLane = Math.round(dest / LANE);
+        v.blinkT = Math.max(v.blinkT, 0.8);
         v.cutInPending = false;
         v.cutInActive = false;
-        v.cooldown = 6;
+        if (this.laneFreeX(dest, v.s, 18, 14, p, v, 1)) {
+          v.targetX = dest;
+          v.targetLane = Math.round(dest / LANE);
+          v.cooldown = 6;
+        } else {
+          // Соседняя полоса занята (игроком или другой машиной) — уступаем и притормаживаем вместо впечатывания сбоку
+          yieldForTransition = true;
+        }
       }
     }
-    // При самом пересечении границы полос — жёстко гарантируем допустимую попутную полосу
+    // После границы перехода корректируем полосу, но никогда не наскакиваем прямо на игрока сбоку
     const validTarget = nearestOf(fwdLanes, v.targetX);
     if (!approachingShift && Math.abs(validTarget - v.targetX) > 0.5) {
-      v.targetX = validTarget;
-      v.laneX = validTarget;
-      v.lane = v.targetLane = Math.round(validTarget / LANE);
-      v.blinker = 0;
-      v.cutInPending = false;
-      v.cutInActive = false;
+      const playerBeside = Math.abs(p.s - v.s) < (v.length + p.length) * 0.5 + 4.5 && Math.abs(p.d - validTarget) < 2.25;
+      if (playerBeside) {
+        yieldForTransition = true;
+        v.blinker = validTarget > v.d ? 1 : -1;
+        v.cutInPending = false;
+        v.cutInActive = false;
+      } else {
+        v.targetX = validTarget;
+        v.laneX = validTarget;
+        v.lane = v.targetLane = Math.round(validTarget / LANE);
+        v.blinker = 0;
+        v.cutInPending = false;
+        v.cutInActive = false;
+      }
     }
 
     const truck = v.kind === 'truck' || v.kind === 'tow';
@@ -798,6 +831,7 @@ export class Traffic {
     const s0 = long ? 9 : 6, T = long ? 1.8 : 1.3;
     const cur = this.leaderX(v, v.laneX, p, this._leadCur);
     let a = this.idmAccel(v.v, v.v0, aMax, invTwoSqrtAB, s0, T, cur.gap, cur.v);
+    if (yieldForTransition && a > -2.8) a = -2.8;
     if (Math.abs(v.targetX - v.laneX) > 0.1) {
       const target = this.leaderX(v, v.targetX, p, this._leadTmp);
       const aTarget = this.idmAccel(v.v, v.v0, aMax, invTwoSqrtAB, s0, T, target.gap, target.v);

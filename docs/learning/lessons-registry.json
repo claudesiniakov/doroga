@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "updated_at": "2026-12-06T10:28:00.909Z",
+  "updated_at": "2026-12-06T14:31:57.024Z",
   "lessons": [
     {
       "id": "L-001",
@@ -369,6 +369,38 @@
       "recurrence_count": 1,
       "created_at": "2026-12-06T09:26:26.153Z",
       "updated_at": "2026-12-06T10:28:00.908Z"
+    },
+    {
+      "id": "L-024",
+      "domain": "handling",
+      "tag": "no-forced-transition-lane-yank",
+      "source": "user:team-feedback",
+      "symptom": "При появлении встречки (переходы 3->2+2 и 2+2->1+1) машина игрока резко автоперестраивается в соседние полосы и впечатывается в трафик.",
+      "cause": "В drive.ts стоял безусловный переброс lane <= 0 ? 1 : 3 без проверки машин справа и без плавного конуса по tGeom, а в traffic.ts НПС перестраивались перед переходом без проверки laneFreeX относительно игрока.",
+      "rule": "Никогда не дёргать полосу игрока через трафик при смене схемы полос: сохранять ближайшую полосу, интерполировать смещение вдоль 76м конуса transitionT, при занятости полосы сужения уводить на обочину, а НПС перестраивать только через laneFreeX с уступанием.",
+      "bad_image": "docs/learning/visual-cases/L-024_bad.jpg",
+      "good_image": "docs/learning/visual-cases/L-024_good.png",
+      "automated_check": "shot=fixes TRANSITION_NO_YANK (y3Crashes=0 y3Overlaps=0 y3D=-1.75 y4Crashes=0 y4Overlaps=0 y4D=4.02) + Unprimed Blind Video & UI Critic SHIP (9.1/10)",
+      "status": "PROVEN",
+      "recurrence_count": 1,
+      "created_at": "2026-12-06T14:11:50.277Z",
+      "updated_at": "2026-12-06T14:31:56.980Z"
+    },
+    {
+      "id": "L-025",
+      "domain": "ui",
+      "tag": "universal-liability-debt-kasko-repair-gate",
+      "source": "user:team-feedback",
+      "symptom": "ДТП без ОСАГО при 0 монет не уводит баланс в минус, встречка завершает игру без эвакуатора, а битую машину можно застраховать по КАСКО на продлении и бесплатно починить.",
+      "cause": "Ущерб другому зажимался через Math.min(Math.max(0, coins), dmg), встречка ставила endReason=total в обход #breakdown, а экран продления не проверял drive.health < 100 при выборе КАСКО.",
+      "rule": "Любое виновное ДТП без ОСАГО списывает полный ущерб в минус и переносит остаток долга на новый год со ставкой ЦБ 21%; встречка снимает 100% кузова с сохранением #breakdown (эвакуатора); КАСКО на повреждённый авто без продления существующего КАСКО блокируется до платного ремонта кузова до 100% на экране продления.",
+      "bad_image": "docs/learning/visual-cases/L-025_bad.jpg",
+      "good_image": "docs/learning/visual-cases/L-025_good.png",
+      "automated_check": "shot=fixes CRASH_DEBT_CBR (afterCrash=-35 cbrVal=-3 walletAfterCbr=-18) + ONCOMING_TOW (hp=0 breakdown=true towed=true kasko=0->25) + KASKO_DAMAGE_LOCK (locked=true unlocked=true continuous=true) + Unprimed Blind Video & UI Critic SHIP (9.1/10)",
+      "status": "PROVEN",
+      "recurrence_count": 1,
+      "created_at": "2026-12-06T14:11:50.330Z",
+      "updated_at": "2026-12-06T14:31:02.887Z"
     }
   ]
 }

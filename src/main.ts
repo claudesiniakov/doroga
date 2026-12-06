@@ -14,7 +14,7 @@ import { KBM, KBM_START, loadKbm, saveKbm, osagoPrice, osagoFactors, kbmNext, fm
 import type { GarageScene } from './garage';
 import type { DriveScene, SafeStreakEvent } from './drive';
 import type { PassByEvent } from './traffic';
-import { START_COINS, YEAR_BONUS, DAYS_PER_SECOND, CHARGE_PRICE, KASKO, POLICE_FINE } from './drive-rules';
+import { START_COINS, YEAR_BONUS, DAYS_PER_SECOND, CHARGE_PRICE, KASKO, POLICE_FINE, CBR_RATE_PCT, calcDebtInterest } from './drive-rules';
 import { getYearProfile } from './year-rules';
 import { Input } from './input';
 import { GameAudio, type OncomingHornEvent } from './audio';
@@ -248,8 +248,10 @@ async function main() {
   let kaskoPrice = lsNum('doroga.kaskoPrice', KASKO);
   const fmtKm = (km: number) => `${km.toFixed(1).replace('.', ',')} км`;
   const updateEconomyUI = () => {
-    $('walletTop').textContent = String(wallet);
-    $('walletCard').textContent = String(wallet);
+    $('walletTop').textContent = fmtCoins(wallet);
+    $('walletCard').textContent = fmtCoins(wallet);
+    document.querySelector('#garage .wallet-top')?.classList.toggle('debt', wallet < 0);
+    document.querySelector('#garage .startcoins')?.classList.toggle('debt', wallet - insCost() < 0);
     $('go').textContent = state === 'renewal'
       ? (ins.osago || ins.kasko ? 'Продолжить путь' : 'Продолжить без страховки') : 'Поехать';
   };
@@ -612,6 +614,9 @@ async function main() {
   let runClosed = true;
   let lastKbmChange: { from: number; to: number } | null = null;
   let lastKbmClaims = 0;
+  let lastYearDebtInterest = 0;
+  let renewalPrevHadKasko = false;
+  let renewalRepairPrice = 2;
   let lastTrip = { finished: false, km: 0, crashes: 0, reward: 0, num: 1 };
   const finishRun = (renewing = false) => {
     if (runClosed) return;
@@ -624,8 +629,12 @@ async function main() {
     runCrashes += drive.crashes;
     if (finished) trip++;
     if (renewing) {
-      // Год внутри заезда: кошелёк (включая возможный долг ДПС) переносится, КБМ пересчитывается за год.
-      wallet = Math.max(0, drive.coins + YEAR_BONUS);
+      // Год внутри заезда: долг переносится в новый год с процентом по ключевой ставке ЦБ РФ, КБМ пересчитывается.
+      renewalPrevHadKasko = drive.insurance.kasko;
+      renewalRepairPrice = drive.repairPrice;
+      const afterBonus = drive.coins + YEAR_BONUS;
+      lastYearDebtInterest = calcDebtInterest(afterBonus);
+      wallet = afterBonus - lastYearDebtInterest;
       if (drive.insurance.osago) {
         const claims = drive.atFaultCrashes;
         // Настоящая таблица КБМ: 0 ДТП по вашей вине — класс лучше, каждое виновное ДТП опускает по таблице.
@@ -641,6 +650,8 @@ async function main() {
       kbm = KBM_START;
       kaskoPrice = KASKO;
       lastKbmChange = null;
+      lastYearDebtInterest = 0;
+      renewalPrevHadKasko = false;
       saveKbm(kbm);
     }
     lsSet('doroga.wallet', wallet); lsSet('doroga.trip', trip);
@@ -682,6 +693,8 @@ async function main() {
     garageBackdropDirty = true;
   }
   function renderIns() {
+    const kaskoBlockedByDamage = state === 'renewal' && Boolean(drive) && drive.health < 100 && !renewalPrevHadKasko;
+    if (kaskoBlockedByDamage && ins.kasko) ins.kasko = false;
     // не дороже кошелька: лишнее снимается
     if (insCost() > wallet && ins.osago) ins.osago = false;
     if (insCost() > wallet && ins.kasko) ins.kasko = false;
@@ -689,13 +702,36 @@ async function main() {
     const osagoNeed = Math.max(0, insCost() + oPrice - wallet);
     const osagoLocked = !ins.osago && osagoNeed > 0;
     const kaskoNeed = Math.max(0, insCost() + kaskoPrice - wallet);
-    const kaskoLocked = !ins.kasko && kaskoNeed > 0;
+    const kaskoLocked = kaskoBlockedByDamage || (!ins.kasko && kaskoNeed > 0);
     const kaskoBtn = $('insKasko') as HTMLButtonElement;
     kaskoBtn.disabled = kaskoLocked;
     kaskoBtn.classList.toggle('locked', kaskoLocked);
+    $('kaskoOption').classList.toggle('locked', kaskoLocked);
     const kaskoBadge = $('kaskoNeedBadge');
     kaskoBadge.hidden = !kaskoLocked;
-    if (kaskoLocked) kaskoBadge.textContent = `нужно ещё ${kaskoNeed}`;
+    if (kaskoBlockedByDamage) {
+      kaskoBadge.textContent = `кузов ${Math.round(drive.health)} % · нужен ремонт`;
+    } else if (kaskoLocked) {
+      kaskoBadge.textContent = `нужно ещё ${kaskoNeed}`;
+    }
+    const repairBar = $('kaskoRepairBar');
+    repairBar.hidden = !kaskoBlockedByDamage;
+    if (kaskoBlockedByDamage) {
+      const q = drive.renewalRepairQuote(renewalRepairPrice);
+      $('kaskoRepairNote').textContent = q.pvuPct > 0 && q.cost === 0
+        ? `Есть направление ОСАГО (+${q.pvuPct} %)`
+        : 'КАСКО откроется после ремонта';
+      const repBtn = $<HTMLButtonElement>('kaskoRepairBtn');
+      const canRepair = wallet >= q.cost;
+      repBtn.disabled = !canRepair;
+      if (q.cost === 0) {
+        repBtn.replaceChildren('Починить по ОСАГО');
+      } else if (canRepair) {
+        repBtn.replaceChildren('Починить · ', coinAmount(q.cost));
+      } else {
+        repBtn.replaceChildren('Нужно ', coinAmount(q.cost));
+      }
+    }
     $('kaskoPrice').textContent = String(kaskoPrice);
     $('insKasko').classList.toggle('on', ins.kasko);
     $('insOsago').classList.toggle('on', ins.osago);
@@ -711,11 +747,12 @@ async function main() {
     const showGoal = state !== 'renewal';
     goalCard.hidden = !showGoal;
     if (showGoal) {
-      const done = wallet >= bundleCost;
+      const safeWallet = Math.max(0, wallet);
+      const done = safeWallet >= bundleCost;
       goalCard.classList.toggle('done', done);
       $('yearGoalLabel').textContent = done ? 'Хватает на ОСАГО + КАСКО' : 'ОСАГО + КАСКО ко 2-му году';
-      $('yearGoalVal').textContent = `${Math.min(wallet, bundleCost)} / ${bundleCost}`;
-      $('yearGoalBar').style.width = `${Math.min(100, Math.round((wallet / Math.max(1, bundleCost)) * 100))}%`;
+      $('yearGoalVal').textContent = `${Math.min(safeWallet, bundleCost)} / ${bundleCost}`;
+      $('yearGoalBar').style.width = `${Math.min(100, Math.round((safeWallet / Math.max(1, bundleCost)) * 100))}%`;
     }
     const change = lastKbmChange && lastKbmChange.from !== lastKbmChange.to ? lastKbmChange : null;
     $('kbmNow').replaceChildren('Ваш КБМ: ', String(fmtK(KBM[kbm].k)), ' · класс ', KBM[kbm].cls);
@@ -723,7 +760,7 @@ async function main() {
       $('kbmNow').append(` · за год: ${fmtK(KBM[change.from].k)} → ${fmtK(KBM[change.to].k)}`);
     }
     $('kbmWhy').hidden = !change;
-    $('startCoins').textContent = String(wallet - insCost());
+    $('startCoins').textContent = fmtCoins(wallet - insCost());
     applyLivery();
     updateEconomyUI();
     try { localStorage.setItem('doroga.ins', JSON.stringify({ kasko: ins.kasko, osago: ins.osago })); } catch { /* нет хранилища */ }
@@ -876,6 +913,15 @@ async function main() {
     kbmTrigger?.focus({ preventScroll: true });
   };
   $('insKasko').addEventListener('click', () => { ins.kasko = !ins.kasko; renderIns(); });
+  $('kaskoRepairBtn').addEventListener('click', () => {
+    if (state !== 'renewal' || !drive) return;
+    const res = drive.applyRenewalRepair(wallet, renewalRepairPrice);
+    if (!res.ok) return;
+    wallet -= res.cost;
+    lsSet('doroga.wallet', wallet);
+    audio.playService();
+    renderIns();
+  });
   $('insOsago').addEventListener('click', () => {
     if (ins.osago) { ins.osago = false; renderIns(); return; }
     openKbm($('insOsago'));
@@ -1162,7 +1208,6 @@ async function main() {
   };
   const onDamage: NonNullable<DriveScene['onDamage']> = ({
     ownDamage,
-    thirdPartyDamage,
     healthDamage,
     paidToVictim,
     covered,
@@ -1170,14 +1215,15 @@ async function main() {
     pvuCredit,
     knockedMoto,
     headOn,
+    debtAfter,
   }) => {
     const t = $('toast');
     const damage = document.createElement('div');
     const payout = document.createElement('div');
     if (headOn) {
-      damage.textContent = 'Встречное столкновение · Тотал';
+      damage.textContent = 'Встречное столкновение · Кузов −100 %';
       payout.append(covered ? 'ОСАГО покрыло ущерб встречному: ' : 'Ущерб встречному из ваших: ', coinAmount(paidToVictim));
-      if (paidToVictim < thirdPartyDamage) payout.append(' из ', coinAmount(thirdPartyDamage));
+      if (!covered && debtAfter > 0) payout.append(' · Долг: ', coinAmount(debtAfter));
     } else if (fault === 'npc') {
       damage.textContent = `Кузов −${ownDamage} % (виновен сосед)`;
       payout.textContent = pvuCredit > 0
@@ -1186,15 +1232,15 @@ async function main() {
     } else if (knockedMoto) {
       damage.textContent = `Сбит мотоциклист · Кузов −${ownDamage} %`;
       payout.append(
-        covered ? 'ОСАГО покрыло байк и вред здоровью: ' : 'Байк и вред здоровью из ваших: ',
+        covered ? 'ОСАГО покрыло байк и здоровье: ' : 'Байк и здоровье из ваших: ',
         coinAmount(paidToVictim),
       );
-      if (paidToVictim < thirdPartyDamage) payout.append(' из ', coinAmount(thirdPartyDamage));
+      if (!covered && debtAfter > 0) payout.append(' · Долг: ', coinAmount(debtAfter));
       else if (healthDamage > 0) payout.append(' (за здоровье: ', coinAmount(healthDamage), ')');
     } else {
       damage.textContent = `Кузов −${ownDamage} %`;
       payout.append(covered ? 'ОСАГО покрыло ущерб другому: ' : 'Ущерб другому из ваших: ', coinAmount(paidToVictim));
-      if (paidToVictim < thirdPartyDamage) payout.append(' из ', coinAmount(thirdPartyDamage));
+      if (!covered && debtAfter > 0) payout.append(' · Долг: ', coinAmount(debtAfter));
     }
     t.replaceChildren(damage, payout);
     t.classList.toggle('ok', covered && !headOn);
@@ -1217,14 +1263,11 @@ async function main() {
     setBanner('');
     updateHud();
     const t = lastTrip;
-    const isTotal = drive.endReason === 'total';
-    $('ovEyebrow').hidden = !isTotal;
-    $('ovEyebrow').textContent = isTotal
-      ? (drive.payouts.hadKasko ? 'Машина не подлежит восстановлению · КАСКО покрыло ущерб' : 'Машина не подлежит восстановлению')
-      : `Страховой год №${t.num}`;
-    $('ovTitle').textContent = isTotal ? 'Тотал · Встречное столкновение'
-      : drive.endReason === 'wreck' ? 'Машина разбита'
-        : drive.endReason === 'charge' ? 'Заряд кончился' : 'Заезд завершён';
+    const isHeadOn = drive.endReason === 'wreck' && drive.isHeadOnWreck;
+    $('ovEyebrow').hidden = !isHeadOn;
+    $('ovEyebrow').textContent = isHeadOn ? 'Встречное столкновение · кузов −100 %' : `Страховой год №${t.num}`;
+    $('ovTitle').textContent = drive.endReason === 'wreck' ? 'Машина разбита'
+      : drive.endReason === 'charge' ? 'Заряд кончился' : 'Заезд завершён';
     const durationMs = Math.floor(activeRunSeconds * 1000);
     recordSaved = false;
     rankedSummary = undefined;
@@ -1280,7 +1323,9 @@ async function main() {
       $('toast').classList.remove('on');
       setBanner('');
       updateHud();
+      $('towEyebrow').textContent = drive.isHeadOnWreck ? 'Встречное столкновение · кузов −100 %' : 'Поломка на трассе';
       $('towWallet').textContent = fmtCoins(drive.coins);
+      $('towWalletRow').classList.toggle('debt', drive.coins < 0);
       const cost = drive.assistanceCost;
       const minimum = drive.assistanceMinimumCost;
       $('towPrice').replaceChildren(coinAmount(cost));
@@ -1311,6 +1356,12 @@ async function main() {
     $('yearCrashes').textContent = String(lastTrip.crashes);
     $('yearCoins').textContent = String(drive.coinsCollected);
     $('yearBonus').textContent = String(YEAR_BONUS);
+    const debtRow = $('yearDebtInterestRow');
+    debtRow.hidden = lastYearDebtInterest <= 0;
+    if (lastYearDebtInterest > 0) {
+      $('yearDebtInterestLabel').textContent = `Процент по долгу (ставка ЦБ ${CBR_RATE_PCT} %)`;
+      $('yearDebtInterest').replaceChildren(coinAmount(`−${lastYearDebtInterest}`));
+    }
     const change = lastKbmChange;
     $('yearKbmRow').hidden = !change;
     if (change) $('yearKbm').textContent = `${fmtK(KBM[change.from].k)} → ${fmtK(KBM[change.to].k)}`;
@@ -1694,12 +1745,12 @@ if (!SHOT) {
     else if (drive.waitingToMerge) setBanner('Ждём свободную полосу');
     else if (ph === 'pitOut' || ph === 'policeOut') setBanner('Выезжаем на трассу');
     else if (ph === 'empty') setBanner('Заряд кончился', true);
-    else if (ph === 'wrecked') setBanner(drive.isTotalLoss ? `${icAlert}Тотал<small>встречное столкновение</small>` : 'Машина разбита', true);
+    else if (ph === 'wrecked') setBanner(drive.isHeadOnWreck ? `${icAlert}Встречное столкновение<small>кузов −100 % · тормозим</small>` : 'Машина разбита', true);
     else if (ph === 'drive' && drive.onOncomingSide) setBanner(`${icAlert}Встречная полоса!<small>вернитесь в правый ряд</small>`, true);
     else if (ph === 'drive' && drive.upcomingTransition) {
       const tr = drive.upcomingTransition;
-      if (tr.to === 'twoway4' && tr.from === 'oneway3') setBanner(`${icOncoming}Двустороннее движение<small>знаки 5.6 и 1.21 · 2 полосы туда, 2 обратно</small>`, true);
-      else if (tr.to === 'twoway2') setBanner(`${icOncoming}Сужение дороги · 1+1<small>обгон с выездом на встречку</small>`, true);
+      if (tr.to === 'twoway4' && tr.from === 'oneway3') setBanner(`${icOncoming}Двустороннее движение<small>держитесь правой стороны · знаки 5.6 и 1.21</small>`, true);
+      else if (tr.to === 'twoway2') setBanner(`${icOncoming}Сужение дороги · 1+1<small>правая полоса заканчивается</small>`, true);
       else setBanner(`${icOncoming}Расширение дороги<small>2 полосы туда, 2 обратно</small>`);
     }
     else if (ph === 'drive' && drive.lane === 2) setBanner(`${place}<small>бокс через ${daysFor(toPlace)} дн. · ${touchControls.matches ? 'свайп влево' : '←'} — на обочину</small>`);
@@ -1720,7 +1771,7 @@ if (!SHOT) {
     let note = '';
     let noteClass = '';
     if (ph === 'drive' && drive.coins < 0) {
-      note = `Долг ДПС · ${Math.abs(drive.coins)}`;
+      note = `Долг · ${Math.abs(drive.coins)}`;
       noteClass = 'debt-note';
     } else if (ph === 'drive' && hp < 0.35) {
       note = `Сервис через ${daysFor(toStation)} дн.`;
@@ -1845,9 +1896,12 @@ if (!SHOT) {
       lsSet('doroga.wallet', wallet);
       renderIns();
     };
-    const openTestRenewal = (nextYear: number, coins = 50) => {
+    const openTestRenewal = (nextYear: number, coins = 50, health = 100, prevHadKasko = false) => {
       wallet = coins;
       lsSet('doroga.wallet', wallet);
+      drive.health = health;
+      renewalPrevHadKasko = prevHadKasko;
+      renewalRepairPrice = drive.repairPrice;
       state = 'renewal';
       ins.kasko = ins.osago = false;
       $('garage').classList.add('is-renewal');

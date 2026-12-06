@@ -63,16 +63,22 @@
               <ul class="year-esc-list" id="yearEscList"></ul>
             </div>
             <div class="ins">
-              <button class="ins-opt" id="insKasko" type="button">
-                <span class="chk"></span>
-                <span class="t">
-                  <span class="ins-head">
-                    <span class="ins-name-wrap"><b>КАСКО</b><span class="ins-lock-badge" id="kaskoNeedBadge" hidden></span></span>
-                    <span class="ins-price"><span id="kaskoPrice">40</span><span class="coin" role="img" aria-label="монет"></span></span>
+              <div class="kasko-option" id="kaskoOption">
+                <button class="ins-opt" id="insKasko" type="button">
+                  <span class="chk"></span>
+                  <span class="t">
+                    <span class="ins-head">
+                      <span class="ins-name-wrap"><b>КАСКО</b><span class="ins-lock-badge" id="kaskoNeedBadge" hidden></span></span>
+                      <span class="ins-price"><span id="kaskoPrice">40</span><span class="coin" role="img" aria-label="монет"></span></span>
+                    </span>
+                    <small>Оплачивает ремонт вашей машины после любого ДТП и эвакуацию при поломке.</small>
                   </span>
-                  <small>Оплачивает ремонт вашей машины после любого ДТП и эвакуацию при поломке.</small>
-                </span>
-              </button>
+                </button>
+                <div class="kasko-repair-bar" id="kaskoRepairBar" hidden>
+                  <span class="kasko-repair-note" id="kaskoRepairNote">Кузов повреждён — для КАСКО нужен ремонт</span>
+                  <button type="button" class="kasko-repair-btn" id="kaskoRepairBtn">Починить до 100 %</button>
+                </div>
+              </div>
               <div class="osago-option" id="osagoOption">
                 <button class="ins-opt" id="insOsago" type="button">
                   <span class="chk"></span>
@@ -262,9 +268,9 @@
 
   <section id="breakdown" class="screen">
     <div class="panel menu">
-      <div class="eyebrow">Поломка на трассе</div>
+      <div class="eyebrow" id="towEyebrow">Поломка на трассе</div>
       <h2>Машина не на ходу</h2>
-      <div class="st-row"><span>Монеты</span><b><span class="coin"></span><span id="towWallet"></span></b></div>
+      <div class="st-row"><span>Монеты</span><b id="towWalletRow"><span class="coin"></span><span id="towWallet"></span></b></div>
       <div class="st-row"><span>Эвакуация</span><b id="towPrice"></b></div>
       <div class="st-row"><span>Минимальный ремонт</span><b id="towRepair"></b></div>
       <button id="towCall" class="go" type="button">Вызвать эвакуатор</button>
@@ -314,6 +320,7 @@
       <div class="st-row"><span>Столкновения</span><b id="yearCrashes"></b></div>
       <div class="st-row"><span>Собрано монет</span><b class="coin-amount"><span id="yearCoins"></span><span class="coin" role="img" aria-label="монет"></span></b></div>
       <div class="st-row"><span>Премия за год</span><b class="coin-amount">+<span id="yearBonus"></span><span class="coin" role="img" aria-label="монет"></span></b></div>
+      <div class="st-row debt-row" id="yearDebtInterestRow" hidden><span id="yearDebtInterestLabel">Процент по долгу (ставка ЦБ 21 %)</span><b id="yearDebtInterest"></b></div>
       <div class="st-row" id="yearKbmRow"><span>Новый КБМ</span><b id="yearKbm"></b></div>
       <div class="year-next-preview" id="yearNextPreview" hidden></div>
       <div class="year-progress" aria-hidden="true"></div>

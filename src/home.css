@@ -113,6 +113,11 @@
   font-size: 15px;
   font-weight: 750;
 }
+#garage .wallet-top.debt {
+  border-color: rgba(200, 51, 43, 0.42);
+  background: rgba(200, 51, 43, 0.09);
+  color: var(--ui-warning);
+}
 
 /* Сегментированный переключатель вкладок */
 #garage #tabs {
@@ -333,6 +338,7 @@
   white-space: nowrap;
 }
 .ins-lock-badge[hidden] { display: none; }
+#garage .kasko-option.locked,
 #garage .osago-option.locked,
 #garage .ins-opt.locked {
   border-style: dashed;
@@ -346,6 +352,7 @@
   border-color: var(--home-line);
   background: rgba(242, 247, 252, 0.65);
 }
+#garage .kasko-option.locked .ins-price,
 #garage .osago-option.locked .ins-price,
 #garage .ins-opt.locked .ins-price {
   background: rgba(12, 38, 71, 0.08);
@@ -426,6 +433,7 @@
   box-shadow: 0 4px 14px rgba(0, 95, 183, 0.10);
 }
 
+#garage .kasko-option,
 #garage .osago-option {
   display: grid;
   border: 1.5px solid var(--home-line);
@@ -433,25 +441,79 @@
   background: rgba(242, 247, 252, 0.82);
   transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
 }
-#garage .osago-option:hover { border-color: rgba(0, 95, 183, 0.45); background: #eef6ff; }
+#garage .kasko-option:hover:not(.locked),
+#garage .osago-option:hover:not(.locked) { border-color: rgba(0, 95, 183, 0.45); background: #eef6ff; }
+#garage .kasko-option:has(.ins-opt.on),
 #garage .osago-option:has(.ins-opt.on) {
   border-color: var(--ui-blue);
   background: var(--ui-pale);
   box-shadow: 0 4px 14px rgba(0, 95, 183, 0.10);
 }
+#garage .kasko-option .ins-opt,
+#garage .kasko-option .ins-opt.on,
 #garage .osago-option .ins-opt,
 #garage .osago-option .ins-opt.on {
   border: 0;
   background: transparent;
   box-shadow: none;
+}
+#garage .osago-option .ins-opt,
+#garage .osago-option .ins-opt.on {
   padding-bottom: 6px;
 }
+#garage .kasko-option .ins-opt:hover,
 #garage .osago-option .ins-opt:hover { background: transparent; }
+#garage .kasko-option .ins-opt:focus-visible,
 #garage .osago-option .ins-opt:focus-visible { outline: none; }
+#garage .kasko-option:has(.ins-opt:focus-visible),
 #garage .osago-option:has(.ins-opt:focus-visible) {
   outline: none;
   box-shadow: 0 0 0 3px rgba(0, 95, 183, 0.22), 0 4px 14px rgba(0, 95, 183, 0.10);
 }
+.kasko-repair-bar {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px var(--home-ins-inset) 7px calc(var(--home-ins-inset) + var(--home-ins-check) + var(--home-ins-gap));
+  border-top: 1px dashed rgba(200, 51, 43, 0.24);
+  background: rgba(200, 51, 43, 0.04);
+  border-radius: 0 0 14px 14px;
+}
+.kasko-repair-bar[hidden] { display: none; }
+.kasko-repair-note {
+  font-size: 11.5px;
+  font-weight: 650;
+  color: var(--ui-warning);
+  line-height: 1.25;
+  min-width: 0;
+}
+.kasko-repair-btn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border: 1.5px solid var(--ui-blue);
+  border-radius: 10px;
+  background: var(--ui-blue);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 750;
+  line-height: 1.2;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.16s ease, border-color 0.16s ease, opacity 0.16s ease;
+}
+.kasko-repair-btn:hover:not(:disabled) { background: var(--ui-blue-hover); border-color: var(--ui-blue-hover); }
+.kasko-repair-btn:disabled {
+  background: rgba(12, 38, 71, 0.08);
+  border-color: rgba(12, 38, 71, 0.16);
+  color: var(--ui-muted);
+  cursor: not-allowed;
+}
+.kasko-repair-btn .coin { width: 13px; height: 13px; }
 
 .osago-meta {
   display: flex;
@@ -514,6 +576,11 @@
   color: var(--ui-muted);
 }
 #garage .startcoins b { color: var(--ui-ink); font-weight: 800; }
+#garage .startcoins.debt {
+  border-color: rgba(200, 51, 43, 0.34);
+  background: rgba(200, 51, 43, 0.07);
+}
+#garage .startcoins.debt b { color: var(--ui-warning); }
 .startcoins-sep { display: none; }
 
 /* Рекорды */
@@ -548,6 +615,14 @@
   padding: 10px 20px 18px;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.96) 24%);
 }
+#garage.is-renewal #homeMode { display: none; }
+#garage.is-renewal .slide { padding-top: 16px; padding-bottom: 8px; }
+#garage.is-renewal .home-card-head { margin-bottom: 8px; }
+#garage.is-renewal .year-escalation { margin-bottom: 8px; padding: 8px 11px; gap: 5px; }
+#garage.is-renewal .ins { gap: 8px; }
+#garage.is-renewal .ins-opt { padding: 10px var(--home-ins-inset); }
+#garage.is-renewal .startcoins { margin-top: 8px; padding: 8px 11px; }
+#garage.is-renewal .home-launch { padding-top: 8px; padding-bottom: 14px; }
 #homeMode {
   margin: 0 0 8px;
   font-size: 12px;
@@ -692,8 +767,19 @@
   #garage.is-renewal .ins-opt { padding: 8px 10px; }
   #garage.is-renewal .ins-opt small { font-size: 11px; line-height: 1.25; }
   #garage.is-renewal .osago-meta { padding: 4px 10px 6px 39px; }
+  #garage.is-renewal .kasko-repair-bar { padding: 5px 10px 7px 39px; gap: 4px 8px; }
+  #garage.is-renewal .kasko-repair-note { font-size: 10.5px; }
+  #garage.is-renewal .kasko-repair-btn { padding: 4px 9px; font-size: 11px; }
   #garage.is-renewal .startcoins { margin-top: 6px; padding: 6px 10px; font-size: 11.5px; }
-  #garage.is-renewal #homeMode { display: none; }
+  #garage.is-renewal #garage.is-renewal #homeMode { display: none; }
+#garage.is-renewal .slide { padding-top: 16px; padding-bottom: 8px; }
+#garage.is-renewal .home-card-head { margin-bottom: 8px; }
+#garage.is-renewal .year-escalation { margin-bottom: 8px; padding: 8px 11px; gap: 5px; }
+#garage.is-renewal .ins { gap: 8px; }
+#garage.is-renewal .ins-opt { padding: 10px var(--home-ins-inset); }
+#garage.is-renewal .startcoins { margin-top: 8px; padding: 8px 11px; }
+#garage.is-renewal .home-launch { padding-top: 8px; padding-bottom: 14px; }
+#homeMode { display: none; }
   #garage.is-renewal .home-launch { padding: 5px 13px 10px; }
   #garage.is-renewal #go { height: 44px; font-size: 15.5px; }
   #garage .records-scroll { max-height: 24dvh; }
@@ -744,8 +830,17 @@
   #garage .ins-opt b { font-size: 14px; }
   #garage .ins-opt small { font-size: 11px; line-height: 1.25; }
   .osago-meta { padding: 4px 10px 6px 38px; gap: 3px 8px; }
+  .kasko-repair-bar { padding: 4px 10px 6px 38px; gap: 4px 8px; }
+  .kasko-repair-note { font-size: 10.5px; }
+  .kasko-repair-btn { padding: 4px 8px; font-size: 11px; }
   .kbm-current, #garage .osago-help { font-size: 11px; }
   #garage .startcoins { margin-top: 6px; padding: 6px 9px; font-size: 11.5px; }
   .home-launch { padding: 6px 13px 10px; }
   #garage #go { height: 42px; font-size: 15px; border-radius: 12px; }
+  #garage.is-renewal .year-escalation { padding: 5px 8px; gap: 2px; margin-bottom: 5px; }
+  #garage.is-renewal .year-esc-list li:nth-child(n+3) { display: none; }
+  #garage.is-renewal .ins-opt { padding: 6px 9px; }
+  #garage.is-renewal .ins-opt small { display: none; }
+  #garage.is-renewal .home-launch { padding: 5px 12px 8px; }
+  #garage.is-renewal #go { height: 38px; font-size: 14px; }
 }

@@ -445,6 +445,12 @@
   background: linear-gradient(90deg, #2ea8f6, #8de0ff);
   will-change: transform;
 }
+.st-row.debt-row span,
+.st-row.debt-row b,
+#towWalletRow.debt {
+  color: var(--ui-warning);
+}
+
 #hud .coins, #hud .fuel {
   transition: transform 0.18s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }

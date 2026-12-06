@@ -21,7 +21,7 @@
 </head>
 <body>
   <h1>Wall of Shame vs Gold Standard — Выученные уроки (doroga)</h1>
-  <p>Всего уроков: 23. Обновлено: 2026-12-06T10:28:00.963Z</p>
+  <p>Всего уроков: 25. Обновлено: 2026-12-06T14:31:57.457Z</p>
   
       <section class="card status-proven">
         <header>
@@ -320,6 +320,36 @@
         <div class="pair">
           <div class="col bad"><h4>BAD (Забраковано)</h4><img src="L-023_bad.md" alt="BAD"></div>
           <div class="col good"><h4>GOOD (Эталон)</h4><img src="L-023_good.md" alt="GOOD"></div>
+        </div>
+      </section>
+
+      <section class="card status-proven">
+        <header>
+          <span class="id">L-024</span>
+          <span class="domain">handling / no-forced-transition-lane-yank</span>
+          <span class="badge">PROVEN (x1)</span>
+        </header>
+        <p><strong>Симптом:</strong> При появлении встречки (переходы 3-&gt;2+2 и 2+2-&gt;1+1) машина игрока резко автоперестраивается в соседние полосы и впечатывается в трафик.</p>
+        <p><strong>Правило:</strong> Никогда не дёргать полосу игрока через трафик при смене схемы полос: сохранять ближайшую полосу, интерполировать смещение вдоль 76м конуса transitionT, при занятости полосы сужения уводить на обочину, а НПС перестраивать только через laneFreeX с уступанием.</p>
+        <p><strong>Гейт:</strong> <code>shot=fixes TRANSITION_NO_YANK (y3Crashes=0 y3Overlaps=0 y3D=-1.75 y4Crashes=0 y4Overlaps=0 y4D=4.02) + Unprimed Blind Video &amp; UI Critic SHIP (9.1/10)</code></p>
+        <div class="pair">
+          <div class="col bad"><h4>BAD (Забраковано)</h4><img src="L-024_bad.jpg" alt="BAD"></div>
+          <div class="col good"><h4>GOOD (Эталон)</h4><img src="L-024_good.png" alt="GOOD"></div>
+        </div>
+      </section>
+
+      <section class="card status-proven">
+        <header>
+          <span class="id">L-025</span>
+          <span class="domain">ui / universal-liability-debt-kasko-repair-gate</span>
+          <span class="badge">PROVEN (x1)</span>
+        </header>
+        <p><strong>Симптом:</strong> ДТП без ОСАГО при 0 монет не уводит баланс в минус, встречка завершает игру без эвакуатора, а битую машину можно застраховать по КАСКО на продлении и бесплатно починить.</p>
+        <p><strong>Правило:</strong> Любое виновное ДТП без ОСАГО списывает полный ущерб в минус и переносит остаток долга на новый год со ставкой ЦБ 21%; встречка снимает 100% кузова с сохранением #breakdown (эвакуатора); КАСКО на повреждённый авто без продления существующего КАСКО блокируется до платного ремонта кузова до 100% на экране продления.</p>
+        <p><strong>Гейт:</strong> <code>shot=fixes CRASH_DEBT_CBR (afterCrash=-35 cbrVal=-3 walletAfterCbr=-18) + ONCOMING_TOW (hp=0 breakdown=true towed=true kasko=0-&gt;25) + KASKO_DAMAGE_LOCK (locked=true unlocked=true continuous=true) + Unprimed Blind Video &amp; UI Critic SHIP (9.1/10)</code></p>
+        <div class="pair">
+          <div class="col bad"><h4>BAD (Забраковано)</h4><img src="L-025_bad.jpg" alt="BAD"></div>
+          <div class="col good"><h4>GOOD (Эталон)</h4><img src="L-025_good.png" alt="GOOD"></div>
         </div>
       </section>
 </body>

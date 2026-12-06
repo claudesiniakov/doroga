@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { disposeObject } from './dispose';
 import { RoadWorld, RoadFrame, makeRoadMaterials, EXIT_W, Exit, ExitKind, type RoadTransition } from './road';
-import { createSampledRoadLayout, type SampledRoadLayout } from './road-layout';
+import { createSampledRoadLayout, ROAD_LAYOUTS, type SampledRoadLayout } from './road-layout';
 import type { StaticRoadMode } from './year-rules';
 import { ROAD, makeRoadTextures, makeGroundTextures, makeGravelTextures, makeSandTextures, makeWaterNormal, type DriveTextures } from './textures';
 import { CarModel, CarConfig } from './loft';
@@ -59,6 +59,9 @@ export class DriveScene {
   onOncomingWarn?: (ev: OncomingHornEvent) => void;
   private layoutTmp: SampledRoadLayout = createSampledRoadLayout();
   private lastRoadMode: StaticRoadMode = 'oneway3';
+  private activeTransitionStart: number | null = null;
+  private laneBlendFromX: number | null = null;
+  private laneBlendToX: number | null = null;
   private pullOverD: number | null = null;
   private shakeAmp = 0;
   private shakeScale = 1;
@@ -230,7 +233,10 @@ export class DriveScene {
     this.policeFine = 0;
     this.policePaid = 0;
     this.policeDebt = 0;
-    this.totalLoss = false;
+    this.headOnWreck = false;
+    this.activeTransitionStart = null;
+    this.laneBlendFromX = null;
+    this.laneBlendToX = null;
     // Патруль прошлого года не переносим: у нового года своё расписание.
     this.policeS = null;
     this.chase.active = false;
@@ -279,8 +285,8 @@ export class DriveScene {
   policePaid = 0;
   /** Долг по штрафу ДПС, если на момент выписки протокола не хватило монет. */
   policeDebt = 0;
-  private totalLoss = false;
-  get isTotalLoss() { return this.totalLoss; }
+  private headOnWreck = false;
+  get isHeadOnWreck() { return this.headOnWreck; }
   get onRightShoulder() { return this.lane === RIGHT_SHOULDER; }
   /** Дни года (0…365), в которые патруль выходит на дорогу. */
   private policeDays: number[] = [];
@@ -310,7 +316,7 @@ export class DriveScene {
   health = 100;
   insurance = { kasko: false, osago: false, osagoPrice: 10 };
   /** Причина конца заезда. */
-  endReason: 'charge' | 'wreck' | 'total' | 'year' | null = null;
+  endReason: 'charge' | 'wreck' | 'year' | null = null;
   onStation?: (kind: ExitKind) => void;
   onEmpty?: () => void;
   onYearEnd?: () => void;
@@ -325,6 +331,7 @@ export class DriveScene {
     pvuCredit: number;
     knockedMoto: boolean;
     headOn: boolean;
+    debtAfter: number;
   }) => void;
   get stationKind(): ExitKind | null { return this.pitExit?.kind ?? null; }
   private pitExit: Exit | null = null;
@@ -751,6 +758,9 @@ export class DriveScene {
     this.traffic.yearNo = 1;
     this.world.path.resetTransitions();
     this.lastRoadMode = 'oneway3';
+    this.activeTransitionStart = null;
+    this.laneBlendFromX = null;
+    this.laneBlendToX = null;
     this.pullOverD = null;
     this.roadCoins.batteryWeight = 0.32;
     this.v = skipIntro ? CRUISE : 0;
@@ -782,7 +792,10 @@ export class DriveScene {
     this.policeFine = 0;
     this.policePaid = 0;
     this.policeDebt = 0;
-    this.totalLoss = false;
+    this.headOnWreck = false;
+    this.activeTransitionStart = null;
+    this.laneBlendFromX = null;
+    this.laneBlendToX = null;
     this.chase.active = false;
     this.chase.offered = false;
     this.chase.peak = 0;
@@ -1015,24 +1028,54 @@ export class DriveScene {
       brake = 1;
       if (this.v + a * dt <= 0.05) {
         this.v = 0; a = 0;
-        this.endReason = this.totalLoss ? 'total' : 'wreck';
+        this.endReason = 'wreck';
         this.phase = 'stopped';
         this.onEmpty?.();
       }
     } else {
       const path = this.world.path;
       const curLayout = path.layoutAt(this.s, this.layoutTmp);
-      // При смене конфигурации дороги (3 -> 2+2 -> 1+1) плавно перепривязываем полосу игрока на попутную сторону
-      if (curLayout.mode !== this.lastRoadMode) {
-        const prevMode = this.lastRoadMode;
-        this.lastRoadMode = curLayout.mode;
+      // При входе в конус смены схемы полос (3 -> 2+2 -> 1+1) плавно ведём машину по ближайшей безопасной траектории:
+      // никогда не перебрасываем игрока поперёк дороги в соседние машины!
+      const tr = curLayout.activeTransition;
+      if (tr && tr.sStart !== this.activeTransitionStart) {
+        this.activeTransitionStart = tr.sStart;
+        const fromX = this.d;
+        let nextLane = this.lane;
         if (this.lane !== 2 && this.lane !== RIGHT_SHOULDER && this.lane !== LEFT_SHOULDER) {
-          if (prevMode === 'oneway3' && curLayout.mode === 'twoway4') {
-            this.lane = this.lane <= 0 ? 1 : 3;
-          } else if (curLayout.mode === 'twoway2') {
-            this.lane = this.d < -0.5 ? 0 : 1;
-          } else if (prevMode === 'twoway2' && curLayout.mode === 'twoway4') {
-            this.lane = this.d < 0 ? 0 : 1;
+          if (tr.from === 'oneway3' && tr.to === 'twoway4') {
+            // Левая полоса остаётся слева (встречная -1.75) под контролем игрока; центр -> +1.75; правая -> +5.25
+            nextLane = this.lane < 0 ? 0 : this.lane === 0 ? 1 : 3;
+          } else if (tr.from === 'twoway4' && tr.to === 'twoway2') {
+            if (this.lane === 3) {
+              // Сужающийся правый ряд: если +1.75 занят машиной рядом — безопасно уходим на правую обочину
+              nextLane = this.traffic.isLaneBandClear(1.75, this.s, 14, 11) ? 1 : RIGHT_SHOULDER;
+            } else if (this.lane === -1) {
+              nextLane = this.traffic.isLaneBandClear(-1.75, this.s, 18, 12) ? 0 : LEFT_SHOULDER;
+            } else {
+              nextLane = this.d < 0 ? 0 : 1;
+            }
+          } else if (tr.from === 'twoway2' && tr.to === 'twoway4') {
+            nextLane = this.d < 0 ? 0 : 1;
+          }
+        }
+        this.lane = nextLane;
+        this.lastRoadMode = tr.to;
+        const destX = this.laneOffsetForMode(nextLane, tr.to);
+        if (this.lane !== 2 && Math.abs(destX - fromX) > 0.15) {
+          this.laneBlendFromX = fromX;
+          this.laneBlendToX = destX;
+        } else {
+          this.laneBlendFromX = null;
+          this.laneBlendToX = null;
+        }
+      } else if (!tr) {
+        this.laneBlendFromX = null;
+        this.laneBlendToX = null;
+        if (curLayout.mode !== this.lastRoadMode) {
+          this.lastRoadMode = curLayout.mode;
+          if (this.lane !== 2 && this.lane !== RIGHT_SHOULDER && this.lane !== LEFT_SHOULDER) {
+            this.lane = this.laneForX(curLayout.mode, this.d);
           }
         }
       }
@@ -1273,7 +1316,8 @@ export class DriveScene {
   get onOncomingSide(): boolean {
     if (this.phase !== 'drive') return false;
     const layout = this.world.path.layoutAt(this.s, this.layoutTmp);
-    return layout.mode !== 'oneway3' && this.d < -0.35;
+    const effMode = layout.activeTransition ? layout.activeTransition.to : layout.mode;
+    return effMode !== 'oneway3' && this.d < -0.35;
   }
 
   /** Ближайший переход схемы полос впереди (для баннера со знаками ПДД). */
@@ -1309,7 +1353,8 @@ export class DriveScene {
 
   private shiftLane(direction: number) {
     const prev = this.lane;
-    const mode = this.world.path.layoutAt(this.s, this.layoutTmp).mode;
+    const layout = this.world.path.layoutAt(this.s, this.layoutTmp);
+    const mode = layout.activeTransition ? layout.activeTransition.to : layout.mode;
     const rightFwd = this.rightmostForwardLane(mode);
     if (this.lane === 2) {
       if (direction < 0) this.lane = RIGHT_SHOULDER;
@@ -1324,35 +1369,50 @@ export class DriveScene {
       this.lane = order[nextIdx];
     }
     if (this.lane !== prev) {
+      this.laneBlendFromX = null;
+      this.laneBlendToX = null;
       this.blinkerMode = direction < 0 ? -1 : 1;
       this.blinkerTimer = 1.35;
       this.onLaneShift?.(direction);
     }
   }
 
-  private laneOffsetFor(laneId: number, layout: SampledRoadLayout): number {
-    if (laneId === LEFT_SHOULDER) return -layout.shoulderOffset;
-    if (laneId === RIGHT_SHOULDER) return layout.shoulderOffset;
-    if (laneId === 2) return layout.halfWidth + EXIT_W / 2;
-    if (layout.mode === 'twoway4') {
+  private laneOffsetForMode(laneId: number, mode: StaticRoadMode): number {
+    const spec = ROAD_LAYOUTS[mode];
+    if (laneId === LEFT_SHOULDER) return -spec.shoulderOffset;
+    if (laneId === RIGHT_SHOULDER) return spec.shoulderOffset;
+    if (laneId === 2) return spec.halfWidth + EXIT_W / 2;
+    if (mode === 'twoway4') {
       if (laneId === -1) return -5.25;
       if (laneId === 0) return -1.75;
       if (laneId === 1) return 1.75;
       if (laneId === 3) return 5.25;
       return 1.75;
     }
-    if (layout.mode === 'twoway2') {
+    if (mode === 'twoway2') {
       if (laneId === 0) return -1.75;
       return 1.75;
     }
     return laneId * ROAD.laneWidth;
   }
 
+  private laneOffsetFor(laneId: number, layout: SampledRoadLayout): number {
+    if (laneId === LEFT_SHOULDER) return -layout.shoulderOffset;
+    if (laneId === RIGHT_SHOULDER) return layout.shoulderOffset;
+    if (laneId === 2) return layout.halfWidth + EXIT_W / 2;
+    const mode = layout.activeTransition ? layout.activeTransition.to : layout.mode;
+    return this.laneOffsetForMode(laneId, mode);
+  }
+
   private laneOffset() {
     if ((this.phase === 'policeIn' || this.phase === 'empty') && this.pullOverD !== null) {
       return this.pullOverD;
     }
-    return this.laneOffsetFor(this.lane, this.world.path.layoutAt(this.s, this.layoutTmp));
+    const layout = this.world.path.layoutAt(this.s, this.layoutTmp);
+    if (layout.inTransition && this.laneBlendFromX !== null && this.laneBlendToX !== null) {
+      return lerp(this.laneBlendFromX, this.laneBlendToX, layout.transitionT);
+    }
+    return this.laneOffsetFor(this.lane, layout);
   }
 
   private _q = new THREE.Quaternion();
@@ -1726,6 +1786,31 @@ export class DriveScene {
     return total;
   }
 
+  /** Расчёт ремонта кузова до 100 % на экране продления (перед оформлением КАСКО). */
+  renewalRepairQuote(ratePer10Pct = this.repairPrice) {
+    const need = Math.max(0, Math.round(100 - this.health));
+    const pvuPct = Math.min(Math.round(this.osagoRepairCredit), need);
+    const paidPct = Math.max(0, need - pvuPct);
+    const cost = paidPct > 0 ? Math.ceil(paidPct / 10 - 1e-6) * ratePer10Pct : 0;
+    return { need, pvuPct, paidPct, cost };
+  }
+
+  /** Выполнить ремонт кузова до 100 % на экране продления (за счёт ПВУ и/или кошелька). */
+  applyRenewalRepair(walletCoins: number, ratePer10Pct = this.repairPrice): { ok: boolean; cost: number; pvuUsed: number } {
+    const q = this.renewalRepairQuote(ratePer10Pct);
+    if (q.need <= 0) return { ok: true, cost: 0, pvuUsed: 0 };
+    if (walletCoins < q.cost) return { ok: false, cost: q.cost, pvuUsed: 0 };
+    if (q.pvuPct > 0) {
+      this.osagoRepairCredit = Math.max(0, this.osagoRepairCredit - q.pvuPct);
+      this.payouts.osago += Math.ceil(q.pvuPct / 10 - 1e-6) * ratePer10Pct;
+    }
+    if (q.cost > 0) {
+      this.payouts.ownService += q.cost;
+    }
+    this.health = 100;
+    return { ok: true, cost: q.cost, pvuUsed: q.pvuPct };
+  }
+
   get assistanceCost() { return this.insurance.kasko ? 0 : ROADSIDE_ASSISTANCE_PRICE; }
 
   get assistanceMinimumCost() {
@@ -1766,6 +1851,7 @@ export class DriveScene {
   leaveStation() {
     if (this.phase !== 'refuel' || this.fuel <= 0 || this.health <= 0) return false;
     this.endReason = null;
+    this.headOnWreck = false;
     this.mergeStarted = false;
     this.phase = 'pitOut';
     return true;
@@ -1820,32 +1906,29 @@ export class DriveScene {
     const sideSign = e.sideSign ?? (Math.random() < 0.5 ? -1 : 1);
     this.vfx.emitCrashSparks(this.car.root.position, this.frame.fwd, this.frame.right, this.v, e.severity, sideSign);
     if (e.headOn) {
-      // Столкновение со встречной машиной — всегда тотал (полная гибель ТС)
-      this.totalLoss = true;
+      // Столкновение со встречной машиной снимает сразу 100 % кузова, но позволяет вызвать эвакуатор (#breakdown)
+      this.headOnWreck = true;
       const ownDamage = this.health;
       this.health = 0;
       const thirdPartyDamage = 40;
       const covered = this.insurance.osago;
-      const paidToVictim = covered ? thirdPartyDamage : Math.min(Math.max(0, this.coins), thirdPartyDamage);
-      if (covered) this.payouts.osago += paidToVictim;
-      else {
-        this.coins -= paidToVictim;
-        this.payouts.ownVictims += paidToVictim;
-      }
-      if (this.insurance.kasko) {
-        this.payouts.kasko += this.repairValue(100);
-        this.kaskoRepairUsed = true;
+      if (covered) {
+        this.payouts.osago += thirdPartyDamage;
+      } else {
+        this.coins -= thirdPartyDamage;
+        this.payouts.ownVictims += thirdPartyDamage;
       }
       this.onDamage?.({
         ownDamage,
         thirdPartyDamage,
         healthDamage: 0,
-        paidToVictim,
+        paidToVictim: thirdPartyDamage,
         covered,
         fault: 'player',
         pvuCredit: 0,
         knockedMoto: false,
         headOn: true,
+        debtAfter: this.coins < 0 ? -this.coins : 0,
       });
       this.onCrash?.(e);
       return;
@@ -1868,6 +1951,7 @@ export class DriveScene {
         pvuCredit,
         knockedMoto: false,
         headOn: false,
+        debtAfter: this.coins < 0 ? -this.coins : 0,
       });
       this.onCrash?.(e);
       return;
@@ -1876,22 +1960,23 @@ export class DriveScene {
     const healthDamage = e.knockedMoto ? MOTO_HEALTH_COMPENSATION : 0;
     const thirdPartyDamage = vehicleDamage + healthDamage;
     const covered = this.insurance.osago;
-    const paidToVictim = covered ? thirdPartyDamage : Math.min(Math.max(0, this.coins), thirdPartyDamage);
-    if (covered) this.payouts.osago += paidToVictim;
-    else {
-      this.coins -= paidToVictim;
-      this.payouts.ownVictims += paidToVictim;
+    if (covered) {
+      this.payouts.osago += thirdPartyDamage;
+    } else {
+      this.coins -= thirdPartyDamage;
+      this.payouts.ownVictims += thirdPartyDamage;
     }
     this.onDamage?.({
       ownDamage,
       thirdPartyDamage,
       healthDamage,
-      paidToVictim,
+      paidToVictim: thirdPartyDamage,
       covered,
       fault: 'player',
       pvuCredit: 0,
       knockedMoto: Boolean(e.knockedMoto),
       headOn: false,
+      debtAfter: this.coins < 0 ? -this.coins : 0,
     });
     this.onCrash?.(e);
   }

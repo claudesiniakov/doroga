@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "updated_at": "2026-12-06T14:31:57.024Z",
+  "updated_at": "2026-12-07T09:48:07.772Z",
   "lessons": [
     {
       "id": "L-001",
@@ -401,6 +401,70 @@
       "recurrence_count": 1,
       "created_at": "2026-12-06T14:11:50.330Z",
       "updated_at": "2026-12-06T14:31:02.887Z"
+    },
+    {
+      "id": "L-026",
+      "domain": "world",
+      "tag": "coin-cylinder-cap-uv-sideways",
+      "source": "user-review",
+      "symptom": "Монетки 1/3/5 на дороге перевёрнуты на боку (90°)",
+      "cause": "CylinderGeometry.rotateX(PI/2) сохраняет UV торцов как (u=cos, v=sin), поворачивая текст на 90° набок",
+      "rule": "Для монет и знаков с цифрами/текстом НИКОГДА не используй торцы CylinderGeometry; собирай монету из открытого цилиндра-обода и двух CircleGeometry-дисков (передний + задний rotateY(PI)) с прямыми вертикальными UV",
+      "bad_image": "docs/learning/visual-cases/L-026_bad.png",
+      "good_image": "docs/learning/visual-cases/L-026_good.png",
+      "automated_check": "verify_batch7 04_coins_closeup + Blind Critic R2 SHIP (9.3/10, 0 blockers, 0 majors)",
+      "status": "PROVEN",
+      "recurrence_count": 1,
+      "created_at": "2026-12-07T08:38:56.821Z",
+      "updated_at": "2026-12-07T09:48:07.603Z"
+    },
+    {
+      "id": "L-027",
+      "domain": "handling",
+      "tag": "police-chase-overtake-no-teleport",
+      "source": "user-review",
+      "symptom": "При поимке в погоне патрульная машина телепортируется поперёк дороги, проходит сквозь текстуры, а 1-я поимка без ДТП сразу завершает игру",
+      "cause": "updateChase мгновенно ставил патруль в s+7 поперёк дороги и сразу триггерил конец заезда без шкалы КоАП РФ",
+      "rule": "При задержании патруль обязан физически обогнать игрока по свободной полосе с боковым зазором >=2.9м, выехать вперёд и плавно остановиться вместе с игроком без прохода сквозь машины; 1-е и 2-е задержание без ДТП отпускают со штрафами (ч.2/ч.4 ст.12.25 + отдельно ст.12.37), 3-е или ДТП в погоне — 15 суток (ст.19.3)",
+      "bad_image": "docs/learning/visual-cases/L-027_bad.png",
+      "good_image": "docs/learning/visual-cases/L-027_good.png",
+      "automated_check": "shot=fixes POLICE_KOAP (c1=10+8/resumed=drive/minSep=3.50/gap=8.9 c2=18+8 c3=arrest crash=arrest) + video_police_stop.webm + Blind Critic R2 SHIP (9.3/10)",
+      "status": "PROVEN",
+      "recurrence_count": 1,
+      "created_at": "2026-12-07T08:38:56.883Z",
+      "updated_at": "2026-12-07T09:48:07.657Z"
+    },
+    {
+      "id": "L-028",
+      "domain": "handling",
+      "tag": "headon-stop-and-emergency-brake",
+      "source": "user-review",
+      "symptom": "От встречки машина отпрыгивает вбок и катится мимо; обычным тормозом 11 м/с² невозможно вовремя оттормозиться",
+      "cause": "traffic.resolve() задавал боковой pushToX и отбрасывал от встречки, а brake=11 м/с² давал тормозной путь >160 м без режима торможения в пол",
+      "rule": "При лобовом столкновении со встречкой запрещён боковой отскок — обе машины останавливаются лоб в лоб со сминанием, искрами, осколками, паром из-под капота и облётом камеры; базовое торможение >=18 м/с² + двойное нажатие тормоза включает экстренное 'в пол' (>=32 м/с²) с глубоким клевком, ESS-миганием, дымом и следами шин",
+      "bad_image": "docs/learning/visual-cases/L-028_bad.png",
+      "good_image": "docs/learning/visual-cases/L-028_good.png",
+      "automated_check": "shot=fixes HARD_BRAKE (vNorm=37->vHard=21 pitch=0.072 skids=66) + HEADON_LOCK (latDrift=0.00 noseGap=0.04 debris=20 breakdown=true) + video_hard_brake/video_headon + Blind Critic R2 SHIP (9.3/10)",
+      "status": "PROVEN",
+      "recurrence_count": 1,
+      "created_at": "2026-12-07T08:38:56.938Z",
+      "updated_at": "2026-12-07T09:48:07.712Z"
+    },
+    {
+      "id": "L-029",
+      "domain": "ui",
+      "tag": "no-redundant-osago-confirm-popup",
+      "source": "user-review",
+      "symptom": "При каждом выборе ОСАГО выскакивает лишний промежуточный попап 'Оформление ОСАГО'",
+      "cause": "Клик по чекбоксу ОСАГО открывал #osagoConfirm вместо прямого переключения полиса",
+      "rule": "Никакого промежуточного попапа подтверждения ОСАГО: клик по ОСАГО сразу включает/выключает полис как КАСКО, а 7-шаговый расчёт цены открывается автоматически только при самом первом запуске приложения и по ссылке 'Как считается цена?'",
+      "bad_image": "docs/learning/visual-cases/L-029_bad.jpg",
+      "good_image": "docs/learning/visual-cases/L-029_good.png",
+      "automated_check": "FIRST_LAUNCH (lessonVisible=true oldConfirmExists=false osagoOnDirect=true) + shot=fixes UI_COLOR_OSAGO + Blind Critic R2 SHIP (9.3/10)",
+      "status": "PROVEN",
+      "recurrence_count": 1,
+      "created_at": "2026-12-07T08:38:56.984Z",
+      "updated_at": "2026-12-07T09:48:07.771Z"
     }
   ]
 }

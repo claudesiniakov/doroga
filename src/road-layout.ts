@@ -2,6 +2,66 @@ import { lerp, smoothstep } from './noise';
 import type { StaticRoadMode } from './year-rules';
 
 export const TRANSITION_LEN = 76; // чёткий, визуально читаемый конус расширения/сужения полотна, м
+export const RAMP_LEAD_LEN = 112; // длина изогнутого левого рукава примыкания встречного потока, м
+export const RAMP_MERGE_TAIL = 52; // плавное слияние внешней кромки рукава с полотном 2+2, м
+export const RAMP_WIDTH = 7.4;     // ширина двухполосной примыкающей встречки, м
+
+export interface LeftRampSample {
+  active: boolean;
+  /** Внутренняя (правая) кромка рукава (отрицательный offset, влево от оси). */
+  oInner: number;
+  /** Внешняя (левая) кромка рукава (отрицательный offset, влево от оси). */
+  oOuter: number;
+  /** Центр рукава для траектории встречных машин. */
+  centerX: number;
+  /** Ширина проезжей части рукава в точке s (0 — рукав уже полностью слился с основным полотном). */
+  width: number;
+  /** Прогресс примыкания 0 (далеко слева) .. 1 (точка слияния sStart). */
+  joinT: number;
+}
+
+export function createLeftRampSample(): LeftRampSample {
+  return { active: false, oInner: 0, oOuter: 0, centerX: 0, width: 0, joinT: 0 };
+}
+
+/**
+ * Геометрия изогнутого левого примыкания встречной магистрали при переходе oneway3 -> twoway4:
+ * на участке [sStart - RAMP_LEAD_LEN, sStart - 16] рукав плавно выходит слева с выносом до -44 м,
+ * на [sStart - 16, sStart + RAMP_MERGE_TAIL] вплотную стыкуется с левой кромкой основной трассы (0 перекрытий и z-fighting!).
+ */
+export function sampleLeftRamp(
+  s: number,
+  transitions: readonly RoadTransition[],
+  mainHalfWidth: number,
+  out: LeftRampSample = createLeftRampSample(),
+): LeftRampSample {
+  out.active = false;
+  out.width = 0;
+  out.joinT = 0;
+  for (let i = 0; i < transitions.length; i++) {
+    const tr = transitions[i];
+    if (tr.from !== 'oneway3' || tr.to !== 'twoway4') continue;
+    const sBegin = tr.sStart - RAMP_LEAD_LEN;
+    const sFlush = tr.sStart - 14;
+    const sFinish = tr.sStart + RAMP_MERGE_TAIL;
+    if (s < sBegin || s > sFinish) continue;
+    const u = smoothstep(sBegin, sFlush, s);
+    const swing = 34 * (1 - u) * (1 - u);
+    const oInner = -mainHalfWidth - swing;
+    // После sStart основная трасса расширяется влево до -8.50, поэтому дополнительный рукав плавно сходит на 0 к sFinish
+    const tailFade = 1 - smoothstep(tr.sStart, sFinish, s);
+    const width = RAMP_WIDTH * tailFade;
+    const oOuter = oInner - width;
+    out.active = true;
+    out.oInner = oInner;
+    out.oOuter = oOuter;
+    out.centerX = (oInner + oOuter) * 0.5;
+    out.width = width;
+    out.joinT = smoothstep(sBegin, tr.sStart, s);
+    return out;
+  }
+  return out;
+}
 
 export interface RoadLayoutSpec {
   mode: StaticRoadMode;

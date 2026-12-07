@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { createServer } from 'node:http';
 import { DatabaseSync } from 'node:sqlite';
 import { checkNickname, NICKNAME_MAX } from './nickname-rules.mjs';
+import { createCbrRateService } from './cbr-rate.mjs';
 import { pathToFileURL } from 'node:url';
 
 function json(response, status, body) {
@@ -70,8 +71,23 @@ export function openRecords(databasePath) {
   });
   const distanceRanking = prepareRanking('records', 'record_runs', 'meters');
   const timeRanking = prepareRanking('time_records', 'time_record_runs', 'durationMs');
+  const cbrRateService = createCbrRateService(database);
 
   const handle = async (request, response) => {
+    const pathname = (request.url || '').split('?', 1)[0];
+    if (pathname === '/api/cbr-rate') {
+      if (request.method !== 'GET') {
+        response.setHeader('Allow', 'GET');
+        return json(response, 405, { error: 'method_not_allowed' });
+      }
+      try {
+        const rateInfo = await cbrRateService.getRate();
+        return json(response, 200, rateInfo);
+      } catch (error) {
+        console.error(error);
+        return json(response, 500, { error: 'server_error' });
+      }
+    }
     const byTime = request.url === '/api/records?metric=time';
     if (!byTime && request.url !== '/api/records') return json(response, 404, { error: 'not_found' });
     const { createRun, pruneRuns, findRun, finishRun, leaders, insert, bySubmission, rank } =

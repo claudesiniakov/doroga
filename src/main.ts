@@ -4,7 +4,7 @@ import './interface.css';
 import './home.css';
 import cars from './cars.json';
 import { Renderer, detectQuality, QualityName } from './render';
-import type { CarConfig, CarModel } from './loft';
+import type { CarConfig, CarModel, CarPaintPreset } from './loft';
 import { buildVette, preloadKometaModel } from './car-vette';
 import { preloadDpsModel, preloadDpsOfficerModel } from './traffic-models';
 import { preloadMountainPanoramas, preloadFoliageKit, preloadEnvKit } from './props';
@@ -12,9 +12,10 @@ import { onBrandTexturesReady } from './brand/insurance-livery';
 import { generateDriveTexturesAsync } from './textures';
 import { KBM, KBM_START, loadKbm, saveKbm, osagoPrice, osagoFactors, kbmNext, fmtK } from './kbm';
 import type { GarageScene } from './garage';
-import type { DriveScene, SafeStreakEvent } from './drive';
+import type { DriveScene, SafeStreakEvent, CaughtOutcome } from './drive';
 import type { PassByEvent } from './traffic';
-import { START_COINS, YEAR_BONUS, DAYS_PER_SECOND, CHARGE_PRICE, KASKO, POLICE_FINE, CBR_RATE_PCT, calcDebtInterest } from './drive-rules';
+import { START_COINS, YEAR_BONUS, DAYS_PER_SECOND, CHARGE_PRICE, KASKO, POLICE_FINE, calcDebtInterest, formatCbrRatePct, setCbrRatePct } from './drive-rules';
+import { loadCbrKeyRate } from './cbr';
 import { getYearProfile } from './year-rules';
 import { Input } from './input';
 import { GameAudio, type OncomingHornEvent } from './audio';
@@ -184,6 +185,13 @@ async function main() {
     const { buildPlayerCar } = await import('./player-car');
     car = buildPlayerCar(cfg);
   }
+  if (params.has('cbrRate')) {
+    const reqRate = Number(params.get('cbrRate'));
+    if (Number.isFinite(reqRate) && reqRate > 0) setCbrRatePct(reqRate);
+  } else if (!SHOT) {
+    void loadCbrKeyRate();
+  }
+
   let garage: GarageScene | undefined;
   if (SHOT) {
     const { GarageScene } = await import('./garage');
@@ -692,6 +700,30 @@ async function main() {
     car.setLivery?.(ins.kasko || ins.osago);
     garageBackdropDirty = true;
   }
+  // цвет кузова (белый / чёрный)
+  let carColor: CarPaintPreset = 'white';
+  try {
+    const savedCol = localStorage.getItem('doroga.carColor');
+    if (savedCol === 'black' || savedCol === 'white') carColor = savedCol;
+  } catch { /* нет хранилища */ }
+  const applyCarColor = (preset: CarPaintPreset) => {
+    carColor = preset;
+    car.setPaintColor?.(preset);
+    garageBackdropDirty = true;
+    for (const btn of $('carColorPicker').querySelectorAll<HTMLButtonElement>('.car-swatch')) {
+      const on = btn.dataset.color === preset;
+      btn.classList.toggle('on', on);
+      btn.setAttribute('aria-pressed', String(on));
+    }
+    try { localStorage.setItem('doroga.carColor', preset); } catch { /* нет хранилища */ }
+  };
+  applyCarColor(carColor);
+  $('carColorPicker').addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement | null)?.closest<HTMLButtonElement>('.car-swatch');
+    const preset = btn?.dataset.color as CarPaintPreset | undefined;
+    if (!preset || (preset !== 'white' && preset !== 'black')) return;
+    applyCarColor(preset);
+  });
   function renderIns() {
     const kaskoBlockedByDamage = state === 'renewal' && Boolean(drive) && drive.health < 100 && !renewalPrevHadKasko;
     if (kaskoBlockedByDamage && ins.kasko) ins.kasko = false;
@@ -768,10 +800,10 @@ async function main() {
   const lessonKey = 'doroga.osagoLessonSeen';
   let lessonSeen = false;
   try { lessonSeen = localStorage.getItem(lessonKey) === '1'; } catch { /* нет хранилища */ }
+  let firstLaunchLessonOpened = false;
   let lessonIndex = 0;
   let kbmTrigger: HTMLElement | null = null;
   const lesson = $('osagoLesson');
-  const confirmation = $('osagoConfirm');
   const kbmReference = $('osagoKbmTable');
   const referenceTable = $('osagoLessonTable');
   const lessonDetails = $<HTMLDetailsElement>('osagoDetails');
@@ -783,25 +815,11 @@ async function main() {
     $('kbmBody').innerHTML = KBM.map((r, i) =>
       `<tr class="${i === kbm ? 'cur' : ''}"><td class="c">${r.cls}</td><td>${fmtK(r.k)}</td>` +
       r.next.map((n) => `<td class="n">${KBM[n].cls}</td>`).join('') + '</tr>').join('');
-    const afford = insCost() + osagoPrice(kbm) <= wallet;
-    const shortfall = Math.max(0, insCost() + osagoPrice(kbm) - wallet);
-    const buy = $<HTMLButtonElement>('kbmBuy');
-    buy.replaceChildren(...(ins.osago ? ['ОСАГО уже выбрано'] : afford
-      ? ['Выбрать ОСАГО за ', coinAmount(osagoPrice(kbm))] : [`Нужно ещё ${shortfall} монет`]));
-    buy.disabled = ins.osago || !afford;
-  };
-
-  const showOsagoConfirmation = () => {
-    lesson.hidden = true;
-    confirmation.hidden = false;
-    $('kbmTitle').textContent = 'Оформление ОСАГО';
-    $('osagoCalculation').replaceChildren(`${osagoFactors(kbm).map(formatFactor).join(' × ')} ≈ `, coinAmount(osagoPrice(kbm)));
   };
 
   const renderOsagoCard = () => {
     const card = OSAGO_LESSON[lessonIndex];
     lesson.hidden = false;
-    confirmation.hidden = true;
     $('kbmTitle').textContent = 'Как рассчитывается стоимость ОСАГО?';
     $('osagoCount').textContent = `${lessonIndex + 1} / ${OSAGO_LESSON.length}`;
     const factors = document.createDocumentFragment();
@@ -832,7 +850,7 @@ async function main() {
     const example = formatFactor(osagoFactors(kbm)[lessonIndex]);
     $('osagoGameValue').replaceChildren('В игре · ', lessonIndex === 0 ? coinAmount(example) : `${card.factor} = ${example}`);
     lessonBack.disabled = lessonIndex === 0;
-    lessonNext.textContent = lessonIndex === OSAGO_LESSON.length - 1 ? 'К оформлению' : 'Далее';
+    lessonNext.textContent = lessonIndex === OSAGO_LESSON.length - 1 ? 'Понятно' : 'Далее';
     referenceTable.replaceChildren();
     lessonDetails.open = false;
     const isKbm = card.factor === 'КБМ';
@@ -867,11 +885,10 @@ async function main() {
     renderOsagoCard();
     $('kbmTitle').focus({ preventScroll: true });
   };
-  const finishOsagoLesson = () => {
+  const markLessonSeen = () => {
+    if (lessonSeen) return;
     lessonSeen = true;
     lsSet(lessonKey, '1');
-    showOsagoConfirmation();
-    $('kbmTitle').focus({ preventScroll: true });
   };
   const openKbmWhy = (trigger: HTMLElement) => {
     const change = lastKbmChange;
@@ -888,25 +905,22 @@ async function main() {
     show('garage', 'kbm');
     $('kbm').setAttribute('aria-labelledby', 'kbmWhyTitle');
     $('osagoLesson').hidden = true;
-    $('osagoConfirm').hidden = true;
     $('kbmWhyPane').hidden = false;
     $('kbmTitle').hidden = true;
     $('kbmWhyTitle').focus({ preventScroll: true });
   };
 
-  const openKbm = (trigger: HTMLElement, reviewLesson = false) => {
+  const openKbm = (trigger: HTMLElement | null) => {
     $('kbmWhyPane').hidden = true;
     $('kbmTitle').hidden = false;
+    $('kbm').setAttribute('aria-labelledby', 'kbmTitle');
     kbmTrigger = trigger;
     renderKbmTable();
     show('garage', 'kbm');
-    if (reviewLesson || (!lessonSeen && !SHOT)) startOsagoLesson();
-    else {
-      showOsagoConfirmation();
-      $('kbmClose').focus({ preventScroll: true });
-    }
+    startOsagoLesson();
   };
   const closeKbm = () => {
+    if (!$('osagoLesson').hidden) markLessonSeen();
     $('kbmWhyPane').hidden = true;
     $('kbmTitle').hidden = false;
     show('garage');
@@ -924,23 +938,23 @@ async function main() {
   });
   $('insOsago').addEventListener('click', () => {
     if (ins.osago) { ins.osago = false; renderIns(); return; }
-    openKbm($('insOsago'));
+    if (insCost() + osagoPrice(kbm) > wallet) return;
+    ins.osago = true;
+    renderIns();
   });
-  $('kbmLink').addEventListener('click', () => openKbm($('kbmLink'), true));
+  $('kbmLink').addEventListener('click', () => openKbm($('kbmLink')));
   $('kbmWhy').addEventListener('click', () => openKbmWhy($('kbmWhy')));
   $('kbmWhyOk').addEventListener('click', closeKbm);
-  $('osagoReplay').addEventListener('click', startOsagoLesson);
-  $('osagoSkip').addEventListener('click', finishOsagoLesson);
+  $('osagoSkip').addEventListener('click', closeKbm);
   lessonBack.addEventListener('click', () => {
     lessonIndex--;
     renderOsagoCard();
     if (lessonBack.disabled) lessonNext.focus();
   });
   lessonNext.addEventListener('click', () => {
-    if (lessonIndex + 1 === OSAGO_LESSON.length) finishOsagoLesson();
+    if (lessonIndex + 1 === OSAGO_LESSON.length) closeKbm();
     else { lessonIndex++; renderOsagoCard(); }
   });
-  $('kbmBuy').addEventListener('click', () => { ins.osago = true; renderIns(); closeKbm(); });
   $('kbmClose').addEventListener('click', closeKbm);
   renderIns();
 
@@ -1081,18 +1095,72 @@ async function main() {
     show('hud', 'policeCheck');
     $('policeStop').focus({ preventScroll: true });
   };
-  const onCaught: NonNullable<DriveScene['onCaught']> = () => {
+  const onCaught: NonNullable<DriveScene['onCaught']> = (outcome: CaughtOutcome) => {
     state = 'caught';
     input.enabled = false;
     audio.setPaused(true);
     $('policeFlash').hidden = true;
     $('toast').classList.remove('on');
-    // Если в погоне было ДТП — это уже неповиновение (19.3 КоАП), а не только уход от остановки.
-    $('caughtArticle').textContent = drive.chaseCrashes > 0
-      ? `Ч. 1 ст. 19.3 КоАП РФ — неповиновение законному распоряжению сотрудника полиции: штраф от 500 до 1 000 ₽ или арест до 15 суток. В погоне произошло ДТП (${drive.chaseCrashes}) — заезд завершён.`
-      : 'Ч. 2 ст. 12.25 КоАП РФ — невыполнение требования сотрудника полиции об остановке: штраф от 500 до 800 ₽. В игре заезд завершён.';
-    show('hud', 'caught');
-    $('caughtRestart').focus({ preventScroll: true });
+    setBanner('');
+    updateHud();
+    const caughtEl = $('caught');
+    const finesList = $('caughtFines');
+    const actionBtn = $<HTMLButtonElement>('caughtAction');
+    const restartBtn = $<HTMLButtonElement>('caughtRestart');
+    caughtEl.classList.toggle('is-fine', !outcome.arrested);
+
+    if (!outcome.arrested) {
+      $('caughtEyebrow').textContent = `Задержание ${outcome.catchNo} из 3`;
+      $('caughtTitle').textContent = 'Патруль остановил вас';
+      $('caughtLead').textContent = outcome.catchNo === 1
+        ? 'Полицейские приняли решение отпустить вас со штрафами (ДТП в погоне не было):'
+        : 'Полицейские приняли решение отпустить вас с повышенным штрафом за повторное нарушение:';
+      const items: HTMLLIElement[] = [];
+      const liChase = document.createElement('li');
+      const chaseLabel = outcome.catchNo === 1
+        ? 'Неостановка по требованию инспектора (ч. 2 ст. 12.25 КоАП РФ): '
+        : 'Повторная неостановка (ч. 4 ст. 12.25 КоАП РФ): ';
+      liChase.append(chaseLabel, Object.assign(document.createElement('b'), { textContent: '' }));
+      liChase.lastElementChild!.replaceChildren(coinAmount(outcome.chaseFine));
+      items.push(liChase);
+      if (outcome.noOsagoFine > 0) {
+        const liOsago = document.createElement('li');
+        liOsago.append('Отдельно — управление без полиса ОСАГО (ч. 2 ст. 12.37 КоАП РФ): ', Object.assign(document.createElement('b'), { textContent: '' }));
+        liOsago.lastElementChild!.replaceChildren(coinAmount(outcome.noOsagoFine));
+        items.push(liOsago);
+      }
+      if (outcome.debtAfter > 0) {
+        const liDebt = document.createElement('li');
+        const debtSpan = document.createElement('span');
+        debtSpan.className = 'p-debt';
+        debtSpan.append('Нечем платить. Долг на счёте: ', coinAmount(outcome.debtAfter));
+        liDebt.append(debtSpan);
+        items.push(liDebt);
+      }
+      finesList.replaceChildren(...items);
+      finesList.hidden = false;
+      $('caughtArticle').textContent = outcome.catchNo === 1
+        ? 'По ч. 2 ст. 12.25 КоАП РФ за первичную неостановку без аварий назначают штраф 7 000–10 000 ₽. При повторном задержании штраф вырастет, а при 3-м или ДТП в погоне — арест 15 суток.'
+        : 'По ч. 4 ст. 12.25 КоАП РФ за повторный отказ остановиться грозит штраф 10 000 ₽ или лишение прав на 4–6 мес. Следующее задержание (3-е) или любое ДТП в погоне — 15 суток и конец заезда.';
+      actionBtn.hidden = false;
+      actionBtn.textContent = 'Продолжить путь';
+      restartBtn.hidden = true;
+      show('hud', 'caught');
+      actionBtn.focus({ preventScroll: true });
+    } else {
+      $('caughtEyebrow').textContent = outcome.reason === 'crash' ? 'ДТП в процессе ухода' : '3-е задержание за игру';
+      $('caughtTitle').textContent = 'Административный арест — 15 суток';
+      $('caughtLead').textContent = outcome.reason === 'crash'
+        ? `В процессе ухода от погони произошло ДТП (${outcome.chaseCrashes}). Полиция назначила арест 15 суток — игра закончена.`
+        : 'Вы попались полиции в 3-й раз за игру. Назначен административный арест 15 суток — игра закончена.';
+      finesList.replaceChildren();
+      finesList.hidden = true;
+      $('caughtArticle').textContent = 'Ст. 19.3 КоАП РФ — неповиновение законному требованию сотрудника полиции при преследовании: штраф 2 000–4 000 ₽, обязательные работы 40–120 часов или административный арест до 15 суток.';
+      actionBtn.hidden = true;
+      restartBtn.hidden = false;
+      show('hud', 'caught');
+      restartBtn.focus({ preventScroll: true });
+    }
   };
   const onPoliceOk: NonNullable<DriveScene['onPoliceOk']> = () => {
     state = 'policeOk';
@@ -1134,6 +1202,17 @@ async function main() {
     toast.classList.add('on');
     clearTimeout(toastTimer);
     toastTimer = window.setTimeout(() => toast.classList.remove('on'), 4500);
+  });
+  $('caughtAction').addEventListener('click', () => {
+    if (state !== 'caught') return;
+    $('policeFlash').hidden = true;
+    drive.resumeAfterCaught();
+    state = 'drive';
+    input.clear();
+    input.enabled = true;
+    show('hud');
+    layoutHud();
+    clock.update();
   });
   $('caughtRestart').addEventListener('click', async () => {
     if (state !== 'caught') return;
@@ -1359,7 +1438,7 @@ async function main() {
     const debtRow = $('yearDebtInterestRow');
     debtRow.hidden = lastYearDebtInterest <= 0;
     if (lastYearDebtInterest > 0) {
-      $('yearDebtInterestLabel').textContent = `Процент по долгу (ставка ЦБ ${CBR_RATE_PCT} %)`;
+      $('yearDebtInterestLabel').textContent = `Процент по долгу (ставка ЦБ ${formatCbrRatePct()} %)`;
       $('yearDebtInterest').replaceChildren(coinAmount(`−${lastYearDebtInterest}`));
     }
     const change = lastKbmChange;
@@ -1745,7 +1824,7 @@ if (!SHOT) {
     else if (drive.waitingToMerge) setBanner('Ждём свободную полосу');
     else if (ph === 'pitOut' || ph === 'policeOut') setBanner('Выезжаем на трассу');
     else if (ph === 'empty') setBanner('Заряд кончился', true);
-    else if (ph === 'wrecked') setBanner(drive.isHeadOnWreck ? `${icAlert}Встречное столкновение<small>кузов −100 % · тормозим</small>` : 'Машина разбита', true);
+    else if (ph === 'wrecked') setBanner(drive.isHeadOnWreck ? '' : 'Машина разбита', true);
     else if (ph === 'drive' && drive.onOncomingSide) setBanner(`${icAlert}Встречная полоса!<small>вернитесь в правый ряд</small>`, true);
     else if (ph === 'drive' && drive.upcomingTransition) {
       const tr = drive.upcomingTransition;
@@ -1833,13 +1912,14 @@ if (!SHOT) {
       // Тот же предел шага, что и у физики (50 мс), иначе просадка FPS разгоняет дни.
       if (drive.countingProgress && !drive.waitingToMerge) activeRunSeconds += Math.min(dt, 1 / 20) * DAYS_PER_SECOND;
       input.poll();
-      drive.update(dt, { throttle: input.throttle, brake: input.brake, laneShift: input.take() }, time);
+      drive.update(dt, { throttle: input.throttle, brake: input.brake, hardBrake: input.hardBrake, laneShift: input.take() }, time);
       // Перепроверяем state и phase ПОСЛЕ drive.update(): внутри могли сработать onYearEnd / onPoliceCheck / onStation!
       const stillDriving = state === 'drive' && (
         drive.phase === 'drive' || drive.phase === 'intro' ||
         drive.phase === 'pitIn' || drive.phase === 'pitOut' ||
         drive.phase === 'policeIn' || drive.phase === 'policeOut' ||
-        drive.phase === 'empty' || drive.phase === 'wrecked'
+        drive.phase === 'empty' || drive.phase === 'wrecked' ||
+        drive.phase === 'caught'
       );
       if (stillDriving) {
         audio.updateDrive(
@@ -1849,9 +1929,10 @@ if (!SHOT) {
           drive.braking,
           drive.shoulderFactor,
           drive.snowFactor,
-          drive.chase.active,
+          drive.chase.active || drive.phase === 'caught',
           drive.lateralIntensity,
           drive.phase === 'empty',
+          drive.hardBraking,
         );
         drive.syncSpatialAudio(audio, true);
       } else {
@@ -1941,6 +2022,11 @@ if (!SHOT) {
   }
 
   enterGarage();
+  // При самом первом запуске приложения автоматически показываем 7-шаговый расчёт стоимости ОСАГО (без промежуточного попапа!)
+  if (!lessonSeen && !SHOT && !firstLaunchLessonOpened) {
+    firstLaunchLessonOpened = true;
+    openKbm(null);
+  }
   // Экспорт телеметрии рендера для авто-QA (draw calls, triangles, resolution, DRS).
   (window as unknown as { __perfStats?: () => ReturnType<Renderer['getStats']> }).__perfStats = () => renderer.getStats();
   // Плавный DRS (Dynamic Resolution Scaling) держит ~60 FPS; при долгой просадке < 32 FPS понижаем пресет на шаг.

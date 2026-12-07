@@ -2,9 +2,15 @@
 export class Input {
   throttle = 0;
   brake = 0;
+  /** Экстренное торможение «в пол» — включается двойным/тройным нажатием тормоза (клавиши или педали). */
+  hardBrake = false;
   private shift = 0;
   private keys = new Set<string>();
   private pedals = { gas: false, brake: false };
+  private lastBrakeTapAt = 0;
+  private hardBrakeHeld = false;
+  private hardBrakeUntil = 0;
+  private brakeEl: HTMLElement;
   /** Ползунок газа на сенсорном экране: 0…1, остаётся где поставили; тормоз сбрасывает в 0. */
   private gasLevel = 0;
   private resetGas = () => {};
@@ -12,17 +18,36 @@ export class Input {
   enabled = false;
 
   constructor(touchLayer: HTMLElement, gas: HTMLElement, brake: HTMLElement) {
+    this.brakeEl = brake;
+    const registerBrakePress = () => {
+      const now = performance.now();
+      if (now - this.lastBrakeTapAt <= 380) {
+        this.hardBrakeHeld = true;
+        this.hardBrakeUntil = Math.max(this.hardBrakeUntil, now + 480);
+      }
+      this.lastBrakeTapAt = now;
+    };
+
     addEventListener('keydown', (e) => {
       if (e.repeat) { if (this.enabled && this.isDriveKey(e.code)) e.preventDefault(); return; }
       this.keys.add(e.code);
       if (!this.enabled) return;
       if (e.code === 'ArrowLeft' || e.code === 'KeyA') this.shift -= 1;
       if (e.code === 'ArrowRight' || e.code === 'KeyD') this.shift += 1;
+      if (e.code === 'ArrowDown' || e.code === 'KeyS' || e.code === 'Space') registerBrakePress();
       if (e.code === 'KeyC') this.onCamera?.();
       if (this.isDriveKey(e.code)) e.preventDefault();
     });
-    addEventListener('keyup', (e) => this.keys.delete(e.code));
-    addEventListener('blur', () => { this.keys.clear(); this.pedals.gas = this.pedals.brake = false; });
+    addEventListener('keyup', (e) => {
+      this.keys.delete(e.code);
+      if (!this.isBrakeHeld()) this.hardBrakeHeld = false;
+    });
+    addEventListener('blur', () => {
+      this.keys.clear();
+      this.pedals.gas = this.pedals.brake = false;
+      this.hardBrakeHeld = false;
+      this.hardBrakeUntil = 0;
+    });
 
     // касание левой/правой половины экрана — смена полосы; свайп тоже
     let sx = 0, sy = 0, st = 0, swiped = false;
@@ -45,8 +70,21 @@ export class Input {
     });
 
     const hold = (el: HTMLElement, key: 'gas' | 'brake') => {
-      el.addEventListener('pointerdown', (e) => { e.preventDefault(); el.setPointerCapture(e.pointerId); this.pedals[key] = true; el.classList.add('on'); if (key === 'brake') this.resetGas(); });
-      const off = () => { this.pedals[key] = false; el.classList.remove('on'); };
+      el.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        try { el.setPointerCapture(e.pointerId); } catch { /* нет захвата */ }
+        this.pedals[key] = true;
+        el.classList.add('on');
+        if (key === 'brake') {
+          this.resetGas();
+          registerBrakePress();
+        }
+      });
+      const off = () => {
+        this.pedals[key] = false;
+        el.classList.remove('on');
+        if (key === 'brake' && !this.isBrakeHeld()) this.hardBrakeHeld = false;
+      };
       el.addEventListener('pointerup', off);
       el.addEventListener('pointercancel', off);
       el.addEventListener('lostpointercapture', off);
@@ -83,15 +121,27 @@ export class Input {
     gas.addEventListener('lostpointercapture', release);
   }
 
+  private isBrakeHeld() {
+    const k = this.keys;
+    return k.has('ArrowDown') || k.has('KeyS') || k.has('Space') || this.pedals.brake;
+  }
+
   private isDriveKey(c: string) {
     return ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space'].includes(c);
   }
 
   poll() {
     const k = this.keys;
-    this.throttle = !this.enabled ? 0 : k.has('ArrowUp') || k.has('KeyW') ? 1 : this.gasLevel;
-    this.brake = this.enabled && (k.has('ArrowDown') || k.has('KeyS') || k.has('Space') || this.pedals.brake) ? 1 : 0;
+    const now = performance.now();
+    const brakeHeld = this.enabled && this.isBrakeHeld();
+    const hardPulse = this.enabled && now < this.hardBrakeUntil;
+    this.hardBrake = this.enabled && ((brakeHeld && this.hardBrakeHeld) || hardPulse);
+    this.brake = brakeHeld || this.hardBrake ? 1 : 0;
+    this.throttle = !this.enabled || this.brake ? 0 : k.has('ArrowUp') || k.has('KeyW') ? 1 : this.gasLevel;
     if (this.brake) this.resetGas();
+    this.brakeEl.classList.toggle('hard', this.hardBrake);
+    const label = this.hardBrake ? 'В ПОЛ' : 'ТОРМОЗ';
+    if (this.brakeEl.textContent !== label) this.brakeEl.textContent = label;
   }
 
   take(): number {
@@ -101,5 +151,14 @@ export class Input {
   }
 
   /** Новый заезд/выход в гараж — газ в ноль. */
-  clear() { this.shift = 0; this.keys.clear(); this.resetGas(); }
+  clear() {
+    this.shift = 0;
+    this.keys.clear();
+    this.hardBrake = false;
+    this.hardBrakeHeld = false;
+    this.hardBrakeUntil = 0;
+    this.brakeEl.classList.remove('hard');
+    this.brakeEl.textContent = 'ТОРМОЗ';
+    this.resetGas();
+  }
 }

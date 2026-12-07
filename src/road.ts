@@ -11,14 +11,18 @@ import { applyStylizedShading } from './stylized-lighting';
 import {
   ROAD_LAYOUTS,
   TRANSITION_LEN,
+  RAMP_MERGE_TAIL,
   createSampledRoadLayout,
+  createLeftRampSample,
   sampleRoadLayout,
+  sampleLeftRamp,
   type RoadTransition,
   type SampledRoadLayout,
+  type LeftRampSample,
 } from './road-layout';
 import type { StaticRoadMode } from './year-rules';
 
-export { ROAD_LAYOUTS, TRANSITION_LEN, type RoadTransition, type SampledRoadLayout };
+export { ROAD_LAYOUTS, TRANSITION_LEN, type RoadTransition, type SampledRoadLayout, type LeftRampSample };
 
 export const STEP = 2;            // шаг выборки центральной линии, м
 export const CHUNK_STEPS = 48;    // 96 м на чанк (кратно периоду разметки 12 м)
@@ -73,6 +77,7 @@ export class RoadPath {
   private exitRnd: () => number;
   readonly transitions: RoadTransition[] = [];
   private layoutTmp: SampledRoadLayout = createSampledRoadLayout();
+  private rampTmp: LeftRampSample = createLeftRampSample();
   private mixedEnabled = false;
   private mixedRnd: () => number;
 
@@ -136,6 +141,17 @@ export class RoadPath {
   halfWidthAt(s: number): number {
     if (!this.transitions.length) return ROAD.half;
     return sampleRoadLayout(s, this.transitions, this.layoutTmp).halfWidth;
+  }
+
+  /** Выборка геометрии левого рукава примыкания встречного потока (3 -> 2+2). */
+  leftRampAt(s: number, out: LeftRampSample = this.rampTmp): LeftRampSample {
+    if (!this.transitions.length) {
+      out.active = false;
+      out.width = 0;
+      return out;
+    }
+    const half = this.halfWidthAt(s);
+    return sampleLeftRamp(s, this.transitions, half, out);
   }
 
   private ensureExits(s: number) {
@@ -423,7 +439,7 @@ export function makeRoadMaterials(tex: RoadTextures, ground: { map: THREE.Textur
     map: tex.map, normalMap: tex.normalMap, roughnessMap: tex.roughnessMap,
     roughness: 1, metalness: 0, normalScale: new THREE.Vector2(0.6, 0.6), envMapIntensity: 0.55,
   });
-  // крупная «грязь» на весь чанк поверх мелкой текстуры + динамическая шейдерная разметка (3 полосы / 2+2 / 1+1)
+  // крупная «грязь» на весь чанк поверх мелкой текстуры + динамическая шейдерная разметка (3 полосы / 2+2 / 1+1 + стрелы 1.19 и островок 1.16)
   road.onBeforeCompile = (sh) => {
     sh.uniforms.grimeMap = { value: tex.grimeMap };
     sh.vertexShader = sh.vertexShader
@@ -432,14 +448,17 @@ export function makeRoadMaterials(tex: RoadTextures, ground: { map: THREE.Textur
         `#include <common>
         attribute vec3 aRoadMeta;
         attribute vec3 aLayoutW;
+        attribute vec4 aTransMeta;
         varying vec3 vRoadMeta;
-        varying vec3 vLayoutW;`,
+        varying vec3 vLayoutW;
+        varying vec4 vTransMeta;`,
       )
       .replace(
         '#include <begin_vertex>',
         `#include <begin_vertex>
         vRoadMeta = aRoadMeta;
-        vLayoutW = aLayoutW;`,
+        vLayoutW = aLayoutW;
+        vTransMeta = aTransMeta;`,
       );
     sh.fragmentShader = sh.fragmentShader
       .replace(
@@ -448,9 +467,23 @@ export function makeRoadMaterials(tex: RoadTextures, ground: { map: THREE.Textur
         uniform sampler2D grimeMap;
         varying vec3 vRoadMeta;
         varying vec3 vLayoutW;
+        varying vec4 vTransMeta;
         float roadLineMask(float dist, float halfW) {
           float aa = max(0.018, fwidth(dist) * 1.15);
           return 1.0 - smoothstep(halfW - aa, halfW + aa, dist);
+        }
+        // Стрела перестроения ГОСТ 1.19 (dirX: +1 направо, -1 налево) в локальной ячейке
+        float mergeArrowMask(float lx, float lz, float dirX) {
+          float x = lx * dirX;
+          // Изогнутый ствол стрелы: от (x=-0.22, z=0) плавно вправо к (x=+0.34, z=3.4)
+          float t = clamp(lz / 3.4, 0.0, 1.0);
+          float curveX = mix(-0.26, 0.28, t * t);
+          float stem = step(0.0, lz) * step(lz, 3.15) * roadLineMask(abs(x - curveX), 0.13);
+          // Треугольный наконечник, повёрнутый в сторону перестроения
+          float hx = x - 0.34;
+          float hz = lz - 3.05;
+          float headL = step(-0.2, hz) * step(hz, 1.15) * step(abs(hx - hz * 0.28), (1.15 - hz) * 0.44);
+          return clamp(max(stem, headL), 0.0, 1.0);
         }`,
       )
       .replace(
@@ -492,15 +525,43 @@ export function makeRoadMaterials(tex: RoadTextures, ground: { map: THREE.Textur
               float c3 = roadLineMask(abs(rd), 0.078) * dash;
               paint = max(paint, c3 * vLayoutW.z * insideCarriageway);
             }
+            // 4) Явная разметка перехода трассы: стрелы 1.19 (vTransMeta.x) и штриховка островка 1.16 (vTransMeta.y)
+            if (abs(vTransMeta.x) > 0.05) {
+              float arrowCell = mod(rs, 18.0);
+              float arrowDir = sign(vTransMeta.x);
+              float arrowCenterX = vTransMeta.z;
+              float arr = mergeArrowMask(rd - arrowCenterX, arrowCell - 3.0, arrowDir) * abs(vTransMeta.x) * insideCarriageway;
+              paint = max(paint, arr);
+            }
+            if (vTransMeta.y > 0.05) {
+              // Диагональная штриховка ГОСТ 1.16 в зоне сужения/островка безопасности
+              float goreMin = min(vTransMeta.z, vTransMeta.w);
+              float goreMax = max(vTransMeta.z, vTransMeta.w);
+              float inGore = smoothstep(goreMin - 0.06, goreMin + 0.06, rd) * (1.0 - smoothstep(goreMax - 0.06, goreMax + 0.06, rd));
+              float goreBorder = max(roadLineMask(abs(rd - goreMin), 0.085), roadLineMask(abs(rd - goreMax), 0.085));
+              float hatch = step(0.54, fract((rs + rd * 1.45) * 0.42));
+              paint = max(paint, max(inGore * hatch * 0.92, goreBorder) * vTransMeta.y);
+            }
             if (paint > 0.004) {
               float wear = clamp(0.78 + (grimeSample.r - 0.5) * 0.40, 0.62, 1.0);
               diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.86, 0.87, 0.88), clamp(paint * wear, 0.0, 0.96));
+            }
+          } else if (rd < -40.0 && rd > -80.0) {
+            // Спец-режим для примыкающего левого рукава встречки: rd хранит локальный [-1..+1] поперёк рукава (-60 + local*10)
+            float uRamp = (rd + 60.0) * 0.1; // -1 (левый край) .. +1 (правый край)
+            float cycR = mod(rs, ${ROAD.period.toFixed(1)});
+            float dashR = smoothstep(0.0, 0.06, cycR) * (1.0 - smoothstep(2.94, 3.0, cycR));
+            float edgeR = roadLineMask(abs(abs(uRamp) - 0.88), 0.032);
+            float centerDash = roadLineMask(abs(uRamp), 0.024) * dashR;
+            float paintR = max(edgeR, centerDash);
+            if (paintR > 0.004) {
+              diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.86, 0.87, 0.88), clamp(paintR * 0.92, 0.0, 0.95));
             }
           }
         }`,
       );
   };
-  road.customProgramCacheKey = () => 'road-grime-markings-v4';
+  road.customProgramCacheKey = () => 'road-grime-markings-v5';
 
   const gravelM = new THREE.MeshStandardMaterial({ map: gravel.map, normalMap: gravel.normalMap, roughness: 0.95 });
   const groundM = new THREE.MeshStandardMaterial({
@@ -1082,11 +1143,19 @@ export class RoadWorld {
     // справа обочина сдвигается на ширину полосы съезда; у сервиса рельеф ровный
     const e = so > 0 ? p.extraAt(s) : 0;
     const flat = so > 0 ? p.stationFlat(s) : 0;
+    let rampFlat = 0;
+    if (so < 0 && p.transitions.length) {
+      const rp = p.leftRampAt(s);
+      if (rp.active && rp.width > 0.15) {
+        const distFromRamp = so < rp.oOuter ? rp.oOuter - so : so > rp.oInner ? so - rp.oInner : 0;
+        rampFlat = 1 - smoothstep(1.2, 12.0, distFromRamp);
+      }
+    }
     const oRel = o - e;
     p.point(i, so, 0, out);
     const roadLevel = out.y - 0.15;
-    const ditch = -0.9 * Math.exp(-(((oRel - (half + 3.6)) / 1.6) ** 2)) * (1 - flat);
-    const blend = smoothstep(half + 6, 80, oRel) * (1 - flat * (1 - smoothstep(half + 46, half + 95, o)));
+    const ditch = -0.9 * Math.exp(-(((oRel - (half + 3.6)) / 1.6) ** 2)) * (1 - flat) * (1 - rampFlat);
+    const blend = smoothstep(half + 6, 80, oRel) * (1 - flat * (1 - smoothstep(half + 46, half + 95, o))) * (1 - rampFlat);
     out.y = blend === 0
       ? roadLevel + ditch
       : roadLevel + (biomeTerrain(p, i, out.x, out.z, so) - roadLevel) * blend + ditch * (1 - blend);
@@ -1203,11 +1272,49 @@ export class RoadWorld {
     const rows = CHUNK_STEPS + 1;
     const roadMeta = new Float32Array(rows * RC * 3);
     const layoutW = new Float32Array(rows * RC * 3);
+    const transMeta = new Float32Array(rows * RC * 4);
     const samp = createSampledRoadLayout();
     for (let r = 0; r < rows; r++) {
       const i = i0 + r;
       const s = i * STEP;
       p.layoutAt(s, samp);
+      let arrowVal = 0;
+      let goreVal = 0;
+      let metaZ = 0;
+      let metaW = 0;
+      for (let ti = 0; ti < p.transitions.length; ti++) {
+        const tr = p.transitions[ti];
+        if (tr.from === 'oneway3' && tr.to === 'twoway4') {
+          if (s >= tr.sStart - 78 && s <= tr.sStart - 6) {
+            arrowVal = 1.0; // стрелы 1.19 вправо из заканчивающейся левой попутной полосы
+            metaZ = -3.5;
+          } else if (s > tr.sStart - 6 && s <= tr.sStart + 18) {
+            const wFade = 1 - smoothstep(tr.sStart, tr.sStart + 18, s);
+            if (wFade > 0.08) {
+              goreVal = wFade;
+              metaZ = -samp.edgeLine + 0.15;
+              metaW = lerp(-samp.edgeLine + 0.15, -3.45, wFade);
+            }
+          }
+        } else if (tr.from === 'twoway4' && tr.to === 'twoway2') {
+          if (s >= tr.sStart - 78 && s <= tr.sStart - 4) {
+            arrowVal = -1.0; // стрелы 1.19 влево из сужающейся правой полосы (+5.25)
+            metaZ = 5.25;
+          } else if (s > tr.sStart && s <= tr.sEnd - 6) {
+            const wedgeW = samp.edgeLine - 3.60;
+            if (wedgeW > 0.35) {
+              goreVal = smoothstep(tr.sStart, tr.sStart + 10, s) * (1 - smoothstep(tr.sEnd - 18, tr.sEnd - 6, s));
+              metaZ = 3.58;
+              metaW = samp.edgeLine - 0.12;
+            }
+          }
+        } else if (tr.from === 'twoway2' && tr.to === 'twoway4') {
+          if (s >= tr.sStart + 6 && s <= tr.sEnd) {
+            arrowVal = 0.85; // стрелы расширения вправо (+1.75 -> новая правая полоса)
+            metaZ = 1.75;
+          }
+        }
+      }
       for (let j = 0; j < RC; j++) {
         const idx = r * RC + j;
         roadMeta[idx * 3] = -samp.halfWidth + (2 * samp.halfWidth * j) / (RC - 1);
@@ -1216,10 +1323,15 @@ export class RoadWorld {
         layoutW[idx * 3] = samp.wOneway3;
         layoutW[idx * 3 + 1] = samp.wTwoway4;
         layoutW[idx * 3 + 2] = samp.wTwoway2;
+        transMeta[idx * 4] = arrowVal;
+        transMeta[idx * 4 + 1] = goreVal;
+        transMeta[idx * 4 + 2] = metaZ;
+        transMeta[idx * 4 + 3] = metaW;
       }
     }
     road.setAttribute('aRoadMeta', new THREE.BufferAttribute(roadMeta, 3));
     road.setAttribute('aLayoutW', new THREE.BufferAttribute(layoutW, 3));
+    road.setAttribute('aTransMeta', new THREE.BufferAttribute(transMeta, 4));
     const roadMesh = new THREE.Mesh(road, this.mats.road);
     roadMesh.receiveShadow = true;
     c.group.add(roadMesh);
@@ -1269,9 +1381,19 @@ export class RoadWorld {
         (i, j, out, off) => { out[off] = oAt(j) / 6; out[off + 1] = vOf(i, 6); },
         (i, j, pt, out, off) => writeGroundRGBA(out, off, p, i, pt.x, pt.z, side * oAtI(i, j)), false, 4));
 
-      // 4) отбойник (на обеих сторонах, непрерывный)
+      // 4) отбойник (на обеих сторонах, разрывается в зоне съезда к сервису и в зоне примыкания левого рукава встречки!)
       const NP = RAIL_PROFILE.length;
-      const railHere = (i: number) => side < 0 || p.stationFlat(i * STEP) < 0.02;
+      const rampGapAt = (s: number) => {
+        if (side > 0 || !p.transitions.length) return false;
+        for (let ti = 0; ti < p.transitions.length; ti++) {
+          const tr = p.transitions[ti];
+          if (tr.from === 'oneway3' && tr.to === 'twoway4' && s >= tr.sStart - 40 && s <= tr.sStart + RAMP_MERGE_TAIL + 2) {
+            return true;
+          }
+        }
+        return false;
+      };
+      const railHere = (i: number) => (side < 0 ? !rampGapAt(i * STEP) : p.stationFlat(i * STEP) < 0.02);
       for (let a = i0; a < i1;) {
         while (a < i1 && !railHere(a)) a++;
         let b = a;
@@ -1357,9 +1479,11 @@ export class RoadWorld {
       const laneVerts = lane.getAttribute('position').count;
       const laneMeta = new Float32Array(laneVerts * 3);
       const laneLW = new Float32Array(laneVerts * 3);
+      const laneTM = new Float32Array(laneVerts * 4);
       for (let v = 0; v < laneVerts; v++) { laneMeta[v * 3] = 99; laneMeta[v * 3 + 2] = 5.25; laneLW[v * 3] = 1; }
       lane.setAttribute('aRoadMeta', new THREE.BufferAttribute(laneMeta, 3));
       lane.setAttribute('aLayoutW', new THREE.BufferAttribute(laneLW, 3));
+      lane.setAttribute('aTransMeta', new THREE.BufferAttribute(laneTM, 4));
       const lm = new THREE.Mesh(lane, this.mats.road);
       lm.receiveShadow = true;
       c.group.add(lm);
@@ -1376,6 +1500,71 @@ export class RoadWorld {
       const dm = new THREE.Mesh(dash, this.mats.dashCover);
       dm.receiveShadow = true;
       c.group.add(dm);
+    }
+
+    // 6) Изогнутый левый рукав примыкания встречной магистрали (3 -> 2+2, по эскизу) + внешний отбойник
+    if (p.transitions.length) {
+      const rampSample = createLeftRampSample();
+      let rStart = -1;
+      let rEnd = -1;
+      for (let i = i0; i <= i1; i++) {
+        p.leftRampAt(i * STEP, rampSample);
+        if (rampSample.active && rampSample.width > 0.12) {
+          if (rStart < 0) rStart = i;
+          rEnd = i;
+        }
+      }
+      if (rStart >= 0 && rEnd > rStart) {
+        const RMC = 6;
+        const rampGeo = ribbon(rStart, rEnd, RMC, origin,
+          (i, j, out) => {
+            p.leftRampAt(i * STEP, rampSample);
+            const o = rampSample.active
+              ? lerp(rampSample.oOuter, rampSample.oInner, j / (RMC - 1))
+              : -halfAt(i);
+            const u = j / (RMC - 1);
+            const crownR = 0.04 * (1 - (2 * u - 1) ** 2);
+            return p.point(i, o, crownR + 0.004, out);
+          },
+          (i, j, out, off) => { out[off] = j / (RMC - 1); out[off + 1] = vOf(i, ROAD.period); });
+        const rRows = rEnd - rStart + 1;
+        const rMeta = new Float32Array(rRows * RMC * 3);
+        const rLW = new Float32Array(rRows * RMC * 3);
+        const rTM = new Float32Array(rRows * RMC * 4);
+        for (let r = 0; r < rRows; r++) {
+          const sHere = (rStart + r) * STEP;
+          for (let j = 0; j < RMC; j++) {
+            const idx = r * RMC + j;
+            const local = -1 + (2 * j) / (RMC - 1); // -1..+1
+            rMeta[idx * 3] = -60 + local * 10; // спец-режим разметки левого рукава
+            rMeta[idx * 3 + 1] = sHere;
+            rMeta[idx * 3 + 2] = 5.25;
+            rLW[idx * 3] = 1;
+          }
+        }
+        rampGeo.setAttribute('aRoadMeta', new THREE.BufferAttribute(rMeta, 3));
+        rampGeo.setAttribute('aLayoutW', new THREE.BufferAttribute(rLW, 3));
+        rampGeo.setAttribute('aTransMeta', new THREE.BufferAttribute(rTM, 4));
+        const rampMesh = new THREE.Mesh(rampGeo, this.mats.road);
+        rampMesh.receiveShadow = true;
+        c.group.add(rampMesh);
+
+        // Внешний металлический отбойник вдоль левой кромки примыкающего рукава
+        const NP = RAIL_PROFILE.length;
+        const rampRail = ribbon(rStart, rEnd, NP, origin,
+          (i, j, out) => {
+            p.leftRampAt(i * STEP, rampSample);
+            const [lat, up] = RAIL_PROFILE[j];
+            const outer = rampSample.active ? rampSample.oOuter : -halfAt(i);
+            return p.point(i, outer - 0.9 + lat, up - 0.05, out);
+          },
+          (i, j, out, off) => { out[off] = j / (NP - 1); out[off + 1] = vOf(i, 4); }, undefined, true);
+        const rrm = new THREE.Mesh(rampRail, this.mats.rail);
+        rrm.castShadow = true;
+        rrm.receiveShadow = true;
+        c.shadowCasters.push(rrm);
+        c.group.add(rrm);
+      }
     }
 
     c.freezeStatic();

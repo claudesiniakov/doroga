@@ -26,8 +26,31 @@ interface SparkParticle {
   groundY: number;
 }
 
-const PLUME_CAP = 180;
-const SPARK_CAP = 56;
+interface DebrisParticle {
+  active: boolean;
+  age: number;
+  life: number;
+  px: number; py: number; pz: number;
+  vx: number; vy: number; vz: number;
+  rx: number; ry: number; rz: number;
+  wx: number; wy: number; wz: number;
+  scale: number;
+  groundY: number;
+}
+
+interface SkidMark {
+  active: boolean;
+  age: number;
+  life: number;
+  px: number; py: number; pz: number;
+  yaw: number;
+  len: number;
+}
+
+const PLUME_CAP = 220;
+const SPARK_CAP = 72;
+const DEBRIS_CAP = 36;
+const SKID_CAP = 96;
 const SNOW_CAP = 260;
 
 const SOFT_VERT = /* glsl */ `
@@ -128,6 +151,21 @@ export class DriveVfx {
   private sparkCursor = 0;
   private sparkActiveCount = 0;
 
+  // 2b. Осколки кузова/фар при лобовом столкновении (1 draw call)
+  private readonly debris: DebrisParticle[] = [];
+  private readonly debrisMesh: THREE.InstancedMesh;
+  private debrisCursor = 0;
+  private debrisActiveCount = 0;
+
+  // 2c. Чёрные следы торможения «в пол» на асфальте (1 draw call)
+  private readonly skids: SkidMark[] = [];
+  private readonly skidMesh: THREE.InstancedMesh;
+  private skidCursor = 0;
+  private skidActiveCount = 0;
+  private skidAccum = 0;
+  private brakeSmokeAccum = 0;
+  private headOnSteamAccum = 0;
+
   // 3. Зимний снегопад
   private readonly snowOffsets = new Float32Array(SNOW_CAP * 3);
   private readonly snowPos = new Float32Array(SNOW_CAP * 3);
@@ -144,6 +182,7 @@ export class DriveVfx {
   private readonly _m = new THREE.Matrix4();
   private readonly _p = new THREE.Vector3();
   private readonly _q = new THREE.Quaternion();
+  private readonly _e = new THREE.Euler();
   private readonly _s = new THREE.Vector3();
   private readonly _dir = new THREE.Vector3();
   private readonly _w = new THREE.Vector3();
@@ -192,6 +231,47 @@ export class DriveVfx {
     if (this.sparkMesh.instanceColor) this.sparkMesh.instanceColor.needsUpdate = true;
     this.group.add(this.sparkMesh);
 
+    // --- Crash Debris Shards ---
+    for (let i = 0; i < DEBRIS_CAP; i++) {
+      this.debris.push({
+        active: false, age: 0, life: 1.4,
+        px: 0, py: -999, pz: 0, vx: 0, vy: 0, vz: 0,
+        rx: 0, ry: 0, rz: 0, wx: 0, wy: 0, wz: 0,
+        scale: 1, groundY: 0,
+      });
+    }
+    const debrisGeo = new THREE.BoxGeometry(0.14, 0.026, 0.19);
+    const debrisMat = new THREE.MeshStandardMaterial({ roughness: 0.36, metalness: 0.42 });
+    this.debrisMesh = new THREE.InstancedMesh(debrisGeo, debrisMat, DEBRIS_CAP);
+    this.debrisMesh.frustumCulled = false;
+    this.debrisMesh.count = 0;
+    const debrisPalette = [0x1c2028, 0xe8edf2, 0xb8c4d2, 0x3b4452, 0xf2b84b, 0x11141a];
+    for (let i = 0; i < DEBRIS_CAP; i++) {
+      c.setHex(debrisPalette[i % debrisPalette.length]);
+      this.debrisMesh.setColorAt(i, c);
+    }
+    if (this.debrisMesh.instanceColor) this.debrisMesh.instanceColor.needsUpdate = true;
+    this.group.add(this.debrisMesh);
+
+    // --- Asphalt Skid Marks ---
+    for (let i = 0; i < SKID_CAP; i++) {
+      this.skids.push({ active: false, age: 0, life: 4.5, px: 0, py: -999, pz: 0, yaw: 0, len: 1.1 });
+    }
+    const skidGeo = new THREE.PlaneGeometry(0.32, 1.0).rotateX(-Math.PI / 2);
+    const skidMat = new THREE.MeshBasicMaterial({
+      color: 0x07080a,
+      transparent: true,
+      opacity: 0.72,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -4,
+    });
+    this.skidMesh = new THREE.InstancedMesh(skidGeo, skidMat, SKID_CAP);
+    this.skidMesh.frustumCulled = false;
+    this.skidMesh.count = 0;
+    this.skidMesh.renderOrder = 2;
+    this.group.add(this.skidMesh);
+
     // --- Seasonal Weather Particles (Snowfall / Autumn Leaves / Spring Petals — 1 draw call!) ---
     const snowSeeds = new Float32Array(SNOW_CAP);
     for (let i = 0; i < SNOW_CAP; i++) {
@@ -238,6 +318,8 @@ export class DriveVfx {
     this.snowMesh.visible = on;
     this.plumeMesh.visible = on;
     this.sparkMesh.visible = on;
+    this.debrisMesh.visible = on;
+    this.skidMesh.visible = on;
   }
 
   reset() {
@@ -249,8 +331,17 @@ export class DriveVfx {
     for (let i = 0; i < SPARK_CAP; i++) this.sparks[i].active = false;
     this.sparkActiveCount = 0;
     this.sparkMesh.count = 0;
+    for (let i = 0; i < DEBRIS_CAP; i++) this.debris[i].active = false;
+    this.debrisActiveCount = 0;
+    this.debrisMesh.count = 0;
+    for (let i = 0; i < SKID_CAP; i++) this.skids[i].active = false;
+    this.skidActiveCount = 0;
+    this.skidMesh.count = 0;
     this.sprayAccum = 0;
     this.smokeAccum = 0;
+    this.skidAccum = 0;
+    this.brakeSmokeAccum = 0;
+    this.headOnSteamAccum = 0;
   }
 
   private spawnPlume(
@@ -323,6 +414,74 @@ export class DriveVfx {
     }
   }
 
+  /** Красочный лобовой удар «лоб в лоб»: веер искр, разлёт осколков и плотное облако пара/дыма из-под капотов. */
+  emitHeadOnImpact(
+    contactPoint: THREE.Vector3,
+    fwd: THREE.Vector3,
+    right: THREE.Vector3,
+    impactSpeed: number,
+  ) {
+    const scale = this.quality === 'high' ? 1 : this.quality === 'mid' ? 0.72 : 0.45;
+    const sparkCount = Math.max(18, Math.round(48 * scale));
+    const groundY = contactPoint.y + 0.06;
+    for (let i = 0; i < sparkCount; i++) {
+      const s = this.sparks[this.sparkCursor];
+      this.sparkCursor = (this.sparkCursor + 1) % SPARK_CAP;
+      s.active = true;
+      s.age = 0;
+      s.life = 0.5 + Math.random() * 0.65;
+      s.groundY = groundY;
+      const spreadR = (Math.random() - 0.5) * 1.7;
+      const spreadF = (Math.random() - 0.5) * 0.7;
+      s.px = contactPoint.x + fwd.x * spreadF + right.x * spreadR;
+      s.py = contactPoint.y + 0.42 + Math.random() * 0.55;
+      s.pz = contactPoint.z + fwd.z * spreadF + right.z * spreadR;
+      const vf = (Math.random() - 0.5) * (5 + impactSpeed * 0.14);
+      const vr = (Math.random() - 0.5) * 16;
+      s.vx = fwd.x * vf + right.x * vr;
+      s.vy = 3.2 + Math.random() * 7.2;
+      s.vz = fwd.z * vf + right.z * vr;
+    }
+    const debrisCount = Math.max(12, Math.round(28 * scale));
+    for (let i = 0; i < debrisCount; i++) {
+      const d = this.debris[this.debrisCursor];
+      this.debrisCursor = (this.debrisCursor + 1) % DEBRIS_CAP;
+      d.active = true;
+      d.age = 0;
+      d.life = 1.6 + Math.random() * 1.4;
+      d.groundY = groundY;
+      d.px = contactPoint.x + right.x * ((Math.random() - 0.5) * 1.5);
+      d.py = contactPoint.y + 0.52 + Math.random() * 0.45;
+      d.pz = contactPoint.z + right.z * ((Math.random() - 0.5) * 1.5);
+      const vf = (Math.random() - 0.5) * 8.5;
+      const vr = (Math.random() - 0.5) * 11.5;
+      d.vx = fwd.x * vf + right.x * vr;
+      d.vy = 3.6 + Math.random() * 5.8;
+      d.vz = fwd.z * vf + right.z * vr;
+      d.rx = Math.random() * 6; d.ry = Math.random() * 6; d.rz = Math.random() * 6;
+      d.wx = (Math.random() - 0.5) * 16; d.wy = (Math.random() - 0.5) * 14; d.wz = (Math.random() - 0.5) * 16;
+      d.scale = 0.55 + Math.random() * 1.15;
+    }
+    // Плотное облако белого пара радиатора и тёмного дыма прямо в точке столкновения
+    const puffs = Math.max(10, Math.round(18 * scale));
+    for (let i = 0; i < puffs; i++) {
+      const steam = i % 3 !== 0;
+      const shade = steam ? 0.90 + Math.random() * 0.08 : 0.22 + Math.random() * 0.14;
+      this.spawnPlume(
+        contactPoint.x + right.x * ((Math.random() - 0.5) * 1.4),
+        contactPoint.y + 0.65 + Math.random() * 0.35,
+        contactPoint.z + right.z * ((Math.random() - 0.5) * 1.4),
+        (Math.random() - 0.5) * 3.2,
+        1.8 + Math.random() * 2.4,
+        (Math.random() - 0.5) * 3.2,
+        0.95 + Math.random() * 0.85,
+        0.85, 3.1,
+        shade, shade, steam ? Math.min(1, shade + 0.04) : shade,
+        steam ? 0.62 : 0.48, 1.8, 0.75,
+      );
+    }
+  }
+
   /** Вспышка частиц при подборе монеты (1 / 3 / 5) или батарейки. */
   emitPickup(origin: THREE.Vector3, fwd: THREE.Vector3, right: THREE.Vector3, kind: 'coin' | 'battery', carSpeed: number, amount = 1) {
     const isCoin = kind === 'coin';
@@ -369,6 +528,8 @@ export class DriveVfx {
     leafFall = 0,
     _blossom = 0,
     wetness = 0,
+    hardBraking = false,
+    headOnSteamPos: THREE.Vector3 | null = null,
   ) {
     const rateScale = this.quality === 'high' ? 1 : this.quality === 'mid' ? 0.65 : 0.35;
     const kmh = speedMs * 3.6;
@@ -426,6 +587,70 @@ export class DriveVfx {
           0.65 + Math.random() * 0.45,
           0.42, 1.75,
           shade, shade, shade * 1.05, 0.45 * dmg, 1.8, 0.8,
+        );
+      }
+    }
+
+    // 2b. Экстренное торможение «в пол»: чёрные следы резины на асфальте + дым из-под задних колёс
+    if (activeDrive && hardBraking && kmh > 22) {
+      const brakeInt = clamp((kmh - 20) / 70, 0.35, 1);
+      if (snowAmount < 0.65) {
+        const yaw = Math.atan2(fwd.x, fwd.z);
+        this.skidAccum += dt * clamp(speedMs * 1.45, 12, 34);
+        while (this.skidAccum >= 1) {
+          this.skidAccum -= 1;
+          const segLen = clamp(speedMs * 0.085, 0.75, 2.2);
+          for (const side of [-0.84, 0.84]) {
+            const sk = this.skids[this.skidCursor];
+            this.skidCursor = (this.skidCursor + 1) % SKID_CAP;
+            sk.active = true;
+            sk.age = 0;
+            sk.life = 4.5;
+            sk.px = carPos.x - fwd.x * 1.48 + right.x * side;
+            sk.py = carPos.y + 0.025;
+            sk.pz = carPos.z - fwd.z * 1.48 + right.z * side;
+            sk.yaw = yaw;
+            sk.len = segLen;
+          }
+        }
+      }
+      this.brakeSmokeAccum += dt * (28 * brakeInt * rateScale);
+      while (this.brakeSmokeAccum >= 1) {
+        this.brakeSmokeAccum -= 1;
+        const side = Math.random() < 0.5 ? -0.84 : 0.84;
+        const px = carPos.x - fwd.x * 1.52 + right.x * side + (Math.random() - 0.5) * 0.16;
+        const py = carPos.y + 0.18 + Math.random() * 0.1;
+        const pz = carPos.z - fwd.z * 1.52 + right.z * side + (Math.random() - 0.5) * 0.16;
+        this.spawnPlume(
+          px, py, pz,
+          fwd.x * speedMs * 0.22 + right.x * side * (0.75 + Math.random() * 0.9),
+          0.95 + Math.random() * 0.9,
+          fwd.z * speedMs * 0.22 + right.z * side * (0.75 + Math.random() * 0.9),
+          0.42 + Math.random() * 0.26,
+          0.38, 1.48,
+          0.86, 0.89, 0.94, 0.44 * brakeInt, 2.4, 0.35,
+        );
+      }
+    }
+
+    // 2c. Непрерывный пар и дым из-под капотов при остановке «лоб в лоб»
+    if (headOnSteamPos) {
+      this.headOnSteamAccum += dt * (18 * rateScale);
+      while (this.headOnSteamAccum >= 1) {
+        this.headOnSteamAccum -= 1;
+        const isSteam = Math.random() < 0.68;
+        const sh = isSteam ? 0.88 + Math.random() * 0.1 : 0.20 + Math.random() * 0.12;
+        this.spawnPlume(
+          headOnSteamPos.x + (Math.random() - 0.5) * 1.1,
+          headOnSteamPos.y + 0.72 + Math.random() * 0.25,
+          headOnSteamPos.z + (Math.random() - 0.5) * 1.1,
+          (Math.random() - 0.5) * 1.0,
+          1.7 + Math.random() * 1.6,
+          (Math.random() - 0.5) * 1.0,
+          1.1 + Math.random() * 0.75,
+          0.55, 2.45,
+          sh, sh, isSteam ? Math.min(1, sh + 0.05) : sh,
+          isSteam ? 0.52 : 0.40, 1.35, 0.45,
         );
       }
     }
@@ -508,6 +733,65 @@ export class DriveVfx {
     this.sparkMesh.count = written;
     if (written > 0) this.sparkMesh.instanceMatrix.needsUpdate = true;
 
+    // Обновление осколков кузова/фар
+    let dWritten = 0;
+    for (let i = 0; i < DEBRIS_CAP; i++) {
+      const d = this.debris[i];
+      if (!d.active) continue;
+      d.age += dt;
+      if (d.age >= d.life) { d.active = false; continue; }
+      d.vy -= 14.2 * dt;
+      d.px += d.vx * dt;
+      d.py += d.vy * dt;
+      d.pz += d.vz * dt;
+      if (d.py < d.groundY) {
+        d.py = d.groundY;
+        if (Math.abs(d.vy) > 0.7) {
+          d.vy = Math.abs(d.vy) * 0.36;
+          d.vx *= 0.65; d.vz *= 0.65;
+          d.wx *= 0.55; d.wy *= 0.55; d.wz *= 0.55;
+        } else {
+          d.vy = 0;
+          d.vx *= Math.max(0, 1 - dt * 5);
+          d.vz *= Math.max(0, 1 - dt * 5);
+          d.wx *= Math.max(0, 1 - dt * 6);
+          d.wy *= Math.max(0, 1 - dt * 6);
+          d.wz *= Math.max(0, 1 - dt * 6);
+        }
+      }
+      d.rx += d.wx * dt; d.ry += d.wy * dt; d.rz += d.wz * dt;
+      const fade = d.age > d.life * 0.78 ? 1 - (d.age - d.life * 0.78) / (d.life * 0.22) : 1;
+      this._p.set(d.px, d.py, d.pz);
+      this._e.set(d.rx, d.ry, d.rz);
+      this._q.setFromEuler(this._e);
+      const sc = d.scale * fade;
+      this._s.set(sc, sc, sc);
+      this._m.compose(this._p, this._q, this._s);
+      this.debrisMesh.setMatrixAt(dWritten++, this._m);
+    }
+    this.debrisActiveCount = dWritten;
+    this.debrisMesh.count = dWritten;
+    if (dWritten > 0) this.debrisMesh.instanceMatrix.needsUpdate = true;
+
+    // Обновление следов резины на асфальте
+    let skWritten = 0;
+    for (let i = 0; i < SKID_CAP; i++) {
+      const sk = this.skids[i];
+      if (!sk.active) continue;
+      sk.age += dt;
+      if (sk.age >= sk.life) { sk.active = false; continue; }
+      const fade = sk.age > sk.life * 0.7 ? 1 - (sk.age - sk.life * 0.7) / (sk.life * 0.3) : 1;
+      this._p.set(sk.px, sk.py, sk.pz);
+      this._e.set(0, sk.yaw, 0);
+      this._q.setFromEuler(this._e);
+      this._s.set(fade, 1, sk.len);
+      this._m.compose(this._p, this._q, this._s);
+      this.skidMesh.setMatrixAt(skWritten++, this._m);
+    }
+    this.skidActiveCount = skWritten;
+    this.skidMesh.count = skWritten;
+    if (skWritten > 0) this.skidMesh.instanceMatrix.needsUpdate = true;
+
     // 3. Сезонные атмосферные частицы (1 draw call): зимний снег и золотой осенний листопад (весной небо чистое, без «майского снега»!)
     const useSnow = snowfall > 0.03;
     const useLeaves = !useSnow && leafFall > 0.03;
@@ -567,12 +851,18 @@ export class DriveVfx {
   }
 
   get activeSparks() { return this.sparkActiveCount; }
+  get activeDebris() { return this.debrisActiveCount; }
+  get activeSkids() { return this.skidActiveCount; }
 
   dispose() {
     this.plumeGeo.dispose();
     this.plumeMat.dispose();
     this.sparkMesh.geometry.dispose();
     (this.sparkMesh.material as THREE.Material).dispose();
+    this.debrisMesh.geometry.dispose();
+    (this.debrisMesh.material as THREE.Material).dispose();
+    this.skidMesh.geometry.dispose();
+    (this.skidMesh.material as THREE.Material).dispose();
     this.snowGeo.dispose();
     this.snowMat.dispose();
   }

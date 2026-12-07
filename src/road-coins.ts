@@ -17,8 +17,11 @@ const CHAIN_STEP_M = 20;
 const MAX_SLOTS = 3;
 
 interface CoinProto {
-  geo: THREE.BufferGeometry;
-  mats: THREE.Material[];
+  rimGeo: THREE.BufferGeometry;
+  rimMat: THREE.Material;
+  frontGeo: THREE.BufferGeometry;
+  backGeo: THREE.BufferGeometry;
+  faceMat: THREE.Material;
   haloGeo?: THREE.BufferGeometry;
   haloMat?: THREE.Material;
   halo2Geo?: THREE.BufferGeometry;
@@ -124,6 +127,22 @@ export class RoadCoins {
     slot.holder.visible = false;
   }
 
+  /** Для визуальных QA-снимков: выстроить все 3 номинала (1, 3, 5) рядом впереди машины. */
+  debugPlaceShowcase(s: number, centerLane: number) {
+    this.groupStartAt = s;
+    this.groupVisDist = 300;
+    this.placeSlot(this.slots[0], 'coin', 1, s, centerLane - 1.35);
+    this.placeSlot(this.slots[1], 'coin', 3, s, centerLane);
+    this.placeSlot(this.slots[2], 'coin', 5, s, centerLane + 1.35);
+    this.slots[0].phase = 0;
+    this.slots[1].phase = 0;
+    this.slots[2].phase = 0;
+    for (const slot of this.slots) {
+      slot.holder.rotation.set(0, 0, 0);
+    }
+    this.group.visible = true;
+  }
+
   private scheduleGroup(s: number) {
     // После 3-монетной серии делаем чуть более спокойную паузу, чтобы не раздувать годовую экономику.
     const extraGap = this.lastWasChain ? 50 : 0;
@@ -217,7 +236,7 @@ function makeCoinFaceTexture(denom: CoinDenom): THREE.CanvasTexture {
   const g = c.getContext('2d')!;
   const styles: Record<CoinDenom, { outer: string; inner: string; rim: string; text: string; shine: string }> = {
     1: { outer: '#c97e2c', inner: '#f3be68', rim: '#8e4f12', text: '#5a2d05', shine: '#ffe9b0' },
-    3: { outer: '#0e63b8', inner: '#5ec0ff', rim: '#0a3a70', text: '#ffffff', shine: '#d4f0ff' },
+    3: { outer: '#0b5aa8', inner: '#62c4ff', rim: '#083264', text: '#08264e', shine: '#d8f2ff' },
     5: { outer: '#d69000', inner: '#ffe047', rim: '#8f5200', text: '#5c2e00', shine: '#fff9cc' },
   };
   const st = styles[denom];
@@ -283,9 +302,12 @@ function createCoinProto(denom: CoinDenom): CoinProto {
     roughness: 0.28,
   });
 
-  // Цилиндр с 3 группами материалов: [боковина, передний диск, задний диск]
-  const geo = new THREE.CylinderGeometry(radius, radius, thick, 22).rotateX(Math.PI / 2);
-  const proto: CoinProto = { geo, mats: [rimMat, faceMat, faceMat] };
+  // Открытый цилиндр-обод + два вертикально ориентированных диска (передний и задний):
+  // в Three.js торцы CylinderGeometry после rotateX(PI/2) кладут UV набок на 90°, а CircleGeometry держит цифры строго вертикально!
+  const rimGeo = new THREE.CylinderGeometry(radius, radius, thick, 24, 1, true).rotateX(Math.PI / 2);
+  const frontGeo = new THREE.CircleGeometry(radius, 24).translate(0, 0, thick / 2);
+  const backGeo = new THREE.CircleGeometry(radius, 24).rotateY(Math.PI).translate(0, 0, -thick / 2);
+  const proto: CoinProto = { rimGeo, rimMat, frontGeo, backGeo, faceMat };
 
   // Аккуратный световой ореол-кольцо для редких номиналов 3 и 5 (читаются издалека!)
   if (denom >= 3) {
@@ -305,9 +327,13 @@ function createCoinProto(denom: CoinDenom): CoinProto {
 
 function instantiateCoin(proto: CoinProto): THREE.Group {
   const group = new THREE.Group();
-  const coin = new THREE.Mesh(proto.geo, proto.mats);
-  coin.userData.sharedGeo = true;
-  group.add(coin);
+  const rim = new THREE.Mesh(proto.rimGeo, proto.rimMat);
+  rim.userData.sharedGeo = true;
+  const front = new THREE.Mesh(proto.frontGeo, proto.faceMat);
+  front.userData.sharedGeo = true;
+  const back = new THREE.Mesh(proto.backGeo, proto.faceMat);
+  back.userData.sharedGeo = true;
+  group.add(rim, front, back);
   if (proto.haloGeo && proto.haloMat) {
     const halo = new THREE.Mesh(proto.haloGeo, proto.haloMat);
     halo.userData.sharedGeo = true;

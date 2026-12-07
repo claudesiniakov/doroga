@@ -1,8 +1,32 @@
 import { readFileSync } from 'node:fs';
 import { execSync } from 'node:child_process';
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
+import { createCbrRateService } from './server/cbr-rate.mjs';
 
 const proxy = { '/api/records': 'http://127.0.0.1:8094' };
+
+function cbrRateMiddlewarePlugin(): Plugin {
+  const cbr = createCbrRateService();
+  const attach = (middlewares: { use: (route: string, fn: (req: any, res: any, next: () => void) => void) => void }) => {
+    middlewares.use('/api/cbr-rate', (req, res, next) => {
+      if (req.method !== 'GET') { next(); return; }
+      void cbr.getRate().then((info) => {
+        res.statusCode = 200;
+        res.setHeader('Content-Type', 'application/json; charset=utf-8');
+        res.setHeader('Cache-Control', 'no-store');
+        res.end(JSON.stringify(info));
+      }).catch(() => {
+        res.statusCode = 500;
+        res.end(JSON.stringify({ error: 'cbr_error' }));
+      });
+    });
+  };
+  return {
+    name: 'cbr-rate-api',
+    configureServer(server) { attach(server.middlewares); },
+    configurePreviewServer(server) { attach(server.middlewares); },
+  };
+}
 
 // Ревизия попадает в сборку: git archive подставляет её в revision.txt (см. .gitattributes),
 // локально в репозитории её берём из git, в остальных случаях — 'dev'.
@@ -26,12 +50,15 @@ export default defineConfig({
     __BUILD_REV__: JSON.stringify(rev),
     __BUILD_TIME__: JSON.stringify(new Date().toISOString()),
   },
-  plugins: [{
-    name: 'emit-build-info',
-    generateBundle() {
-      this.emitFile({ type: 'asset', fileName: 'build.txt', source: rev });
+  plugins: [
+    cbrRateMiddlewarePlugin(),
+    {
+      name: 'emit-build-info',
+      generateBundle() {
+        this.emitFile({ type: 'asset', fileName: 'build.txt', source: rev });
+      },
     },
-  }],
+  ],
   server: { proxy },
   preview: { proxy },
   build: {

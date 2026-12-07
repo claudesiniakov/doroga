@@ -73,6 +73,11 @@ class Vehicle {
   /** Стоящая на обочине сломанная машина на аварийке. */
   hazard = false;
   hazardTriangle: THREE.Group | null = null;
+  /** Машина, остановившаяся «лоб в лоб» после встречного столкновения с игроком. */
+  wreckedHeadOn = false;
+  wreckYaw = 0;
+  wreckPitch = 0;
+  wreckT = 0;
   constructor(readonly kind: RoadTrafficKind, readonly vis: TrafficVisual<RoadTrafficKind>) {}
   setShadows(on: boolean) {
     if (this.shadowsOn === on) return;
@@ -101,6 +106,10 @@ export interface CrashEvent {
   fault?: 'player' | 'npc';
   /** Лобовой удар со встречной машиной. */
   headOn?: boolean;
+  /** Точка стыка бамперов при лобовом столкновении (для искр, осколков, пара и камеры). */
+  contactS?: number;
+  contactD?: number;
+  impactSpeed?: number;
 }
 export interface PassByEvent { side: -1 | 1; relSpeed: number; distance: number; }
 export interface PullOverPlan {
@@ -501,12 +510,15 @@ export class Traffic {
   }
 
   update(dt: number, p: PlayerState, odo: number, time: number, playerCanCrash = true) {
-    // выгрузка далёких и встречных машин перед входом в односторонний участок
+    // выгрузка далёких и встречных машин после ухода по левому рукаву примыкания
     for (let i = this.list.length - 1; i >= 0; i--) {
       const v = this.list[i];
+      if (v.wreckedHeadOn) continue;
       const seasonalVehicle = v.kind === 'moto' ? !this.motoSeason : v.kind === 'tiller' && !this.summer;
       const outOfSeason = seasonalVehicle && (v.s < p.s - 40 || v.s > p.s + 270);
-      const oncomingExited = v.dir < 0 && this.path.layoutAt(Math.max(0, v.s - 18)).mode === 'oneway3';
+      const rampHere = v.dir < 0 ? this.path.leftRampAt(v.s) : null;
+      const onExitRamp = Boolean(rampHere && rampHere.active && rampHere.width > 0.15);
+      const oncomingExited = v.dir < 0 && !onExitRamp && this.path.layoutAt(Math.max(0, v.s - 18)).mode === 'oneway3';
       if (outOfSeason || oncomingExited || v.s < p.s - DESPAWN_BEHIND || v.s > p.s + DESPAWN_AHEAD) {
         this.release(v);
         this.list.splice(i, 1);
@@ -557,6 +569,17 @@ export class Traffic {
     this.list.sort((a, b) => a.s - b.s);
     for (const v of this.list) {
       v.hitCooldown = Math.max(0, v.hitCooldown - dt);
+      if (v.wreckedHeadOn) {
+        v.wreckT += dt;
+        // Встречная машина жёстко останавливается в точке лобового удара за ~0.22 с
+        v.v = Math.max(0, v.v - 38 * dt);
+        v.s -= v.v * dt;
+        v.dv *= Math.max(0, 1 - dt * 12);
+        v.d += v.dv * dt;
+        v.braking = true;
+        v.headFlashing = false;
+        continue;
+      }
       if (v.hazard) continue;
       if (v.dir < 0) this.driveOncoming(v, dt, p);
       else this.drive(v, dt, p);
@@ -727,28 +750,45 @@ export class Traffic {
     return aMax * (free - inter);
   }
 
-  /** Движение встречного транспорта (-s), адаптация к сужению/расширению и мигание дальним светом. */
+  /** Движение встречного транспорта (-s), адаптация к сужению/расширению, уход по левому рукаву и мигание дальним светом. */
   private driveOncoming(v: Vehicle, dt: number, p: PlayerState) {
-    const curMode = this.path.layoutAt(v.s).mode;
-    const aheadMode = this.path.layoutAt(Math.max(0, v.s - 140)).mode;
-    const spec = ROAD_LAYOUTS[aheadMode !== 'oneway3' && aheadMode !== curMode ? aheadMode : curMode];
-    if (spec.oncomingLanes.length > 0) {
-      const near = nearestOf(spec.oncomingLanes, v.targetX);
-      if (Math.abs(near - v.targetX) > 0.5) {
-        v.targetX = near;
-        v.laneX = near;
-        v.lane = v.targetLane = Math.round(near / LANE);
+    const ramp = this.path.leftRampAt(v.s);
+    if (ramp.active && ramp.width > 0.25 && ramp.joinT < 0.96) {
+      // Встречный поток физически уходит влево по изогнутому рукаву примыкания 3 -> 2+2!
+      const laneFrac = v.laneX < -3.5 ? 0.28 : 0.72;
+      v.targetX = ramp.oOuter + ramp.width * laneFrac;
+    } else {
+      const curMode = this.path.layoutAt(v.s).mode;
+      const aheadMode = this.path.layoutAt(Math.max(0, v.s - 140)).mode;
+      const spec = ROAD_LAYOUTS[aheadMode !== 'oneway3' && aheadMode !== curMode ? aheadMode : curMode];
+      if (spec.oncomingLanes.length > 0) {
+        const near = nearestOf(spec.oncomingLanes, v.targetX);
+        if (Math.abs(near - v.targetX) > 0.5) {
+          v.targetX = near;
+          v.laneX = near;
+          v.lane = v.targetLane = Math.round(near / LANE);
+        }
       }
     }
     const cur = this.leaderX(v, v.laneX, p, this._leadCur);
+    // Если впереди на встречке уже стоит разбитая лоб-в-лоб машина — плавно тормозим до остановки перед ней
+    let wreckGap = cur.gap;
+    let wreckLv = cur.v;
+    for (const o of this.list) {
+      if (!o.wreckedHeadOn || o === v || o.s >= v.s) continue;
+      if (Math.abs(o.d - v.d) < (o.width + v.width) * 0.5 + 0.9) {
+        const g = (v.s - o.s) - (o.length + v.length) * 0.5;
+        if (g < wreckGap) { wreckGap = g; wreckLv = 0; }
+      }
+    }
     const aMax = 1.4, bComf = 2.4;
-    const a = clamp(this.idmAccel(v.v, v.v0, aMax, 1 / (2 * Math.sqrt(aMax * bComf)), 7, 1.3, cur.gap, cur.v), -6, aMax);
+    const a = clamp(this.idmAccel(v.v, v.v0, aMax, 1 / (2 * Math.sqrt(aMax * bComf)), 7, 1.3, wreckGap, wreckLv), -9, aMax);
     v.braking = a < -0.9;
-    v.v = Math.max(8, v.v + a * dt);
+    v.v = Math.max(wreckGap < 18 ? 0 : 8, v.v + a * dt);
     v.s -= v.v * dt;
 
-    // Плавное удержание центра встречной полосы (в том числе при сужении 2+2 -> 1+1)
-    const w = 1.6;
+    // Плавное удержание центра встречной полосы (и траектории изогнутого левого рукава)
+    const w = ramp.active && ramp.width > 0.25 ? 2.8 : 1.6;
     const acc = w * w * (v.targetX - v.d) - 2 * w * v.dv;
     v.dv += acc * dt;
     v.d += v.dv * dt;
@@ -955,7 +995,7 @@ export class Traffic {
     v.vx = f.fwd.x * worldSpeed;
     v.vy = f.fwd.y * worldSpeed;
     v.vz = f.fwd.z * worldSpeed;
-    const yaw = Math.atan2(v.dv, Math.max(v.v, 3));
+    const yaw = v.wreckedHeadOn ? v.wreckYaw : Math.atan2(v.dv, Math.max(v.v, 3));
     if (v.dir < 0) {
       this._f.copy(f.fwd).negate().applyAxisAngle(f.up, yaw);
     } else {
@@ -965,13 +1005,18 @@ export class Traffic {
     this._m.makeBasis(this._x, f.up, this._f);
     root.quaternion.setFromRotationMatrix(this._m);
     v.vis.body.rotation.z = v.roll;
-    v.vis.body.rotation.x = v.braking ? 0.008 : 0;
+    v.vis.body.rotation.x = v.wreckedHeadOn ? v.wreckPitch : (v.braking ? 0.008 : 0);
     v.spin += (v.v * dt) / v.vis.template.wheelR;
     for (const a of v.vis.axles) a.rotation.x = v.spin;
     const assets = this.assets;
     v.vis.tail.material = v.braking ? assets.tailOn : assets.tailOff;
     if (v.vis.head) {
-      if (v.dir < 0) {
+      if (v.wreckedHeadOn) {
+        // Разбитые фары встречной машины слабо мерцают и гаснут после удара
+        const flicker = v.wreckT < 0.7 && Math.floor(time * 24) % 3 === 0;
+        v.vis.head.material = flicker ? assets.headOncoming : assets.mats.head;
+        assets.setHeadGlow(v.vis.headGlow, flicker, false);
+      } else if (v.dir < 0) {
         const flashOn = v.headFlashing && Math.floor(time * 9) % 2 === 0;
         v.vis.head.material = flashOn ? assets.headFlash : assets.headOncoming;
         assets.setHeadGlow(v.vis.headGlow, true, flashOn);
@@ -980,8 +1025,8 @@ export class Traffic {
         assets.setHeadGlow(v.vis.headGlow, false, false);
       }
     }
-    if (v.hazard) {
-      const hazOn = Math.floor(time * 2.4) % 2 === 0;
+    if (v.hazard || v.wreckedHeadOn) {
+      const hazOn = Math.floor(time * (v.wreckedHeadOn ? 3.8 : 2.4)) % 2 === 0;
       v.vis.blinkL.material = hazOn ? assets.blinkOn : assets.blinkOff;
       v.vis.blinkR.material = hazOn ? assets.blinkOn : assets.blinkOff;
       if (v.hazardTriangle) {
@@ -1018,9 +1063,23 @@ export class Traffic {
         continue;
       }
       if (v.dir < 0) {
-        // Любое столкновение со встречной машиной — всегда тотал
-        v.hitCooldown = 1.25;
-        this.onCrash?.({ severity: 1, side, sideSign, fault: 'player', headOn: true });
+        // Лобовое столкновение со встречной машиной: жёсткая остановка «лоб в лоб» без отпрыгивания!
+        v.hitCooldown = 5.0;
+        v.wreckedHeadOn = true;
+        v.wreckT = 0;
+        const impactSpeed = p.v + v.v;
+        // Разводим перекрытие ровно до касания бамперов и фиксируем обе машины нос к носу (0 прохода сквозь кузов!)
+        const contactGap = (v.length + p.length) * 0.5 + 0.04;
+        if (ds >= 0) v.s = p.s + contactGap;
+        else v.s = p.s - contactGap;
+        v.v = 0;
+        v.dv = 0;
+        v.wreckYaw = (dd >= 0 ? 1 : -1) * 0.14;
+        v.wreckPitch = -0.055;
+        const contactS = p.s + (ds >= 0 ? p.length * 0.5 : -p.length * 0.5);
+        const contactD = (p.d + v.d) * 0.5;
+        this.place(v, 0, 0);
+        this.onCrash?.({ severity: 1, side: false, sideSign, fault: 'player', headOn: true, contactS, contactD, impactSpeed });
         continue;
       }
       const npcAtFault = !v.hazard && v.cutInActive && p.holdingLane !== false;
@@ -1148,8 +1207,73 @@ export class Traffic {
     return false;
   }
 
+  /** Свободная поперечная координата для обгона патрулём при задержании (0 касаний игрока, трафика и отбойника). */
+  pickClearOvertakeX(p: PlayerState): number {
+    const layout = this.path.layoutAt(p.s);
+    const maxEdge = layout.halfWidth - 1.1;
+    const minLatFromPlayer = p.width * 0.5 + 0.95 + 1.05; // >= ~3.0 м между центрами машин
+    const candidates = [
+      p.d - 3.5,
+      p.d + 3.5,
+      ...ROAD_LAYOUTS[layout.mode].allLanes,
+      layout.shoulderOffset,
+      -layout.shoulderOffset,
+    ];
+    let bestX = p.d >= 0 ? Math.max(-maxEdge, p.d - 3.5) : Math.min(maxEdge, p.d + 3.5);
+    let bestScore = -1e9;
+    for (const cx of candidates) {
+      if (Math.abs(cx) > maxEdge) continue;
+      if (Math.abs(cx - p.d) < minLatFromPlayer) continue;
+      let score = -Math.abs(cx - p.d) * 0.2;
+      // Предпочитаем попутную сторону дороги
+      if (layout.mode !== 'oneway3' && cx < 0) score -= 4;
+      for (const v of this.list) {
+        if (v.s < p.s - 24 || v.s > p.s + 60) continue;
+        if (Math.abs(v.d - cx) < v.width * 0.5 + 1.45) score -= 100;
+      }
+      if (score > bestScore) {
+        bestScore = score;
+        bestX = cx;
+      }
+    }
+    return bestX;
+  }
+
+  /** Свободна ли полоса x около позиции (s, x) от машин трафика (для бесколлизионной траектории патруля). */
+  isSpotClear(s: number, x: number, halfL = 4.5, halfW = 1.25): boolean {
+    for (const v of this.list) {
+      if (Math.abs(v.s - s) < v.length * 0.5 + halfL && Math.abs(v.d - x) < v.width * 0.5 + halfW) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  /** Выталкивает мешающий попутный трафик из короткого коридора остановки патруля (плавное торможение/перестроение). */
+  clearCorridorForPoliceStop(stopS: number, stopD: number) {
+    for (const v of this.list) {
+      if (v.hazard || v.wreckedHeadOn || v.dir < 0) continue;
+      const ds = v.s - stopS;
+      if (ds > -32 && ds < 45 && Math.abs(v.d - stopD) < 3.1) {
+        if (ds >= 0) {
+          // Машина впереди — уезжает быстрее вперёд из зоны остановки
+          v.v = Math.max(v.v, 28);
+        } else {
+          // Машина сзади — притормаживает и перестраивается в соседний ряд
+          v.v = Math.min(v.v, 6);
+          const fwd = ROAD_LAYOUTS[this.path.layoutAt(v.s).mode].forwardLanes;
+          const alt = fwd.find((lx) => Math.abs(lx - stopD) > 2.5);
+          if (alt !== undefined) {
+            v.targetX = alt;
+            v.laneX = alt;
+          }
+        }
+      }
+    }
+  }
+
   /** Расталкивание после удара: возвращает поправку для игрока. */
-  resolve(p: PlayerState): { ds: number; v: number | null; lane: number | null; pushToX?: number } {
+  resolve(p: PlayerState): { ds: number; v: number | null; lane: number | null; pushToX?: number; headOnLock?: boolean } {
     for (const v of this.list) {
       const ds = v.s - p.s, dd = v.d - p.d;
       const ox = (v.length + p.length) / 2 - Math.abs(ds);
@@ -1157,9 +1281,9 @@ export class Traffic {
       if (ox <= 0 || oy <= 0) continue;
       const layout = this.path.layoutAt(p.s);
       const spec = ROAD_LAYOUTS[layout.mode];
-      if (v.dir < 0) {
-        // Лобовое или боковое со встречкой — отбрасываем обратно на попутную полосу
-        return { ds: ds > 0 ? -ox - 0.4 : ox + 0.4, v: Math.max(8, p.v * 0.38), lane: null, pushToX: spec.forwardLanes[0] };
+      if (v.dir < 0 || v.wreckedHeadOn) {
+        // Лобовое столкновение «лоб в лоб»: НЕ отпрыгиваем вбок, остаёмся бампер-к-бамперу и гасим скорость!
+        return { ds: ds >= 0 ? -ox - 0.08 : ox + 0.08, v: Math.min(p.v * 0.18, 4.5), lane: null, headOnLock: true };
       }
       if (v.hazard) {
         // Удар о стоящую на обочине машину — жёстко отбрасывает на ближайшую проезжую полосу

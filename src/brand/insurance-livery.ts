@@ -5,7 +5,7 @@ import absolutLogo from './absolut-logo.svg?raw';
  * Логотип страховщика (векторный, с сайта): знак «a.» — на двери, название в две строки — на корме.
  * В исходнике viewBox 0 0 279 61: знак занимает x 0…80, название — x 92…279.
  */
-let textures: { mark: THREE.CanvasTexture; word: THREE.CanvasTexture } | undefined;
+let textures: { mark: THREE.CanvasTexture; word: THREE.CanvasTexture; wordLight: THREE.CanvasTexture } | undefined;
 let loaded = false;
 const readyCallbacks: (() => void)[] = [];
 
@@ -18,9 +18,9 @@ export function onBrandTexturesReady(fn: () => void) {
 export function brandTextures() {
   if (textures) return textures;
   const mk = (w: number, h: number) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
-  const markC = mk(1024, 1024), wordC = mk(2048, 460);
-  const mark = new THREE.CanvasTexture(markC), word = new THREE.CanvasTexture(wordC);
-  for (const t of [mark, word]) { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; }
+  const markC = mk(1024, 1024), wordC = mk(2048, 460), wordLightC = mk(2048, 460);
+  const mark = new THREE.CanvasTexture(markC), word = new THREE.CanvasTexture(wordC), wordLight = new THREE.CanvasTexture(wordLightC);
+  for (const t of [mark, word, wordLight]) { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; }
   const img = new Image();
   img.onload = () => {
     const k = img.naturalWidth / 279;             // пикселей на единицу viewBox
@@ -47,20 +47,32 @@ export function brandTextures() {
       m.replace('#3CB3E7', '#006EBA') + ' stroke="#006EBA" stroke-width="0.9"'
     );
     darkImg.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(rearSvg);
+    // Светлая версия логотипа для чёрного кузова (белый «Абсолют» + ярко-небесный «Страхование»)
+    const wl = wordLightC.getContext('2d')!;
+    const lightImg = new Image();
+    lightImg.onload = () => {
+      wl.clearRect(0, 0, wordLightC.width, wordLightC.height);
+      wl.drawImage(lightImg, 0, 0, sw, sh, dx, dy, sw * s2, sh * s2);
+      wordLight.needsUpdate = true;
+    };
+    const lightRearSvg = absolutLogo
+      .replace(/fill="#1D4382"/gi, 'fill="#FFFFFF"')
+      .replace(/fill="#3CB3E7"/gi, 'fill="#52C5FF" stroke="#52C5FF" stroke-width="0.6"');
+    lightImg.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(lightRearSvg);
     word.needsUpdate = true;
     loaded = true;
     for (const fn of readyCallbacks.splice(0)) fn();
   };
   img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(absolutLogo);
-  return textures = { mark, word };
+  return textures = { mark, word, wordLight };
 }
 
 /** Полосы ливреи в координатах кузова (+X — левый борт, +Y — вверх, +Z — вперёд). */
 const LIVERY_GLSL = /* glsl */`
-vec3 liveryColor(vec3 p, vec3 n, vec3 base) {
-  const vec3 navy = vec3(0.010, 0.042, 0.23);
-  const vec3 sky  = vec3(0.032, 0.42, 0.88);
-  const vec3 red  = vec3(0.80, 0.018, 0.025);
+vec3 liveryColor(vec3 p, vec3 n, vec3 base, float darkPaint) {
+  vec3 navy = mix(vec3(0.010, 0.042, 0.23), vec3(0.84, 0.89, 0.96), darkPaint);
+  vec3 sky  = mix(vec3(0.032, 0.42, 0.88), vec3(0.12, 0.60, 0.98), darkPaint);
+  const vec3 red  = vec3(0.84, 0.025, 0.032);
   float aa = 0.006;
   vec3 c = base;
   // продольные полосы сверху: непрерывная насыщенная полоса по всему покатому капоту до самой передней кромки, крыше и корме
@@ -88,16 +100,20 @@ vec3 liveryColor(vec3 p, vec3 n, vec3 base) {
 
 export function applyInsuranceStripes(paint: THREE.MeshPhysicalMaterial) {
   const livery = { value: 0 };
+  const darkPaint = { value: 0 };
   paint.onBeforeCompile = (s) => {
     s.uniforms.uLivery = livery;
+    s.uniforms.uDarkPaint = darkPaint;
     s.vertexShader = s.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vObjP;\nvarying vec3 vObjN;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvObjP = position;\nvObjN = normal;');
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying vec3 vObjP;\nvarying vec3 vObjN;\nuniform float uLivery;\n${LIVERY_GLSL}`)
-      .replace('#include <color_fragment>', '#include <color_fragment>\nif (uLivery > 0.5) diffuseColor.rgb = liveryColor(vObjP, normalize(vObjN), diffuseColor.rgb);');
+      .replace('#include <common>', `#include <common>\nvarying vec3 vObjP;\nvarying vec3 vObjN;\nuniform float uLivery;\nuniform float uDarkPaint;\n${LIVERY_GLSL}`)
+      .replace('#include <color_fragment>', '#include <color_fragment>\nif (uLivery > 0.5) diffuseColor.rgb = liveryColor(vObjP, normalize(vObjN), diffuseColor.rgb, uDarkPaint);');
   };
-  paint.customProgramCacheKey = () => 'insurance-stripes';
+  paint.customProgramCacheKey = () => 'insurance-stripes-v2';
 
-  return (on: boolean) => { livery.value = on ? 1 : 0; };
+  const setLivery = (on: boolean) => { livery.value = on ? 1 : 0; };
+  setLivery.setDark = (dark: boolean) => { darkPaint.value = dark ? 1 : 0; };
+  return setLivery;
 }

@@ -158,6 +158,7 @@
   width: clamp(350px, 33vw, 438px);
   max-height: calc(100dvh - 108px - var(--safe-t) - var(--safe-b));
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr) auto;
   border-radius: 24px;
   border: 1px solid rgba(255, 255, 255, 0.82);
@@ -210,6 +211,12 @@
   color: var(--ui-ink);
 }
 .home-card-head .home-section-title { margin-bottom: 0; }
+.car-pill-wrap {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
 .car-pill {
   flex: none;
   padding: 4px 10px;
@@ -220,6 +227,34 @@
   font-size: 11.5px;
   font-weight: 700;
   letter-spacing: 0.02em;
+}
+.car-color-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 5px;
+  border-radius: 999px;
+  background: var(--ui-soft);
+  border: 1px solid var(--home-line);
+}
+.car-swatch {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid rgba(12, 38, 71, 0.24);
+  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+.car-swatch.swatch-white {
+  background: radial-gradient(circle at 32% 30%, #ffffff 0%, #eef2f6 65%, #d6dee8 100%);
+}
+.car-swatch.swatch-black {
+  background: radial-gradient(circle at 32% 30%, #4b5566 0%, #191f2a 55%, #090c12 100%);
+}
+.car-swatch:hover { transform: scale(1.08); }
+.car-swatch.on {
+  border-color: var(--ui-blue);
+  box-shadow: 0 0 0 2px rgba(0, 95, 183, 0.28);
 }
 
 /* ——— Цель 1-го года и эскалация на экране продления ——— */
@@ -789,54 +824,54 @@
 @media (max-height: 520px) and (orientation: landscape) {
   #garage { --home-gutter: 12px; }
   #garage .home-nav {
-    top: calc(8px + var(--safe-t));
-    min-height: 46px;
-    padding: 4px 10px 4px 14px;
-    border-radius: 14px;
-    gap: 12px;
+    top: calc(6px + var(--safe-t));
+    min-height: 40px;
+    padding: 3px 10px 3px 12px;
+    border-radius: 12px;
+    gap: 10px;
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
     background: rgba(255, 255, 255, 0.94);
   }
-  #homeTitle { font-size: 18px; }
-  #garage #tabs button { height: 30px; padding: 0 12px; font-size: 12.5px; }
-  #garage .wallet-top { min-height: 32px; padding: 0 10px; font-size: 13px; }
-  #garage .sound-btn, #garage .fs-btn { width: 32px; height: 32px; border-radius: 10px; }
+  #homeTitle { font-size: 16.5px; }
+  #garage #tabs button { height: 28px; padding: 0 11px; font-size: 12px; }
+  #garage .wallet-top { min-height: 28px; padding: 0 9px; font-size: 12.5px; }
+  #garage .sound-btn, #garage .fs-btn { width: 28px; height: 28px; border-radius: 9px; }
 
   .home-layout {
-    top: calc(62px + var(--safe-t));
-    bottom: calc(10px + var(--safe-b));
+    top: calc(52px + var(--safe-t));
+    bottom: calc(8px + var(--safe-b));
     left: calc(var(--home-gutter) + var(--safe-l));
-    width: min(47vw, 392px);
+    width: min(46vw, 392px);
     max-height: none;
-    border-radius: 18px;
+    border-radius: 16px;
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
     background: rgba(255, 255, 255, 0.94);
   }
   #garage .slides { display: block; overflow: visible; }
-  #garage .slide { flex: none; width: 100%; padding: 11px 13px 6px; }
-  .home-card-head { margin-bottom: 6px; }
-  .home-section-title { font-size: 16px; }
-  .year-goal-card { margin-bottom: 6px; padding: 6px 9px; gap: 4px; }
-  .year-goal-head { font-size: 11px; }
-  .year-escalation { margin-bottom: 6px; padding: 6px 9px; gap: 4px; }
-  .year-esc-title { font-size: 12px; }
+  #garage .slide { flex: none; width: 100%; min-width: 0; padding: 8px 11px 4px; }
+  .home-card-head { margin-bottom: 4px; }
+  .home-section-title { font-size: 15.5px; }
+  .year-goal-card { margin-bottom: 5px; padding: 4px 8px; gap: 3px; }
+  .year-goal-head { font-size: 10.5px; }
+  .year-escalation { margin-bottom: 5px; padding: 5px 8px; gap: 3px; }
+  .year-esc-title { font-size: 11.5px; }
   .year-esc-list { gap: 2px; }
-  .year-esc-list li { font-size: 10.5px; line-height: 1.2; }
-  .car-pill { font-size: 10.5px; padding: 2px 8px; }
-  #garage .ins { gap: 6px; }
-  #garage .ins-opt { padding: 8px 10px; border-radius: 12px; }
-  #garage .ins-opt b { font-size: 14px; }
-  #garage .ins-opt small { font-size: 11px; line-height: 1.25; }
-  .osago-meta { padding: 4px 10px 6px 38px; gap: 3px 8px; }
-  .kasko-repair-bar { padding: 4px 10px 6px 38px; gap: 4px 8px; }
-  .kasko-repair-note { font-size: 10.5px; }
-  .kasko-repair-btn { padding: 4px 8px; font-size: 11px; }
-  .kbm-current, #garage .osago-help { font-size: 11px; }
-  #garage .startcoins { margin-top: 6px; padding: 6px 9px; font-size: 11.5px; }
-  .home-launch { padding: 6px 13px 10px; }
-  #garage #go { height: 42px; font-size: 15px; border-radius: 12px; }
+  .year-esc-list li { font-size: 10px; line-height: 1.18; }
+  .car-pill { font-size: 10px; padding: 2px 7px; }
+  #garage .ins { gap: 5px; }
+  #garage .ins-opt { padding: 6px 9px; border-radius: 11px; }
+  #garage .ins-opt b { font-size: 13.5px; }
+  #garage .ins-opt small { font-size: 10.5px; line-height: 1.18; }
+  .osago-meta { padding: 3px 9px 5px 36px; gap: 2px 8px; }
+  .kasko-repair-bar { padding: 3px 9px 5px 36px; gap: 3px 8px; }
+  .kasko-repair-note { font-size: 10px; }
+  .kasko-repair-btn { padding: 3px 8px; font-size: 10.5px; }
+  .kbm-current, #garage .osago-help { font-size: 10.5px; min-height: auto; }
+  #garage .startcoins { margin-top: 5px; padding: 4px 8px; font-size: 11px; }
+  .home-launch { padding: 4px 11px 8px; }
+  #garage #go { height: 36px; font-size: 14px; border-radius: 11px; }
   #garage.is-renewal .year-escalation { padding: 5px 8px; gap: 2px; margin-bottom: 5px; }
   #garage.is-renewal .year-esc-list li:nth-child(n+3) { display: none; }
   #garage.is-renewal .ins-opt { padding: 6px 9px; }

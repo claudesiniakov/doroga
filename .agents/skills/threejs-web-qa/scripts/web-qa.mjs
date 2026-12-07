@@ -104,6 +104,7 @@ async function checkHudOverlaps(page) {
 }
 
 const SUMMER_INIT = () => {
+  try { localStorage.setItem('doroga.osagoLessonSeen', '1'); } catch {}
   const OrigDate = Date;
   class FixedDate extends OrigDate {
     constructor(...a) { super(...(a.length ? a : [2026, 6, 15, 12, 0, 0])); }
@@ -113,6 +114,7 @@ const SUMMER_INIT = () => {
 };
 
 const WINTER_INIT = () => {
+  try { localStorage.setItem('doroga.osagoLessonSeen', '1'); } catch {}
   const OrigDate = Date;
   class FixedDate extends OrigDate {
     constructor(...a) { super(...(a.length ? a : [2026, 0, 15, 12, 0, 0])); }

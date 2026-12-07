@@ -175,6 +175,12 @@ kbd {
   font-size: 11px; font-weight: 700; letter-spacing: .14em; color: var(--ink-2); touch-action: none;
 }
 .pedal.on { background: rgba(255, 140, 60, .35); color: var(--ink); border-color: rgba(255, 170, 100, .6); }
+.pedal.brake.hard {
+  background: rgba(220, 32, 38, .68);
+  color: #ffffff;
+  border-color: rgba(255, 130, 130, .92);
+  box-shadow: 0 0 22px rgba(235, 36, 42, .55);
+}
 .pedal.brake { left: calc(22px + var(--safe-l)); }
 .pedal.gas {
   right: calc(22px + var(--safe-r)); height: min(230px, 46vh); overflow: hidden; cursor: ns-resize;

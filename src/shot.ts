@@ -110,7 +110,7 @@ export async function runShot(kind: string, ctx: {
     const d = ctx.drive, log: string[] = [];
     const osago = document.getElementById('insOsago')!;
     // с ОСАГО — патруля нет ни в одном заезде
-    if (!osago.classList.contains('on')) { osago.click(); document.getElementById('kbmBuy')!.click(); }
+    if (!osago.classList.contains('on')) osago.click();
     let withOsago = 0;
     for (let k = 0; k < 30; k++) { await ctx.startDrive(true, 300); if (d.policeS !== null) withOsago++; }
     log.push(`с ОСАГО: патрулей в 30 заездах = ${withOsago}`);
@@ -230,11 +230,12 @@ export async function runShot(kind: string, ctx: {
     log.push('старт: класс ' + cls());
     const osago = document.getElementById('insOsago')!;
     if (osago.classList.contains('on')) osago.click();
-    osago.click();
+    document.getElementById('kbmLink')!.click();
     log.push(`окно КБМ: ${document.getElementById('kbm')!.classList.contains('show')}, подсвечен класс ${document.querySelector('#kbmBody tr.cur td')!.textContent}`);
-    document.getElementById('kbmBuy')!.click();
+    document.getElementById('kbmClose')!.click();
+    osago.click();
     for (const [crashes, withOsago] of [[0, true], [2, true], [3, false]] as const) {
-      if (osago.classList.contains('on') !== withOsago) { osago.click(); if (withOsago) document.getElementById('kbmBuy')!.click(); }
+      if (osago.classList.contains('on') !== withOsago) osago.click();
       await ctx.startDrive(true, 300);
       log.push(`заезд: ОСАГО=${withOsago}, взнос ${ctx.drive.insurance.osago ? ctx.drive.insurance.osagoPrice : 0}, монет на старте ${ctx.drive.coins}`);
       ctx.drive.crashes = crashes;
@@ -277,7 +278,6 @@ export async function runShot(kind: string, ctx: {
         const b = document.getElementById(id)!;
         if (b.classList.contains('on') !== want) {
           b.click();
-          if (id === 'insOsago' && want) document.getElementById('kbmBuy')!.click(); // покупка — из окна КБМ
         }
       }
     };
@@ -654,7 +654,7 @@ export async function runShot(kind: string, ctx: {
     const kaskoBtn = document.getElementById('insKasko')!;
     if (kaskoBtn.classList.contains('on')) kaskoBtn.click();
     const osagoBtn = document.getElementById('insOsago')!;
-    if (!osagoBtn.classList.contains('on')) { osagoBtn.click(); document.getElementById('kbmBuy')!.click(); }
+    if (!osagoBtn.classList.contains('on')) osagoBtn.click();
     const ex = d.world.path.nextExit(0, 'repair');
     await ctx.startDrive(true, Math.max(220, ex.s0 - 240));
     d.renewInsurance({ kasko: false, osago: true, osagoPrice: 23 }, 40);
@@ -800,7 +800,6 @@ export async function runShot(kind: string, ctx: {
     const initKaskoDis = kaskoBtn.disabled;
     const initOsagoLock = document.getElementById('osagoOption')!.classList.contains('locked');
     osagoBtn.click();
-    document.getElementById('kbmBuy')!.click();
     const afterOsagoKaskoDis = kaskoBtn.disabled;
     const afterOsagoKaskoBadge = document.getElementById('kaskoNeedBadge')!.textContent;
     osagoBtn.click(); // снять ОСАГО
@@ -992,7 +991,244 @@ export async function runShot(kind: string, ctx: {
     const passedServiceAfterCancel = d.s >= exC.sEnd && d.phase === 'drive';
     log.push(`SHOULDER_PIT: shoulderAutoPit=${enteredPitOnShoulder} enteredPit=${enteredPit} cancelled=${cancelledToShoulder}(${phaseAfterCancel}) passedAfter=${passedServiceAfterCancel}(phase=${d.phase},s=${Math.round(d.s)}/${Math.round(exC.sEnd)})`);
 
+    // 14. Торможение обычное vs двойное «в пол» (hardBrake): резкое замедление + клевок + следы шин
+    await ctx.startDrive(true, 400);
+    d.setSnow(false);
+    d.traffic.clear();
+    (d as any).policeDays = [];
+    d.policeS = null;
+    d.v = 55; // ~198 км/ч
+    const sStartNorm = d.s;
+    for (let i = 0; i < 60; i++) d.update(1 / 60, { throttle: 0, brake: 1, hardBrake: false, laneShift: 0 }, 300 + i / 60);
+    const vAfterNorm = d.v;
+    const distNorm = d.s - sStartNorm;
+    d.v = 55;
+    const sStartHard = d.s;
+    let maxHardPitch = 0;
+    for (let i = 0; i < 60; i++) {
+      d.update(1 / 60, { throttle: 0, brake: 1, hardBrake: true, laneShift: 0 }, 310 + i / 60);
+      maxHardPitch = Math.max(maxHardPitch, (d as any).pitch ?? 0);
+    }
+    const vAfterHard = d.v;
+    const distHard = d.s - sStartHard;
+    const hardSkids = d.vfx.activeSkids;
+    log.push(`HARD_BRAKE: vNorm=${vAfterNorm.toFixed(1)}(d=${distNorm.toFixed(1)}m) vHard=${vAfterHard.toFixed(1)}(d=${distHard.toFixed(1)}m) pitch=${maxHardPitch.toFixed(3)} skids=${hardSkids}`);
+
+    // 15. Лобовое столкновение «лоб в лоб» БЕЗ бокового отскока (обе машины останавливаются нос к носу)
+    await ctx.startDrive(true, 500);
+    d.setSnow(false);
+    d.renewInsurance({ kasko: true, osago: true, osagoPrice: 10 }, 40);
+    d.renewInsurance({ kasko: true, osago: true, osagoPrice: 10 }, 40);
+    (d as any).policeDays = [];
+    d.policeS = null;
+    const trHo = d.world.path.transitions[d.world.path.transitions.length - 1];
+    d.s = trHo.sEnd + 140;
+    d.world.prime(d.s, d.world.path.frame(d.s).pos);
+    d.traffic.clear();
+    d.lane = 0; d.d = -1.75; d.v = 32;
+    d.traffic.debugPlaceOncoming('sedan', d.s + 16, -1.75, 80);
+    let maxLatDeltaHo = 0;
+    let debrisPeak = 0;
+    for (let i = 0; i < 240 && d.phase !== 'stopped'; i++) {
+      d.update(1 / 60, { throttle: 0, brake: 0, laneShift: 0 }, 320 + i / 60);
+      maxLatDeltaHo = Math.max(maxLatDeltaHo, Math.abs(d.d - (-1.75)));
+      debrisPeak = Math.max(debrisPeak, d.vfx.activeDebris);
+    }
+    const headOnCar = d.traffic.vehicles
+      .filter((v) => v.dir < 0)
+      .sort((a, b) => Math.abs(a.s - d.s) - Math.abs(b.s - d.s))[0];
+    const noseGapHo = headOnCar ? (headOnCar.s - d.s) - (headOnCar.length + 4.48) * 0.5 : -99;
+    log.push(`HEADON_LOCK: latDrift=${maxLatDeltaHo.toFixed(2)} playerV=${d.v.toFixed(2)} npcV=${headOnCar ? headOnCar.v.toFixed(2) : 'none'} noseGap=${noseGapHo.toFixed(2)} debris=${debrisPeak} breakdown=${document.getElementById('breakdown')!.classList.contains('show')}`);
+
+    // 16. Полиция КоАП РФ (1-й -> штраф + отдельно ОСАГО, 2-й -> повторный, 3-й -> 15 суток; ДТП в погоне -> сразу 15 суток) + 0 перекрытий при обгоне патруля
+    await ctx.startDrive(true, 450);
+    d.setSnow(false);
+    d.traffic.clear();
+    (d as any).policeDays = [];
+    d.policeS = null;
+    d.insurance = { kasko: false, osago: false, osagoPrice: 10 };
+    d.coins = 40;
+    const runCatchOnce = (simBaseT: number) => {
+      d.v = 32;
+      d.startChase();
+      let minSep = 999;
+      let sawOvertake = false;
+      let sawStopping = false;
+      for (let i = 0; i < 600 && !d.chase.done; i++) {
+        // Сбавляем скорость после 0.3 с, чтобы патруль пошёл на обгон и остановку
+        const brk = i > 18 && d.phase === 'drive' ? 1 : 0;
+        d.update(1 / 60, { throttle: 0, brake: brk, laneShift: 0 }, simBaseT + i / 60);
+        const cp = d.chaseCarPose;
+        if (cp.stage === 'overtaking') sawOvertake = true;
+        if (cp.stage === 'stopping') sawStopping = true;
+        if (cp.visible && Math.abs(cp.s - d.s) < 4.4) {
+          minSep = Math.min(minSep, Math.abs(cp.d - d.d));
+        }
+      }
+      return { outcome: d.lastCaughtOutcome!, minSep, sawOvertake, sawStopping, finalGap: d.chaseCarPose.s - d.s };
+    };
+    const c1 = runCatchOnce(400);
+    const coinsAfterC1 = d.coins;
+    const c1Lead = document.getElementById('caughtLead')!.textContent ?? '';
+    document.getElementById('caughtAction')!.click(); // Продолжить путь после 1-го задержания!
+    const phaseAfterC1 = d.phase;
+    for (let i = 0; i < 60; i++) d.update(1 / 60, { throttle: 0.3, brake: 0, laneShift: 0 }, 420 + i / 60);
+    const c2 = runCatchOnce(440);
+    const coinsAfterC2 = d.coins;
+    document.getElementById('caughtAction')!.click(); // Продолжить путь после 2-го задержания!
+    for (let i = 0; i < 60; i++) d.update(1 / 60, { throttle: 0.3, brake: 0, laneShift: 0 }, 460 + i / 60);
+    const c3 = runCatchOnce(480);
+    // Отдельно: 1-е задержание, но с ДТП в процессе ухода -> сразу 15 суток!
+    await ctx.startDrive(true, 450);
+    d.traffic.clear();
+    (d as any).policeDays = [];
+    d.policeS = null;
+    d.v = 32;
+    d.startChase();
+    d.chaseCrashes = 1;
+    for (let i = 0; i < 600 && !d.chase.done; i++) {
+      d.update(1 / 60, { throttle: 0, brake: i > 18 && d.phase === 'drive' ? 1 : 0, laneShift: 0 }, 520 + i / 60);
+    }
+    const cCrash = d.lastCaughtOutcome!;
+    log.push(`POLICE_KOAP: c1=(arr=${c1.outcome.arrested},fine=${c1.outcome.chaseFine}+${c1.outcome.noOsagoFine},coins=${coinsAfterC1},overtake=${c1.sawOvertake}/${c1.sawStopping},minSep=${c1.minSep.toFixed(2)},gap=${c1.finalGap.toFixed(1)},resumed=${phaseAfterC1},lead="${c1Lead.slice(0, 28)}") c2=(arr=${c2.outcome.arrested},fine=${c2.outcome.chaseFine}+${c2.outcome.noOsagoFine},coins=${coinsAfterC2}) c3=(arr=${c3.outcome.arrested},reason=${c3.outcome.reason}) crash=(arr=${cCrash.arrested},reason=${cCrash.reason})`);
+
+    // 17. Выбор цвета авто (белый / чёрный) + отсутствие попапа #osagoConfirm + прямой тумблер ОСАГО
+    ctx.enterGarage();
+    ctx.setTestWallet?.(40);
+    const hasOldConfirm = document.getElementById('osagoConfirm') !== null;
+    const osBtn2 = document.getElementById('insOsago')!;
+    if (osBtn2.classList.contains('on')) osBtn2.click();
+    osBtn2.click();
+    const osDirectOn = osBtn2.classList.contains('on') && !document.getElementById('kbm')!.classList.contains('show');
+    document.getElementById('kbmLink')!.click();
+    const lessonOpens = document.getElementById('kbm')!.classList.contains('show') && !document.getElementById('osagoLesson')!.hidden;
+    document.getElementById('kbmClose')!.click();
+    const swBlack = document.querySelector<HTMLButtonElement>('#carColorPicker [data-color="black"]')!;
+    const swWhite = document.querySelector<HTMLButtonElement>('#carColorPicker [data-color="white"]')!;
+    swBlack.click();
+    const blackOn = swBlack.classList.contains('on') && localStorage.getItem('doroga.carColor') === 'black';
+    swWhite.click();
+    const whiteOn = swWhite.classList.contains('on') && localStorage.getItem('doroga.carColor') === 'white';
+    log.push(`UI_COLOR_OSAGO: oldConfirm=${hasOldConfirm} directToggle=${osDirectOn} lessonOpens=${lessonOpens} black=${blackOn} white=${whiteOn}`);
+
     console.warn('FIXES ' + log.join(' | '));
+  } else if (kind === 'demo7') {
+    // Новые визуальные кадры и видео-сцены для проверки всех 9 задач (?shot=demo7&frame=...)
+    const frameKind = p.get('frame') || 'coins_closeup';
+    const d = ctx.drive;
+    if (frameKind === 'home_black' || frameKind === 'home_white') {
+      ctx.enterGarage();
+      ctx.setTestWallet?.(40);
+      const sw = document.querySelector<HTMLButtonElement>(`#carColorPicker [data-color="${frameKind === 'home_black' ? 'black' : 'white'}"]`)!;
+      sw.click();
+      const osBtn = document.getElementById('insOsago')!;
+      if (p.get('livery') === '1' && !osBtn.classList.contains('on')) osBtn.click();
+      if (p.get('livery') === '0' && osBtn.classList.contains('on')) osBtn.click();
+      ctx.frame(1 / 60);
+    } else if (frameKind === 'first_launch_lesson') {
+      ctx.enterGarage();
+      document.getElementById('kbmLink')!.click();
+      ctx.frame(1 / 60);
+    } else if (frameKind === 'coins_closeup') {
+      await ctx.startDrive(true, 420);
+      d.setSnow(false);
+      d.traffic.clear();
+      d.lane = 0; d.d = 0; d.v = 0;
+      d.debugShowCoins(8.5);
+      ctx.frame(1 / 60);
+      // Повторно ставим монеты ровно лицом к камере (rotation.y = 0)
+      d.debugShowCoins(8.5);
+      ctx.renderer.render(d.scene, d.camera, 0);
+    } else if (frameKind === 'banner_home') {
+      await ctx.startDrive(true, 495);
+      d.setSnow(false);
+      d.traffic.clear();
+      d.lane = 0; d.d = 0; d.v = 25;
+      d.world.prime(d.s, d.world.path.frame(d.s).pos);
+      for (let i = 0; i < 6; i++) ctx.frame(1 / 60);
+    } else if (frameKind === 'junction_3to4' || frameKind === 'narrow_4to2') {
+      await ctx.startDrive(true, 400);
+      d.setSnow(false);
+      d.traffic.clear();
+      d.renewInsurance({ kasko: true, osago: true, osagoPrice: 10 }, 60);
+      d.renewInsurance({ kasko: true, osago: true, osagoPrice: 10 }, 60);
+      const tr3 = d.world.path.transitions[0];
+      if (frameKind === 'junction_3to4') {
+        d.s = tr3.sStart - 56;
+        d.lane = 0; d.d = 0; d.v = 28;
+        d.world.prime(d.s, d.world.path.frame(d.s).pos);
+        d.traffic.clear();
+        d.traffic.debugPlaceOncoming('sedan', tr3.sStart + 24, -1.75, 82);
+        d.traffic.debugPlaceOncoming('truck', tr3.sStart - 22, -9.5, 76);
+      } else {
+        d.s = tr3.sEnd + 180;
+        d.renewInsurance({ kasko: true, osago: true, osagoPrice: 10 }, 60);
+        const tr4 = d.world.path.transitions[d.world.path.transitions.length - 1];
+        d.s = tr4.sStart - 40;
+        d.lane = 1; d.d = 1.75; d.v = 28;
+        d.world.prime(d.s, d.world.path.frame(d.s).pos);
+        d.traffic.clear();
+        d.traffic.debugPlaceOncoming('sedan', tr4.sStart + 65, -1.75, 84);
+      }
+      for (let i = 0; i < 8; i++) ctx.frame(1 / 60);
+    } else if (frameKind === 'video_hard_brake' || frameKind === 'video_headon' || frameKind === 'video_police_stop' || frameKind === 'video_junction') {
+      await ctx.startDrive(true, 450);
+      d.setSnow(false);
+      d.traffic.clear();
+      (d as any).policeDays = [];
+      d.policeS = null;
+      if (frameKind === 'video_hard_brake') {
+        d.lane = 0; d.d = 0; d.v = 56;
+        d.traffic.debugPlace('truck', d.s + 115, 0, 62);
+      } else if (frameKind === 'video_headon') {
+        d.renewInsurance({ kasko: true, osago: true, osagoPrice: 10 }, 40);
+        d.renewInsurance({ kasko: true, osago: true, osagoPrice: 10 }, 40);
+        (d as any).policeDays = []; d.policeS = null;
+        const tr = d.world.path.transitions[0];
+        d.s = tr.sEnd + 120;
+        d.world.prime(d.s, d.world.path.frame(d.s).pos);
+        d.traffic.clear();
+        d.lane = 0; d.d = -1.75; d.v = 36;
+        d.traffic.debugPlaceOncoming('sedan', d.s + 68, -1.75, 86);
+      } else if (frameKind === 'video_police_stop') {
+        d.insurance = { kasko: false, osago: false, osagoPrice: 10 };
+        d.coins = 40;
+        d.lane = 0; d.d = 0; d.v = 33;
+        d.startChase();
+      } else if (frameKind === 'video_junction') {
+        d.renewInsurance({ kasko: true, osago: true, osagoPrice: 10 }, 60);
+        d.renewInsurance({ kasko: true, osago: true, osagoPrice: 10 }, 60);
+        (d as any).policeDays = []; d.policeS = null;
+        const tr = d.world.path.transitions[0];
+        d.s = tr.sStart - 135;
+        d.lane = 1; d.d = 3.5; d.v = 30;
+        d.world.prime(d.s, d.world.path.frame(d.s).pos);
+        d.traffic.clear();
+        d.traffic.debugPlaceOncoming('sedan', tr.sStart + 120, -1.75, 86);
+        d.traffic.debugPlaceOncoming('van', tr.sStart + 210, -5.25, 80);
+      }
+      let fIdx = 0;
+      const runLoop = () => {
+        fIdx++;
+        if (frameKind === 'video_hard_brake') {
+          const hb = fIdx >= 42 && fIdx <= 135;
+          d.update(1 / 60, { throttle: fIdx < 42 ? 1 : 0, brake: hb ? 1 : 0, hardBrake: hb, laneShift: 0 }, fIdx / 60);
+        } else if (frameKind === 'video_police_stop') {
+          const brk = fIdx >= 35 && d.phase === 'drive' ? 1 : 0;
+          d.update(1 / 60, { throttle: fIdx < 35 ? 0.5 : 0, brake: brk, laneShift: 0 }, fIdx / 60);
+        } else {
+          d.update(1 / 60, { throttle: 0.25, brake: 0, laneShift: 0 }, fIdx / 60);
+        }
+        ctx.frame(0);
+        const maxFrames = frameKind === 'video_police_stop' ? 360 : 270;
+        if (fIdx < maxFrames) requestAnimationFrame(runLoop);
+      };
+      (window as any).__ready = true;
+      requestAnimationFrame(runLoop);
+      return;
+    }
+    (window as any).__ready = true;
+    return;
   } else if (kind === 'demo6') {
     // Визуальные кадры всех 6 новых состояний для проверки и слепого критика (?shot=demo6&frame=...)
     const frameKind = p.get('frame') || 'home_osago';
@@ -1006,7 +1242,6 @@ export async function runShot(kind: string, ctx: {
       if (osagoBtn.classList.contains('on')) osagoBtn.click();
       if (frameKind === 'home_osago') {
         osagoBtn.click();
-        document.getElementById('kbmBuy')!.click();
       } else {
         kaskoBtn.click();
       }

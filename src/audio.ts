@@ -440,6 +440,7 @@ export class GameAudio {
     chase: boolean,
     latIntensity = 0,
     batteryEmpty = false,
+    hardBrake = false,
   ) {
     if (!this.ctx || this.disabled) return;
     const now = this.ctx.currentTime;
@@ -519,13 +520,14 @@ export class GameAudio {
       this.gravelSrc.playbackRate.setTargetAtTime(0.86 + Math.min(1, kmh / 90) * 0.36, now, 0.08);
     }
 
-    // Деликатный визг/срыв сцепления шин при жёстком торможении или резком перестроении на скорости
+    // Деликатный визг/срыв сцепления шин при жёстком торможении («в пол») или резком перестроении на скорости
     if (this.tireSrc && this.tireGain) {
+      const hardSlip = hardBrake && kmh > 22 ? Math.min(1, 0.72 + (kmh / 180) * 0.28) : 0;
       const brakeSlip = brake > 0.55 && kmh > 65 ? (brake - 0.55) * 1.4 : 0;
       const latSlip = latIntensity > 0.62 && kmh > 95 ? (latIntensity - 0.62) * 1.1 : 0;
-      const scrub = Math.min(1, Math.max(brakeSlip, latSlip)) * (1 - snow * 0.65);
-      this.tireGain.gain.setTargetAtTime(scrub * 0.22, now, 0.05);
-      this.tireSrc.playbackRate.setTargetAtTime(0.92 + k * 0.22, now, 0.07);
+      const scrub = Math.min(1, Math.max(hardSlip, brakeSlip, latSlip)) * (1 - snow * 0.65);
+      this.tireGain.gain.setTargetAtTime(scrub * (hardBrake ? 0.36 : 0.22), now, 0.04);
+      this.tireSrc.playbackRate.setTargetAtTime((hardBrake ? 1.04 : 0.92) + k * 0.24, now, 0.06);
     }
 
     // Сирена ДПС в погоне (3D-позиция обновляется в updateSpatial)

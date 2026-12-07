@@ -21,7 +21,7 @@
 </head>
 <body>
   <h1>Wall of Shame vs Gold Standard — Выученные уроки (doroga)</h1>
-  <p>Всего уроков: 25. Обновлено: 2026-12-06T14:31:57.457Z</p>
+  <p>Всего уроков: 29. Обновлено: 2026-12-07T09:48:07.822Z</p>
   
       <section class="card status-proven">
         <header>
@@ -350,6 +350,66 @@
         <div class="pair">
           <div class="col bad"><h4>BAD (Забраковано)</h4><img src="L-025_bad.jpg" alt="BAD"></div>
           <div class="col good"><h4>GOOD (Эталон)</h4><img src="L-025_good.png" alt="GOOD"></div>
+        </div>
+      </section>
+
+      <section class="card status-proven">
+        <header>
+          <span class="id">L-026</span>
+          <span class="domain">world / coin-cylinder-cap-uv-sideways</span>
+          <span class="badge">PROVEN (x1)</span>
+        </header>
+        <p><strong>Симптом:</strong> Монетки 1/3/5 на дороге перевёрнуты на боку (90°)</p>
+        <p><strong>Правило:</strong> Для монет и знаков с цифрами/текстом НИКОГДА не используй торцы CylinderGeometry; собирай монету из открытого цилиндра-обода и двух CircleGeometry-дисков (передний + задний rotateY(PI)) с прямыми вертикальными UV</p>
+        <p><strong>Гейт:</strong> <code>verify_batch7 04_coins_closeup + Blind Critic R2 SHIP (9.3/10, 0 blockers, 0 majors)</code></p>
+        <div class="pair">
+          <div class="col bad"><h4>BAD (Забраковано)</h4><img src="L-026_bad.png" alt="BAD"></div>
+          <div class="col good"><h4>GOOD (Эталон)</h4><img src="L-026_good.png" alt="GOOD"></div>
+        </div>
+      </section>
+
+      <section class="card status-proven">
+        <header>
+          <span class="id">L-027</span>
+          <span class="domain">handling / police-chase-overtake-no-teleport</span>
+          <span class="badge">PROVEN (x1)</span>
+        </header>
+        <p><strong>Симптом:</strong> При поимке в погоне патрульная машина телепортируется поперёк дороги, проходит сквозь текстуры, а 1-я поимка без ДТП сразу завершает игру</p>
+        <p><strong>Правило:</strong> При задержании патруль обязан физически обогнать игрока по свободной полосе с боковым зазором &gt;=2.9м, выехать вперёд и плавно остановиться вместе с игроком без прохода сквозь машины; 1-е и 2-е задержание без ДТП отпускают со штрафами (ч.2/ч.4 ст.12.25 + отдельно ст.12.37), 3-е или ДТП в погоне — 15 суток (ст.19.3)</p>
+        <p><strong>Гейт:</strong> <code>shot=fixes POLICE_KOAP (c1=10+8/resumed=drive/minSep=3.50/gap=8.9 c2=18+8 c3=arrest crash=arrest) + video_police_stop.webm + Blind Critic R2 SHIP (9.3/10)</code></p>
+        <div class="pair">
+          <div class="col bad"><h4>BAD (Забраковано)</h4><img src="L-027_bad.png" alt="BAD"></div>
+          <div class="col good"><h4>GOOD (Эталон)</h4><img src="L-027_good.png" alt="GOOD"></div>
+        </div>
+      </section>
+
+      <section class="card status-proven">
+        <header>
+          <span class="id">L-028</span>
+          <span class="domain">handling / headon-stop-and-emergency-brake</span>
+          <span class="badge">PROVEN (x1)</span>
+        </header>
+        <p><strong>Симптом:</strong> От встречки машина отпрыгивает вбок и катится мимо; обычным тормозом 11 м/с² невозможно вовремя оттормозиться</p>
+        <p><strong>Правило:</strong> При лобовом столкновении со встречкой запрещён боковой отскок — обе машины останавливаются лоб в лоб со сминанием, искрами, осколками, паром из-под капота и облётом камеры; базовое торможение &gt;=18 м/с² + двойное нажатие тормоза включает экстренное 'в пол' (&gt;=32 м/с²) с глубоким клевком, ESS-миганием, дымом и следами шин</p>
+        <p><strong>Гейт:</strong> <code>shot=fixes HARD_BRAKE (vNorm=37-&gt;vHard=21 pitch=0.072 skids=66) + HEADON_LOCK (latDrift=0.00 noseGap=0.04 debris=20 breakdown=true) + video_hard_brake/video_headon + Blind Critic R2 SHIP (9.3/10)</code></p>
+        <div class="pair">
+          <div class="col bad"><h4>BAD (Забраковано)</h4><img src="L-028_bad.png" alt="BAD"></div>
+          <div class="col good"><h4>GOOD (Эталон)</h4><img src="L-028_good.png" alt="GOOD"></div>
+        </div>
+      </section>
+
+      <section class="card status-proven">
+        <header>
+          <span class="id">L-029</span>
+          <span class="domain">ui / no-redundant-osago-confirm-popup</span>
+          <span class="badge">PROVEN (x1)</span>
+        </header>
+        <p><strong>Симптом:</strong> При каждом выборе ОСАГО выскакивает лишний промежуточный попап 'Оформление ОСАГО'</p>
+        <p><strong>Правило:</strong> Никакого промежуточного попапа подтверждения ОСАГО: клик по ОСАГО сразу включает/выключает полис как КАСКО, а 7-шаговый расчёт цены открывается автоматически только при самом первом запуске приложения и по ссылке 'Как считается цена?'</p>
+        <p><strong>Гейт:</strong> <code>FIRST_LAUNCH (lessonVisible=true oldConfirmExists=false osagoOnDirect=true) + shot=fixes UI_COLOR_OSAGO + Blind Critic R2 SHIP (9.3/10)</code></p>
+        <div class="pair">
+          <div class="col bad"><h4>BAD (Забраковано)</h4><img src="L-029_bad.jpg" alt="BAD"></div>
+          <div class="col good"><h4>GOOD (Эталон)</h4><img src="L-029_good.png" alt="GOOD"></div>
         </div>
       </section>
 </body>

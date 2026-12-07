@@ -964,6 +964,7 @@ export class PropKit {
   readonly wireMat: THREE.MeshStandardMaterial;
   readonly signs = new Map<string, THREE.Material>();
   readonly ads: THREE.Material[];
+  readonly safetyAds: THREE.Material[];
 
   constructor() {
     const oakPalette = {
@@ -1277,6 +1278,55 @@ export class PropKit {
       g.font = '900 130px "Arial Black", Arial, sans-serif'; g.textBaseline = 'middle'; g.fillText(a, 50, 150);
       g.font = '600 56px Arial, sans-serif'; g.fillText(b, 56, 285);
     }) }));
+    // Социальные дорожные баннеры безопасности «Водитель, вас ждут дома»
+    this.safetyAds = [
+      ['ВОДИТЕЛЬ,', 'ВАС ЖДУТ ДОМА!', 'Не торопитесь · берегите себя и близких', '#0b2c59', '#ffd447'],
+      ['ВОДИТЕЛЬ,', 'ВАС ЖДУТ ДОМА!', 'Соблюдайте дистанцию и скоростной режим', '#103b66', '#56c2ff'],
+      ['ВАС ЖДУТ ДОМА!', 'НЕ ВЫЕЗЖАЙТЕ НА ВСТРЕЧКУ', 'Безопасный обгон спасает жизни', '#8c181d', '#ffd966'],
+    ].map(([top, main, sub, bg, accent]) => new THREE.MeshStandardMaterial({ roughness: 0.52, map: canvasTex(1024, 384, (g) => {
+      g.fillStyle = bg; g.fillRect(0, 0, 1024, 384);
+      // Тёплая декоративная рамка и акцентная полоса
+      g.strokeStyle = 'rgba(255,255,255,0.88)';
+      g.lineWidth = 10;
+      g.strokeRect(18, 18, 988, 348);
+      g.fillStyle = accent;
+      g.fillRect(18, 18, 22, 348);
+      // Силуэт уютного дома с тёплым окном справа
+      g.save();
+      g.translate(868, 212);
+      g.fillStyle = 'rgba(255,255,255,0.14)';
+      g.beginPath(); g.arc(0, -14, 118, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#ffffff';
+      g.beginPath();
+      g.moveTo(0, -96);
+      g.lineTo(86, -24);
+      g.lineTo(66, -24);
+      g.lineTo(66, 62);
+      g.lineTo(-66, 62);
+      g.lineTo(-66, -24);
+      g.lineTo(-86, -24);
+      g.closePath();
+      g.fill();
+      // Тёплое светящееся окно с крестовиной
+      g.fillStyle = accent;
+      g.fillRect(-26, -8, 52, 46);
+      g.fillStyle = bg;
+      g.fillRect(-3, -8, 6, 46);
+      g.fillRect(-26, 12, 52, 6);
+      g.restore();
+      // Крупная читаемая типографика
+      g.textAlign = 'left';
+      g.textBaseline = 'middle';
+      g.fillStyle = accent;
+      g.font = '900 72px "Arial Black", Arial, sans-serif';
+      g.fillText(top, 64, 96, 680);
+      g.fillStyle = '#ffffff';
+      g.font = '900 78px "Arial Black", Arial, sans-serif';
+      g.fillText(main, 64, 196, 680);
+      g.fillStyle = 'rgba(235, 245, 255, 0.92)';
+      g.font = '700 36px Arial, sans-serif';
+      g.fillText(sub, 64, 294, 680);
+    }) }));
   }
 
   /** Знак по шаблону: 'speed:90', 'town:Сосновка', 'km:12', 'fuel', 'dir:Береговое|12'. */
@@ -1503,6 +1553,7 @@ export class PropKit {
     disposeMat(this.wireMat);
     for (const m of this.signs.values()) disposeMat(m);
     for (const m of this.ads) disposeMat(m);
+    for (const m of this.safetyAds) disposeMat(m);
   }
 }
 

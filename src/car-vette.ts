@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { type CarConfig, type CarModel } from './loft';
+import { type CarConfig, type CarModel, type CarPaintPreset } from './loft';
 import { makePlateTexture } from './textures';
 import { applyInsuranceStripes, brandTextures } from './brand/insurance-livery';
 
@@ -303,12 +303,13 @@ export function buildVette(cfg: CarConfig & { sponsor?: string }, envIntensity =
     logos.add(p);
   }
   // Задний логотип «a. Абсолют Страхование» (показывается при активной страховке ОСАГО/КАСКО) — увеличен до 0.68 м для уверенной читаемости
+  const rearBadgeMat = new THREE.MeshStandardMaterial({
+    map: brand.word, transparent: true, roughness: 0.52, metalness: 0.0,
+    polygonOffset: true, polygonOffsetFactor: -4,
+  });
   const rearBadge = new THREE.Mesh(
     new THREE.PlaneGeometry(0.68, 0.68 * (460 / 2048)),
-    new THREE.MeshStandardMaterial({
-      map: brand.word, transparent: true, roughness: 0.52, metalness: 0.0,
-      polygonOffset: true, polygonOffsetFactor: -4,
-    }),
+    rearBadgeMat,
   );
   rearBadge.position.set(0, 1.052, -2.142);
   rearBadge.rotation.set(0.16, Math.PI, 0);
@@ -431,6 +432,40 @@ export function buildVette(cfg: CarConfig & { sponsor?: string }, envIntensity =
       setStripes(on);
       logos.visible = on;
       if (splitterAccentObj) splitterAccentObj.visible = on;
+    },
+    setPaintColor(preset: CarPaintPreset) {
+      const isBlack = preset === 'black';
+      if (isBlack) {
+        paintBody.color.set('#090b0f');
+        paintBody.metalness = 0.42;
+        paintBody.roughness = 0.14;
+        paintBody.clearcoat = 1.0;
+        paintBody.clearcoatRoughness = 0.035;
+        paintBody.envMapIntensity = envIntensity * 1.48;
+        paintBody.sheen = 0.12;
+        paintBody.sheenColor.set(0x88a4c4);
+      } else {
+        paintBody.color.set(cfg.color);
+        paintBody.metalness = 0.20;
+        paintBody.roughness = 0.135;
+        paintBody.clearcoat = 1.0;
+        paintBody.clearcoatRoughness = 0.045;
+        paintBody.envMapIntensity = envIntensity * 1.28;
+        paintBody.sheen = 0.18;
+        paintBody.sheenColor.set(0xd8ecff);
+      }
+      setStripes.setDark(isBlack);
+      rearBadgeMat.map = isBlack ? brand.wordLight : brand.word;
+      rearBadgeMat.needsUpdate = true;
+      paintBody.needsUpdate = true;
+    },
+    setEmergencyBrake(on: boolean, flashOn = true) {
+      if (!on) return;
+      const pulse = flashOn ? 1.0 : 0.35;
+      tailMat.color.setHex(0xe60006);
+      tailMat.emissiveIntensity = 1.8 + pulse * 2.8;
+      brakeLedMat.color.setHex(0xff0008);
+      brakeLedMat.emissiveIntensity = 1.6 + pulse * 4.4;
     },
   };
 }

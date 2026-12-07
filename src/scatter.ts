@@ -154,6 +154,80 @@ export function scatterChunk(
   const ex = (i: number, side: number) => (side > 0 ? p.extraAt(i * STEP) : 0);
   const halfAt = (i: number) => p.halfWidthAt(i * STEP);
 
+  // ——— предпроход: освобождаем коридор левого рукава примыкания встречки (3 -> 2+2) от деревьев, домов, стенок и фонарей ———
+  if (p.transitions.length) {
+    for (let i = i0; i < i1; i += 2) {
+      const s = i * STEP;
+      const rp = p.leftRampAt(s);
+      if (rp.active && rp.width > 0.12) {
+        foot.push({
+          side: -1,
+          s0: s - 6,
+          s1: s + 8,
+          o0: 0,
+          o1: -rp.oOuter + 14,
+        });
+      }
+    }
+  }
+
+  // ——— вспомогательный генератор рекламных и социальных баннеров «Водитель, вас ждут дома» ———
+  const placeBillboard = (i: number, side: -1 | 1, o: number, mat: THREE.Material, allowBeach = false) => {
+    if (blocked(side, i * STEP, o, 4)) return false;
+    if (!allowBeach && seaSideAt(i) === side) return false;
+    fwd(i, _f); right(i, _r);
+    const base = ground(i, side * o, _v1, 0.2);
+    if (!Number.isNaN(p.sea[i]) && base.y < p.sea[i] + 0.5) return false;
+    const dir = _v2.copy(_f).negate().multiplyScalar(Math.cos(0.42)).addScaledVector(_r, -side * Math.sin(0.42)).normalize();
+    const q = quatZ(dir, _q2);
+    for (const x of [-2.6, 2.6]) solidAt(new THREE.BoxGeometry(0.3, 5.2, 0.3).translate(x, 2.6, -0.2), 0x6b6f74, base, q);
+    solidAt(new THREE.BoxGeometry(8.4, 3.4, 0.25).translate(0, 6.5, -0.15), 0x2a2d31, base, q);
+    solidAt(new THREE.BoxGeometry(8.0, 0.12, 0.6).translate(0, 4.75, 0.15), 0x55595e, base, q);
+    const ad = new THREE.Mesh(new THREE.PlaneGeometry(8.0, 3.0), mat);
+    ad.position.copy(base).sub(origin);
+    ad.position.y += 6.5;
+    ad.quaternion.copy(q);
+    ad.castShadow = true;
+    chunk.shadowCasters.push(ad);
+    group.add(ad);
+    // Резервируем чистый коридор обзора перед щитом, чтобы дома, стены и деревья не перекрывали надпись!
+    foot.push({ side, s0: i * STEP - 26, s1: i * STEP + 10, o0: Math.max(0, o - 6.5), o1: o + 6.5 });
+    return true;
+  };
+  let placedSafety = false;
+  {
+    // Гарантированные социальные баннеры «Водитель, вас ждут дома» на раннем участке (s ≈ 535 м) и далее каждые ~1056 м во всех биомах
+    const safetyChunk = k === 5 || (k > 5 && (k - 5) % 11 === 0);
+    if (safetyChunk) {
+      const variantIdx = k === 5 ? 0 : Math.floor(((k - 5) / 11)) % kit.safetyAds.length;
+      for (const frac of [0.58, 0.38, 0.76]) {
+        const i = i0 + Math.floor((i1 - i0) * frac);
+        const ss = seaSideAt(i);
+        const prefSide: -1 | 1 = ss ? (-ss as -1 | 1) : (k % 2 === 0 ? 1 : -1);
+        const o = halfAt(i) + 6.4 + ex(i, prefSide);
+        if (placeBillboard(i, prefSide, o, kit.safetyAds[variantIdx])
+          || placeBillboard(i, -prefSide as -1 | 1, halfAt(i) + 6.4 + ex(i, -prefSide), kit.safetyAds[variantIdx], true)) {
+          placedSafety = true;
+          break;
+        }
+      }
+    }
+    // Дополнительный баннер перед переходом на встречное движение
+    if (!placedSafety) {
+      for (const tr of p.transitions) {
+        const bs = tr.sStart - 190;
+        if (bs >= s0c + 8 && bs < s1c - 8) {
+          const i = Math.round(bs / STEP);
+          const ss = seaSideAt(i);
+          const prefSide: -1 | 1 = ss ? (-ss as -1 | 1) : 1;
+          placedSafety = placeBillboard(i, prefSide, halfAt(i) + 6.6 + ex(i, prefSide), kit.safetyAds[2])
+            || placeBillboard(i, -prefSide as -1 | 1, halfAt(i) + 6.6 + ex(i, -prefSide), kit.safetyAds[2], true);
+          break;
+        }
+      }
+    }
+  }
+
   // ——— предпроход: маяки на скалистых мысах (ставятся первыми, чтобы ни один зонтик/вышка не залез в буфер 28 м!) ———
   for (let i = i0; i < i1; i++) {
     const s = i * STEP;
@@ -179,11 +253,12 @@ export function scatterChunk(
     const city = w.city, wires_ = w.suburb + w.desert;
     fwd(i, _f); right(i, _r);
     // сигнальные столбики каждые 50 м
+    const inLeftRampMerge = p.transitions.length > 0 && p.leftRampAt(s).active && p.leftRampAt(s).joinT > 0.62;
     if (i % 25 === 0) {
       _v1.copy(_f).negate();
       quatZ(_v1, _q);
       for (const side of [-1, 1]) {
-        if (side < 0 || p.stationFlat(s) < 0.02) {
+        if ((side < 0 && !inLeftRampMerge) || (side > 0 && p.stationFlat(s) < 0.02)) {
           put('delineator', ground(i, side * (halfAt(i) + 1.15 + ex(i, side)), _tmp, 0.05), _q, 1);
         }
       }
@@ -191,13 +266,15 @@ export function scatterChunk(
     // фонари строго ЗА отбойником (+2.65 м от края дороги — никогда не пересекают отбойник!)
     if (i % 18 === 0 && city > 0.35) {
       const side = i % 36 === 0 ? -1 : 1;
-      _v1.copy(_r).multiplyScalar(-side);          // вынос (локальный +X) — к дороге
-      _v2.crossVectors(_v1, UP);
-      put('lamp', ground(i, side * (halfAt(i) + 2.55 + ex(i, side)), _tmp, 0.1), quatZ(_v2), 1);
+      if (side > 0 || !inLeftRampMerge) {
+        _v1.copy(_r).multiplyScalar(-side);          // вынос (локальный +X) — к дороге
+        _v2.crossVectors(_v1, UP);
+        put('lamp', ground(i, side * (halfAt(i) + 2.55 + ex(i, side)), _tmp, 0.1), quatZ(_v2), 1);
+      }
     } else if (i % 36 === 0 && (w.coast > 0.45 || w.suburb > 0.45 || w.forest > 0.55)) {
       const ssLamp = seaSideAt(i);
       const side = ssLamp !== 0 ? -ssLamp : (i % 72 === 0 ? -1 : 1);
-      if (side < 0 || p.stationFlat(s) < 0.02) {
+      if ((side < 0 && !inLeftRampMerge) || (side > 0 && p.stationFlat(s) < 0.02)) {
         _v1.copy(_r).multiplyScalar(-side);
         _v2.crossVectors(_v1, UP);
         put('lamp', ground(i, side * (halfAt(i) + 2.65 + ex(i, side)), _tmp, 0.1), quatZ(_v2), 1);
@@ -236,6 +313,7 @@ export function scatterChunk(
         if (fbm1(s / 140 + side * 7, 2, p.seed + 4) > 0.15) continue;
         if (p.stationFlat(s) > 0 && side > 0) continue;
         const fenceO = Math.max(12.5, halfAt(i) + 4.0) + ex(i, side);
+        if (blocked(side, s, fenceO, 3)) continue;
         put('fence', ground(i, side * fenceO, _tmp, 0.05), quatZ(_f), 1);
         foot.push({ side, s0: s - 1, s1: s + 9, o0: fenceO - 0.5, o1: fenceO + 0.8 });
       }
@@ -243,11 +321,11 @@ export function scatterChunk(
     // подпорные стенки, пляжные объекты с жёсткой защитой от пересечений
     const ss = seaSideAt(i);
     if (ss && w.coast > 0.55) {
-      // 1) каменная подпорная стенка вдоль склона со стороны суши
+      // 1) каменная подпорная стенка вдоль склона со стороны суши (строго с проверкой blocked — не заезжает на левый рукав и щиты!)
       if (i % 8 === 0 && fbm1(s / 180, 2, p.seed + 31) > -0.08) {
         const landSide = -ss;
-        const wallO = half + 6.8 + ex(i, landSide);
-        if (landSide < 0 || p.stationFlat(s) < 0.02) {
+        const wallO = halfAt(i) + 6.8 + ex(i, landSide);
+        if ((landSide < 0 || p.stationFlat(s) < 0.02) && !blocked(landSide, s, wallO, 4.5)) {
           put('stoneWall', ground(i, landSide * wallO, _tmp, 0.2), quatZ(_f), 1);
           foot.push({ side: landSide, s0: s - 4, s1: s + 4, o0: wallO - 1.2, o1: wallO + 1.2 });
         }
@@ -415,7 +493,7 @@ export function scatterChunk(
     }
   }
 
-  // ——— знаки ПДД перехода полос (5.6, 1.21, 1.20.2, 5.15.3) ———
+  // ——— знаки ПДД перехода полос (5.6, 1.21, 1.20.2, 5.15.3) + направляющие столбики в конусах ———
   for (const tr of p.transitions) {
     if (tr.sEnd < s0c - 20 || tr.sStart - 160 > s1c) continue;
     if (tr.from === 'oneway3' && tr.to === 'twoway4') {
@@ -424,7 +502,20 @@ export function scatterChunk(
       pddSignPost(tr.sStart - 125, -1, ['pdd:1.21']);
       gantry(tr.sStart - 75, 'gantry:ДВУСТОРОННЕЕ ДВИЖЕНИЕ|2+2 · ВСТРЕЧНЫЙ ПОТОК|⇅');
       pddSignPost(tr.sStart - 12, 1, ['pdd:5.6', 'pdd:1.21']);
-      pddSignPost(tr.sStart - 12, -1, ['pdd:5.6']);
+      // Направляющие столбики вдоль V-клина примыкания слева
+      for (let ds = -44; ds <= -18; ds += 8) {
+        const sPost = tr.sStart + ds;
+        const idx = Math.round(sPost / STEP);
+        if (idx < i0 || idx >= i1) continue;
+        const rp = p.leftRampAt(sPost);
+        if (!rp.active) continue;
+        const gapMid = (-halfAt(idx) + rp.oInner) * 0.5;
+        if (gapMid < -halfAt(idx) - 0.8) {
+          fwd(idx, _f);
+          _v1.copy(_f).negate();
+          put('delineator', ground(idx, gapMid, _tmp, 0.04), quatZ(_v1, _q), 1.15);
+        }
+      }
     } else if (tr.to === 'twoway2') {
       // Сужение 2+2 -> 1+1: симметричный знак ГОСТ 1.20.1 заранее и 1.20.1 + 1.21 прямо перед воронкой сужения
       pddSignPost(tr.sStart - 125, 1, ['pdd:1.20.1']);
@@ -432,6 +523,17 @@ export function scatterChunk(
       gantry(tr.sStart - 75, 'gantry:СУЖЕНИЕ ДОРОГИ|1+1 · ОБГОН ПО ВСТРЕЧКЕ|⇅');
       pddSignPost(tr.sStart - 12, 1, ['pdd:1.20.1', 'pdd:1.21']);
       pddSignPost(tr.sStart - 12, -1, ['pdd:1.20.1']);
+      // Частые световозвращающие столбики вдоль воронки сужения с обеих сторон
+      for (let sPost = tr.sStart + 4; sPost <= tr.sEnd - 4; sPost += 10) {
+        const idx = Math.round(sPost / STEP);
+        if (idx < i0 || idx >= i1) continue;
+        fwd(idx, _f);
+        _v1.copy(_f).negate();
+        const q = quatZ(_v1, _q);
+        for (const side of [-1, 1]) {
+          put('delineator', ground(idx, side * (halfAt(idx) + 0.95 + ex(idx, side)), _tmp, 0.04), q, 1.15);
+        }
+      }
     } else if (tr.to === 'twoway4') {
       // Расширение 1+1 -> 2+2 (Год 5+): знак 5.15.3
       pddSignPost(tr.sStart - 110, 1, ['pdd:5.15.3', 'pdd:1.21']);
@@ -530,30 +632,17 @@ export function scatterChunk(
     }
   }
 
-  // ——— рекламный щит ———
-  {
+  // ——— дополнительные рекламные и социальные щиты вдоль трассы ———
+  if (!placedSafety) {
     const i = i0 + 8 + Math.floor(rnd() * (i1 - i0 - 16));
     const w = p.weightsAt(i);
     if (rnd() < (w.city + w.suburb + w.desert * 0.6) * 0.45) {
-      const side = rnd() < 0.5 ? -1 : 1;
+      const side: -1 | 1 = rnd() < 0.5 ? -1 : 1;
       const o = 20 + rnd() * 10;
-      if (!blocked(side, i * STEP, o, 4) && seaSideAt(i) !== side) {
-        fwd(i, _f); right(i, _r);
-        const base = ground(i, side * o, _v1, 0.2);
-        const dir = _v2.copy(_f).negate().multiplyScalar(Math.cos(0.5)).addScaledVector(_r, -side * Math.sin(0.5)).normalize();
-        const q = quatZ(dir, _q2);
-        for (const x of [-2.6, 2.6]) solidAt(new THREE.BoxGeometry(0.3, 5.2, 0.3).translate(x, 2.6, -0.2), 0x6b6f74, base, q);
-        solidAt(new THREE.BoxGeometry(8.4, 3.4, 0.25).translate(0, 6.5, -0.15), 0x2a2d31, base, q);
-        solidAt(new THREE.BoxGeometry(8.0, 0.12, 0.6).translate(0, 4.75, 0.15), 0x55595e, base, q);
-        const ad = new THREE.Mesh(new THREE.PlaneGeometry(8.0, 3.0), kit.ads[Math.floor(rnd() * kit.ads.length)]);
-        ad.position.copy(base).sub(origin);
-        ad.position.y += 6.5;
-        ad.quaternion.copy(q);
-        ad.castShadow = true;
-        chunk.shadowCasters.push(ad);
-        group.add(ad);
-        foot.push({ side, s0: i * STEP - 5, s1: i * STEP + 5, o0: o - 3, o1: o + 3 });
-      }
+      const mat = rnd() < 0.35
+        ? kit.safetyAds[Math.floor(rnd() * kit.safetyAds.length)]
+        : kit.ads[Math.floor(rnd() * kit.ads.length)];
+      placeBillboard(i, side, o, mat);
     }
   }
 

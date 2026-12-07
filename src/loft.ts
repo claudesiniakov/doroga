@@ -18,6 +18,8 @@ export interface CarConfig {
   stats: { speed: number; accel: number; handling: number; brakes: number };
 }
 
+export type CarPaintPreset = 'white' | 'black';
+
 export interface CarModel {
   root: THREE.Group;      // позиция/ориентация на дороге (точка — земля под центром)
   body: THREE.Group;      // крен/тангаж кузова
@@ -31,6 +33,10 @@ export interface CarModel {
   setBlinker?(mode: -1 | 0 | 1 | 2, on: boolean): void;
   /** Ливрея страховки (если у машины есть). */
   setLivery?(on: boolean): void;
+  /** Переключение цвета кузова (белый / чёрный). */
+  setPaintColor?(preset: CarPaintPreset): void;
+  /** Сигнал экстренного торможения ESS (пульсирующие яркие стоп-сигналы). */
+  setEmergencyBrake?(on: boolean, flashOn?: boolean): void;
   length: number;
   width: number;
   wheelR: number;

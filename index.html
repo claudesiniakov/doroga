@@ -46,7 +46,13 @@
           <section class="slide insurance-slide" data-name="Страховка">
             <div class="home-card-head">
               <h2 class="home-section-title" id="insuranceHeading">Страховка на год</h2>
-              <span class="car-pill" id="homeCarPill">Комета GT</span>
+              <div class="car-pill-wrap">
+                <span class="car-pill" id="homeCarPill">Комета GT</span>
+                <div class="car-color-picker" id="carColorPicker" role="group" aria-label="Цвет машины">
+                  <button type="button" class="car-swatch swatch-white on" data-color="white" aria-label="Белый цвет кузова" aria-pressed="true" title="Белый"></button>
+                  <button type="button" class="car-swatch swatch-black" data-color="black" aria-label="Чёрный цвет кузова" aria-pressed="false" title="Чёрный"></button>
+                </div>
+              </div>
             </div>
             <div class="year-goal-card" id="yearGoalCard">
               <div class="year-goal-head">
@@ -173,11 +179,11 @@
       </div>
     </div>
     <div class="controls-hint" id="ctrlHint">
-      <span><kbd>←</kbd><kbd>→</kbd> полоса</span><span><kbd>↑</kbd> газ</span><span><kbd>↓</kbd> тормоз</span><span><kbd>C</kbd> камера</span>
+      <span><kbd>←</kbd><kbd>→</kbd> полоса</span><span><kbd>↑</kbd> газ</span><span><kbd>↓</kbd> тормоз (<kbd>×2</kbd> в пол)</span><span><kbd>C</kbd> камера</span>
     </div>
     <div id="touchHint" class="controls-hint touch-hint">
       <span>Свайп вбок — сменить полосу</span>
-      <span>Тяните «Газ» вверх для разгона</span>
+      <span>«Газ» вверх — разгон · «Тормоз» ×2 — в пол</span>
     </div>
     <button class="pedal brake" id="pedBrake" type="button" aria-label="Тормоз">ТОРМОЗ</button>
     <div class="pedal gas collapsed" id="pedGas" role="slider" aria-label="Газ" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="gas-fill"></div><div class="gas-ticks"></div><div class="gas-cue" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l-6-6-6 6"/></svg></div><div class="gas-val"><div><b>0</b>%</div><span>ГАЗ</span></div></div>
@@ -235,11 +241,13 @@
 
   <section id="caught" class="screen">
     <div class="panel menu">
-      <div class="eyebrow">Погоня</div>
-      <h2>Патруль остановил вас</h2>
-      <p>Патруль перекрыл дорогу, заезд завершён.</p>
-      <p class="police-article" id="caughtArticle">Ч. 2 ст. 12.25 КоАП РФ — невыполнение требования сотрудника полиции об остановке: штраф от 500 до 800 ₽. В игре заезд заканчивается.</p>
-      <button id="caughtRestart" class="go" type="button">Начать заново</button>
+      <div class="eyebrow" id="caughtEyebrow">Погоня</div>
+      <h2 id="caughtTitle">Патруль остановил вас</h2>
+      <p id="caughtLead">Полицейские приняли решение отпустить вас со штрафами.</p>
+      <ol class="caught-fines" id="caughtFines" hidden></ol>
+      <p class="police-article" id="caughtArticle">Ч. 2 ст. 12.25 КоАП РФ — невыполнение требования сотрудника полиции об остановке.</p>
+      <button id="caughtAction" class="go" type="button">Продолжить путь</button>
+      <button id="caughtRestart" class="go" type="button" hidden>Начать заново</button>
     </div>
   </section>
 
@@ -381,11 +389,6 @@
         <h2 id="kbmWhyTitle" tabindex="-1">Почему изменился КБМ</h2>
         <p id="kbmWhyBody"></p>
         <button id="kbmWhyOk" class="go" type="button">Понятно</button>
-      </div>
-      <div id="osagoConfirm" class="osago-confirm">
-        <p id="osagoCalculation" class="osago-game-value"></p>
-        <button id="kbmBuy" class="go" type="button">Выбрать ОСАГО</button>
-        <button id="osagoReplay" class="ghost" type="button">Посмотреть расчёт</button>
       </div>
     </div>
   </section>

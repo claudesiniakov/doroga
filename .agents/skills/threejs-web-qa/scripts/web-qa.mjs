@@ -103,6 +103,59 @@ async function checkHudOverlaps(page) {
   }, HUD_SELECTORS);
 }
 
+async function checkHudTouchPassthrough(page) {
+  return page.evaluate(() => {
+    const touchEl = document.getElementById('touch');
+    const pfEl = document.getElementById('policeFlash');
+    const hudEl = document.getElementById('hud');
+    if (!touchEl || !pfEl || !hudEl || !hudEl.classList.contains('show')) {
+      return { ok: true, skipped: true, blocked: [], missingControls: [] };
+    }
+    const prevPfHidden = pfEl.hidden;
+    pfEl.hidden = false;
+    const controls = ['#pedBrake', '#pedGas', '#muteHud', '#pauseBtn'];
+    const visibleControls = controls
+      .map((sel) => ({ sel, el: document.querySelector(sel) }))
+      .filter(({ el }) => el && getComputedStyle(el).display !== 'none' && !el.hasAttribute('hidden'));
+    const controlRects = visibleControls
+      .map(({ sel, el }) => ({ sel, el, r: el.getBoundingClientRect() }))
+      .filter(({ r }) => r.width > 1 && r.height > 1);
+    const inControl = (x, y) =>
+      controlRects.some(({ r }) => x >= r.left - 3 && x <= r.right + 3 && y >= r.top - 3 && y <= r.bottom + 3);
+    const blocked = [];
+    const ys = [
+      Math.max(4, innerHeight - 30),
+      Math.max(4, innerHeight - 85),
+      Math.max(4, innerHeight - 145),
+      Math.max(4, innerHeight - 185),
+      Math.round(innerHeight * 0.5),
+    ];
+    for (const y of ys) {
+      for (const xf of [0.16, 0.3, 0.5, 0.7, 0.84]) {
+        const x = Math.round(innerWidth * xf);
+        if (inControl(x, y)) continue;
+        const hit = document.elementFromPoint(x, y);
+        if (hit !== touchEl) {
+          const label = hit ? (hit.id ? `#${hit.id}` : `${hit.tagName.toLowerCase()}${hit.className ? '.' + String(hit.className).trim().replace(/\s+/g, '.') : ''}`) : 'null';
+          blocked.push({ x, y, hit: label });
+        }
+      }
+    }
+    const missingControls = [];
+    for (const { sel, el, r } of controlRects) {
+      const cx = Math.round((r.left + r.right) / 2);
+      const cy = Math.round((r.top + r.bottom) / 2);
+      const hit = document.elementFromPoint(cx, cy);
+      if (!hit || (hit !== el && !el.contains(hit))) {
+        missingControls.push({ sel, hit: hit ? hit.id || hit.tagName : 'null' });
+      }
+    }
+    const pfPE = getComputedStyle(pfEl).pointerEvents;
+    pfEl.hidden = prevPfHidden;
+    return { ok: blocked.length === 0 && missingControls.length === 0 && pfPE === 'none', pfPE, blocked, missingControls };
+  });
+}
+
 const SUMMER_INIT = () => {
   try { localStorage.setItem('doroga.osagoLessonSeen', '1'); } catch {}
   const OrigDate = Date;
@@ -148,7 +201,7 @@ const glArgs = forceSoftware
 
 const browser = await chromium.launch({ executablePath: findBrowser(), args: glArgs });
 const ffmpegBin = findFfmpeg();
-const report = { shots: [], videos: [], perf: [], overlaps: [], tests: [], errors: [], pass: true };
+const report = { shots: [], videos: [], perf: [], overlaps: [], touchChecks: [], tests: [], errors: [], pass: true };
 
 async function measureFps(name, url, opts, { season = 'summer' } = {}) {
   const ctx = await browser.newContext(opts);
@@ -192,7 +245,7 @@ async function measureFps(name, url, opts, { season = 'summer' } = {}) {
   console.log(`QA PERF ${name}: ${sample.fps} FPS (avg ${sample.avgMs}ms, p95 ${sample.p95Ms}ms)${st ? ` [dc=${st.drawCalls} tris=${st.triangles} ${st.width}x${st.height} pr=${st.pixelRatio} drs=${st.drsScale}]` : ''}`);
 }
 
-async function capture(name, url, opts, { season = 'summer', waitFn, afterLoad, checkHud = false } = {}) {
+async function capture(name, url, opts, { season = 'summer', waitFn, afterLoad, checkHud = false, checkTouch = false } = {}) {
   const ctx = await browser.newContext(opts);
   if (season === 'summer') await ctx.addInitScript(SUMMER_INIT);
   else if (season === 'winter') await ctx.addInitScript(WINTER_INIT);
@@ -206,15 +259,18 @@ async function capture(name, url, opts, { season = 'summer', waitFn, afterLoad, 
   if (waitFn) await page.waitForFunction(waitFn, null, { timeout: 60000 });
   if (afterLoad) await afterLoad(page);
   const hudOverlaps = checkHud ? await checkHudOverlaps(page) : [];
+  const touchCheck = checkTouch ? await checkHudTouchPassthrough(page) : null;
   const perfStats = await page.evaluate(() => (typeof window.__perfStats === 'function' ? window.__perfStats() : null));
   const file = join(outDir, `${name}.png`);
   await page.screenshot({ path: file, timeout: 60000 });
   await ctx.close();
-  report.shots.push({ name, file, errors: errs, hudOverlaps, perfStats });
+  report.shots.push({ name, file, errors: errs, hudOverlaps, touchCheck, perfStats });
   if (errs.length) { report.errors.push(...errs.map((e) => `${name}: ${e}`)); report.pass = false; }
   if (hudOverlaps.length) { report.overlaps.push({ name, hudOverlaps }); report.pass = false; }
+  if (touchCheck && !touchCheck.ok) { report.touchChecks.push({ name, ...touchCheck }); report.pass = false; }
   const perfTag = perfStats ? ` [dc=${perfStats.drawCalls} tris=${perfStats.triangles} ${perfStats.width}x${perfStats.height} pr=${perfStats.pixelRatio}]` : '';
-  console.log(`QA SHOT ${name} -> ${file}${perfTag}${hudOverlaps.length ? ' [OVERLAP FAIL: ' + JSON.stringify(hudOverlaps) + ']' : ''}${errs.length ? ' [ERR: ' + errs.join('; ') + ']' : ''}`);
+  const touchTag = touchCheck ? (touchCheck.ok ? ' [TOUCH PASS]' : ` [TOUCH FAIL: blocked=${touchCheck.blocked.length} missing=${touchCheck.missingControls.length} pfPE=${touchCheck.pfPE}]`) : '';
+  console.log(`QA SHOT ${name} -> ${file}${perfTag}${touchTag}${hudOverlaps.length ? ' [OVERLAP FAIL: ' + JSON.stringify(hudOverlaps) + ']' : ''}${errs.length ? ' [ERR: ' + errs.join('; ') + ']' : ''}`);
 }
 
 async function recordClip(name, url, { season = 'summer', width = 1280, height = 720 }, scenario) {
@@ -286,9 +342,9 @@ try {
     await capture('drive_desktop_winter', `${base}/?shot=drive&s=1200&livery=1&steps=60&seed=1337&q=high&month=1&day=15`, { viewport: { width: 1280, height: 720 } },
       { season: 'winter', waitFn: waitReady, checkHud: true });
     await capture('drive_mobile_portrait', `${base}/?shot=drive&s=260&livery=1&steps=60&seed=1337&q=low&month=10&day=15`,
-      { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }, { season: 'summer', waitFn: waitReady, checkHud: true });
+      { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }, { season: 'summer', waitFn: waitReady, checkHud: true, checkTouch: true });
     await capture('drive_mobile_landscape', `${base}/?shot=drive&s=260&livery=1&steps=60&seed=1337&q=low&month=5&day=5`,
-      { viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true }, { season: 'summer', waitFn: waitReady, checkHud: true });
+      { viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true }, { season: 'summer', waitFn: waitReady, checkHud: true, checkTouch: true });
     await capture('proto_kometa', `${base}/proto.html?car=kometa&yaw=0.6&livery=1`, { viewport: { width: 1280, height: 720 } },
       { afterLoad: (p) => p.waitForTimeout(1200) });
     await measureFps('desktop_high_1280x720', `${base}/?seed=1337&q=high`, { viewport: { width: 1280, height: 720 } });

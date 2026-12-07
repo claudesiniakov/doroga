@@ -14,6 +14,7 @@ export class Input {
   /** Ползунок газа на сенсорном экране: 0…1, остаётся где поставили; тормоз сбрасывает в 0. */
   private gasLevel = 0;
   private resetGas = () => {};
+  private resetSteerTouch = () => {};
   onCamera?: () => void;
   enabled = false;
 
@@ -47,16 +48,23 @@ export class Input {
       this.pedals.gas = this.pedals.brake = false;
       this.hardBrakeHeld = false;
       this.hardBrakeUntil = 0;
+      this.resetSteerTouch();
     });
 
     // касание левой/правой половины экрана — смена полосы; свайп тоже
-    let sx = 0, sy = 0, st = 0, swiped = false;
+    let steerId = -1, sx = 0, sy = 0, st = 0, swiped = false;
+    this.resetSteerTouch = () => {
+      steerId = -1;
+      st = 0;
+      swiped = false;
+    };
     touchLayer.addEventListener('pointerdown', (e) => {
-      if (!this.enabled || e.pointerType === 'mouse') return;
+      if (!this.enabled || e.pointerType === 'mouse' || steerId !== -1) return;
+      steerId = e.pointerId;
       sx = e.clientX; sy = e.clientY; st = performance.now(); swiped = false;
     });
     touchLayer.addEventListener('pointermove', (e) => {
-      if (!this.enabled || e.pointerType === 'mouse' || swiped || !st) return;
+      if (!this.enabled || e.pointerType === 'mouse' || e.pointerId !== steerId || swiped || !st) return;
       const dx = e.clientX - sx;
       if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(e.clientY - sy)) {
         this.shift += Math.sign(dx);
@@ -64,9 +72,14 @@ export class Input {
       }
     });
     touchLayer.addEventListener('pointerup', (e) => {
-      if (!this.enabled || e.pointerType === 'mouse' || !st) return;
-      if (!swiped && performance.now() - st < 350) this.shift += e.clientX < innerWidth / 2 ? -1 : 1;
-      st = 0;
+      if (e.pointerId !== steerId) return;
+      if (this.enabled && e.pointerType !== 'mouse' && st && !swiped && performance.now() - st < 350) {
+        this.shift += e.clientX < innerWidth / 2 ? -1 : 1;
+      }
+      this.resetSteerTouch();
+    });
+    touchLayer.addEventListener('pointercancel', (e) => {
+      if (e.pointerId === steerId) this.resetSteerTouch();
     });
 
     const hold = (el: HTMLElement, key: 'gas' | 'brake') => {
@@ -159,6 +172,7 @@ export class Input {
     this.hardBrakeUntil = 0;
     this.brakeEl.classList.remove('hard');
     this.brakeEl.textContent = 'ТОРМОЗ';
+    this.resetSteerTouch();
     this.resetGas();
   }
 }

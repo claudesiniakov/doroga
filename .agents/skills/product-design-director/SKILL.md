@@ -50,6 +50,7 @@ Decide and record a compact, concrete design thesis:
 - Build reusable components and tokenized styles, but avoid abstraction for its own sake. Align typography, spacing, alignment, interactive states, borders, and color semantics throughout affected screens.
 - Ensure buttons, forms, menus, keyboard navigation, links, loading indicators, and animations are **functional**. Avoid dead controls, cosmetic-only screens, and silent failures.
 - Choose appropriate native patterns: dense professional web apps, small-screen mobile, desktop keyboard/resize/multwindow, or HUD/game contexts are different design problems.
+- **Game HUD touch passthrough (default-deny pointer capture):** For full-screen gameplay HUD layers stacked above a touch/canvas input layer, NEVER rely on broad rules like `.screen.show > * { pointer-events: auto; }` with a fragile exclusion list (higher specificity silently overrides `.overlay { pointer-events: none; }` and turns decorative flashes/banners into touch dead zones). Instead, make the HUD default-passthrough (`#hud.show > * { pointer-events: none; }`) and opt ONLY explicit interactive controls (pedals, pause, audio, fullscreen buttons) into `pointer-events: auto`, verified via `document.elementFromPoint` grid checks on mobile portrait & landscape.
 - Prefer authentic content over lorem ipsum; if data is unavailable, indicate placeholders and design realistic loading/empty states.
 - Improve in coherent slices; test high-risk changes as you go.
 

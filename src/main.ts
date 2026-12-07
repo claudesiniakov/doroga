@@ -2019,7 +2019,7 @@ if (!SHOT) {
       renderIns();
       show('garage');
     };
-    await runShot(SHOT, { renderer, garage, drive: scene, audio, frame, startDrive, enterGarage, setTestWallet, openTestRenewal });
+    await runShot(SHOT, { renderer, garage, drive: scene, audio, input, frame, startDrive, enterGarage, setTestWallet, openTestRenewal });
     return;
   }
 

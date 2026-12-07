@@ -21,7 +21,7 @@
 </head>
 <body>
   <h1>Wall of Shame vs Gold Standard — Выученные уроки (doroga)</h1>
-  <p>Всего уроков: 36. Обновлено: 2026-12-07T15:59:17.436Z</p>
+  <p>Всего уроков: 37. Обновлено: 2026-12-07T21:15:50.298Z</p>
   
       <section class="card status-proven">
         <header>
@@ -515,6 +515,21 @@
         <div class="pair">
           <div class="col bad"><h4>BAD (Забраковано)</h4><img src="L-036_bad.png" alt="BAD"></div>
           <div class="col good"><h4>GOOD (Эталон)</h4><img src="L-036_good.png" alt="GOOD"></div>
+        </div>
+      </section>
+
+      <section class="card status-proven">
+        <header>
+          <span class="id">L-037</span>
+          <span class="domain">ui / hud-overlay-pointer-events-passthrough</span>
+          <span class="badge">PROVEN (x1)</span>
+        </header>
+        <p><strong>Симптом:</strong> Зона полицейских мигалок (#policeFlash, 190px снизу) не прожимается на мобильном и блокирует рулёжку (15/15 точек перехвачены &lt;i&gt; вместо #touch)</p>
+        <p><strong>Правило:</strong> В #hud все прямые потомки и декоративные оверлеи (включая #policeFlash и вложенные элементы) ОБЯЗАНЫ быть pointer-events: none по умолчанию (#hud.show &gt; * { pointer-events: none; }), а pointer-events: auto задаётся ТОЛЬКО явному allow-list интерактивных контролов (#pedBrake, #pedGas, #muteHud, #fsHud, #pauseBtn); проверять сеткой elementFromPoint в shot=fixes и web-qa.mjs</p>
+        <p><strong>Гейт:</strong> <code>shot=fixes HUD_TOUCH_PASSTHROUGH (desktop 0/42, portrait 0/34, landscape 0/42, tap/swipe/afterCancel PASS) + web-qa.mjs checkHudTouchPassthrough (mobile portrait &amp; landscape PASS) + Unprimed Blind Video &amp; UI Critic SHIP (9.2/10)</code></p>
+        <div class="pair">
+          <div class="col bad"><h4>BAD (Забраковано)</h4><img src="L-037_bad.png" alt="BAD"></div>
+          <div class="col good"><h4>GOOD (Эталон)</h4><img src="L-037_good.png" alt="GOOD"></div>
         </div>
       </section>
 </body>

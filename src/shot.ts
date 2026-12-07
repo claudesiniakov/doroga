@@ -4,11 +4,12 @@ import type { DriveScene } from './drive';
 import type { GarageScene } from './garage';
 import type { Renderer } from './render';
 import type { GameAudio } from './audio';
+import type { Input } from './input';
 import { TrafficAssets } from './traffic-models';
 
 /** Детерминированные кадры для автоматических снимков (scripts/shot.mjs). */
 export async function runShot(kind: string, ctx: {
-  renderer: Renderer; garage: GarageScene; drive: DriveScene; audio?: GameAudio; frame: (dt: number) => void;
+  renderer: Renderer; garage: GarageScene; drive: DriveScene; audio?: GameAudio; input?: Input; frame: (dt: number) => void;
   startDrive: (skip?: boolean, s?: number) => Promise<void>; enterGarage: () => void;
   setTestWallet?: (coins: number) => void;
   openTestRenewal?: (nextYear: number, coins?: number, health?: number, prevHadKasko?: boolean) => void;
@@ -1210,6 +1211,105 @@ export async function runShot(kind: string, ctx: {
 
     log.push(`UI_COLOR_OSAGO: oldConfirm=${hasOldConfirm} directToggle=${osDirectOn} lessonOpens=${lessonOpens} black=${blackOn} white=${whiteOn}`);
     log.push(`METALLIC_PAINT: pass=${metallicPass} blackM=${blackMetal} blackLuma=${blackLuma} blackCoat=${blackCoat} whiteM=${whiteMetal} trDarkM=${trDark.metalness.toFixed(2)} trColM=${trColor.metalness.toFixed(2)} trWhiteM=${trWhite.metalness.toFixed(2)} trCommM=${trComm.metalness.toFixed(2)} glbTraffic=${glbLoaded}`);
+
+    // 19. Сквозная проходимость касаний в HUD (зона мигалок #policeFlash, баннеры, тосты, бейдж комбо не блокируют рулёжку #touch)
+    await ctx.startDrive(true, 560);
+    const hudEl = document.getElementById('hud')!;
+    const touchEl = document.getElementById('touch')!;
+    const pfEl = document.getElementById('policeFlash')!;
+    const bannerEl = document.getElementById('banner')!;
+    const toastEl = document.getElementById('toast')!;
+    const comboEl = document.getElementById('comboBadge')!;
+    hudEl.classList.add('show');
+    pfEl.hidden = false;
+    bannerEl.classList.add('on');
+    toastEl.classList.add('on');
+    comboEl.classList.add('on');
+    const pfStyle = getComputedStyle(pfEl).pointerEvents;
+    const pfChildStyle = getComputedStyle(pfEl.querySelector('i')!).pointerEvents;
+    const nonInteractiveSelectors = ['#policeFlash', '#policeFlash i', '#banner', '#toast', '#comboBadge', '.speedo', '.hud-top', '#ctrlHint', '#touchHint'];
+    const nonInteractiveOk = nonInteractiveSelectors.every((sel) => {
+      const el = document.querySelector(sel);
+      return !el || getComputedStyle(el).pointerEvents === 'none';
+    });
+    const interactiveSelectors = ['#pedBrake', '#pedGas', '#muteHud', '#pauseBtn'];
+    const controlsOk = interactiveSelectors.every((sel) => {
+      const el = document.querySelector(sel);
+      return !!el && getComputedStyle(el).pointerEvents === 'auto';
+    });
+    const interactiveRects = interactiveSelectors
+      .map((sel) => document.querySelector(sel))
+      .filter((el): el is Element => !!el && getComputedStyle(el).display !== 'none' && !el.hasAttribute('hidden'))
+      .map((el) => el.getBoundingClientRect())
+      .filter((r) => r.width > 1 && r.height > 1);
+    const inControl = (x: number, y: number) =>
+      interactiveRects.some((r) => x >= r.left - 2 && x <= r.right + 2 && y >= r.top - 2 && y <= r.bottom + 2);
+    let totalProbe = 0;
+    let blockedProbe = 0;
+    const sampleYs = [
+      Math.max(4, innerHeight - 30),
+      Math.max(4, innerHeight - 85),
+      Math.max(4, innerHeight - 145),
+      Math.max(4, innerHeight - 185),
+      Math.round(innerHeight * 0.5),
+      Math.round(innerHeight * 0.25),
+    ];
+    for (const y of sampleYs) {
+      for (const xf of [0.15, 0.28, 0.42, 0.5, 0.58, 0.72, 0.85]) {
+        const x = Math.round(innerWidth * xf);
+        if (inControl(x, y)) continue;
+        totalProbe++;
+        const hit = document.elementFromPoint(x, y);
+        if (hit !== touchEl) blockedProbe++;
+      }
+    }
+    let tapL = 0, tapR = 0, swipeL = 0, swipeR = 0, afterCancel = 0;
+    if (ctx.input) {
+      ctx.input.enabled = true;
+      ctx.input.clear();
+      const fireTouch = (type: string, x: number, y: number, pointerId: number) => {
+        const target = document.elementFromPoint(x, y);
+        target?.dispatchEvent(new PointerEvent(type, {
+          bubbles: true, cancelable: true, pointerId, pointerType: 'touch', clientX: x, clientY: y,
+        }));
+      };
+      const yLow = Math.max(8, innerHeight - 60);
+      const yMid = Math.max(8, innerHeight - 145);
+      const brakeRect = document.getElementById('pedBrake')!.getBoundingClientRect();
+      const gasRect = document.getElementById('pedGas')!.getBoundingClientRect();
+      const leftSafeX = brakeRect.width > 1
+        ? Math.round((brakeRect.right + innerWidth * 0.5) * 0.5)
+        : Math.round(innerWidth * 0.28);
+      const rightSafeX = gasRect.width > 1
+        ? Math.round((innerWidth * 0.5 + gasRect.left) * 0.5)
+        : Math.round(innerWidth * 0.72);
+      fireTouch('pointerdown', leftSafeX, yLow, 11);
+      fireTouch('pointerup', leftSafeX, yLow, 11);
+      tapL = ctx.input.take();
+      fireTouch('pointerdown', rightSafeX, yLow, 12);
+      fireTouch('pointerup', rightSafeX, yLow, 12);
+      tapR = ctx.input.take();
+      fireTouch('pointerdown', Math.round(innerWidth * 0.62), yMid, 13);
+      fireTouch('pointermove', Math.round(innerWidth * 0.34), yMid, 13);
+      fireTouch('pointerup', Math.round(innerWidth * 0.34), yMid, 13);
+      swipeL = ctx.input.take();
+      fireTouch('pointerdown', Math.round(innerWidth * 0.38), yMid, 14);
+      fireTouch('pointermove', Math.round(innerWidth * 0.66), yMid, 14);
+      fireTouch('pointerup', Math.round(innerWidth * 0.66), yMid, 14);
+      swipeR = ctx.input.take();
+      fireTouch('pointerdown', leftSafeX, yMid, 15);
+      fireTouch('pointercancel', leftSafeX, yMid, 15);
+      fireTouch('pointerdown', leftSafeX, yLow, 16);
+      fireTouch('pointerup', leftSafeX, yLow, 16);
+      afterCancel = ctx.input.take();
+    }
+    pfEl.hidden = true;
+    bannerEl.classList.remove('on');
+    toastEl.classList.remove('on');
+    comboEl.classList.remove('on');
+    const touchPass = nonInteractiveOk && controlsOk && blockedProbe === 0 && totalProbe >= 20
+      && tapL === -1 && tapR === 1 && swipeL === -1 && swipeR === 1 && afterCancel === -1;
+    log.push(`HUD_TOUCH_PASSTHROUGH: pass=${touchPass} pfPE=${pfStyle}/${pfChildStyle} blocked=${blockedProbe}/${totalProbe} controlsOk=${controlsOk} tap=${tapL}/${tapR} swipe=${swipeL}/${swipeR} afterCancel=${afterCancel}`);
 
     console.warn('FIXES ' + log.join(' | '));
   } else if (kind === 'demo7') {

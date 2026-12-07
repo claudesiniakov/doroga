@@ -27,10 +27,19 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .screen.show > * { pointer-events: auto; }
 /* прозрачные для касаний (свайпы смены полосы проходят сквозь них к слою #touch) */
 .screen.show > .hint, .screen.show > .controls-hint, .screen.show > .speedo, .screen.show > .top,
-.screen.show > .hud-top, .screen.show > .banner, .screen.show > .toast { pointer-events: none; }
+.screen.show > .hud-top, .screen.show > .banner, .screen.show > .toast,
+.screen.show > .police-flash, .screen.show > .combo-badge { pointer-events: none; }
+/* HUD заезда по умолчанию полностью прозрачен для касаний (#touch):
+   клики и тапы принимают только явные интерактивные контролы (педали и верхние кнопки). */
+#hud.show > * { pointer-events: none; }
+#hud.show .police-flash,
+#hud.show .police-flash i { pointer-events: none; }
+#hud.show > .pedal,
+#hud.show #muteHud,
+#hud.show #fsHud,
+#hud.show #pauseBtn { pointer-events: auto; }
 .hud-left { pointer-events: none; position: relative; }
 .hud-right { pointer-events: none; }
-#hud.show #pauseBtn { pointer-events: auto; }
 
 .panel {
   background: var(--glass);
@@ -417,7 +426,7 @@ kbd {
   display: flex; pointer-events: none; z-index: 0;
 }
 .police-flash[hidden] { display: none; }
-.police-flash i { position: absolute; inset: 0; opacity: 0; }
+.police-flash i { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
 .police-flash i:first-child {
   background: radial-gradient(72% 155% at 16% 114%, rgba(255, 46, 62, .55), rgba(255, 46, 62, .14) 52%, transparent 86%);
   animation: police-red 1.15s ease-in-out infinite;

@@ -53,6 +53,7 @@ Replace the 2nd-order critically-damped spring with a **3rd-order / steering-rac
   1. Plan its lane & speed via a zero-alloc traffic-aware controller (`Traffic.planPoliceCarStep`: detects slower vehicles ahead, steers into a verified clear passing lane without side-cutting, or brakes smoothly behind the leader if all lanes are occupied — `0` overlaps).
   2. Expose itself as an obstacle (`Traffic.setPoliceBlocker`) so rear NPC traffic brakes or changes lanes around it instead of ghosting through it.
   3. Enforce real solid AABB separation + crash response against the player (`collideWithPolice`) so neither departing nor parked patrol cars can ever be driven through.
+- **Mobile Touch Steering Layer Integrity:** Keep the full steering zone (`#touch`) unobstructed during all active gameplay overlays (including bottom siren flashes `#policeFlash`, banners, toasts, and combo badges — enforce default-passthrough `#hud.show > * { pointer-events: none; }` and verify via `elementFromPoint` in portrait & landscape). Track an active `steerPointerId` on `#touch` and reset on `pointercancel`, `blur`, and `input.clear()` so simultaneous gas/brake pedal presses or OS interruptions never stick or hijack lane-change gestures.
 
 ## Mandatory Video Verification Gate
 Never judge handling from static screenshots! Record continuous `.mp4` gameplay clips via `threejs-web-qa --video` showing:

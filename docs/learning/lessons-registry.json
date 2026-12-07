@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "updated_at": "2026-12-07T15:59:17.380Z",
+  "updated_at": "2026-12-07T21:15:50.245Z",
   "lessons": [
     {
       "id": "L-001",
@@ -577,6 +577,22 @@
       "recurrence_count": 1,
       "created_at": "2026-12-07T14:33:58.598Z",
       "updated_at": "2026-12-07T15:59:17.378Z"
+    },
+    {
+      "id": "L-037",
+      "domain": "ui",
+      "tag": "hud-overlay-pointer-events-passthrough",
+      "source": "owner",
+      "symptom": "Зона полицейских мигалок (#policeFlash, 190px снизу) не прожимается на мобильном и блокирует рулёжку (15/15 точек перехвачены <i> вместо #touch)",
+      "cause": "CSS-правило .screen.show > * { pointer-events: auto; } (специфичность 0,2,0) перебивало .police-flash { pointer-events: none; } (0,1,0), превращая декоративный оверлей мигалок поверх #touch в мёртвую зону касаний",
+      "rule": "В #hud все прямые потомки и декоративные оверлеи (включая #policeFlash и вложенные элементы) ОБЯЗАНЫ быть pointer-events: none по умолчанию (#hud.show > * { pointer-events: none; }), а pointer-events: auto задаётся ТОЛЬКО явному allow-list интерактивных контролов (#pedBrake, #pedGas, #muteHud, #fsHud, #pauseBtn); проверять сеткой elementFromPoint в shot=fixes и web-qa.mjs",
+      "bad_image": "docs/learning/visual-cases/L-037_bad.png",
+      "good_image": "docs/learning/visual-cases/L-037_good.png",
+      "automated_check": "shot=fixes HUD_TOUCH_PASSTHROUGH (desktop 0/42, portrait 0/34, landscape 0/42, tap/swipe/afterCancel PASS) + web-qa.mjs checkHudTouchPassthrough (mobile portrait & landscape PASS) + Unprimed Blind Video & UI Critic SHIP (9.2/10)",
+      "status": "PROVEN",
+      "recurrence_count": 1,
+      "created_at": "2026-12-07T21:07:15.359Z",
+      "updated_at": "2026-12-07T21:15:50.245Z"
     }
   ]
 }

@@ -1,8 +1,56 @@
 import * as THREE from 'three';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { CarModel } from './car';
 import { damp } from './noise';
 import { disposeObject } from './dispose';
+
+/** Тёмный автомобильный шоурум для PMREM IBL: глубокий антрацитовый фон + узкие контрастные HDR-софтбоксы. */
+function buildShowroomEnv(envGen: THREE.PMREMGenerator): THREE.Texture {
+  const env = new THREE.Scene();
+  env.background = new THREE.Color(0x0b0e14);
+
+  // Тёмно-графитовые стены и потолок шоурума — не высветляют чёрный металлик в светло-серый
+  const shell = new THREE.Mesh(
+    new THREE.BoxGeometry(24, 12, 24),
+    new THREE.MeshBasicMaterial({ color: 0x151a24, side: THREE.BackSide, toneMapped: false }),
+  );
+  shell.position.y = 5.0;
+  env.add(shell);
+
+  // Приглушённый пол шоурума с лёгким отражённым градиентом
+  const floor = new THREE.Mesh(
+    new THREE.PlaneGeometry(24, 24),
+    new THREE.MeshBasicMaterial({ color: 0x10141c, toneMapped: false }),
+  );
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.y = -0.5;
+  env.add(floor);
+
+  const addSoftbox = (w: number, h: number, pos: [number, number, number], rot: [number, number, number], col: number, boost: number) => {
+    const c = new THREE.Color(col).multiplyScalar(boost);
+    const m = new THREE.Mesh(
+      new THREE.PlaneGeometry(w, h),
+      new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide, toneMapped: false }),
+    );
+    m.position.set(...pos);
+    m.rotation.set(...rot);
+    env.add(m);
+  };
+
+  // 3 узких верхних HDR-софтбокса — рисуют чёткие белые световые ленты по капоту, крыше и аркам
+  addSoftbox(1.1, 11.5, [0, 7.2, 0], [Math.PI / 2, 0, 0], 0xf4f8ff, 3.4);
+  addSoftbox(0.85, 10.5, [-3.4, 6.8, 0], [Math.PI / 2, 0.18, 0], 0xdcecff, 2.5);
+  addSoftbox(0.85, 10.5, [3.4, 6.8, 0], [Math.PI / 2, -0.18, 0], 0xfff0dc, 2.5);
+
+  // 2 узких горизонтальных стрипа на боковых стенах — дают автомобильную «линию горизонта» на дверях и бортах
+  addSoftbox(14.0, 0.55, [-9.5, 2.0, 0], [0, Math.PI / 2, 0], 0xd8ecff, 2.0);
+  addSoftbox(14.0, 0.55, [9.5, 2.0, 0], [0, -Math.PI / 2, 0], 0xffebd6, 1.9);
+  addSoftbox(12.0, 0.48, [0, 2.2, 9.5], [0, Math.PI, 0], 0xf0f6ff, 1.8);
+  addSoftbox(12.0, 0.48, [0, 2.2, -9.5], [0, 0, 0], 0xe4f0ff, 1.6);
+
+  const tex = envGen.fromScene(env, 0.02).texture;
+  disposeObject(env);
+  return tex;
+}
 
 /** Студия-гараж: подиум, световые панели, отражения. Камера медленно облетает машину, можно вращать. */
 export class GarageScene {
@@ -20,10 +68,10 @@ export class GarageScene {
 
   constructor(envGen: THREE.PMREMGenerator, private dom: HTMLElement) {
     this.scene.name = 'garage';
-    this.scene.background = new THREE.Color(0x0a0d14);
-    this.scene.fog = new THREE.Fog(0x0a0d14, 15, 40);
-    this.scene.environment = envGen.fromScene(new RoomEnvironment(), 0.04).texture;
-    this.scene.environmentIntensity = 0.68;
+    this.scene.background = new THREE.Color(0x0d111a);
+    this.scene.fog = new THREE.Fog(0x0d111a, 16, 42);
+    this.scene.environment = buildShowroomEnv(envGen);
+    this.scene.environmentIntensity = 0.92;
 
     // пол: тёмный полуглянец
     const floor = new THREE.Mesh(new THREE.CircleGeometry(40, 96),

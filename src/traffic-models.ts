@@ -5,12 +5,14 @@ import { DecalGeometry } from 'three/examples/jsm/geometries/DecalGeometry.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { spline, loft, type CarConfig, type CarModel } from './loft';
+import { createAutomotivePaint, type AutomotivePaintFinish } from './car-paint';
 import { Shape, type ShapeDef } from './car-shape';
 export { Shape, type ShapeDef };
 import { clamp, mulberry32, smoothstep } from './noise';
 import { makePlateTexture } from './textures';
 import { buildKedr } from './car-kedr';
 import cars from './cars.json';
+import trafficPackMeta from './traffic-pack-meta.json';
 import { VAN, vanShape, vanGreenhouse, vanBodyClassify } from './van-shape';
 import { applyInsuranceStripes, brandTextures } from './brand/insurance-livery';
 
@@ -18,6 +20,124 @@ let cachedDpsGltfPromise: Promise<GLTF> | undefined;
 let resolvedDpsGltf: GLTF | undefined;
 let cachedDpsOfficerPromise: Promise<GLTF> | undefined;
 let resolvedDpsOfficerGltf: GLTF | undefined;
+let cachedTrafficPackPromise: Promise<GLTF> | undefined;
+let resolvedTrafficPackGltf: GLTF | undefined;
+
+export function preloadTrafficPack(): Promise<GLTF> {
+  if (!cachedTrafficPackPromise) {
+    const loader = new GLTFLoader();
+    cachedTrafficPackPromise = loader.loadAsync('./models/traffic-pack.glb').then((gltf) => {
+      resolvedTrafficPackGltf = gltf;
+      return gltf;
+    });
+  }
+  return cachedTrafficPackPromise;
+}
+
+/** Гарантирует отсутствие вырожденных нулевых/NaN-нормалей в импортированной геометрии GLB. */
+function sanitizeGeometry(src: THREE.BufferGeometry): THREE.BufferGeometry {
+  const g = src.clone();
+  const n = g.getAttribute('normal');
+  if (!n) {
+    g.computeVertexNormals();
+  } else {
+    for (let i = 0; i < n.count; i++) {
+      const x = n.getX(i), y = n.getY(i), z = n.getZ(i);
+      const q = x * x + y * y + z * z;
+      if (!Number.isFinite(q) || q < 1e-8) {
+        n.setXYZ(i, 0, 1, 0);
+      }
+    }
+    n.needsUpdate = true;
+  }
+  g.computeBoundingSphere();
+  return g;
+}
+
+const GLB_PART_MAP: Record<string, MatKey> = {
+  Body_paint: 'paint',
+  Body_paint2: 'paint2',
+  Body_glass: 'glass',
+  Body_black: 'black',
+  Body_chrome: 'chrome',
+  Body_grey: 'grey',
+  Body_beacon: 'beacon',
+  Head: 'head',
+  Plate: 'plate',
+  Logo: 'logo',
+  Chevron: 'chevron',
+};
+
+/** Извлекает готовый TrafficTemplate из единого GLB-пакета public/models/traffic-pack.glb. */
+export function extractTrafficGlbTemplate<K extends string>(kind: K): TrafficTemplate<K> | null {
+  if (!resolvedTrafficPackGltf) return null;
+  const veh = resolvedTrafficPackGltf.scene.getObjectByName(`Vehicle_${kind}`);
+  if (!veh) return null;
+  veh.updateMatrixWorld(true);
+  const invVeh = veh.matrixWorld.clone().invert();
+  const prefix = `${kind}__`;
+  const parts = new Map<MatKey, THREE.BufferGeometry>();
+  const emptyGeo = () => {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute([], 3));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute([], 3));
+    return g;
+  };
+  let tail: THREE.BufferGeometry | undefined;
+  let blinkL: THREE.BufferGeometry | undefined;
+  let blinkR: THREE.BufferGeometry | undefined;
+  const axles: TrafficTemplate<K>['axles'] = [];
+
+  for (const child of veh.children) {
+    const raw = child.name.startsWith(prefix) ? child.name.slice(prefix.length) : child.name;
+    if (raw === 'Axle_F' || raw === 'Axle_R') {
+      let rubber: THREE.BufferGeometry | undefined;
+      let rim: THREE.BufferGeometry | undefined;
+      child.traverse((o) => {
+        const m = o as THREE.Mesh;
+        if (!m.isMesh || !m.geometry) return;
+        const mn = m.name.endsWith('__Rubber') ? 'Rubber' : m.name.endsWith('__Rim') ? 'Rim' : m.name;
+        if (mn === 'Rubber') rubber = sanitizeGeometry(m.geometry);
+        else if (mn === 'Rim') rim = sanitizeGeometry(m.geometry);
+      });
+      axles.push({
+        z: child.position.z,
+        y: child.position.y,
+        rubber: rubber ?? emptyGeo(),
+        rim: rim ?? emptyGeo(),
+      });
+      continue;
+    }
+    const mesh = child as THREE.Mesh;
+    if (!mesh.isMesh || !mesh.geometry) continue;
+    const g = sanitizeGeometry(mesh.geometry);
+    const rel = invVeh.clone().multiply(mesh.matrixWorld);
+    g.applyMatrix4(rel);
+    g.computeBoundingSphere();
+    if (raw === 'Tail') { tail = g; continue; }
+    if (raw === 'BlinkL') { blinkL = g; continue; }
+    if (raw === 'BlinkR') { blinkR = g; continue; }
+    const matKey = GLB_PART_MAP[raw];
+    if (matKey) parts.set(matKey, g);
+  }
+
+  const meta = (trafficPackMeta as Record<string, {
+    length: number; width: number; wheelR: number; headGlow?: number[];
+  }>)[kind];
+  const hg = meta?.headGlow;
+  return {
+    kind,
+    length: meta?.length ?? 4.5,
+    width: meta?.width ?? 1.9,
+    wheelR: meta?.wheelR ?? 0.33,
+    headGlowPos: hg && hg.length >= 3 ? [hg[0], hg[1], hg[2]] : undefined,
+    parts,
+    axles,
+    tail: tail ?? emptyGeo(),
+    blinkL: blinkL ?? emptyGeo(),
+    blinkR: blinkR ?? emptyGeo(),
+  };
+}
 
 export function preloadDpsModel(): Promise<GLTF> {
   if (!cachedDpsGltfPromise) {
@@ -169,6 +289,7 @@ export interface TrafficTemplate<K extends string = TrafficKind> {
   blinkR: THREE.BufferGeometry;
   axles: { z: number; y: number; rubber: THREE.BufferGeometry; rim: THREE.BufferGeometry }[];
   wheelR: number;
+  headGlowPos?: [number, number, number];
 }
 
 function buildSedan(variant: 'sedan' | 'police' | 'limo' | 'classic' = 'sedan'): TrafficTemplate {
@@ -441,21 +562,26 @@ function buildKedrTraffic(): TrafficTemplate {
 function buildVanTraffic(): TrafficTemplate {
   const sh = vanShape();
   const b = new Builder();
-  b.addGroups(loft(sh.body(48, 14), vanBodyClassify(sh), true, true), ['paint', 'black']);
+  const classifyBody = vanBodyClassify(sh);
+  // Передний и задний свесы оставляем чистой окраской (без зубчатой классификации квадов на скруглённом бампере)
+  b.addGroups(loft(sh.body(48, 14), (p) => (Math.abs(p.z) < 2.05 ? classifyBody(p) : 0), true, true), ['paint', 'black']);
   const gh = vanGreenhouse(sh, 60, 22);
   b.addGroups(loft(gh.rows, gh.classify, false, false), ['paint', 'glass', 'black']);
   b.box(1.38, 0.48, 3.9, 'black', { x: 0, y: 0.5, z: -0.05 });
+  // Аккуратная нижняя решётка радиатора и задний диффузор на переднем/заднем бамперах без z-fighting
+  b.box(1.06, 0.115, 0.06, 'black', { x: 0, y: 0.44, z: sh.surfaceZ(0.32, 0.44, 1) - 0.004 }, 0.025);
+  b.box(1.04, 0.09, 0.05, 'black', { x: 0, y: 0.41, z: sh.surfaceZ(0.32, 0.41, -1) + 0.006 }, 0.02);
   for (const side of [-1, 1]) {
-    // фары: блок со стеклом и светящейся полосой
-    const y = 0.78, x = 0.66, z = sh.surfaceZ(x, y, 1);
-    b.box(0.36, 0.12, 0.12, 'glass', { x: side * x, y, z: z - 0.04 }, 0.035, new THREE.Euler(0, side * 0.4, 0));
-    b.box(0.24, 0.03, 0.06, 'head', { x: side * (x - 0.02), y: y + 0.02, z: z - 0.005 }, 0.012, new THREE.Euler(0, side * 0.4, 0));
+    // Фары встроены заподлицо в верхний скос бампера (ниже кромки капота) со светлой LED-линзой
+    const y = 0.68, x = 0.59, z = sh.surfaceZ(x, y, 1);
+    b.box(0.34, 0.088, 0.075, 'glass', { x: side * x, y, z: z - 0.028 }, 0.024, new THREE.Euler(0, side * 0.32, 0));
+    b.box(0.28, 0.052, 0.045, 'head', { x: side * (x - 0.01), y, z: z - 0.002 }, 0.014, new THREE.Euler(0, side * 0.32, 0));
     // зеркала
     const mz = 1.18, my = sh.top(mz) + 0.07, mx = sh.xAt(mz, sh.top(mz) - 0.04) + 0.05;
     b.box(0.14, 0.1, 0.08, 'paint', { x: side * mx, y: my, z: mz }, 0.025);
     b.box(0.11, 0.08, 0.01, 'chrome', { x: side * mx, y: my, z: mz - 0.045 });
   }
-  b.box(0.8, 0.03, 0.04, 'chrome', { x: 0, y: 0.7, z: sh.surfaceZ(0.4, 0.7, 1) + 0.01 });
+  b.box(0.84, 0.028, 0.04, 'chrome', { x: 0, y: 0.65, z: sh.surfaceZ(0.38, 0.65, 1) + 0.008 });
   const tail = new Builder(), bl = new Builder(), br = new Builder();
   for (const side of [-1, 1]) {
     const y = 0.92, x = 0.62, z = sh.surfaceZ(x, y, -1);
@@ -616,7 +742,7 @@ function buildTow(): TrafficTemplate {
 }
 
 // ——— материалы (общие для всех машин) ———
-function logoTexture(name: string, accent: string) {
+function logoTexture(name: string, accent: string, textColor = accent) {
   const c = document.createElement('canvas');
   c.width = 1024; c.height = 256;
   const g = c.getContext('2d')!;
@@ -624,10 +750,11 @@ function logoTexture(name: string, accent: string) {
   g.fillStyle = accent;
   g.fillRect(0, 200, 1024, 22);
   g.fillRect(0, 232, 1024, 8);
-  g.font = 'italic 800 132px "Arial Black", Arial, sans-serif';
+  g.font = 'italic 800 124px "Arial Black", Arial, sans-serif';
   g.textBaseline = 'middle';
-  g.fillStyle = accent;
-  g.fillText(name, 30, 100);
+  g.textAlign = 'center';
+  g.fillStyle = textColor;
+  g.fillText(name, 512, 100, 960);
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 8;
@@ -652,10 +779,10 @@ function chevronTexture() {
 }
 
 const SEDAN_COLORS: [string, number][] = [
-  ['#e9e9e6', 4], ['#b8bcc2', 4], ['#1a1b1e', 3], ['#5a5f66', 3], ['#1d2c4a', 2], ['#7d1218', 1.5], ['#c9b89a', 1], ['#2f4a3a', 1], ['#d0d4d8', 2],
+  ['#eef0f2', 4], ['#c6cbd2', 4], ['#4a515c', 3], ['#6c737d', 3], ['#294678', 2], ['#9a1b26', 1.5], ['#d0be9a', 1], ['#2f6147', 1], ['#d4d9df', 2],
 ];
-const CLASSIC_COLORS = SEDAN_COLORS.filter(([color]) => color !== '#e9e9e6');
-const CAB_COLORS: [string, number][] = [['#f0f0ee', 3], ['#b3171c', 2], ['#1f4f9c', 2], ['#e07a12', 1], ['#2b2e33', 1]];
+const CLASSIC_COLORS = SEDAN_COLORS.filter(([color]) => color !== '#eef0f2');
+const CAB_COLORS: [string, number][] = [['#f0f2f4', 3], ['#b81c24', 2], ['#275db0', 2], ['#e6841c', 1], ['#4a515c', 1]];
 const BRANDS: [string, string][] = [['ТРАНЗИТ-7', '#1f4f9c'], ['ВЕКТОР', '#c4101a'], ['СЕВЕРНЫЙ ПУТЬ', '#16723a'], ['', '#888']];
 
 let classicTemplate: TrafficTemplate | undefined;
@@ -668,13 +795,15 @@ export class TrafficAssets {
   private vanTemplate?: TrafficTemplate;
   private towTemplate?: TrafficTemplate;
   private kedrTemplate?: TrafficTemplate;
-  get kedr() { return this.kedrTemplate ??= buildKedrTraffic(); }
-  get sedan() { return this.sedanTemplate ??= buildSedan(); }
-  get classic() { return classicTemplate ??= buildSedan('classic'); }
-  get limo() { return this.limoTemplate ??= buildSedan('limo'); }
-  get truck() { return this.truckTemplate ??= buildTruck(); }
-  get van() { return this.vanTemplate ??= buildVanTraffic(); }
-  get tow() { return this.towTemplate ??= buildTow(); }
+  get kedr() { return this.kedrTemplate ??= extractTrafficGlbTemplate('kedr') ?? buildKedrTraffic(); }
+  get sedan() { return this.sedanTemplate ??= extractTrafficGlbTemplate('sedan') ?? buildSedan(); }
+  get classic() { return this.classicTemplate ??= extractTrafficGlbTemplate('classic') ?? (classicTemplate ??= buildSedan('classic')); }
+  get limo() { return this.limoTemplate ??= extractTrafficGlbTemplate('limo') ?? buildSedan('limo'); }
+  get truck() { return this.truckTemplate ??= extractTrafficGlbTemplate('truck') ?? buildTruck(); }
+  get van() { return this.vanTemplate ??= extractTrafficGlbTemplate('van') ?? buildVanTraffic(); }
+  get tow() { return this.towTemplate ??= extractTrafficGlbTemplate('tow') ?? buildTow(); }
+  private classicTemplate?: TrafficTemplate;
+  private readonly shadowMat: THREE.MeshBasicMaterial;
   private paints = new Map<string, THREE.MeshPhysicalMaterial>();
   readonly mats: Record<Exclude<MatKey, 'paint' | 'paint2' | 'logo' | 'plate' | 'wood'>, THREE.Material>;
   readonly tailOff = new THREE.MeshStandardMaterial({ color: 0x3a0000, emissive: 0xff1a12, emissiveIntensity: 1.6, roughness: 0.3 });
@@ -690,6 +819,8 @@ export class TrafficAssets {
   private triangleGeo?: THREE.BufferGeometry;
   private triangleStandGeo?: THREE.BufferGeometry;
   readonly logos: THREE.Material[];
+  private readonly lightLogos: THREE.Material[];
+  private readonly riderLeatherMat = new THREE.MeshStandardMaterial({ color: 0x303744, roughness: 0.54, metalness: 0.08, envMapIntensity: 1.0 });
   readonly plates: THREE.Material[];
   private rnd = mulberry32(99);
 
@@ -697,17 +828,20 @@ export class TrafficAssets {
     this.mats = {
       glass: new THREE.MeshPhysicalMaterial({ color: 0x0c1218, roughness: 0.04, metalness: 0.1, clearcoat: 1, envMapIntensity: 1.4 }),
       black: new THREE.MeshStandardMaterial({ color: 0x0c0c0d, roughness: 0.6 }),
-      chrome: new THREE.MeshStandardMaterial({ color: 0xdfe2e6, metalness: 1, roughness: 0.18 }),
-      grey: new THREE.MeshStandardMaterial({ color: 0x55585c, metalness: 0.5, roughness: 0.5 }),
+      chrome: new THREE.MeshStandardMaterial({ color: 0xe2e6ec, metalness: 1, roughness: 0.14, envMapIntensity: 1.4 }),
+      grey: new THREE.MeshStandardMaterial({ color: 0x5c626b, metalness: 0.65, roughness: 0.42, envMapIntensity: 1.2 }),
       beacon: new THREE.MeshStandardMaterial({ color: 0xff9c20, emissive: 0xff9a10, emissiveIntensity: 1.5, roughness: 0.28 }),
       head: new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xf2f5ff, emissiveIntensity: 2.2, roughness: 0.2 }),
       chevron: new THREE.MeshStandardMaterial({ map: chevronTexture(), roughness: 0.35, emissive: 0xffffff, emissiveIntensity: 0.08 }),
       rubber: new THREE.MeshStandardMaterial({ color: 0x141414, roughness: 0.88 }),
-      rim: new THREE.MeshStandardMaterial({ color: 0xb8bcc2, metalness: 0.9, roughness: 0.3 }),
+      rim: new THREE.MeshStandardMaterial({ color: 0xc4cad2, metalness: 0.92, roughness: 0.22, envMapIntensity: 1.35 }),
     };
     (this.mats.chevron as THREE.MeshStandardMaterial).emissiveMap = (this.mats.chevron as THREE.MeshStandardMaterial).map;
     this.logos = BRANDS.map(([n, a]) => n
       ? new THREE.MeshStandardMaterial({ map: logoTexture(n, a), transparent: true, roughness: 0.5, polygonOffset: true, polygonOffsetFactor: -2 })
+      : new THREE.MeshStandardMaterial({ visible: false }));
+    this.lightLogos = BRANDS.map(([n, a]) => n
+      ? new THREE.MeshStandardMaterial({ map: logoTexture(n, a === '#16723a' ? '#5ae28a' : a === '#1f4f9c' ? '#62b6ff' : '#ff5a5f', '#f4f7fb'), transparent: true, roughness: 0.45, polygonOffset: true, polygonOffsetFactor: -2 })
       : new THREE.MeshStandardMaterial({ visible: false }));
     this.plates = ['ВРТ 214', 'КМН 508', 'СЕВ 731', 'ТРН 066', 'ОКА 390'].map((t) =>
       new THREE.MeshStandardMaterial({ map: makePlateTexture(t), roughness: 0.4 }));
@@ -748,6 +882,24 @@ export class TrafficAssets {
       depthWrite: false,
       toneMapped: false,
     });
+    // Мягкая общая контактная тень под машинами трафика (1 текстура на весь автопарк)
+    const shCv = document.createElement('canvas');
+    shCv.width = 128; shCv.height = 256;
+    const sg = shCv.getContext('2d')!;
+    sg.save();
+    sg.scale(1, 2);
+    const sGrd = sg.createRadialGradient(64, 64, 14, 64, 64, 62);
+    sGrd.addColorStop(0, 'rgba(5, 8, 15, 0.80)');
+    sGrd.addColorStop(0.58, 'rgba(5, 8, 15, 0.44)');
+    sGrd.addColorStop(1, 'rgba(5, 8, 15, 0)');
+    sg.fillStyle = sGrd;
+    sg.fillRect(0, 0, 128, 128);
+    sg.restore();
+    this.shadowMat = new THREE.MeshBasicMaterial({
+      map: new THREE.CanvasTexture(shCv),
+      transparent: true,
+      depthWrite: false,
+    });
   }
 
   private pick(list: [string, number][]) {
@@ -757,11 +909,12 @@ export class TrafficAssets {
     return list[0][0];
   }
 
-  paint(color: string) {
-    let m = this.paints.get(color);
+  paint(color: string, finish: AutomotivePaintFinish = 'auto') {
+    const key = `${finish}:${color}`;
+    let m = this.paints.get(key);
     if (!m) {
-      m = new THREE.MeshPhysicalMaterial({ color: new THREE.Color(color), metalness: 0.4, roughness: 0.32, clearcoat: 0.9, clearcoatRoughness: 0.06 });
-      this.paints.set(color, m);
+      m = createAutomotivePaint(color, finish);
+      this.paints.set(key, m);
     }
     return m;
   }
@@ -828,14 +981,8 @@ export class TrafficAssets {
     const body = new THREE.Group();
     root.add(body);
 
-    // Глянцевая белая эмаль с кобальтово-синей полосой ДПС по бортам, капоту и багажнику
-    const paintMat = new THREE.MeshPhysicalMaterial({
-      color: 0xf4f7fb,
-      metalness: 0.12,
-      roughness: 0.18,
-      clearcoat: 0.92,
-      clearcoatRoughness: 0.06,
-    });
+    // Жемчужно-белый металлик с кобальтово-синей полосой ДПС по бортам, капоту и багажнику
+    const paintMat = createAutomotivePaint(0xf2f6fa, 'auto');
     paintMat.onBeforeCompile = (s) => {
       s.vertexShader = s.vertexShader
         .replace('#include <common>', '#include <common>\nvarying vec3 vDpsP;\nvarying vec3 vDpsN;')
@@ -916,10 +1063,22 @@ vec3 dpsLivery(vec3 p, vec3 n, vec3 base) {
     frontPlate.position.set(0, 0.43, 2.48);
     body.add(frontPlate);
 
-    // Контактная тень под патрульной машиной
+    // Мягкая радиальная контактная тень под патрульной машиной (без жёсткого прямоугольного контура)
+    const carShCv = document.createElement('canvas');
+    carShCv.width = 128; carShCv.height = 256;
+    const csg = carShCv.getContext('2d')!;
+    csg.save();
+    csg.scale(1, 2);
+    const carGrad = csg.createRadialGradient(64, 64, 14, 64, 64, 62);
+    carGrad.addColorStop(0, 'rgba(5, 8, 15, 0.80)');
+    carGrad.addColorStop(0.58, 'rgba(5, 8, 15, 0.45)');
+    carGrad.addColorStop(1, 'rgba(5, 8, 15, 0)');
+    csg.fillStyle = carGrad;
+    csg.fillRect(0, 0, 128, 128);
+    csg.restore();
     const shadowPlane = new THREE.Mesh(
-      new THREE.PlaneGeometry(2.35, 5.25),
-      new THREE.MeshBasicMaterial({ color: 0x05080f, transparent: true, opacity: 0.45, depthWrite: false }),
+      new THREE.PlaneGeometry(2.55, 5.55),
+      new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(carShCv), transparent: true, depthWrite: false }),
     );
     shadowPlane.rotation.x = -Math.PI / 2;
     shadowPlane.position.y = 0.018;
@@ -1048,15 +1207,18 @@ vec3 dpsLivery(vec3 p, vec3 n, vec3 base) {
     root.add(body);
     const palette = kind === 'classic' ? CLASSIC_COLORS : kind === 'sedan' || kind === 'van' ? SEDAN_COLORS : CAB_COLORS;
     const color = this.pick(options?.colors ?? palette);
-    const paint = options?.paint ?? this.paint(policeStripe ? '#f2f3f1' : kind === 'tow' ? '#f0a51d' : kind === 'limo' ? '#181c24' : color);
-    const paint2 = options?.secondary ?? this.paint(this.rnd() < 0.75 ? '#eef0f0' : this.pick([['#b8bcc2', 1], ['#2b4f8a', 1], ['#c9b89a', 1]]));
-    const logo = player?.livery ?? this.logos[Math.floor(this.rnd() * this.logos.length)];
+    const paint = options?.paint ?? this.paint(policeStripe ? '#f2f5f8' : kind === 'tow' ? '#e89e20' : kind === 'limo' ? '#444b57' : color, 'auto');
+    const paint2Finish: AutomotivePaintFinish = kind === 'truck' ? 'commercial' : 'auto';
+    const boxColor = this.rnd() < 0.75 ? '#eef0f2' : this.pick([['#c4c9d0', 1], ['#2b5492', 1], ['#d0be9a', 1]]);
+    const paint2 = options?.secondary ?? this.paint(boxColor, paint2Finish);
+    const logoIdx = Math.floor(this.rnd() * this.logos.length);
+    const logo = player?.livery ?? (kind === 'truck' && boxColor === '#2b5492' ? this.lightLogos[logoIdx] : this.logos[logoIdx]);
     const plate = player?.plate ?? this.plates[Math.floor(this.rnd() * this.plates.length)];
     const shadowCasters: THREE.Mesh[] = [];
     let headMesh: THREE.Mesh | undefined;
     for (const [k, g] of t.parts) {
       if (k === 'logo' && kind === 'classic' && !player) continue;
-      const mat = k === 'paint' ? paint : k === 'paint2' ? paint2 : k === 'logo' ? (policeStripe ?? logo) : k === 'plate' ? plate : k === 'wood' ? options?.wood : this.mats[k];
+      const mat = k === 'paint' ? paint : k === 'paint2' ? paint2 : k === 'logo' ? (policeStripe ?? logo) : k === 'plate' ? plate : k === 'wood' ? options?.wood : (k === 'black' && kind === 'moto') ? this.riderLeatherMat : this.mats[k];
       if (!mat) continue;
       const m = new THREE.Mesh(g, mat);
       m.userData.sharedGeo = true;
@@ -1091,19 +1253,27 @@ vec3 dpsLivery(vec3 p, vec3 n, vec3 base) {
       return g;
     });
     let headGlow: THREE.Group | undefined;
-    if (!player && (kind === 'sedan' || kind === 'classic' || kind === 'van' || kind === 'truck' || kind === 'kedr' || kind === 'limo')) {
+    if (!player && (kind === 'sedan' || kind === 'classic' || kind === 'van' || kind === 'truck' || kind === 'kedr' || kind === 'limo' || kind === 'tow' || kind === 'moto')) {
       headGlow = new THREE.Group();
       headGlow.visible = false;
-      const hx = kind === 'truck' ? 0.84 : kind === 'van' || kind === 'kedr' ? 0.68 : kind === 'classic' ? 0.50 : 0.56;
-      const hy = kind === 'truck' ? 1.18 : kind === 'van' ? 0.92 : kind === 'kedr' ? 0.84 : kind === 'classic' ? 0.74 : 0.65;
-      const hz = t.length * 0.5 + 0.06;
-      for (const side of [-1, 1]) {
+      const hx = t.headGlowPos ? t.headGlowPos[0] : kind === 'truck' ? 0.84 : kind === 'van' || kind === 'kedr' ? 0.68 : kind === 'classic' ? 0.50 : 0.56;
+      const hy = t.headGlowPos ? t.headGlowPos[1] : kind === 'truck' ? 1.18 : kind === 'van' ? 0.92 : kind === 'kedr' ? 0.84 : kind === 'classic' ? 0.74 : 0.65;
+      const hz = t.headGlowPos ? t.headGlowPos[2] : t.length * 0.5 + 0.06;
+      const sides = hx < 0.05 ? [0] : [-1, 1];
+      for (const side of sides) {
         const sp = new THREE.Sprite(this.headGlowMat);
         sp.position.set(side * hx, hy, hz);
         sp.scale.set(0.95, 0.62, 1);
         headGlow.add(sp);
       }
       body.add(headGlow);
+    }
+    if (!player) {
+      const blob = new THREE.Mesh(new THREE.PlaneGeometry(t.width * 1.14, t.length * 1.12), this.shadowMat);
+      blob.rotation.x = -Math.PI / 2;
+      blob.position.y = 0.016;
+      blob.renderOrder = 1;
+      root.add(blob);
     }
     return { root, body, tail, blinkL: bl, blinkR: br, head: headMesh, headGlow, axles, template: t, shadowCasters };
   }
@@ -1139,8 +1309,8 @@ vec3 dpsLivery(vec3 p, vec3 n, vec3 base) {
     if (!glow) return;
     glow.visible = active;
     if (!active) return;
-    const sx = flashing ? 1.85 : 1.05;
-    const sy = flashing ? 1.25 : 0.68;
+    const sx = flashing ? 2.25 : 0.98;
+    const sy = flashing ? 1.45 : 0.62;
     const mat = flashing ? this.headGlowFlashMat : this.headGlowMat;
     for (const child of glow.children) {
       const sp = child as THREE.Sprite;
@@ -1158,6 +1328,7 @@ vec3 dpsLivery(vec3 p, vec3 n, vec3 base) {
       for (const d of t.details ?? []) d.geometry.dispose();
     };
     disposeTemplate(this.sedanTemplate);
+    disposeTemplate(this.classicTemplate);
     disposeTemplate(this.policeSedan);
     disposeTemplate(this.limoTemplate);
     disposeTemplate(this.truckTemplate);
@@ -1174,12 +1345,15 @@ vec3 dpsLivery(vec3 p, vec3 n, vec3 base) {
     for (const m of this.paints.values()) m.dispose();
     for (const m of Object.values(this.mats)) disposeMat(m);
     for (const m of this.logos) disposeMat(m);
+    for (const m of this.lightLogos) disposeMat(m);
     for (const m of this.plates) disposeMat(m);
+    this.riderLeatherMat.dispose();
     disposeMat(this.policeStripeMat);
     this.tailOff.dispose(); this.tailOn.dispose();
     this.blinkOff.dispose(); this.blinkOn.dispose();
     this.headOncoming.dispose(); this.headFlash.dispose();
     this.headGlowMat.map?.dispose(); this.headGlowMat.dispose(); this.headGlowFlashMat.dispose();
+    this.shadowMat.map?.dispose(); this.shadowMat.dispose();
     this.triangleOuterMat.dispose(); this.triangleStandMat.dispose();
     this.triangleGeo?.dispose(); this.triangleStandGeo?.dispose();
   }

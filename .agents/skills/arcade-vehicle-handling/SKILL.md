@@ -46,9 +46,13 @@ Replace the 2nd-order critically-damped spring with a **3rd-order / steering-rac
   - Crisp acceleration pull-back & braking lean-in (`camKick`).
   - Subtle look-ahead into upcoming road curvature (`f.fwd` sampled slightly ahead).
 
-### 4. Reliable Auto-Service Exits & Clean Collisions
+### 4. Reliable Auto-Service Exits, Clean Collisions & Zero-Ghosting Special AI Vehicles
 - **Exit Window:** Ensure `exitOpen` + braking trigger handles `90, 130, 170, 200+ km/h` cleanly (`exitsim` 4/4 PASS) by enlarging the safe detection margin and smoothly decelerating into the bay.
 - **Collision Response:** Side scrape nudges lateral velocity smoothly (`dv` impulse + friction speed scrub + yaw wobble + sparks) instead of jarring teleportation.
+- **Special AI Vehicles (Departing / Pursuing / Parked Police Cruisers):** NEVER drive a scripted vehicle (e.g., departing or pursuing police cruiser) along a fixed `d` without traffic awareness! Every non-NPC road vehicle must:
+  1. Plan its lane & speed via a zero-alloc traffic-aware controller (`Traffic.planPoliceCarStep`: detects slower vehicles ahead, steers into a verified clear passing lane without side-cutting, or brakes smoothly behind the leader if all lanes are occupied — `0` overlaps).
+  2. Expose itself as an obstacle (`Traffic.setPoliceBlocker`) so rear NPC traffic brakes or changes lanes around it instead of ghosting through it.
+  3. Enforce real solid AABB separation + crash response against the player (`collideWithPolice`) so neither departing nor parked patrol cars can ever be driven through.
 
 ## Mandatory Video Verification Gate
 Never judge handling from static screenshots! Record continuous `.mp4` gameplay clips via `threejs-web-qa --video` showing:

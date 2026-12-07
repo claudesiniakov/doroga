@@ -3,6 +3,7 @@ import { projectX, projectY, projectZ } from './surface-ray';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { Shape } from './car-shape';
 import { loft, spline, CarConfig, CarModel } from './loft';
+import { createAutomotivePaint } from './car-paint';
 import { makePlateTexture } from './textures';
 import { buildRoofRail } from './roof-rail';
 
@@ -26,9 +27,7 @@ export function buildKedr(cfg: CarConfig, envIntensity = 1): CarModel {
   const body = new THREE.Group();
   root.add(body);
 
-  const paint = new THREE.MeshPhysicalMaterial({
-    color: new THREE.Color(cfg.color), metalness: 0.12, roughness: 0.42, clearcoat: 0.6, clearcoatRoughness: 0.12, envMapIntensity: envIntensity,
-  });
+  const paint = createAutomotivePaint(cfg.color, 'suv', envIntensity);
   const plastic = new THREE.MeshStandardMaterial({ color: 0x151617, roughness: 0.78, metalness: 0 });
   const glass = new THREE.MeshPhysicalMaterial({ color: 0x0d141b, roughness: 0.03, metalness: 0.1, clearcoat: 1, envMapIntensity: 1.5 * envIntensity });
   const chrome = new THREE.MeshStandardMaterial({ color: 0xe6e8ec, metalness: 1, roughness: 0.14, envMapIntensity: envIntensity });
@@ -226,7 +225,7 @@ export function buildKedr(cfg: CarConfig, envIntensity = 1): CarModel {
   }
   tire.rotateZ(Math.PI / 2);
   const tireMat = new THREE.MeshStandardMaterial({ color: 0x141414, roughness: 0.9 });
-  const steel = new THREE.MeshStandardMaterial({ color: 0xa3a7ac, metalness: 0.55, roughness: 0.38, envMapIntensity: envIntensity });
+  const steel = new THREE.MeshStandardMaterial({ color: 0xb4bac2, metalness: 0.75, roughness: 0.28, envMapIntensity: envIntensity * 1.25 });
   const disc = new THREE.CylinderGeometry(rimR - 0.01, rimR - 0.01, 0.02, 16).rotateZ(Math.PI / 2);
   const barrel = new THREE.CylinderGeometry(rimR, rimR, W - 0.03, 16, 1, true).rotateZ(Math.PI / 2);
   const hole = new THREE.CircleGeometry(1, 16).rotateY(Math.PI / 2);

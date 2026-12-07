@@ -40,4 +40,10 @@ Options:
    - Car silhouette, wheel flushness, taillight/headlight glow, contact shadow, zero geometry glitches/spikes, crisp Absolut livery.
    - Lighting, bloom control (no glare blowouts), trees/mountains/water/snow visual cohesion, zero flickering/z-fighting/pop-in.
    - Zero HUD overlaps (`OVERLAP FAIL` = 0), hero car clearly visible on mobile Home, `exitsim`/`nan`/`blink`/`sim` all PASS.
-4. For final sign-off, pass `<out>/` MP4 clips to an independent `game-qa` Mode B Unprimed Raw Video Critic (`invoke_subagent`).
+4. **Mandatory Edge-Case & Existing-Mechanic Regression Gate (Non-Negotiable):**
+   - Whenever swapping 3D models, materials, traffic logic, or state transitions, ALWAYS run `shot=fixes` and verify EVERY interactive mechanic still fires live (not just static geometry):
+     - Per-vehicle GLB light contracts: `Head`, `Tail`, `BlinkL`, `BlinkR`, `Axle_F/R`, `headGlowPos` all non-empty across every vehicle kind, plus live oncoming high-beam flash (`flash=true`, `glow=true`, `glowSx >= 2.0`).
+     - Special vehicle physics edge cases: departing/pursuing/parked police cruisers must avoid traffic (`depOverlaps=0`, `depSteered=true`), block rear NPCs, and enforce solid collision with the player (`polHit=true`) — zero ghosting through cars.
+     - State-boundary continuity: verify year-end (`yearBreak` → `renewInsurance`) preserves active police chase (`yearCarry=true/true`) while pausing audio cleanly during modals (`drivingAudio=false`).
+   - Record and watch live gameplay video clips of any newly fixed/touched edge case (remember `Math.max(0, ...)` on `rAF` `dt` in live demo hooks so frame 1 never produces negative `dt`!).
+5. For final sign-off, pass `<out>/` video clips to an independent Unprimed Blind Video Critic (`invoke_subagent`).

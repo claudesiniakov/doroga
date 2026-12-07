@@ -3,7 +3,7 @@ import { Renderer, detectQuality } from './render';
 import { GarageScene } from './garage';
 import { buildPlayerCar } from './player-car';
 import { preloadKometaModel } from './car-vette';
-import { TrafficAssets, type TrafficKind } from './traffic-models';
+import { TrafficAssets, preloadDpsModel, preloadDpsOfficerModel, preloadTrafficPack, type TrafficKind } from './traffic-models';
 import { createMoto, createTiller } from './seasonal-vehicles';
 import cars from './cars.json';
 
@@ -19,6 +19,7 @@ renderer.setVignette(0.30);
 interface Preview {
   root: THREE.Group;
   setLivery?: (on: boolean) => void;
+  setPaintColor?: (preset: 'white' | 'black') => void;
 }
 
 const trafficNames: Record<TrafficKind, string> = {
@@ -58,15 +59,21 @@ const initialYaw = params.get('yaw');
 let spin = initialYaw === null || !Number.isFinite(Number(initialYaw));
 if (!spin) garage.yaw = Number(initialYaw);
 let livery = params.get('livery') === '1';
+let paintColor: 'white' | 'black' = params.get('color') === 'black' ? 'black' : 'white';
 let active: Preview;
 const livBtn = document.querySelector<HTMLButtonElement>('#liv')!;
+const paintBtn = document.querySelector<HTMLButtonElement>('#paint')!;
 const spinBtn = document.querySelector<HTMLButtonElement>('#spin')!;
 
 function updateControls() {
   active.setLivery?.(livery);
+  active.setPaintColor?.(paintColor);
   livBtn.hidden = !active.setLivery;
   livBtn.textContent = livery ? 'Страховка: есть' : 'Страховка: нет';
   livBtn.setAttribute('aria-pressed', String(livery));
+  paintBtn.hidden = !active.setPaintColor;
+  paintBtn.textContent = paintColor === 'black' ? 'Цвет: Чёрный металлик' : 'Цвет: Белый металлик';
+  paintBtn.setAttribute('aria-pressed', String(paintColor === 'black'));
   spinBtn.setAttribute('aria-pressed', String(spin));
 }
 
@@ -81,7 +88,11 @@ function showVehicle(id: string) {
     stand.add(model.root);
     model.root.position.sub(new THREE.Vector3(center.x, bounds.min.y, center.z));
     stand.scale.setScalar(Math.min(1, 5.6 / Math.hypot(size.x, size.z), 2.4 / size.y));
-    preview = { root: stand, setLivery: model.setLivery?.bind(model) };
+    preview = {
+      root: stand,
+      setLivery: model.setLivery?.bind(model),
+      setPaintColor: model.setPaintColor?.bind(model),
+    };
     previews.set(id, preview);
   }
   active = preview;
@@ -89,7 +100,12 @@ function showVehicle(id: string) {
   updateControls();
 }
 
-await preloadKometaModel();
+await Promise.all([
+  preloadKometaModel(),
+  preloadTrafficPack().catch(() => undefined),
+  preloadDpsModel().catch(() => undefined),
+  preloadDpsOfficerModel().catch(() => undefined),
+]);
 const formerPlayerIds = new Map([['kedr', 'traffic-kedr'], ['prostor', 'van'], ['vaz2107', 'classic']]);
 const carId = params.get('car');
 const requested = carId && (formerPlayerIds.get(carId) ?? carId);
@@ -98,6 +114,10 @@ showVehicle(select.value);
 select.addEventListener('change', () => showVehicle(select.value));
 livBtn.addEventListener('click', () => {
   livery = !livery;
+  updateControls();
+});
+paintBtn.addEventListener('click', () => {
+  paintColor = paintColor === 'black' ? 'white' : 'black';
   updateControls();
 });
 spinBtn.addEventListener('click', () => {

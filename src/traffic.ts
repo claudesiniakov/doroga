@@ -363,10 +363,170 @@ export class Traffic {
     return true;
   }
 
+  private _policeBlocker = { active: false, s: 0, d: 0, v: 0, length: 4.95, width: 2.0 };
+  private _policeStep = { targetD: 0, targetV: 0, blocked: false, minGap: Infinity };
+
+  /** Передаёт видимый патруль ДПС как реальное препятствие для попутного трафика (0 проезда НПС сквозь патруль). */
+  setPoliceBlocker(active: boolean, s = 0, d = 0, v = 0, length = 4.95, width = 2.0) {
+    const b = this._policeBlocker;
+    b.active = active;
+    b.s = s;
+    b.d = d;
+    b.v = v;
+    b.length = length;
+    b.width = width;
+  }
+
+  /** Проверка пересечения патрульной машины с любым НПС-трафиком (для тестов и отладки). */
+  countPoliceOverlaps(carS: number, carD: number, length = 4.95, width = 2.0): number {
+    let n = 0;
+    for (const v of this.list) {
+      const ox = (v.length + length) * 0.5 - 0.15 - Math.abs(v.s - carS);
+      const oy = (v.width + width) * 0.5 - 0.15 - Math.abs(v.d - carD);
+      if (ox > 0 && oy > 0) n++;
+    }
+    return n;
+  }
+
+  /**
+   * Планировщик бесколлизионного движения патрульной машины ДПС (уезд после штрафа или погоня):
+   * проверяет машины впереди и сбоку, плавно перестраивается в свободную полосу обгона,
+   * а при занятости всех полос тормозит за лидером с безопасной дистанцией (0 прохода сквозь авто).
+   */
+  planPoliceCarStep(
+    carS: number,
+    carD: number,
+    carV: number,
+    desiredV: number,
+    p: PlayerState,
+    avoidPlayer: boolean,
+    preferredD?: number,
+  ) {
+    const out = this._policeStep;
+    const polL = 4.95;
+    const polW = 2.0;
+    const halfL = polL * 0.5;
+    const halfW = polW * 0.5;
+    const layout = this.path.layoutAt(carS);
+    const fwdLanes = ROAD_LAYOUTS[layout.mode].forwardLanes;
+    const aheadLayout = this.path.layoutAt(carS + 140);
+    const aheadFwd = ROAD_LAYOUTS[aheadLayout.mode].forwardLanes;
+
+    const corridorObstacle = (laneX: number, lookAhead: number, lookBehind: number) => {
+      let minGap = Infinity;
+      let leadV = desiredV;
+      let sideBlocked = false;
+      for (const v of this.list) {
+        const latLim = v.width * 0.5 + halfW + 0.55;
+        if (Math.abs(v.d - laneX) >= latLim) continue;
+        const ds = v.s - carS;
+        const lonHalf = v.length * 0.5 + halfL;
+        if (ds > -lookBehind - lonHalf && ds < lookAhead + lonHalf) {
+          if (ds >= -lonHalf * 0.35) {
+            const gap = ds - lonHalf;
+            if (gap < minGap) {
+              minGap = gap;
+              leadV = v.dir < 0 ? 0 : v.v;
+            }
+          } else {
+            sideBlocked = true;
+          }
+        }
+      }
+      if (avoidPlayer) {
+        const latLim = p.width * 0.5 + halfW + 0.65;
+        if (Math.abs(p.d - laneX) < latLim) {
+          const ds = p.s - carS;
+          const lonHalf = p.length * 0.5 + halfL;
+          if (ds > -lookBehind - lonHalf && ds < lookAhead + lonHalf) {
+            if (ds >= -lonHalf * 0.2) {
+              const gap = ds - lonHalf;
+              if (gap < minGap) {
+                minGap = gap;
+                leadV = p.v;
+              }
+            } else {
+              sideBlocked = true;
+            }
+          }
+        }
+      }
+      return { minGap, leadV, sideBlocked };
+    };
+
+    const cur = corridorObstacle(carD, 58, 3);
+    const onShoulder = carD < fwdLanes[0] - 0.65 || carD > fwdLanes[fwdLanes.length - 1] + 0.65;
+    const needLaneChange = onShoulder || cur.minGap < Math.max(30, carV * 1.35) || (preferredD !== undefined && Math.abs(preferredD - carD) > 0.7);
+
+    let chosenD = onShoulder ? nearestOf(fwdLanes, carD) : nearestOf(fwdLanes, preferredD ?? carD);
+    if (!needLaneChange && Math.abs(carD - chosenD) < 0.8) {
+      chosenD = nearestOf(fwdLanes, carD);
+    } else {
+      let bestD = carD;
+      let bestScore = -1e9;
+      for (let i = 0; i < fwdLanes.length; i++) {
+        const lx = fwdLanes[i];
+        // Учитываем ближайшее сужение, чтобы патруль не залезал в исчезающую полосу
+        const futurePenalty = (lx < aheadFwd[0] - 0.5 || lx > aheadFwd[aheadFwd.length - 1] + 0.5) ? -18 : 0;
+        const obs = corridorObstacle(lx, 62, 11);
+        const shiftDist = Math.abs(lx - carD);
+        // Не перестраиваемся вбок, если рядом на пути к целевой полосе есть машина
+        let pathBlocked = obs.sideBlocked;
+        if (!pathBlocked && shiftDist > 0.7) {
+          const loX = Math.min(carD, lx) - 0.35;
+          const hiX = Math.max(carD, lx) + 0.35;
+          for (const v of this.list) {
+            if (v.d + v.width * 0.5 > loX && v.d - v.width * 0.5 < hiX) {
+              if (Math.abs(v.s - carS) < (v.length + polL) * 0.5 + 4.5) {
+                pathBlocked = true;
+                break;
+              }
+            }
+          }
+          if (!pathBlocked && avoidPlayer && p.d + p.width * 0.5 > loX && p.d - p.width * 0.5 < hiX) {
+            if (Math.abs(p.s - carS) < (p.length + polL) * 0.5 + 3.8) pathBlocked = true;
+          }
+        }
+        const clearGap = Math.min(obs.minGap, 80);
+        const prefBias = preferredD !== undefined ? -Math.abs(lx - preferredD) * 2.2 : -shiftDist * 0.9;
+        const score = (pathBlocked ? -200 : 0) + clearGap * 1.4 + prefBias + futurePenalty;
+        if (score > bestScore) {
+          bestScore = score;
+          bestD = lx;
+        }
+      }
+      // Если в лучшей полосе всё равно перекрыто сбоку — держим текущую полосу и тормозим
+      chosenD = bestScore > -100 ? bestD : carD;
+    }
+
+    // Финальная проверка дистанции в текущем и целевом коридоре для скорости
+    const curCheck = corridorObstacle(carD, 55, 2);
+    const tgtCheck = Math.abs(chosenD - carD) > 0.5 ? corridorObstacle(chosenD, 55, 2) : curCheck;
+    const effGap = Math.min(curCheck.minGap, tgtCheck.minGap);
+    const effLeadV = curCheck.minGap <= tgtCheck.minGap ? curCheck.leadV : tgtCheck.leadV;
+    const safeGap = Math.max(6.5, carV * 0.78);
+    let targetV = desiredV;
+    if (effGap < safeGap * 2.4) {
+      const t = clamp((effGap - 4.2) / Math.max(1, safeGap * 2.4 - 4.2), 0, 1);
+      targetV = Math.min(desiredV, effLeadV + (desiredV - effLeadV) * t * t);
+      if (effGap < 5.5) targetV = Math.min(targetV, Math.max(0, effLeadV - 3.5));
+    }
+
+    out.targetD = chosenD;
+    out.targetV = Math.max(0, targetV);
+    out.blocked = effGap < safeGap;
+    out.minGap = effGap;
+    return out;
+  }
+
   private laneFreeX(x: number, s: number, gapAhead: number, gapBehind: number, p: PlayerState, except?: Vehicle, dir: 1 | -1 = 1) {
     for (const o of this.list) {
       if (o === except || o.hazard || o.dir !== dir || !o.occupiesX(x)) continue;
       const ds = (o.s - s) * dir;
+      if (ds > -gapBehind && ds < gapAhead) return false;
+    }
+    if (dir === 1 && this._policeBlocker.active && Math.abs(this._policeBlocker.d - x) < LANE * 0.65) {
+      const ds = this._policeBlocker.s - s;
       if (ds > -gapBehind && ds < gapAhead) return false;
     }
     if (dir === 1 && ((p.mergeX !== undefined && Math.abs(p.mergeX - x) < 1.2) || Math.abs(p.d - x) < LANE * 0.6)) {
@@ -722,6 +882,12 @@ export class Traffic {
       const g = ds - (o.length + v.length) / 2;
       if (g < gap) { gap = g; lv = o.v; }
     }
+    if (dir > 0 && this._policeBlocker.active && this._policeBlocker.s > v.s) {
+      if (Math.abs(this._policeBlocker.d - x) < LANE * 0.65) {
+        const g = this._policeBlocker.s - v.s - (this._policeBlocker.length + v.length) / 2;
+        if (g < gap) { gap = g; lv = this._policeBlocker.v; }
+      }
+    }
     if (dir > 0 && p.s > v.s) {
       const inPlayerLane = (p.mergeX !== undefined && Math.abs(p.mergeX - x) < 1.2) || Math.abs(p.d - x) < LANE * 0.6;
       const inPullOverCorridor = Boolean(p.pullingOver) && p.pullOverTargetX !== undefined
@@ -1010,18 +1176,18 @@ export class Traffic {
     for (const a of v.vis.axles) a.rotation.x = v.spin;
     const assets = this.assets;
     v.vis.tail.material = v.braking ? assets.tailOn : assets.tailOff;
-    if (v.vis.head) {
+    if (v.vis.head || v.vis.headGlow) {
       if (v.wreckedHeadOn) {
         // Разбитые фары встречной машины слабо мерцают и гаснут после удара
         const flicker = v.wreckT < 0.7 && Math.floor(time * 24) % 3 === 0;
-        v.vis.head.material = flicker ? assets.headOncoming : assets.mats.head;
+        if (v.vis.head) v.vis.head.material = flicker ? assets.headOncoming : assets.mats.head;
         assets.setHeadGlow(v.vis.headGlow, flicker, false);
       } else if (v.dir < 0) {
-        const flashOn = v.headFlashing && Math.floor(time * 9) % 2 === 0;
-        v.vis.head.material = flashOn ? assets.headFlash : assets.headOncoming;
+        const flashOn = v.headFlashing && Math.floor(time * 8) % 2 === 0;
+        if (v.vis.head) v.vis.head.material = flashOn ? assets.headFlash : assets.headOncoming;
         assets.setHeadGlow(v.vis.headGlow, true, flashOn);
       } else {
-        v.vis.head.material = assets.mats.head;
+        if (v.vis.head) v.vis.head.material = assets.mats.head;
         assets.setHeadGlow(v.vis.headGlow, false, false);
       }
     }

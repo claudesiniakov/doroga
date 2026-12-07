@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { clamp } from './noise';
 import { makePlateTexture } from './textures';
 import { spline, bodyStations, loft, type CarConfig, type CarModel } from './loft';
+import { createAutomotivePaint } from './car-paint';
 export { spline, bodyStations, loft, type CarConfig, type CarModel };
 
 // ——— силуэт купе (метры; +Z — вперёд, Y — вверх) ———
@@ -83,10 +84,7 @@ export function buildCar(cfg: CarConfig, envIntensity = 1): CarModel {
   const body = new THREE.Group();
   root.add(body);
 
-  const paint = new THREE.MeshPhysicalMaterial({
-    color: new THREE.Color(cfg.color), metalness: 0.35, roughness: 0.28,
-    clearcoat: 1, clearcoatRoughness: 0.035, envMapIntensity: envIntensity,
-  });
+  const paint = createAutomotivePaint(cfg.color, 'auto', envIntensity);
   const black = new THREE.MeshPhysicalMaterial({ color: 0x0b0b0c, roughness: 0.45, metalness: 0.1, clearcoat: 0.3, envMapIntensity: envIntensity });
   const glass = new THREE.MeshPhysicalMaterial({
     color: 0x0c1218, roughness: 0.02, metalness: 0.1, clearcoat: 1, clearcoatRoughness: 0.01,

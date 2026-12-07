@@ -249,7 +249,7 @@
   background: radial-gradient(circle at 32% 30%, #ffffff 0%, #eef2f6 65%, #d6dee8 100%);
 }
 .car-swatch.swatch-black {
-  background: radial-gradient(circle at 32% 30%, #4b5566 0%, #191f2a 55%, #090c12 100%);
+  background: radial-gradient(circle at 32% 28%, #7c899e 0%, #3d4554 48%, #1e232c 100%);
 }
 .car-swatch:hover { transform: scale(1.08); }
 .car-swatch.on {

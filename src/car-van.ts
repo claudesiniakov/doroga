@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { projectZ } from './surface-ray';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { loft, CarConfig, CarModel } from './loft';
+import { createAutomotivePaint } from './car-paint';
 import { makePlateTexture } from './textures';
 import { buildRoofRail } from './roof-rail';
 import { VAN, vanShape, vanGreenhouse, vanBodyClassify } from './van-shape';
@@ -15,9 +16,7 @@ export function buildVan(cfg: CarConfig, envIntensity = 1): CarModel {
   const body = new THREE.Group();
   root.add(body);
 
-  const paint = new THREE.MeshPhysicalMaterial({
-    color: new THREE.Color(cfg.color), metalness: 0.45, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: envIntensity,
-  });
+  const paint = createAutomotivePaint(cfg.color, 'auto', envIntensity);
   const plastic = new THREE.MeshStandardMaterial({ color: 0x141516, roughness: 0.7 });
   const glass = new THREE.MeshPhysicalMaterial({ color: 0x0c1218, roughness: 0.03, metalness: 0.1, clearcoat: 1, envMapIntensity: 1.5 * envIntensity });
   const chrome = new THREE.MeshStandardMaterial({ color: 0xe6e8ec, metalness: 1, roughness: 0.14, envMapIntensity: envIntensity });

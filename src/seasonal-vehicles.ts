@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { axleGeometry, Builder, type MatKey, type TrafficAssets, type TrafficTemplate } from './traffic-models';
+import { axleGeometry, Builder, extractTrafficGlbTemplate, type MatKey, type TrafficAssets, type TrafficTemplate } from './traffic-models';
 
 /** Спортбайк с мотоциклистом. Колёса — отдельные «оси» по центру (наклоняются вместе с кузовом). */
 function buildMoto(): TrafficTemplate<'moto'> {
@@ -181,14 +181,14 @@ function buildTiller(): TrafficTemplate<'tiller'> {
   };
 }
 
-const MOTO_COLORS: [string, number][] = [['#c4101a', 3], ['#1f4f9c', 2], ['#111214', 3], ['#f2f2f0', 2], ['#f5c518', 1], ['#2e8b3e', 1], ['#e06a12', 1]];
-const TILLER_COLORS: [string, number][] = [['#c4251c', 3], ['#e06a12', 2], ['#2e7d3a', 1], ['#1f4f9c', 1]];
+const MOTO_COLORS: [string, number][] = [['#c81c26', 3], ['#2860b4', 2], ['#424a58', 3], ['#f0f2f5', 2], ['#f0be20', 1], ['#2f8f46', 1], ['#e67218', 1]];
+const TILLER_COLORS: [string, number][] = [['#c82a20', 3], ['#e47018', 2], ['#308242', 1], ['#265db0', 1]];
 
 let motoTemplate: TrafficTemplate<'moto'> | undefined;
 let tillerTemplate: TrafficTemplate<'tiller'> | undefined;
 
 export function createMoto(assets: TrafficAssets) {
-  return assets.createPrototype(motoTemplate ??= buildMoto(), MOTO_COLORS, { wheelsOnBody: true });
+  return assets.createPrototype(motoTemplate ??= extractTrafficGlbTemplate('moto') ?? buildMoto(), MOTO_COLORS, { wheelsOnBody: true });
 }
 
 export function createTiller(assets: TrafficAssets) {

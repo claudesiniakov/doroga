@@ -59,8 +59,8 @@ export default defineConfig({
       },
     },
   ],
-  server: { proxy },
-  preview: { proxy },
+  server: { port: 5188, proxy },
+  preview: { port: 4188, proxy },
   build: {
     target: 'es2022', chunkSizeWarningLimit: 1500,
     rollupOptions: { input: { main: 'index.html', proto: 'proto.html' } },

@@ -108,8 +108,10 @@ export class DriveScene {
   private sky!: THREE.Mesh;
   private skyUniforms!: SkyDomeUniforms;
   private sun = new THREE.DirectionalLight(0xffd49e, 4.6);
+  private skyFillLight = new THREE.DirectionalLight(0xc2dcff, 0.92);
   private hemiLight = new THREE.HemisphereLight(0xb8dcff, 0x9b8662, 1.52);
   private sunDir = new THREE.Vector3();
+  private skyFillDir = new THREE.Vector3();
   private car!: CarModel;
   private cfg!: CarConfig;
   private frame: RoadFrame;
@@ -255,20 +257,45 @@ export class DriveScene {
     this.activeTransitionStart = null;
     this.laneBlendFromX = null;
     this.laneBlendToX = null;
-    // Патруль прошлого года не переносим: у нового года своё расписание (но счётчик задержаний policeCaughtCount сохраняется на весь заезд!).
+    // Пост ДПС прошлого года убираем, но активная погоня переходит в следующий страховой год!
     this.policeS = null;
-    this.chase.active = false;
-    this.chase.offered = false;
-    this.chase.peak = 0;
-    this.chase.slow = 0;
-    this.chase.catchT = -1;
-    this.chase.done = false;
-    this.chase.stage = 'idle';
-    this.chaseCrashes = 0;
-    if (this.chaseCar) this.chaseCar.vis.root.visible = false;
     if (this.police) this.police.vis.root.visible = false;
+    const carryChase = this.chase.active;
+    if (carryChase) {
+      this.chase.active = true;
+      this.chase.offered = true;
+      this.chase.peak = Math.max(this.v, CRUISE);
+      this.chase.slow = 0;
+      this.chase.catchT = -1;
+      this.chase.done = false;
+      this.chase.stage = 'pursuit';
+      this.chase.carS = Math.max(0, this.s - 15);
+      this.chase.carD = this.d;
+      this.chase.carV = Math.max(this.v, CRUISE);
+      this.chase.carDv = 0;
+      if (!this.chaseCar) {
+        this.chaseCar = this.traffic.assets.createPolice(false) as typeof this.police;
+        this.scene.add(this.chaseCar!.vis.root);
+      }
+      this.chaseCar!.vis.root.visible = true;
+      this.placeChaseCar(this.chase.carS, this.chase.carD, 0, 0);
+    } else {
+      this.chase.active = false;
+      this.chase.offered = false;
+      this.chase.peak = 0;
+      this.chase.slow = 0;
+      this.chase.catchT = -1;
+      this.chase.done = false;
+      this.chase.stage = 'idle';
+      this.chaseCrashes = 0;
+    this.policeHitCooldown = 0;
+    this.traffic.setPoliceBlocker(false);
+      if (this.chaseCar) this.chaseCar.vis.root.visible = false;
+    }
+    this.policeHitCooldown = 0;
     this.updatePolice(0);
     this.phase = 'drive';
+    if (carryChase) this.onChase?.();
   }
   startCoins = 100;
   startS = DEFAULT_START_S;
@@ -346,6 +373,7 @@ export class DriveScene {
   lastCaughtOutcome: CaughtOutcome | null = null;
   /** Сколько ДТП случилось уже во время погони — влияет на статью при поимке. */
   chaseCrashes = 0;
+  private policeHitCooldown = 0;
   /** Скорость в момент проверки: после «Поехать дальше» её не теряем. */
   private checkSpeed = 0;
   private chaseCar?: { vis: { root: THREE.Group }; red: THREE.MeshStandardMaterial; blue: THREE.MeshStandardMaterial };
@@ -395,22 +423,63 @@ export class DriveScene {
     this.skyUniforms = this.sky.userData.skyUniforms as SkyDomeUniforms;
     this.scene.add(this.sky);
 
-    // окружение для отражений и рассеянного света — яркий купол неба для чистого перламутра кузова
+    // Контрастный HDR-купол отражений (PMREM IBL) для реалистичного автомобильного металлика (0 мс/кадр в рантайме)
     const envScene = new THREE.Scene();
-    const envSky = stylizedSkyDome(skySunDir, 1000);
-    envScene.add(envSky);
-    const skyFillDome = new THREE.Mesh(
-      new THREE.SphereGeometry(920, 24, 12, 0, Math.PI * 2, 0, Math.PI * 0.55),
-      new THREE.MeshBasicMaterial({ color: 0xdcecff, side: THREE.BackSide, transparent: true, opacity: 0.42 }),
+    const envDome = new THREE.Mesh(
+      new THREE.SphereGeometry(1000, 48, 24),
+      new THREE.ShaderMaterial({
+        uniforms: { uSunDir: { value: skySunDir.clone().normalize() } },
+        side: THREE.BackSide,
+        depthWrite: false,
+        fog: false,
+        toneMapped: false,
+        vertexShader: /* glsl */ `
+          varying vec3 vDir;
+          void main() {
+            vDir = normalize(position);
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: /* glsl */ `
+          uniform vec3 uSunDir;
+          varying vec3 vDir;
+          void main() {
+            vec3 d = normalize(vDir);
+            float y = d.y;
+            float sunCos = max(dot(d, uSunDir), 0.0);
+
+            // Верхняя полусфера: чистое небо + яркий световой пояс горизонта + мягкое HDR-пятно солнца
+            vec3 zenith = vec3(0.46, 0.74, 1.16);
+            vec3 midSky = vec3(0.84, 1.02, 1.28);
+            vec3 horizon = vec3(1.74, 1.60, 1.40);
+            vec3 sky = mix(horizon, midSky, smoothstep(0.0, 0.28, max(y, 0.0)));
+            sky = mix(sky, zenith, smoothstep(0.22, 0.85, max(y, 0.0)));
+
+            // Умеренный HDR-блик солнца (без пересвета/bloom-артефактов) + небесный контровой отсвет
+            sky += vec3(1.50, 1.24, 0.88) * pow(sunCos, 10.0) * smoothstep(0.68, 0.0, max(y, 0.0));
+            sky += vec3(1.90, 1.68, 1.32) * pow(sunCos, 84.0) * smoothstep(-0.02, 0.08, y);
+            // Мягкая верхняя полоса облачного света — даёт чёткие студийно-дорожные блики на капоте, крыше и корме
+            float cloudBand = exp(-pow((y - 0.30) / 0.17, 2.0)) * (0.62 + 0.38 * sin(atan(d.z, d.x) * 2.0 + 0.6));
+            sky += vec3(0.40, 0.44, 0.50) * cloudBand;
+
+            // Чёткий автомобильный разрыв на линии горизонта + мягкий небесно-береговой отсвет в нижней полусфере:
+            // вертикальные теневые борта (Home и мобильный q=low) отражают y=-0.45..0 и чётко лепят форму крыльев и дверей!
+            vec3 groundNear = vec3(0.46, 0.51, 0.60);
+            vec3 groundDeep = vec3(0.27, 0.31, 0.38);
+            vec3 ground = mix(groundNear, groundDeep, smoothstep(-0.04, -0.68, y));
+            // Деликатный отражённый рефлекс от светлого побережья/неба по бокам (избегает мёртвой черноты на теневой двери)
+            float sideBounce = exp(-pow((y + 0.24) / 0.22, 2.0)) * (0.65 + 0.35 * cos(atan(d.z, d.x) * 2.0));
+            ground += vec3(0.14, 0.18, 0.24) * sideBounce;
+
+            // Резкий, но сглаженный переход прямо на горизонте (-0.05..+0.03) для фирменной линии отражения металлика
+            vec3 col = mix(ground, sky, smoothstep(-0.05, 0.03, y));
+            gl_FragColor = vec4(col, 1.0);
+          }
+        `,
+      }),
     );
-    envScene.add(skyFillDome);
-    const horizonRing = new THREE.Mesh(
-      new THREE.CylinderGeometry(880, 880, 180, 48, 1, true),
-      new THREE.MeshBasicMaterial({ color: 0xffe8c8, side: THREE.BackSide, transparent: true, opacity: 0.58 }),
-    );
-    horizonRing.position.y = 32;
-    envScene.add(horizonRing);
-    this.scene.environment = envGen.fromScene(envScene, 0.025).texture;
+    envScene.add(envDome);
+    this.scene.environment = envGen.fromScene(envScene, 0.016).texture;
     this.scene.environmentIntensity = 1.38;
     disposeObject(envScene);
 
@@ -439,6 +508,14 @@ export class DriveScene {
     sh.bias = -0.00028;
     sh.normalBias = 0.028;
     this.scene.add(this.sun, this.sun.target);
+    // Лёгкий zero-shadow небесный контровой свет напротив солнца: подсвечивает металлик на теневом борту (Home + mobile q=low)
+    this.skyFillLight.castShadow = false;
+    this.skyFillDir.setFromSphericalCoords(
+      1,
+      THREE.MathUtils.degToRad(90 - 26),
+      THREE.MathUtils.degToRad(SUN_AZIMUTH + 152),
+    );
+    this.scene.add(this.skyFillLight, this.skyFillLight.target);
     // чистая небесная подсветка теней — плавно адаптируется под все 4 сезона!
     this.scene.add(this.hemiLight);
 
@@ -852,6 +929,8 @@ export class DriveScene {
     this.chase.done = false;
     this.chase.stage = 'idle';
     this.chaseCrashes = 0;
+    this.policeHitCooldown = 0;
+    this.traffic.setPoliceBlocker(false);
     this.checkSpeed = 0;
     this.policeS = null;
     if (this.chaseCar) this.chaseCar.vis.root.visible = false;
@@ -1356,6 +1435,11 @@ export class DriveScene {
     this.updateSun();
     this.world.update(this.s, this.car.root.position);
     const canCrash = this.phase === 'drive' || this.phase === 'pitOut' || this.phase === 'policeOut';
+    const chaseSolid = Boolean(
+      this.chaseCar?.vis.root.visible
+      && (this.chase.stage === 'departing' || this.chase.stage === 'stopping' || this.chase.stage === 'stopped' || this.chase.stage === 'pursuit'),
+    );
+    this.traffic.setPoliceBlocker(chaseSolid, this.chase.carS, this.chase.carD, this.chase.carV, 4.95, 2.0);
     this.traffic.update(dt, this.playerState(), this.odometer, time, canCrash);
     // Расталкивание со всеми задетыми машинами: плавный отброс без резкой телепортации.
     if (this.traffic.overlapping && canCrash) {
@@ -1379,6 +1463,7 @@ export class DriveScene {
     }
     this.updatePolice(time, dt);
     this.updateChase(dt, time);
+    this.collideWithPolice(dt, canCrash);
     const pickup = this.roadCoins.update(fromS, this.s, this.d, time, this.phase === 'drive');
     if (pickup) this.collectPickup(pickup);
     this.shakeAmp = Math.max(0, this.shakeAmp - dt * 1.6);
@@ -1421,8 +1506,8 @@ export class DriveScene {
       this.health > 0 && this.fuel > 0) {
       this.phase = 'yearBreak';
       this.endReason = 'year';
-      // Страховой год кончился — погоня прекращается.
-      this.stopChase();
+      // Активная погоня ДПС переносится в следующий страховой год; уезжающий патруль просто скрываем.
+      if (!this.chase.active && this.chase.stage !== 'idle') this.stopChase();
       this.onYearEnd?.();
     }
   }
@@ -1577,6 +1662,8 @@ export class DriveScene {
       Math.round(leadZ / texel) * texel,
     );
     this.sun.position.copy(this.sun.target.position).addScaledVector(this.sunDir, 210);
+    this.skyFillLight.target.position.copy(p);
+    this.skyFillLight.position.copy(p).addScaledVector(this.skyFillDir, 80);
   }
 
   private chaseOffset(out: THREE.Vector3, look: THREE.Vector3) {
@@ -1771,6 +1858,8 @@ export class DriveScene {
     this.chase.stage = 'departing';
     this.chase.carV = Math.max(this.chase.carV, 8);
     this.chaseCrashes = 0;
+    this.policeHitCooldown = 0;
+    this.traffic.setPoliceBlocker(false);
     this.policeS = null;
     // Не ставим новый пост в ближайшие 25 игровых дней, чтобы не поймали повторно через пару секунд
     while (this.policeIndex < this.policeDays.length && this.policeDays[this.policeIndex] < this.insuranceDays + 25) {
@@ -1822,6 +1911,8 @@ export class DriveScene {
     this.chase.peak = this.v;
     this.chase.slow = 0;
     this.chaseCrashes = 0;
+    this.policeHitCooldown = 0;
+    this.traffic.setPoliceBlocker(false);
     this.chase.catchT = -1;
     this.chase.done = false;
     this.chase.stage = 'pursuit';
@@ -1874,17 +1965,22 @@ export class DriveScene {
 
   private updateChase(dt: number, time: number) {
     const c = this.chase;
-    if (this.phase === 'yearBreak' && (c.active || c.stage !== 'idle')) {
-      this.stopChase();
+    if (this.phase === 'yearBreak') {
+      if (!c.active && c.stage !== 'idle') this.stopChase();
       return;
     }
-    // Патруль плавно уезжает вперёд после того, как отпустил игрока со штрафами
+    // Патруль физически объезжает трафик и плавно уезжает вперёд после того, как отпустил игрока со штрафами
     if (c.stage === 'departing') {
-      c.carV = Math.min(40, c.carV + 10 * dt);
+      const step = this.traffic.planPoliceCarStep(c.carS, c.carD, c.carV, 40, this.playerState(), true);
+      const accel = step.targetV > c.carV ? 9.5 : 16;
+      c.carV = clamp(c.carV + clamp(step.targetV - c.carV, -accel * dt, accel * dt), 0, 42);
       c.carS += c.carV * dt;
-      const yaw = Math.atan2(c.carDv, Math.max(c.carV, 4));
+      const latErr = step.targetD - c.carD;
+      c.carDv = damp(c.carDv, clamp(latErr * 4.5, -5.8, 5.8), 10, dt);
+      c.carD += c.carDv * dt;
+      const yaw = clamp(Math.atan2(c.carDv, Math.max(c.carV, 4)), -0.22, 0.22);
       this.placeChaseCar(c.carS, c.carD, yaw, time);
-      if (c.carS > this.s + 110) {
+      if (c.carS > this.s + 135 || c.carS < this.s - 95) {
         c.stage = 'idle';
         if (this.chaseCar) this.chaseCar.vis.root.visible = false;
       }
@@ -1963,17 +2059,64 @@ export class DriveScene {
       this.traffic.clearCorridorForPoliceStop(this.s + 12, this.d);
       return;
     }
-    // В фазе преследования держим патруль сзади на безопасной свободной траектории
+    // В фазе преследования держим патруль сзади на безопасной свободной траектории (без прохода сквозь трафик)
     const chaseTargetS = Math.max(0, this.s - 14);
-    const chaseTargetD = this.traffic.isSpotClear(chaseTargetS, this.d, 5, 1.3)
-      ? this.d
-      : this.traffic.pickClearOvertakeX(this.playerState());
-    c.carS = damp(c.carS, chaseTargetS, 8, dt);
-    c.carDv = damp(c.carDv, clamp((chaseTargetD - c.carD) * 4, -5, 5), 10, dt);
+    const chaseStep = this.traffic.planPoliceCarStep(c.carS, c.carD, c.carV, this.v + 6, this.playerState(), false, this.d);
+    const desiredCarS = chaseStep.blocked ? c.carS + Math.min(this.v, chaseStep.targetV) * dt : damp(c.carS, chaseTargetS, 8, dt);
+    c.carS = Math.min(desiredCarS, this.s - 7.5);
+    c.carDv = damp(c.carDv, clamp((chaseStep.targetD - c.carD) * 4.2, -5.5, 5.5), 10, dt);
     c.carD += c.carDv * dt;
-    c.carV = this.v;
+    c.carV = Math.max(0, Math.min(this.v, chaseStep.targetV));
     const yaw = clamp(Math.atan2(c.carDv, Math.max(this.v, 6)), -0.18, 0.18);
     this.placeChaseCar(c.carS, c.carD, yaw, time);
+  }
+
+  /** Твёрдая физическая коллизия игрока с уезжающим/преследующим патрулём и стоящим постом ДПС (0 проезда насквозь!). */
+  private collideWithPolice(dt: number, canCrash: boolean) {
+    this.policeHitCooldown = Math.max(0, this.policeHitCooldown - dt);
+    if (!canCrash) return;
+    const polL = 4.95;
+    const polW = 2.0;
+
+    const resolveAgainst = (polS: number, polD: number, polV: number, isChase: boolean) => {
+      const ds = polS - this.s;
+      const dd = polD - this.d;
+      const ox = (polL + this.car.length) * 0.5 - Math.abs(ds);
+      const oy = (polW + this.car.width) * 0.5 - 0.12 - Math.abs(dd);
+      if (ox <= 0 || oy <= 0) return;
+
+      const side = oy < ox * 0.6;
+      const sideSign = dd < 0 ? -1 : 1;
+      if (side) {
+        const pushDir = dd >= 0 ? -1 : 1;
+        this.d += pushDir * (oy + 0.14);
+        this.v *= 0.88;
+        const layout = this.world.path.layoutAt(this.s, this.layoutTmp);
+        const targetX = clamp(this.d + pushDir * 1.4, -layout.halfWidth + 1.0, layout.halfWidth - 1.0);
+        this.lane = this.laneForX(layout.mode, targetX);
+        this.dv = pushDir * Math.max(2.6, Math.abs(this.dv) * 0.45);
+        this.latAcc *= -0.35;
+      } else {
+        this.s += ds >= 0 ? -(ox + 0.25) : (ox + 0.25);
+        this.v = ds >= 0 ? Math.min(this.v, Math.max(0, polV - 3)) : Math.max(this.v, polV + 2);
+        if (isChase && ds >= 0) this.chase.carV = Math.min(42, this.chase.carV + 2.5);
+      }
+      this.placeCar(0);
+
+      if (this.policeHitCooldown <= 0) {
+        this.policeHitCooldown = 1.1;
+        const severity = side ? 0.35 : clamp(Math.abs(this.v - polV) / 15, 0.28, 1);
+        this.crash({ severity, side, sideSign, fault: 'player' });
+      }
+    };
+
+    if (this.chaseCar?.vis.root.visible && (this.chase.stage === 'departing' || this.chase.stage === 'pursuit')) {
+      resolveAgainst(this.chase.carS, this.chase.carD, this.chase.carV, true);
+    }
+    if (this.policeS !== null && this.police?.vis.root.visible && this.phase === 'drive') {
+      const pHalf = this.world.path.halfWidthAt(this.policeS);
+      resolveAgainst(this.policeS, pHalf - 0.85, 0, false);
+    }
   }
 
   private placeChaseCar(s: number, lateral: number, yaw: number, time: number) {

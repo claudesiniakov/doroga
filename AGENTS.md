@@ -2,6 +2,7 @@
 
 ## Стек и архитектура
 - **Движок и сборка:** Three.js + TypeScript + Vite (`npm run build` запускает `tsc --noEmit && vite build`).
+- **Локальный dev-сервер (Non-Negotiable):** НИКОГДА не занимать порт `5173` (на нём работает другая игра). Для `doroga` всегда использовать порт **`5188`** (`vite.config.ts`: `server.port = 5188`, `preview.port = 4188`).
 - **Аудио:** Web Audio API (`src/audio.ts`) + студийные сэмплы в `public/audio/*.mp3` (коммерчески чистые: Adobe Royalty-Free / Kenney CC0 / Own; см. `docs/audio/CREDITS.md`).
 - **Рендер и производительность:** 60 FPS приоритет на мобильных (iOS Safari / Android Chrome) и слабых ноутбуках.
   - Все процедурные текстуры считаются в Web Worker (`src/texture-worker.ts`).

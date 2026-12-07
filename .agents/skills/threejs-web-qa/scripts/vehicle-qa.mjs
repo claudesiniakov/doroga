@@ -46,6 +46,7 @@ function findBrowser() {
 
 async function mockDate(ctx, isoDate) {
   await ctx.addInitScript((iso) => {
+    try { localStorage.setItem('doroga.osagoLessonSeen', '1'); } catch {}
     const fixed = new Date(iso).getTime();
     const OrigDate = Date;
     class FakeDate extends OrigDate {

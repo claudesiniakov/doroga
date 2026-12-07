@@ -21,7 +21,7 @@
 </head>
 <body>
   <h1>Wall of Shame vs Gold Standard — Выученные уроки (doroga)</h1>
-  <p>Всего уроков: 29. Обновлено: 2026-12-07T09:48:07.822Z</p>
+  <p>Всего уроков: 36. Обновлено: 2026-12-07T15:59:17.436Z</p>
   
       <section class="card status-proven">
         <header>
@@ -68,11 +68,11 @@
         </div>
       </section>
 
-      <section class="card status-proven">
+      <section class="card status-recurred">
         <header>
           <span class="id">L-004</span>
           <span class="domain">vehicle / major--</span>
-          <span class="badge">PROVEN (x18)</span>
+          <span class="badge">RECURRED (x19)</span>
         </header>
         <p><strong>Симптом:</strong> Плоские «мультяшные» задние фонари без 3D-оптики и LED-свечения: В chase-камере (07_highway_rear_summer.png) и сзади 3/4 (03_studio_rear34_livery.png) фонари выглядят как плоские матово-чёрные капли с наклеенными оранжево-лососёвыми кружками. Нет объёмного корпуса, стеклянных бликов, современной красной LED-подписи и выраженного свечения габаритов/стоп-сигналов.</p>
         <p><strong>Правило:</strong> Сделать объёмные 3D-фонари с тёмным внутренним отражателем, глянцевым стеклом и чёткой современной красной LED-графикой (ориентир — kometa-gt-concept.jpg), с различимым ярким режимом стоп-сигналов и поворотников.</p>
@@ -410,6 +410,111 @@
         <div class="pair">
           <div class="col bad"><h4>BAD (Забраковано)</h4><img src="L-029_bad.jpg" alt="BAD"></div>
           <div class="col good"><h4>GOOD (Эталон)</h4><img src="L-029_good.png" alt="GOOD"></div>
+        </div>
+      </section>
+
+      <section class="card status-proven">
+        <header>
+          <span class="id">L-030</span>
+          <span class="domain">vehicle / metallic-automotive-paint-and-graphite-black</span>
+          <span class="badge">PROVEN (x1)</span>
+        </header>
+        <p><strong>Симптом:</strong> Чёрная Комета GT (#090b0f) проваливается в сплошной чёрный силуэт без читаемых граней, а остальные машины трафика и белый кузов выглядят матово-пластиковыми вместо реалистичного металлика</p>
+        <p><strong>Правило:</strong> Для чёрного металлика НИКОГДА не используй near-zero albedo (#090b0f): применяй графитово-чёрную базу (~#444d5c, luma 0.06-0.09) с metalness&gt;=0.80, roughness~0.24, clearcoat=1.0; для всех авто — единый профиль двухслойного металлика (car-paint.ts) и не-тонмапленный HDR PMREM IBL с чётким контрастом светлого горизонта над сланцевым асфальтом</p>
+        <p><strong>Гейт:</strong> <code>shot=fixes METALLIC_PAINT (blackM=0.78, blackLuma=0.096, blackCoat=1, whiteM=0.42, trDarkM=0.78, trColM=0.75) + Blind 3D Critic R2 SHIP (9.2/10)</code></p>
+        <div class="pair">
+          <div class="col bad"><h4>BAD (Забраковано)</h4><img src="L-030_bad.png" alt="BAD"></div>
+          <div class="col good"><h4>GOOD (Эталон)</h4><img src="L-030_good.png" alt="GOOD"></div>
+        </div>
+      </section>
+
+      <section class="card status-proven">
+        <header>
+          <span class="id">L-031</span>
+          <span class="domain">vehicle / major--class-a-shading-home-mobile-q-l</span>
+          <span class="badge">PROVEN (x1)</span>
+        </header>
+        <p><strong>Симптом:</strong> Теневой борт чёрного металлика схлопывается в тёмный силуэт на Home-экране (особенно на мобильном q=low): На главном экране в 26_mobile_home_black_low.png (мобильный q=low) и 09_home_black_metallic_livery.png (десктоп, чистый чёрный), а также при боковом облёте в video_black_highway_summer.webm (00:05) камера смотрит на теневой левый борт машины: дверь, боковой воздухозаборник, переднее крыло, капот и граница бокового стекла почти полностью проваливаются в тёмное пятно, тогда как объём читается только на узком участке заднего бампера.</p>
+        <p><strong>Правило:</strong> Добавить мягкий холодный небесно-горизонтный градиент в теневой полусфере игрового PMREM IBL (чтобы боковина ловила деликатный отражённый свет без превращения базы в серый пластик) и на профиле q=low сохранить рабочий отражательный/clearcoat-блик на чёрном металлике, чтобы на мобильном Home-экране чётко читались грани крыльев, капота и бокового воздухозаборника.</p>
+        <p><strong>Гейт:</strong> <code>Mobile q=low Home 26 + Desktop Home 08 (skyFillLight + HDR envDome bounce) + Blind 3D Critic R2 SHIP (9.2/10)</code></p>
+        <div class="pair">
+          <div class="col bad"><h4>BAD (Забраковано)</h4><img src="L-031_bad.png" alt="BAD"></div>
+          <div class="col good"><h4>GOOD (Эталон)</h4><img src="L-031_good.png" alt="GOOD"></div>
+        </div>
+      </section>
+
+      <section class="card status-proven">
+        <header>
+          <span class="id">L-032</span>
+          <span class="domain">vehicle / major--ibl-proto-html-</span>
+          <span class="badge">PROVEN (x1)</span>
+        </header>
+        <p><strong>Симптом:</strong> В студии «Чёрный металлик» выглядит как светло-средний серебристо-стальной ганметал, а не чёрный: На всех 5 студийных ракурсах (11_studio_black_front34_clean.png .. 15_studio_black_front34_livery.png) при активном цвете «Чёрный металлик» равномерный светло-серый купол студии высветляет высокометаллический графит до светло-среднего стального/серебристого оттенка — значительно светлее собственных стёкол, воздухозаборника и диффузора, что противоречит глубокому чёрному виду на трассе (23–25).</p>
+        <p><strong>Правило:</strong> Перекалибровать студийный IBL в /proto.html под тёмный шоурум: снизить общую заполняющую яркость стен/пола окружения и оставить 2–3 узких контрастных HDR-софтбокса (верхний и боковые стрипы), чтобы чёрный металлик оставался глубоким обсидианово-чёрным в полутонах с чёткими белыми световыми лентами по граням кузова.</p>
+        <p><strong>Гейт:</strong> <code>Dark showroom softbox PMREM in /proto.html (11-15 obsidian-graphite + white highlight ribbons) + Blind 3D Critic R2 SHIP (9.2/10)</code></p>
+        <div class="pair">
+          <div class="col bad"><h4>BAD (Забраковано)</h4><img src="L-032_bad.png" alt="BAD"></div>
+          <div class="col good"><h4>GOOD (Эталон)</h4><img src="L-032_good.png" alt="GOOD"></div>
+        </div>
+      </section>
+
+      <section class="card status-proven">
+        <header>
+          <span class="id">L-033</span>
+          <span class="domain">vehicle / no-procedural-soapbar-traffic-glb-pack</span>
+          <span class="badge">PROVEN (x1)</span>
+        </header>
+        <p><strong>Симптом:</strong> Процедурные loft/BoxGeometry машины трафика (Простор 7, седан, грузовик, эвакуатор) выглядят как примитивные мыльницы и резко диссонируют с качественной скульптурной GLB-моделью Кометы GT и патруля ДПС</p>
+        <p><strong>Правило:</strong> НИКОГДА не смешивай скульптурного GLB-героя с процедурными loft/BoxGeometry машинами трафика: весь автопарк трафика должен собираться из единого семейства GLB одного стиля/автора в оптимизированный пакет public/models/traffic-pack.glb (~5-6.5k tris/авто, раздельные оси Axle_F/R и огни Tail/BlinkL/BlinkR/Head)</p>
+        <p><strong>Гейт:</strong> <code>Single-family CC-BY traffic-pack.glb (8 vehicles, 2.4MB, shot=fixes glbTraffic=true, 60.2 FPS desktop / 103.9 FPS mobile) + Blind 3D Critic R2 SHIP (9.2/10)</code></p>
+        <div class="pair">
+          <div class="col bad"><h4>BAD (Забраковано)</h4><img src="L-033_bad.jpg" alt="BAD"></div>
+          <div class="col good"><h4>GOOD (Эталон)</h4><img src="L-033_good.png" alt="GOOD"></div>
+        </div>
+      </section>
+
+      <section class="card status-proven">
+        <header>
+          <span class="id">L-034</span>
+          <span class="domain">vehicle / major-traffic-fleet-motorcycle-geometr</span>
+          <span class="badge">PROVEN (x1)</span>
+        </header>
+        <p><strong>Симптом:</strong> Сплошное «блинное» переднее колесо и мятый обтекатель мотоцикла выбиваются из стиля автопарка: На 22_studio_traffic_moto.png переднее колесо мотоцикла выглядит как сплошной глухой цилиндр с резким чёрно-серым переломом затенения поперёк (отсутствуют спицы, разделение обода и шины, просвет и чёткие перья вилки). Синий металлик обтекателя и хвоста имеет мятую бугристую органическую топологию с хаотичными бликами, контрастирующую с чистым hard-surface моделингом героя и остальных 8 машин трафика, а фигура райдера сливается в плоский матовый чёрный силуэт.</p>
+        <p><strong>Правило:</strong> Заменить меш мотоцикла на чистую hard-surface модель из того же стилевого семейства, что и остальной автопарк: гладкие грани обтекателя и бака, раздельные открытые колёса (резина, спицованный/литой обод, тормозной диск, перья вилки), а экипировке райдера задать тёмно-графитовый кожаный/текстильный шейдер с читаемым объёмом.</p>
+        <p><strong>Гейт:</strong> <code>Hard-surface Cagiva v593 (8014 tris, open 3-spoke wheels + brake rotors + satin charcoal rider gear) + Blind 3D Critic R2 SHIP (9.2/10)</code></p>
+        <div class="pair">
+          <div class="col bad"><h4>BAD (Забраковано)</h4><img src="L-034_bad.png" alt="BAD"></div>
+          <div class="col good"><h4>GOOD (Эталон)</h4><img src="L-034_good.png" alt="GOOD"></div>
+        </div>
+      </section>
+
+      <section class="card status-proven">
+        <header>
+          <span class="id">L-035</span>
+          <span class="domain">handling / police-car-collision-and-traffic-avoidance</span>
+          <span class="badge">PROVEN (x1)</span>
+        </header>
+        <p><strong>Симптом:</strong> Critic rejected output</p>
+        <p><strong>Правило:</strong> Drive departing and pursuit police car via Traffic.planPoliceCarStep (lane-change around traffic + IDM braking), expose visible police cruiser as obstacle to rear NPCs, and enforce solid bounding-box collision between player and chaseCar/roadside police</p>
+        <p><strong>Гейт:</strong> <code>shot=fixes POLICE_EDGE_AND_YEAR_CARRY (depOverlaps=0, depSteered=true, polHit=true gap=4.97, yearCarry=true/true) + video_police_depart_dodge.webm + Blind Video Critic SHIP (9.3/10)</code></p>
+        <div class="pair">
+          <div class="col bad"><h4>BAD (Забраковано)</h4><div class="empty">Нет кадра</div></div>
+          <div class="col good"><h4>GOOD (Эталон)</h4><img src="L-035_good.png" alt="GOOD"></div>
+        </div>
+      </section>
+
+      <section class="card status-proven">
+        <header>
+          <span class="id">L-036</span>
+          <span class="domain">vehicle / traffic-glb-headlights-and-oncoming-flash</span>
+          <span class="badge">PROVEN (x1)</span>
+        </header>
+        <p><strong>Симптом:</strong> Critic rejected output</p>
+        <p><strong>Правило:</strong> Exclude only outer headlight_glass/headlights_glass/transperent covers when building GLB Head meshes, decouple headGlow from v.vis.head in traffic.ts, and enforce per-vehicle Head/Tail/BlinkL/BlinkR + live oncoming headFlash/headGlow gate in shot=fixes</p>
+        <p><strong>Гейт:</strong> <code>shot=fixes ONCOMING_3D (flash=true, glow=true, glowSx=2.25) + METALLIC_PAINT (all 8 GLB vehicles Head/Tail/BlinkL/BlinkR verified) + video_oncoming_flash.webm + Blind Video Critic SHIP (9.3/10)</code></p>
+        <div class="pair">
+          <div class="col bad"><h4>BAD (Забраковано)</h4><img src="L-036_bad.png" alt="BAD"></div>
+          <div class="col good"><h4>GOOD (Эталон)</h4><img src="L-036_good.png" alt="GOOD"></div>
         </div>
       </section>
 </body>

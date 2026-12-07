@@ -6,7 +6,7 @@ import cars from './cars.json';
 import { Renderer, detectQuality, QualityName } from './render';
 import type { CarConfig, CarModel, CarPaintPreset } from './loft';
 import { buildVette, preloadKometaModel } from './car-vette';
-import { preloadDpsModel, preloadDpsOfficerModel } from './traffic-models';
+import { preloadDpsModel, preloadDpsOfficerModel, preloadTrafficPack } from './traffic-models';
 import { preloadMountainPanoramas, preloadFoliageKit, preloadEnvKit } from './props';
 import { onBrandTexturesReady } from './brand/insurance-livery';
 import { generateDriveTexturesAsync } from './textures';
@@ -173,6 +173,7 @@ async function main() {
   if (cfg.body === 'vette') {
     await Promise.all([
       preloadKometaModel(),
+      preloadTrafficPack().catch(() => undefined),
       preloadDpsModel().catch(() => undefined),
       preloadDpsOfficerModel().catch(() => undefined),
       preloadMountainPanoramas(),
@@ -181,7 +182,12 @@ async function main() {
     ]);
     car = buildVette({ ...cfg, sponsor: 'absolutins.ru' });
   } else {
-    await Promise.all([preloadMountainPanoramas(), preloadFoliageKit(), preloadEnvKit()]);
+    await Promise.all([
+      preloadTrafficPack().catch(() => undefined),
+      preloadMountainPanoramas(),
+      preloadFoliageKit(),
+      preloadEnvKit(),
+    ]);
     const { buildPlayerCar } = await import('./player-car');
     car = buildPlayerCar(cfg);
   }
@@ -1423,6 +1429,7 @@ async function main() {
   const onYearEnd = () => {
     audio.setPaused(true);
     audio.playYearWin();
+    $('policeFlash').hidden = true;
     const closedYear = drive.yearNo;
     const nextYear = closedYear + 1;
     const nextProfile = getYearProfile(nextYear);
@@ -1445,7 +1452,9 @@ async function main() {
     $('yearKbmRow').hidden = !change;
     if (change) $('yearKbm').textContent = `${fmtK(KBM[change.from].k)} → ${fmtK(KBM[change.to].k)}`;
     const nextPreview = $('yearNextPreview');
-    nextPreview.textContent = `Впереди Год ${nextYear} · ${nextProfile.shortTitle}`;
+    nextPreview.textContent = drive.chase.active
+      ? `Впереди Год ${nextYear} · ${nextProfile.shortTitle} · Погоня ДПС продолжится`
+      : `Впереди Год ${nextYear} · ${nextProfile.shortTitle}`;
     nextPreview.hidden = false;
     show('yearReport');
     setTimeout(() => {
@@ -1636,6 +1645,19 @@ if (!SHOT) {
       clock.update();
       show('hud');
       layoutHud();
+      if (drive.chase.active) {
+        $('policeFlash').hidden = false;
+        const toast = $('toast');
+        const warn = document.createElement('div');
+        warn.textContent = 'Погоня ДПС продолжается в новом году!';
+        const chase = document.createElement('div');
+        chase.textContent = 'Сбавите ход — патруль перекроет трассу';
+        toast.replaceChildren(warn, chase);
+        toast.classList.remove('ok');
+        toast.classList.add('on');
+        clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(() => toast.classList.remove('on'), 4500);
+      }
       return;
     }
     if (state !== 'garage') return;

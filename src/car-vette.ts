@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { type CarConfig, type CarModel, type CarPaintPreset } from './loft';
+import { applyKometaPaintPreset, createAutomotivePaint } from './car-paint';
 import { makePlateTexture } from './textures';
 import { applyInsuranceStripes, brandTextures } from './brand/insurance-livery';
 
@@ -79,25 +80,16 @@ export function buildVette(cfg: CarConfig & { sponsor?: string }, envIntensity =
   root.add(body);
 
   // Премиальные PBR-материалы кузова и оптики (подключаются к узлам GLB по имени материала)
-  const paintBody = new THREE.MeshPhysicalMaterial({
-    color: new THREE.Color(cfg.color),
-    metalness: 0.20,
-    roughness: 0.135,
-    clearcoat: 1.0,
-    clearcoatRoughness: 0.045,
-    envMapIntensity: envIntensity * 1.28,
-    sheen: 0.18,
-    sheenColor: new THREE.Color(0xd8ecff),
-  });
+  const paintBody = createAutomotivePaint(cfg.color, 'hero', envIntensity);
   const setStripes = applyInsuranceStripes(paintBody);
 
   const carbonMat = new THREE.MeshPhysicalMaterial({
-    color: 0x13161c,
-    metalness: 0.18,
+    color: 0x101318,
+    metalness: 0.14,
     roughness: 0.44,
-    clearcoat: 0.40,
-    clearcoatRoughness: 0.18,
-    envMapIntensity: envIntensity * 0.85,
+    clearcoat: 0.36,
+    clearcoatRoughness: 0.20,
+    envMapIntensity: envIntensity * 0.72,
   });
   const darkMat = new THREE.MeshStandardMaterial({
     color: 0x0a0c10,
@@ -435,29 +427,10 @@ export function buildVette(cfg: CarConfig & { sponsor?: string }, envIntensity =
     },
     setPaintColor(preset: CarPaintPreset) {
       const isBlack = preset === 'black';
-      if (isBlack) {
-        paintBody.color.set('#090b0f');
-        paintBody.metalness = 0.42;
-        paintBody.roughness = 0.14;
-        paintBody.clearcoat = 1.0;
-        paintBody.clearcoatRoughness = 0.035;
-        paintBody.envMapIntensity = envIntensity * 1.48;
-        paintBody.sheen = 0.12;
-        paintBody.sheenColor.set(0x88a4c4);
-      } else {
-        paintBody.color.set(cfg.color);
-        paintBody.metalness = 0.20;
-        paintBody.roughness = 0.135;
-        paintBody.clearcoat = 1.0;
-        paintBody.clearcoatRoughness = 0.045;
-        paintBody.envMapIntensity = envIntensity * 1.28;
-        paintBody.sheen = 0.18;
-        paintBody.sheenColor.set(0xd8ecff);
-      }
+      applyKometaPaintPreset(paintBody, preset, cfg.color, envIntensity);
       setStripes.setDark(isBlack);
       rearBadgeMat.map = isBlack ? brand.wordLight : brand.word;
       rearBadgeMat.needsUpdate = true;
-      paintBody.needsUpdate = true;
     },
     setEmergencyBrake(on: boolean, flashOn = true) {
       if (!on) return;

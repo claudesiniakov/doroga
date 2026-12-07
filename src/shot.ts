@@ -763,7 +763,7 @@ export async function runShot(kind: string, ctx: {
     const centerLuma = Math.round(0.2126 * px[0] + 0.7152 * px[1] + 0.0722 * px[2]);
     log.push(`DRS_NO_BLACK: pending=${ctx.renderer.hasPendingResize()} centerLuma=${centerLuma}`);
 
-    // 5. Встречка: 3D-координаты гудка + 0 бонуса +3 за обгон
+    // 5. Встречка: 3D-координаты гудка + 0 бонуса +3 за обгон + реальная вспышка фар (Head + headGlow) на новых GLB
     d.renewInsurance({ kasko: true, osago: true, osagoPrice: 18 }, 80); // Год 2
     d.renewInsurance({ kasko: true, osago: true, osagoPrice: 18 }, 80); // Год 3 (2+2)
     const tr = d.world.path.transitions[d.world.path.transitions.length - 1];
@@ -775,10 +775,25 @@ export async function runShot(kind: string, ctx: {
     let hornEv: { vehicleId: number; x: number; z: number } | null = null;
     d.onOncomingWarn = (ev) => { hornEv = { vehicleId: ev.vehicleId, x: ev.x, z: ev.z }; };
     d.traffic.debugPlaceOncoming('truck', d.s + 110, -1.75, 84);
-    for (let i = 0; i < 40; i++) ctx.frame(1 / 60);
+    let sawHeadFlash = false;
+    let sawHeadGlow = false;
+    let maxGlowScale = 0;
+    const assets5 = d.traffic.assets;
+    for (let i = 0; i < 40; i++) {
+      ctx.frame(1 / 60);
+      const onc = (d.traffic as any).list.find((v: any) => v.dir < 0);
+      if (onc) {
+        if (onc.vis.head && onc.vis.head.material === assets5.headFlash) sawHeadFlash = true;
+        if (onc.vis.headGlow?.visible) {
+          sawHeadGlow = true;
+          const sp = onc.vis.headGlow.children[0] as THREE.Sprite | undefined;
+          if (sp) maxGlowScale = Math.max(maxGlowScale, sp.scale.x);
+        }
+      }
+    }
     d.update(1 / 60, { throttle: 0, brake: 0, laneShift: 1 }, 10);
     for (let i = 0; i < 120; i++) ctx.frame(1 / 60);
-    log.push(`ONCOMING_3D: hornId=${hornEv ? (hornEv as any).vehicleId : 0} coinDelta=${d.coins - coins0}`);
+    log.push(`ONCOMING_3D: hornId=${hornEv ? (hornEv as any).vehicleId : 0} coinDelta=${d.coins - coins0} flash=${sawHeadFlash} glow=${sawHeadGlow} glowSx=${maxGlowScale.toFixed(2)}`);
 
     // 6. Разнообразие скоростей НПС (25–50 условных = 55–110 км/ч)
     await ctx.startDrive(true, 300);
@@ -1107,9 +1122,94 @@ export async function runShot(kind: string, ctx: {
     const swWhite = document.querySelector<HTMLButtonElement>('#carColorPicker [data-color="white"]')!;
     swBlack.click();
     const blackOn = swBlack.classList.contains('on') && localStorage.getItem('doroga.carColor') === 'black';
+    const playerMeshBlack = (ctx.garage.scene.getObjectByName('car') ?? ctx.drive.scene.getObjectByName('car')) as THREE.Object3D | undefined;
+    let heroPaint: THREE.MeshPhysicalMaterial | undefined;
+    playerMeshBlack?.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (!heroPaint && m.isMesh && m.material instanceof THREE.MeshPhysicalMaterial && m.material.customProgramCacheKey?.()?.includes('insurance-stripes')) {
+        heroPaint = m.material;
+      }
+    });
+    const blackMetal = heroPaint ? Number(heroPaint.metalness.toFixed(2)) : 0;
+    const blackLuma = heroPaint ? Number((0.2126 * heroPaint.color.r + 0.7152 * heroPaint.color.g + 0.0722 * heroPaint.color.b).toFixed(3)) : 0;
+    const blackCoat = heroPaint ? Number(heroPaint.clearcoat.toFixed(2)) : 0;
     swWhite.click();
     const whiteOn = swWhite.classList.contains('on') && localStorage.getItem('doroga.carColor') === 'white';
+    const whiteMetal = heroPaint ? Number(heroPaint.metalness.toFixed(2)) : 0;
+    const assets = ctx.drive.traffic.assets;
+    const trDark = assets.paint('#4a515c');
+    const trColor = assets.paint('#294678');
+    const trWhite = assets.paint('#eef0f2');
+    const trComm = assets.paint('#eef0f2', 'commercial');
+    const metallicPass = blackMetal >= 0.75 && blackLuma >= 0.065 && blackCoat >= 0.95
+      && whiteMetal >= 0.40 && trDark.metalness >= 0.75 && trColor.metalness >= 0.72
+      && trWhite.metalness >= 0.38 && trComm.metalness >= 0.30 && Boolean(ctx.drive.scene.environment);
+    const glbKinds = ['sedan', 'classic', 'van', 'kedr', 'limo', 'truck', 'tow'] as const;
+    const glbLoaded = glbKinds.every((k) => {
+      const tpl = assets[k];
+      const hasHead = (tpl.parts.get('head')?.attributes.position?.count ?? 0) > 0;
+      const hasTail = (tpl.tail.attributes.position?.count ?? 0) > 0;
+      const hasBlink = (tpl.blinkL.attributes.position?.count ?? 0) > 0 && (tpl.blinkR.attributes.position?.count ?? 0) > 0;
+      return tpl.axles.length === 2 && Boolean(tpl.parts.get('paint')) && Boolean(tpl.headGlowPos) && hasHead && hasTail && hasBlink;
+    });
+
+    // 18. Патруль ДПС после отпускания объезжает трафик (0 проходов сквозь машины!), имеет твёрдую коллизию с игроком,
+    //     а активная погоня переносится в следующий страховой год (#таска)
+    await ctx.startDrive(true, 450);
+    d.setSnow(false);
+    d.traffic.clear();
+    (d as any).policeDays = [];
+    d.policeS = null;
+    d.v = 26;
+    d.startChase();
+    // Симулируем поимку #1 и отпускание со штрафами -> stage='departing'
+    for (let i = 0; i < 600 && !d.chase.done; i++) {
+      d.update(1 / 60, { throttle: 0, brake: i > 12 && d.phase === 'drive' ? 1 : 0, laneShift: 0 }, 600 + i / 60);
+    }
+    d.resumeAfterCaught();
+    // Ставим медленный седан ПРЯМО перед уезжающим патрулём в его полосе (как на видео владельца 00:05!)
+    d.traffic.clear();
+    const depInitD = d.chase.carD;
+    d.traffic.debugPlace('classic', d.chase.carS + 16, Math.round(depInitD / 3.5), 42);
+    let departOverlaps = 0;
+    let departSteered = false;
+    for (let i = 0; i < 220 && d.chase.stage === 'departing'; i++) {
+      d.update(1 / 60, { throttle: 0, brake: 0, laneShift: 0 }, 620 + i / 60);
+      departOverlaps += d.traffic.countPoliceOverlaps(d.chase.carS, d.chase.carD);
+      if (Math.abs(d.chase.carD - depInitD) > 1.2) departSteered = true;
+    }
+    // Проверяем твёрдую коллизию игрока с уезжающим патрулём (0 прохода насквозь!)
+    d.traffic.clear();
+    d.v = 26;
+    d.chase.stage = 'departing';
+    d.chase.carS = d.s + 6.5;
+    d.chase.carD = d.d;
+    d.chase.carV = 8;
+    (d as any).chaseCar.vis.root.visible = true;
+    const crashesBeforePolHit = d.crashes;
+    for (let i = 0; i < 45 && d.crashes === crashesBeforePolHit; i++) {
+      d.update(1 / 60, { throttle: 1, brake: 0, laneShift: 0 }, 640 + i / 60);
+    }
+    const polCollisionHit = d.crashes > crashesBeforePolHit;
+    const polMinGapAfterHit = Math.abs(d.chase.carS - d.s);
+
+    // Проверяем перенос активной погони в следующий страховой год (#таска)
+    await ctx.startDrive(true, 520);
+    d.traffic.clear();
+    (d as any).policeDays = [];
+    d.policeS = null;
+    d.fuel = 100; d.health = 100;
+    d.v = 34;
+    d.startChase();
+    (d as any).insuranceDays = 364.96;
+    for (let i = 0; i < 20 && d.phase !== 'yearBreak'; i++) ctx.frame(1 / 60);
+    const chaseKeptAtBreak = d.phase === 'yearBreak' && d.chase.active;
+    d.renewInsurance({ kasko: true, osago: true, osagoPrice: 12 }, 60);
+    const chaseKeptAfterRenew = d.yearNo === 2 && d.phase === 'drive' && d.chase.active && d.chaseCarPose.stage === 'pursuit' && d.chaseCarPose.visible;
+    log.push(`POLICE_EDGE_AND_YEAR_CARRY: depOverlaps=${departOverlaps} depSteered=${departSteered} polHit=${polCollisionHit}(gap=${polMinGapAfterHit.toFixed(2)}) yearCarry=${chaseKeptAtBreak}/${chaseKeptAfterRenew}`);
+
     log.push(`UI_COLOR_OSAGO: oldConfirm=${hasOldConfirm} directToggle=${osDirectOn} lessonOpens=${lessonOpens} black=${blackOn} white=${whiteOn}`);
+    log.push(`METALLIC_PAINT: pass=${metallicPass} blackM=${blackMetal} blackLuma=${blackLuma} blackCoat=${blackCoat} whiteM=${whiteMetal} trDarkM=${trDark.metalness.toFixed(2)} trColM=${trColor.metalness.toFixed(2)} trWhiteM=${trWhite.metalness.toFixed(2)} trCommM=${trComm.metalness.toFixed(2)} glbTraffic=${glbLoaded}`);
 
     console.warn('FIXES ' + log.join(' | '));
   } else if (kind === 'demo7') {
@@ -1322,11 +1422,111 @@ export async function runShot(kind: string, ctx: {
       d.update(1 / 60, { throttle: 0, brake: 0, laneShift: 1 }, 1.02);
       for (let i = 0; i < 40; i++) d.update(1 / 60, { throttle: 0, brake: 0, laneShift: 0 }, 1.1 + i / 60);
       ctx.frame(1 / 60);
+    } else if (frameKind === 'oncoming_flash_live') {
+      await ctx.startDrive(true, 450);
+      d.setSnow(false);
+      d.renewInsurance({ kasko: true, osago: true, osagoPrice: 10 }, 60);
+      d.renewInsurance({ kasko: true, osago: true, osagoPrice: 10 }, 60);
+      (d as any).policeDays = [];
+      d.policeS = null;
+      const trOn = d.world.path.transitions[d.world.path.transitions.length - 1];
+      d.s = trOn.sEnd + 140;
+      d.world.prime(d.s, d.world.path.frame(d.s).pos);
+      d.traffic.clear();
+      d.lane = 0; d.d = -1.75; d.v = 26;
+      d.traffic.debugPlaceOncoming('sedan', d.s + 115, -1.75, 76);
+      d.traffic.debugPlaceOncoming('truck', d.s + 185, -1.75, 72);
+      d.traffic.debugPlaceOncoming('van', d.s + 150, -5.25, 78);
+      ctx.frame(1 / 60);
+      document.getElementById('loading')?.classList.remove('show');
+      (window as any).__ready = true;
+      let t0 = 0;
+      let shifted = false;
+      const step = (now: number) => {
+        const dt = t0 ? Math.max(0, Math.min(0.05, (now - t0) / 1000)) : 1 / 60;
+        t0 = now;
+        const onc = d.traffic.vehicles.find((v) => v.dir < 0 && Math.abs(v.d - d.d) < 2.2 && v.s > d.s);
+        if (!shifted && onc && onc.s - d.s < 28) {
+          shifted = true;
+          d.update(dt, { throttle: 0, brake: 0, laneShift: 1 }, now / 1000);
+          ctx.renderer.render(d.scene, d.camera, dt);
+        } else {
+          ctx.frame(dt);
+        }
+        requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+      return;
+    } else if (frameKind === 'police_depart_live') {
+      await ctx.startDrive(true, 450);
+      d.setSnow(false);
+      d.traffic.clear();
+      (d as any).policeDays = [];
+      d.policeS = null;
+      d.v = 24;
+      d.startChase();
+      for (let i = 0; i < 600 && !d.chase.done; i++) {
+        d.update(1 / 60, { throttle: 0, brake: i > 10 && d.phase === 'drive' ? 1 : 0, laneShift: 0 }, 10 + i / 60);
+      }
+      const caughtBtn = document.getElementById('caughtAction');
+      if (caughtBtn) caughtBtn.click();
+      else d.resumeAfterCaught();
+      d.traffic.clear();
+      // Игрок едет чуть позади в левой полосе (~22 м/с), средняя свободна, патруль в правой догоняет медленную классику -> крупный план чистого объезда!
+      d.lane = -1;
+      d.d = -3.5;
+      d.v = 22;
+      d.chase.carS = d.s + 11;
+      d.chase.carD = 3.5;
+      d.chase.carV = 25;
+      d.traffic.debugPlace('classic', d.chase.carS + 20, 1, 52);
+      d.traffic.debugPlace('van', d.chase.carS + 64, 1, 56);
+      // Подгоняем камеру сразу за машиной игрока (без облёта с пляжа)
+      for (let i = 0; i < 6; i++) ctx.frame(1 / 60);
+      document.getElementById('loading')?.classList.remove('show');
+      (window as any).__ready = true;
+      let t0 = 0;
+      const step = (now: number) => {
+        const dt = t0 ? Math.max(0, Math.min(0.05, (now - t0) / 1000)) : 1 / 60;
+        t0 = now;
+        ctx.frame(dt);
+        requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+      return;
+    } else if (frameKind === 'chase_year_carry_live') {
+      await ctx.startDrive(true, 520);
+      d.setSnow(false);
+      d.traffic.clear();
+      (d as any).policeDays = [];
+      d.policeS = null;
+      d.fuel = 100; d.health = 100;
+      d.v = 34;
+      d.startChase();
+      (d as any).insuranceDays = 364.3;
+      ctx.frame(1 / 60);
+      document.getElementById('loading')?.classList.remove('show');
+      (window as any).__ready = true;
+      let t0 = 0;
+      const step = (now: number) => {
+        const dt = t0 ? Math.max(0, Math.min(0.05, (now - t0) / 1000)) : 1 / 60;
+        t0 = now;
+        if (d.phase === 'drive') ctx.frame(dt);
+        else ctx.renderer.render(d.scene, d.camera, dt);
+        requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+      return;
     }
     (window as any).__ready = true;
     return;
   } else {
     const intro = kind === 'intro';
+    const colorReq = p.get('color');
+    if (colorReq === 'black' || colorReq === 'white') {
+      const sw = document.querySelector<HTMLButtonElement>(`#carColorPicker [data-color="${colorReq}"]`);
+      if (sw && !sw.classList.contains('on')) sw.click();
+    }
     if (p.get('livery') === '1') {
       const kaskoBtn = document.getElementById('insKasko');
       if (kaskoBtn && !kaskoBtn.classList.contains('on')) kaskoBtn.click();

@@ -153,7 +153,7 @@ export class Input {
     this.throttle = !this.enabled || this.brake ? 0 : k.has('ArrowUp') || k.has('KeyW') ? 1 : this.gasLevel;
     if (this.brake) this.resetGas();
     this.brakeEl.classList.toggle('hard', this.hardBrake);
-    const label = this.hardBrake ? 'В ПОЛ' : 'ТОРМОЗ';
+    const label = this.hardBrake ? 'В ПОЛ' : 'СТОП';
     if (this.brakeEl.textContent !== label) this.brakeEl.textContent = label;
   }
 
@@ -171,7 +171,7 @@ export class Input {
     this.hardBrakeHeld = false;
     this.hardBrakeUntil = 0;
     this.brakeEl.classList.remove('hard');
-    this.brakeEl.textContent = 'ТОРМОЗ';
+    this.brakeEl.textContent = 'СТОП';
     this.resetSteerTouch();
     this.resetGas();
   }

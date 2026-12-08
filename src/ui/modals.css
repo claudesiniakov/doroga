@@ -1,0 +1,783 @@
+/* ==========================================================================
+   Modal Drawer Details: Pause, Station, Over, Caught, Protocol, Breakdown,
+   Year Report, OSAGO 7-Step Lesson, No-Coins Alert
+   ========================================================================== */
+
+/* ---------- 1. Pause Drawer (#pause — Figma 18:1088 / 19:1453) ---------- */
+.pause-audio-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+.pause-mute {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--r-pill);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #f8fafb 0%, #e5edf2 100%);
+  border: 1px solid #e4e9ee;
+  flex: none;
+}
+.pause-mute img {
+  width: 20px;
+  height: 20px;
+}
+
+.vol-slider-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 36px;
+}
+.vol-slider {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 36px;
+  margin: 0;
+  background: transparent;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+}
+.vol-slider::-webkit-slider-runnable-track {
+  height: 5px;
+  border-radius: var(--r-pill);
+  background: linear-gradient(90deg, #03a9f5 0%, #57eafd var(--vol-pct, 78%), var(--fg-ink-muted) var(--vol-pct, 78%), var(--fg-ink-muted) 100%);
+}
+.vol-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -4.5px;
+  border-radius: 50%;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+.vol-slider:hover::-webkit-slider-thumb,
+.vol-slider:active::-webkit-slider-thumb {
+  background: var(--fg-surface);
+  border: 2px solid var(--fg-primary);
+  box-shadow: 0 2px 6px rgba(19, 104, 188, 0.35);
+}
+.vol-slider::-moz-range-track {
+  height: 5px;
+  border-radius: var(--r-pill);
+  background: var(--fg-ink-muted);
+}
+.vol-slider::-moz-range-progress {
+  height: 5px;
+  border-radius: var(--r-pill);
+  background: var(--grad-body);
+}
+.vol-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: transparent;
+  border: 0;
+}
+
+.pause-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+@media (max-width: 620px) {
+  .pause-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.build-tag {
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--fg-ink-soft);
+  text-align: center;
+}
+
+/* ---------- 2. Service Station (#station — Figma 19:2938 / 19:3075 / 22:4394) ---------- */
+.station-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.station-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.station-card-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-weight: 500;
+  font-size: 17px;
+  color: var(--fg-ink-dark);
+}
+.station-card-label .ico {
+  width: 20px;
+  height: 20px;
+}
+.nowrap-price {
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.station-pvu-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: var(--r-sm);
+  background: var(--fg-gold-light);
+  border: 1px solid rgba(222, 138, 7, 0.35);
+  font-size: 13.5px;
+  color: var(--fg-ink-dark);
+}
+.station-pvu-bar b {
+  color: #a56400;
+  white-space: nowrap;
+}
+.station-wallet-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14px;
+  color: var(--fg-ink-muted);
+  padding: 0 4px;
+}
+
+.station-progress-wrap .drawer-scale {
+  position: relative;
+  justify-content: flex-end;
+}
+.station-progress-wrap .drawer-scale .cur-val {
+  position: absolute;
+  left: var(--pct, 0%);
+  transform: translateX(-25%);
+  transition: left 180ms var(--ease-ui);
+}
+
+@media (max-width: 700px) {
+  .station-card {
+    gap: 12px;
+  }
+  .station-card-top {
+    display: contents;
+  }
+  .station-card-label {
+    order: 1;
+    font-size: 16px;
+  }
+  .station-za {
+    display: none;
+  }
+  .station-card-label .nowrap-price {
+    flex-basis: 100%;
+    padding-left: 28px;
+    margin-top: 2px;
+  }
+  .station-progress-wrap {
+    order: 2;
+  }
+  .station-progress-wrap .drawer-scale {
+    justify-content: space-between;
+  }
+  .station-progress-wrap .drawer-scale .cur-val {
+    position: static;
+    transform: none;
+  }
+  .station-action-btn {
+    order: 3;
+    width: 100%;
+  }
+  .station-pvu-bar {
+    order: 4;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 10px 12px;
+  }
+  .station-pvu-bar .btn-pill-sm {
+    width: 100%;
+  }
+}
+
+/* ---------- 3. Run Over (#over — Figma 19:2190 / 19:2324 / 19:2417) ---------- */
+#over .drawer-inner {
+  gap: 12px;
+}
+#over .drawer-title {
+  font-size: clamp(28px, 3vw, 40px);
+}
+#over .btn-primary {
+  height: 76px;
+}
+.days-summary-card {
+  display: block;
+  font-weight: 500;
+  font-size: 18px;
+  line-height: 22px;
+  color: var(--fg-ink-dark);
+  padding: 20px 24px;
+}
+.over-metrics {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 2px 0;
+}
+.over-metrics .metric-row {
+  font-size: 15.5px;
+}
+.over-eyebrow {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fg-danger-deep);
+  margin-bottom: 4px;
+}
+.record-form {
+  margin-top: 2px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.record-fields-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+.record-fields-grid .field-input {
+  height: 42px;
+  font-size: 16px;
+}
+@media (max-width: 540px) {
+  .record-fields-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+}
+.record-status {
+  font-size: 13px;
+  color: var(--fg-ink-muted);
+}
+.record-status.is-error {
+  color: var(--fg-danger-deep);
+}
+
+/* ---------- 4. Caught / Police / Protocol / Breakdown ---------- */
+#caught .drawer-title {
+  font-size: clamp(28px, 2.9vw, 38px);
+}
+@media (min-width: 701px) {
+  #caught .drawer-title {
+    max-width: 14ch;
+  }
+}
+.caught-fines {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+.caught-fine-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+.caught-fine-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.caught-fine-name {
+  font-size: 15.5px;
+  line-height: 1.28;
+  color: var(--fg-ink-muted);
+}
+.caught-fine-art {
+  font-size: 12.5px;
+  color: var(--fg-ink-soft);
+}
+.caught-fine-debt {
+  padding: 10px 14px;
+  border-radius: var(--r-sm);
+  background: rgba(255, 198, 175, 0.28);
+  border: 1px solid rgba(230, 81, 61, 0.25);
+  font-size: 13.5px;
+  color: var(--fg-danger-deep);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.police-article {
+  font-size: 13px;
+  line-height: 1.36;
+  color: var(--fg-ink-soft);
+}
+
+/* Protocol Document Card (strict Figma grammar — zero legacy .paper!) */
+.protocol-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.protocol-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--fg-border-light);
+}
+.protocol-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: var(--r-pill);
+  background: var(--fg-ink-slate);
+  color: var(--fg-ink-white);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 10px;
+  text-transform: uppercase;
+}
+.protocol-num {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 12px;
+  color: var(--fg-ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+.protocol-dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px 16px;
+  font-size: 15px;
+}
+.protocol-dl dt {
+  color: var(--fg-ink-muted);
+}
+.protocol-dl dd {
+  color: var(--fg-ink-dark);
+  font-weight: 500;
+  text-align: right;
+}
+.p-debt {
+  display: block;
+  margin-top: 6px;
+  color: var(--fg-danger-deep);
+  font-weight: 600;
+}
+
+/* ---------- 5. Year Report Drawer (#yearReport) ---------- */
+.year-next-preview {
+  padding: 14px 18px;
+  border-radius: var(--r-sm);
+  background: rgba(60, 179, 231, 0.12);
+  border: 1px solid rgba(60, 179, 231, 0.3);
+  color: var(--fg-ink-dark);
+  font-size: 14.5px;
+  font-weight: 500;
+}
+.year-progress {
+  width: 100%;
+  height: 5px;
+  border-radius: var(--r-pill);
+  background: var(--fg-surface-muted);
+  overflow: hidden;
+  margin-top: auto;
+}
+.year-progress::after {
+  content: '';
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: var(--grad-body);
+  transform-origin: left center;
+  animation: yearAutoBar 3s linear forwards;
+}
+@keyframes yearAutoBar {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+/* ---------- 6. OSAGO 7-Step Formula Lesson (#kbm — Figma 3:1600 / 17:2098) ---------- */
+.osago-formula-shell {
+  border-radius: var(--r-md);
+  background: var(--fg-surface-muted);
+  padding: 16px 14px 0;
+  display: flex;
+  flex-direction: column;
+}
+.osago-factors {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow-x: auto;
+  padding-bottom: 14px;
+  scrollbar-width: none;
+}
+.osago-factors::-webkit-scrollbar {
+  display: none;
+}
+.osago-factor {
+  flex: none;
+  min-height: 28px;
+  padding: 6px 10px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--fg-border-pill);
+  background: var(--fg-surface);
+  color: var(--fg-ink-muted);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 10px;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+@media (pointer: coarse) {
+  .osago-factor {
+    min-height: 36px;
+    padding: 8px 11px;
+  }
+}
+.osago-factor.current {
+  background: var(--fg-ink-slate);
+  border-color: var(--fg-ink-slate);
+  color: var(--fg-ink-white);
+}
+.osago-times {
+  flex: none;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 10px;
+  color: var(--fg-ink-soft);
+}
+
+.osago-card-box {
+  margin: 0 -14px;
+  border-radius: var(--r-md);
+  background: var(--fg-surface);
+  border: 1px solid var(--fg-border-light);
+  box-shadow: var(--sh-card);
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.osago-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.osago-card-head h3 {
+  font-weight: 500;
+  font-size: 18px;
+  color: var(--fg-ink-dark);
+}
+.osago-explanation {
+  font-size: 14.5px;
+  line-height: 1.42;
+  color: var(--fg-ink-dark);
+}
+.osago-details {
+  border-top: 1px solid var(--fg-border-light);
+  padding-top: 10px;
+}
+.osago-details summary {
+  cursor: pointer;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--fg-link);
+}
+.osago-table-scroll {
+  margin-top: 10px;
+  max-height: 180px;
+  overflow: auto;
+  border: 1px solid var(--fg-border-light);
+  border-radius: 12px;
+}
+.kbm-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  color: var(--fg-ink-dark);
+}
+.kbm-table th,
+.kbm-table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--fg-border-light);
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+.kbm-table th {
+  background: var(--fg-surface-muted);
+  font-weight: 600;
+  color: var(--fg-ink-muted);
+  position: sticky;
+  top: 0;
+}
+.kbm-table tr.cur {
+  background: rgba(60, 179, 231, 0.16);
+  font-weight: 700;
+}
+.osago-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 4px;
+}
+.osago-skip-row {
+  margin-top: auto;
+  padding-top: 14px;
+}
+.osago-skip-row .btn-link {
+  padding-left: 0;
+}
+
+@media (max-width: 700px) and (orientation: portrait) {
+  .osago-actions {
+    width: 100%;
+  }
+  #osagoNext {
+    flex: 1 1 auto;
+    width: 100%;
+    min-height: 46px;
+  }
+  .osago-skip-row {
+    display: flex;
+    justify-content: center;
+  }
+  .osago-skip-row .btn-link {
+    padding: 6px 12px;
+  }
+}
+
+/* ---------- 7. Compact Landscape Drawer Overrides (844x390) ---------- */
+@media (max-height: 460px) and (orientation: landscape) {
+  #pause .pause-audio-head {
+    margin-bottom: 6px;
+    gap: 10px;
+  }
+  #pause .pause-mute {
+    width: 34px;
+    height: 34px;
+  }
+  #pause .vol-slider-wrap,
+  #pause .vol-slider {
+    height: 32px;
+  }
+  #pause .pause-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  #pause .inner-card {
+    padding: 9px 12px;
+  }
+  #pause .inner-card-title {
+    font-size: 13.5px;
+    margin-bottom: 6px;
+  }
+  #pause .seg-pills button {
+    min-height: 30px;
+    padding: 4px 10px;
+    font-size: 12px;
+  }
+
+  #station .drawer-body {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    align-content: start;
+  }
+  #station .station-card {
+    padding: 9px 11px;
+    gap: 7px;
+  }
+  #station .station-card-top {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  #station .station-card-label {
+    order: 0;
+    font-size: 12.5px;
+    gap: 5px;
+  }
+  #station .station-card-label .ico {
+    width: 16px;
+    height: 16px;
+  }
+  #station .station-progress-wrap {
+    order: 0;
+  }
+  #station .station-action-btn {
+    order: 0;
+    width: auto;
+    min-height: 30px;
+    padding: 4px 11px;
+    font-size: 12px;
+  }
+  #station .station-pvu-bar {
+    order: 0;
+    flex-direction: row;
+    align-items: center;
+    padding: 6px 8px;
+    gap: 6px;
+    font-size: 11.5px;
+  }
+  #station .station-pvu-bar .btn-pill-sm {
+    width: auto;
+    min-height: 30px;
+    padding: 4px 9px;
+    font-size: 11px;
+  }
+  #station .station-wallet-line {
+    grid-column: 1 / -1;
+    font-size: 12.5px;
+  }
+
+  #over .drawer-inner {
+    gap: 6px;
+  }
+  #over .drawer-title {
+    font-size: 19px;
+  }
+  #over .btn-primary {
+    height: 44px;
+  }
+  #over .days-summary-card {
+    padding: 7px 12px;
+    font-size: 13.5px;
+  }
+  #over .over-metrics,
+  #yearReport .over-metrics {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 16px;
+    padding: 0;
+  }
+  #over .over-metrics .metric-row,
+  #yearReport .over-metrics .metric-row {
+    font-size: 12.5px;
+  }
+  #over .record-form {
+    margin-top: 0;
+    gap: 4px;
+  }
+  #over .record-fields-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  #over .record-fields-grid .field-input {
+    height: 32px;
+    font-size: 13.5px;
+  }
+
+  #yearReport .year-next-preview {
+    padding: 7px 12px;
+    font-size: 12px;
+  }
+
+  #protocol .protocol-card {
+    padding: 9px 13px;
+    gap: 6px;
+  }
+  #protocol .protocol-head {
+    padding-bottom: 6px;
+  }
+  #protocol .protocol-dl {
+    gap: 4px 10px;
+    font-size: 12px;
+  }
+  #protocol .p-debt {
+    margin-top: 3px;
+    font-size: 11.5px;
+  }
+
+  #caught .drawer-title {
+    font-size: 19px;
+  }
+  #caught .caught-fines {
+    gap: 5px;
+    margin-bottom: 2px;
+  }
+  #caught .caught-fine-name {
+    font-size: 13px;
+  }
+  #caught .caught-fine-art {
+    font-size: 11px;
+  }
+  #caught .caught-fine-debt {
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+  #caught .police-article {
+    font-size: 11.5px;
+    line-height: 1.28;
+  }
+
+  #kbm .osago-formula-shell {
+    padding: 7px 10px 0;
+  }
+  #kbm .osago-factors {
+    padding-bottom: 7px;
+    gap: 4px;
+  }
+  #kbm .osago-factor {
+    min-height: 26px;
+    padding: 4px 8px;
+    font-size: 8.5px;
+  }
+  #kbm .osago-card-box {
+    margin: 0 -10px;
+    padding: 9px 14px;
+    gap: 5px;
+  }
+  #kbm .osago-card-head h3 {
+    font-size: 14.5px;
+  }
+  #kbm .osago-explanation {
+    font-size: 12.5px;
+    line-height: 1.3;
+  }
+  #kbm .osago-details {
+    padding-top: 4px;
+  }
+  #kbm .osago-details summary {
+    font-size: 12px;
+  }
+  #kbm .osago-actions {
+    margin-top: 2px;
+  }
+  #kbm .osago-actions .btn-pill-sm {
+    min-height: 32px;
+    padding: 5px 16px;
+    font-size: 12.5px;
+  }
+  #kbm .osago-skip-row {
+    margin-top: 4px;
+    padding-top: 2px;
+  }
+}

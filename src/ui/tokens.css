@@ -1,0 +1,196 @@
+/* ==========================================================================
+   Figma Design Tokens & Bundled Cyrillic Webfonts (docs/ui/figma-spec.json)
+   ========================================================================== */
+
+@font-face {
+  font-family: 'Rubik';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/display-rubik-700-cyr.woff2') format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Rubik';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/display-rubik-700-lat.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Rubik';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url('/fonts/display-rubik-800-cyr.woff2') format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Rubik';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url('/fonts/display-rubik-800-lat.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Rubik';
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+  src: url('/fonts/display-rubik-900-cyr.woff2') format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Rubik';
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+  src: url('/fonts/display-rubik-900-lat.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Golos Text';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/body-golos-400-1.woff2') format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Golos Text';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/body-golos-400-3.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Golos Text';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/body-golos-500-5.woff2') format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Golos Text';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/body-golos-500-7.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Golos Text';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/body-golos-600-9.woff2') format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Golos Text';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/body-golos-600-11.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Golos Text';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/body-golos-700-13.woff2') format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Golos Text';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/body-golos-700-15.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  /* Typography */
+  --font-display: 'Rubik', system-ui, sans-serif;
+  --font-body: 'Golos Text', system-ui, -apple-system, sans-serif;
+
+  /* Core Figma Color Tokens */
+  --fg-surface: #ffffff;
+  --fg-surface-muted: #f2f4f7;
+  --fg-glass-dark: rgba(9, 33, 53, 0.72);
+  --fg-glass-dark-solid: rgba(9, 33, 53, 0.88);
+  --fg-glass-inactive: rgba(9, 33, 53, 0.28);
+  --fg-scrim: rgba(27, 39, 54, 0.74);
+
+  --fg-ink-dark: #20304a;
+  --fg-ink-slate: #2e3d57;
+  --fg-ink-muted: #7688ac;
+  --fg-ink-soft: #c1c9d9;
+  --fg-ink-ice: #cde6ff;
+  --fg-ink-white: #ffffff;
+
+  --fg-primary: #3cb3e7;
+  --fg-primary-deep: #1676c8;
+  --fg-link: #2282cb;
+  --fg-sky-line: #55bdec;
+
+  --fg-gold-light: #fbf9e2;
+  --fg-gold-top: #fae263;
+  --fg-gold-default: #de8a07;
+
+  --fg-battery-a: #08f776;
+  --fg-battery-b: #60fabd;
+  --fg-battery-c: #c7ffe9;
+  --fg-body-a: #03a9f5;
+  --fg-body-b: #57eafd;
+  --fg-body-c: #c7edff;
+  --fg-danger: #e6513d;
+  --fg-danger-deep: #c93322;
+
+  --fg-glow-info: #afe6ff;
+  --fg-glow-danger: #ffc6af;
+
+  --fg-border-light: #e4e9ee;
+  --fg-border-pill: #c8d0da;
+  --fg-border-glass: rgba(136, 162, 185, 0.56);
+  --fg-border-glass-soft: rgba(76, 97, 116, 0.44);
+
+  /* Radii */
+  --r-sm: 16px;
+  --r-md: 24px;
+  --r-pill: 999px;
+
+  /* Shadows */
+  --sh-drawer: 0 0 24px rgba(0, 0, 0, 0.25);
+  --sh-card: 0 4px 12px rgba(223, 214, 214, 0.25);
+  --sh-glass: 0 -8px 16px rgba(4, 38, 50, 0.20);
+  --sh-cta-text: 0 1px 2px rgba(13, 110, 156, 0.25);
+  --sh-bar-glow: 0 0 6px rgba(72, 219, 147, 0.50);
+
+  /* Motion */
+  --ease-ui: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 160ms;
+  --dur-drawer: 260ms;
+
+  /* Safe area insets */
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+
+  /* Shared gradients */
+  --grad-cta: radial-gradient(64% 96% at 28% 8%, #b6f1ff 0%, #58cbf6 38%, #2492db 74%, #1168bd 100%);
+  --grad-cta-hover: radial-gradient(64% 96% at 28% 8%, #c8f5ff 0%, #68d4fa 40%, #2a9ee8 76%, #1574cc 100%);
+  --grad-gold: linear-gradient(135deg, var(--fg-gold-top) 0%, var(--fg-gold-default) 100%);
+  --grad-silver: linear-gradient(135deg, #fffef6 0%, #d6cfc4 100%);
+  --grad-bronze: linear-gradient(135deg, #ad8161 0%, #8c5028 100%);
+  --grad-battery: linear-gradient(90deg, var(--fg-battery-a) 0%, var(--fg-battery-b) 86%, var(--fg-battery-c) 100%);
+  --grad-body: linear-gradient(90deg, var(--fg-body-a) 0%, var(--fg-body-b) 86%, var(--fg-body-c) 100%);
+}

@@ -48,7 +48,8 @@ export function openRecords(databasePath) {
       id INTEGER PRIMARY KEY,
       submission TEXT NOT NULL UNIQUE,
       nickname TEXT NOT NULL,
-      durationMs INTEGER NOT NULL CHECK (durationMs > 0)
+      durationMs INTEGER NOT NULL CHECK (durationMs > 0),
+      email TEXT
     );
     CREATE TABLE IF NOT EXISTS time_record_runs (
       token TEXT PRIMARY KEY,
@@ -58,6 +59,7 @@ export function openRecords(databasePath) {
     CREATE INDEX IF NOT EXISTS time_record_runs_age ON time_record_runs (started_at);
     CREATE INDEX IF NOT EXISTS time_records_ranking ON time_records (durationMs DESC, id ASC);
   `);
+  try { database.exec('ALTER TABLE time_records ADD COLUMN email TEXT'); } catch { /* уже существует */ }
 
   const prepareRanking = (records, runs, metric) => ({
     createRun: database.prepare(`INSERT INTO ${runs} (token, started_at) VALUES (?, ?)`),
@@ -65,7 +67,9 @@ export function openRecords(databasePath) {
     findRun: database.prepare(`SELECT started_at, ${metric} AS score FROM ${runs} WHERE token = ?`),
     finishRun: database.prepare(`UPDATE ${runs} SET ${metric} = ? WHERE token = ? AND ${metric} IS NULL`),
     leaders: database.prepare(`SELECT ${metric === 'meters' ? '' : 'id, '}nickname, ${metric} FROM ${records} ORDER BY ${metric} DESC, id ASC LIMIT 100`),
-    insert: database.prepare(`INSERT INTO ${records} (submission, nickname, ${metric}) VALUES (?, ?, ?) ON CONFLICT (submission) DO NOTHING`),
+    insert: records === 'time_records'
+      ? database.prepare(`INSERT INTO ${records} (submission, nickname, ${metric}, email) VALUES (?, ?, ?, ?) ON CONFLICT (submission) DO NOTHING`)
+      : database.prepare(`INSERT INTO ${records} (submission, nickname, ${metric}) VALUES (?, ?, ?) ON CONFLICT (submission) DO NOTHING`),
     bySubmission: database.prepare(`SELECT id, nickname, ${metric} AS score FROM ${records} WHERE submission = ?`),
     rank: database.prepare(`SELECT count(*) + 1 AS place FROM ${records} WHERE ${metric} > ? OR (${metric} = ? AND id < ?)`),
   });
@@ -141,7 +145,11 @@ export function openRecords(databasePath) {
       const verdict = checkNickname(nickname);
       if (!verdict.ok) return json(response, 400, { error: 'nickname_rejected', reason: verdict.reason });
       if (started.score === null) return json(response, 409, { error: 'run_not_finished' });
-      const result = insert.run(run, nickname, started.score);
+      const email = typeof entry.email === 'string' ? entry.email.trim().slice(0, 120) : '';
+      const validEmail = email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : null;
+      const result = byTime
+        ? insert.run(run, nickname, started.score, validEmail)
+        : insert.run(run, nickname, started.score);
       const stored = bySubmission.get(run);
       if (stored.nickname !== nickname || stored.score !== started.score) {
         return json(response, 409, { error: 'submission_conflict' });

@@ -88,10 +88,24 @@ async function checkHudOverlaps(page) {
       if (r.width < 2 || r.height < 2) continue;
       rects.push({ sel, left: r.left, top: r.top, right: r.right, bottom: r.bottom });
     }
+    const hudEl = document.getElementById('hud');
+    const unifiedDock = hudEl?.dataset.dock === 'unified';
+    const isPortraitTouch = window.matchMedia('(pointer: coarse)').matches && window.innerHeight > window.innerWidth;
+    const isIntentionalCompound = (a, b) => {
+      if (!unifiedDock) return false;
+      const pair = [a, b].sort().join('|');
+      if (pair === '#calendarPill|.speedo') return true;
+      if (isPortraitTouch) {
+        if (pair === '#calendarPill|#pedBrake' || pair === '#calendarPill|#pedGas') return true;
+        if (pair === '#pedBrake|.speedo' || pair === '#pedGas|.speedo') return true;
+      }
+      return false;
+    };
     const overlaps = [];
     for (let i = 0; i < rects.length; i++) {
       for (let j = i + 1; j < rects.length; j++) {
         const a = rects[i], b = rects[j];
+        if (isIntentionalCompound(a.sel, b.sel)) continue;
         const ox = Math.min(a.right, b.right) - Math.max(a.left, b.left);
         const oy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
         if (ox > 2 && oy > 2) {

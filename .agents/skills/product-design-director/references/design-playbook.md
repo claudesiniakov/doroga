@@ -1,10 +1,12 @@
 # Design research and product UI/UX playbook
 
-Open this reference when gathering examples, auditing interfaces, or committing to a visual direction.
+Open this reference for **greenfield** `concept` or `redesign` tasks (when no Figma master design was supplied).
 
-## Research matrix
+> **Figma Override Rule:** If the user provides a Figma design link or exported Figma kit, **SKIP competitor research** and follow [figma-replacement-protocol.md](figma-replacement-protocol.md) instead. Figma is the single source of visual truth; your job is 1-to-1 execution, clean legacy purge, and strict Figma-primitive extrapolation of uncovered states.
 
-Collect **3–6 truly comparable examples** for a substantial project. Choose examples across direct competitors, adjacent best-in-class products, and platform conventions. Don't spend a long time collecting references for a minor one-component fix.
+## Research matrix (Greenfield only)
+
+Collect **3–6 truly comparable examples** for a substantial project without a Figma master. Choose examples across direct competitors, adjacent best-in-class products, and platform conventions. Don't spend a long time collecting references for a minor one-component fix.
 
 For each verified reference capture:
 
@@ -33,19 +35,15 @@ Use official platform guidance when available: [Apple Human Interface Guidelines
 9. **Density:** Match to user expertise and screen size; not everything must be oversized and spacious.
 10. **Real content:** Test wrapping, localization, long names, numbers, empty lists, and extreme data states.
 
-Use heuristics as evaluation tools, not as a substitute for real usability testing.
-
 ## Different products deserve different UIs
 
 - **Marketing/landing:** Establish offer, trust, narrative, scan path, and conversion, with deliberate type and imagery. Tasteful art direction can be more expressive.
 - **SaaS/productivity:** Prioritize task speed, information density, predictable navigation, search, keyboard access, state clarity, and efficient forms. Avoid a huge landing-page hero inside the app.
 - **Desktop:** Respect window resizing, dialogs, drag/drop when relevant, shortcuts, focus behavior, multitasking, OS patterns and platform integration. Test actual application windows.
 - **Mobile:** One-thumb reach, safe areas, touch targets, short paths, interrupted sessions, compact content, native navigation and gestures. Test real phone aspect ratios, not just wide desktop screenshots.
-- **Games:** Maintain gameplay visibility, a strong thematic visual language, compact HUD, readable stats, tactile state changes, tap target sizes, and a separation between persistent HUD and temporary panels.
+- **Games (e.g. `doroga`):** Maintain 3D gameplay visibility, a strong cohesive visual language, compact HUD, readable telemetry across bright/dark biomes (summer & winter snow), tactile state changes, default-deny touch passthrough (`#hud.show > * { pointer-events: none; }`), zero mobile `backdrop-filter: blur()`, and a clean separation between persistent HUD and temporary modals.
 
-## Direction brief (usually 5–10 lines)
-
-Write for yourself or share with the user when valuable:
+## Direction brief (Greenfield — 5–10 lines)
 
 > **Audience:** Who uses this and under which conditions?  
 > **Job:** Primary task and success signal.  
@@ -55,5 +53,3 @@ Write for yourself or share with the user when valuable:
 > **Tokens:** Typography, palette, density, spacing, radii, elevation.  
 > **Motion:** Which state changes animate and why?  
 > **Constraints:** Platform, a11y, performance, implementation.
-
-Do not choose visual trends blindly. A unique accent, considered typography and disciplined composition often do more than four animation libraries and a saturated gradient.

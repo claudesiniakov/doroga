@@ -13,9 +13,21 @@ export async function runShot(kind: string, ctx: {
   startDrive: (skip?: boolean, s?: number) => Promise<void>; enterGarage: () => void;
   setTestWallet?: (coins: number) => void;
   openTestRenewal?: (nextYear: number, coins?: number, health?: number, prevHadKasko?: boolean) => void;
+  showUiState?: (id: string) => Promise<void>;
 }) {
   const p = new URLSearchParams(location.search);
   const steps = Number(p.get('steps') || 90);
+  if (kind === 'ui') {
+    const initial = p.get('screen') || 'garage_insurance';
+    if (ctx.showUiState) {
+      (window as any).__showUiState = async (id: string) => {
+        await ctx.showUiState!(id);
+      };
+      await ctx.showUiState(initial);
+    }
+    (window as any).__ready = true;
+    return;
+  }
   if (kind === 'sim') (ctx.drive.world.constructor as any).stats = { base: [], scatter: [], far: [] };
   if (kind === 'nanall') {
     const d = ctx.drive, out: string[] = [];

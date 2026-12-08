@@ -1,6 +1,6 @@
 # Выученные уроки: Физика, Управляемость, Перфоманс и Код
 
-> Авто-скомпилировано `skill-learner` (2026-12-07). Не редактируй вручную — используй `learn.mjs`.
+> Авто-скомпилировано `skill-learner` (2026-12-08). Не редактируй вручную — используй `learn.mjs`.
 
 - **L-035 (handling/police-car-collision-and-traffic-avoidance)** **[PROVEN]**: Drive departing and pursuit police car via Traffic.planPoliceCarStep (lane-change around traffic + IDM braking), expose visible police cruiser as obstacle to rear NPCs, and enforce solid bounding-box collision between player and chaseCar/roadside police _Гейт:_ `shot=fixes POLICE_EDGE_AND_YEAR_CARRY (depOverlaps=0, depSteered=true, polHit=true gap=4.97, yearCarry=true/true) + video_police_depart_dodge.webm + Blind Video Critic SHIP (9.3/10)`. _Визуал:_  GOOD=`docs/learning/visual-cases/L-035_good.png`
 - **L-028 (handling/headon-stop-and-emergency-brake)** **[PROVEN]**: При лобовом столкновении со встречкой запрещён боковой отскок — обе машины останавливаются лоб в лоб со сминанием, искрами, осколками, паром из-под капота и облётом камеры; базовое торможение >=18 м/с² + двойное нажатие тормоза включает экстренное 'в пол' (>=32 м/с²) с глубоким клевком, ESS-миганием, дымом и следами шин _Гейт:_ `shot=fixes HARD_BRAKE (vNorm=37->vHard=21 pitch=0.072 skids=66) + HEADON_LOCK (latDrift=0.00 noseGap=0.04 debris=20 breakdown=true) + video_hard_brake/video_headon + Blind Critic R2 SHIP (9.3/10)`. _Визуал:_ BAD=`docs/learning/visual-cases/L-028_bad.png` GOOD=`docs/learning/visual-cases/L-028_good.png`

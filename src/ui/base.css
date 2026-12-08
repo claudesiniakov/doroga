@@ -1,0 +1,704 @@
+/* ==========================================================================
+   Base Reset, Viewport Layers & Shared Figma UI Primitives
+   ========================================================================== */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--fg-ink-dark);
+  color: var(--fg-ink-white);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.35;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+button, input {
+  font-family: inherit;
+  color: inherit;
+}
+
+button {
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+button:focus,
+input:focus,
+summary:focus,
+button:focus-visible,
+input:focus-visible,
+summary:focus-visible {
+  outline: none;
+}
+
+body.kbd-nav button:focus-visible,
+body.kbd-nav input:focus-visible,
+body.kbd-nav summary:focus-visible {
+  outline: 2px solid rgba(60, 179, 231, 0.78);
+  outline-offset: 2px;
+}
+
+[hidden],
+.sr-compat {
+  display: none !important;
+}
+
+/* 3D Canvas & Touch Layer */
+#gl {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 1;
+}
+
+#touch {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  touch-action: none;
+}
+
+/* Screen visibility */
+.screen {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+  transition: opacity 220ms var(--ease-ui), visibility 220ms var(--ease-ui);
+}
+
+.screen.show {
+  opacity: 1;
+  pointer-events: auto;
+  visibility: visible;
+}
+
+/* Shot mode disables transitions for deterministic frame captures */
+html.shot .screen,
+html.shot .drawer,
+html.shot #loading,
+html.shot #fade,
+html.shot .loading-wheel {
+  transition: none !important;
+  animation: none !important;
+}
+
+/* Screen flash / fade layers */
+#hit {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle at 50% 50%, transparent 45%, rgba(230, 81, 61, 0.55) 100%);
+  transition: opacity 380ms ease-out;
+}
+#hit.on {
+  opacity: calc(0.35 + var(--k, 0.5) * 0.6);
+  transition: none;
+}
+
+#fade {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  pointer-events: none;
+  background: var(--fg-primary);
+  opacity: 0;
+  transition: opacity 320ms var(--ease-ui);
+}
+#fade.on {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Icon helpers */
+.ico {
+  display: inline-block;
+  flex: none;
+  vertical-align: middle;
+}
+.ico-dark {
+  filter: brightness(0) saturate(100%) invert(16%) sepia(24%) saturate(1352%) hue-rotate(183deg) brightness(92%) contrast(91%);
+}
+.ico-muted {
+  filter: brightness(0) saturate(100%) invert(59%) sepia(15%) saturate(620%) hue-rotate(182deg) brightness(92%) contrast(88%);
+}
+
+/* 3D Embossed Gold Coin (Figma coin-gold.webp) */
+.coin {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  flex: none;
+  background: url('/ui/coin-gold.webp') center / contain no-repeat;
+  vertical-align: -3px;
+}
+.coin-lg {
+  width: 28px;
+  height: 28px;
+}
+.coin-amount {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Gold Pill Badge (Figma Badge) */
+.gold-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 29px;
+  padding: 4px 10px 4px 8px;
+  border-radius: var(--r-pill);
+  background: var(--grad-gold);
+  color: var(--fg-gold-light);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.gold-pill .coin {
+  width: 19px;
+  height: 19px;
+}
+.gold-pill-inline {
+  vertical-align: middle;
+  margin: 0 3px;
+}
+
+/* Crisp White Pill Badge */
+.white-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 11px;
+  border-radius: var(--r-pill);
+  background: var(--fg-surface);
+  color: var(--fg-ink-dark);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 11px;
+  line-height: 1;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+/* Glossy Sky-Blue Primary Pill CTA (Figma button_primary) */
+.btn-primary {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  height: 86px;
+  padding: 0 36px 0 40px;
+  border-radius: var(--r-pill);
+  border: 1px solid rgba(202, 240, 255, 0.72);
+  background: var(--grad-cta);
+  color: var(--fg-ink-white);
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 24px;
+  line-height: 1.2;
+  text-shadow: var(--sh-cta-text);
+  box-shadow: 0 10px 26px rgba(19, 104, 188, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  transition: transform var(--dur-fast) var(--ease-ui), filter var(--dur-fast) var(--ease-ui), box-shadow var(--dur-fast) var(--ease-ui);
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--grad-cta-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 14px 30px rgba(19, 104, 188, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+.btn-primary:active:not(:disabled) {
+  transform: translateY(1px) scale(0.99);
+}
+.btn-primary:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+  filter: grayscale(0.4);
+}
+.btn-primary-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  white-space: nowrap;
+}
+.btn-primary .ico-wheel {
+  width: 36px;
+  height: 36px;
+  flex: none;
+}
+
+/* Small Glossy Pill Button (Далее, Зарядиться, Отремонтировать) */
+.btn-pill-sm {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 10px 24px;
+  border-radius: var(--r-pill);
+  border: 1px solid #82d4f6;
+  background: var(--grad-cta);
+  color: var(--fg-ink-white);
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 1.2;
+  white-space: nowrap;
+  box-shadow: 0 6px 14px rgba(19, 104, 188, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  transition: transform var(--dur-fast) var(--ease-ui), filter var(--dur-fast) var(--ease-ui);
+}
+.btn-pill-sm:hover:not(:disabled) {
+  background: var(--grad-cta-hover);
+  transform: translateY(-1px);
+}
+.btn-pill-sm:active:not(:disabled) {
+  transform: translateY(1px);
+}
+.btn-pill-sm:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+/* Secondary Blue Text Link */
+.btn-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 6px 14px;
+  border-radius: var(--r-pill);
+  color: var(--fg-link);
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 1.3;
+  transition: opacity var(--dur-fast) var(--ease-ui);
+}
+.btn-link:hover:not(:disabled) {
+  opacity: 0.78;
+}
+.btn-link:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ==========================================================================
+   Universal Right-Aligned White Drawer (Figma Frame 1171279417: 606x666)
+   ========================================================================== */
+.drawer-screen {
+  z-index: 40;
+  display: flex;
+  justify-content: flex-end;
+  align-items: stretch;
+  padding: calc(24px + var(--safe-t)) calc(24px + var(--safe-r)) calc(24px + var(--safe-b)) calc(24px + var(--safe-l));
+  background: var(--fg-scrim);
+}
+
+.drawer {
+  position: relative;
+  width: min(606px, calc(100vw - 48px));
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--r-md);
+  background: var(--fg-surface);
+  color: var(--fg-ink-dark);
+  box-shadow: var(--sh-drawer);
+  overflow: hidden;
+  transform: translateX(28px);
+  transition: transform var(--dur-drawer) var(--ease-ui);
+}
+.drawer-screen.show .drawer {
+  transform: translateX(0);
+}
+
+/* Top ambient glow inside drawer (info sky-blue vs danger coral — matches Figma full-top wash) */
+.drawer::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 175px;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(96% 115% at 32% 0%, rgba(175, 230, 255, 0.88) 0%, rgba(175, 230, 255, 0.28) 52%, rgba(255, 255, 255, 0) 100%);
+}
+.drawer.glow-danger::before {
+  background: radial-gradient(96% 115% at 32% 0%, rgba(255, 198, 175, 0.90) 0%, rgba(255, 198, 175, 0.28) 52%, rgba(255, 255, 255, 0) 100%);
+}
+
+.drawer-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 5;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--r-pill);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--fg-ink-dark);
+  transition: background var(--dur-fast) var(--ease-ui);
+}
+.drawer-close:hover {
+  background: rgba(32, 48, 74, 0.08);
+}
+
+.drawer-inner {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 32px 36px 26px;
+  overflow: hidden;
+}
+
+.drawer-title {
+  flex: none;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(32px, 3.4vw, 44px);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  text-wrap: balance;
+  color: var(--fg-ink-dark);
+  padding-right: 36px;
+  margin-bottom: 18px;
+}
+.drawer-title:focus {
+  outline: none;
+}
+
+.drawer-lead {
+  font-size: 16px;
+  line-height: 1.36;
+  color: var(--fg-ink-muted);
+  margin-bottom: 14px;
+}
+
+.drawer-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 2px;
+}
+
+.drawer-footer {
+  flex: none;
+  margin-top: auto;
+  padding-top: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Inner White Bordered Card inside Drawers */
+.inner-card {
+  border-radius: var(--r-md);
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid var(--fg-border-light);
+  box-shadow: var(--sh-card);
+  padding: 22px 24px;
+}
+.inner-card-title {
+  font-weight: 500;
+  font-size: 18px;
+  line-height: 1.22;
+  color: var(--fg-ink-dark);
+}
+
+/* Key-Value Metric Row */
+.metric-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 30px;
+  font-size: 17px;
+  line-height: 1.3;
+}
+.metric-row > span:first-child {
+  color: var(--fg-ink-muted);
+}
+.metric-row > b,
+.metric-row > strong {
+  font-weight: 500;
+  color: var(--fg-ink-muted);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.metric-row.is-dark > b,
+.metric-row.is-dark > strong {
+  color: var(--fg-ink-dark);
+  font-weight: 600;
+}
+.metric-row.is-danger > span:first-child,
+.metric-row.is-danger > b {
+  color: var(--fg-danger-deep);
+}
+
+/* Segmented Pill Selector (Graphics / Camera Shake) */
+.seg-pills {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 6px;
+  margin-top: 16px;
+}
+.seg-pills button {
+  min-height: 30px;
+  padding: 6px 11px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--fg-border-pill);
+  background: var(--fg-surface);
+  color: var(--fg-ink-muted);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 10px;
+  line-height: 1;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  transition: background var(--dur-fast) var(--ease-ui), color var(--dur-fast) var(--ease-ui), border-color var(--dur-fast) var(--ease-ui);
+}
+.seg-pills button.on {
+  background: var(--fg-ink-slate);
+  border-color: var(--fg-ink-slate);
+  color: var(--fg-ink-white);
+}
+
+/* Progress Track inside White Drawers (Audio / Charge / Repair) */
+.drawer-track {
+  position: relative;
+  width: 100%;
+  height: 5px;
+  border-radius: var(--r-pill);
+  background: var(--fg-ink-muted);
+  overflow: hidden;
+}
+.drawer-track > i {
+  display: block;
+  height: 100%;
+  border-radius: var(--r-pill);
+  background: var(--grad-body);
+  transition: width 180ms var(--ease-ui);
+}
+.drawer-scale {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 8px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--fg-ink-soft);
+}
+.drawer-scale .cur-val {
+  color: var(--fg-ink-dark);
+}
+
+/* Underline Input (Nickname / Email) */
+.underline-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.underline-field input {
+  width: 100%;
+  border: 0;
+  border-bottom: 3px solid var(--fg-sky-line);
+  background: transparent;
+  padding: 6px 0 8px;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 22px;
+  line-height: 1.25;
+  color: var(--fg-ink-dark);
+  outline: none;
+  border-radius: 0;
+  transition: border-color var(--dur-fast) var(--ease-ui);
+}
+.underline-field input::placeholder {
+  color: #b7d7ec;
+}
+.underline-field input:focus {
+  border-bottom-color: var(--fg-primary-deep);
+}
+.underline-field.is-error input {
+  border-bottom-color: var(--fg-danger);
+}
+.underline-error {
+  font-size: 13px;
+  line-height: 1.3;
+  color: var(--fg-danger-deep);
+}
+
+/* Mobile Portrait Drawer (< 700px) */
+@media (max-width: 700px) {
+  .drawer-screen {
+    padding: calc(10px + var(--safe-t)) calc(8px + var(--safe-r)) calc(10px + var(--safe-b)) calc(8px + var(--safe-l));
+    align-items: stretch;
+  }
+  .drawer {
+    width: 100%;
+    border-radius: var(--r-md);
+  }
+  .drawer-inner {
+    padding: 28px 20px 20px;
+  }
+  .drawer-title {
+    font-size: 28px;
+    margin-bottom: 18px;
+  }
+  .drawer-lead {
+    font-size: 15px;
+    margin-bottom: 16px;
+  }
+  .btn-primary {
+    height: 70px;
+    padding: 0 22px 0 24px;
+    font-size: 19px;
+  }
+  #towCall .btn-primary-label {
+    font-size: 16.5px;
+    gap: 6px;
+  }
+  .btn-primary .ico-wheel {
+    width: 30px;
+    height: 30px;
+  }
+  .inner-card {
+    padding: 16px 18px;
+  }
+  .metric-row {
+    font-size: 15px;
+  }
+  .underline-field input {
+    font-size: 18px;
+  }
+}
+
+/* Mobile Landscape Compact Drawer (height <= 460px) */
+@media (max-height: 460px) and (orientation: landscape) {
+  .drawer-screen {
+    padding: calc(8px + var(--safe-t)) calc(12px + var(--safe-r)) calc(8px + var(--safe-b)) calc(12px + var(--safe-l));
+  }
+  .drawer {
+    width: min(680px, 86vw);
+    border-radius: 20px;
+  }
+  .drawer-close {
+    top: 8px;
+    right: 8px;
+    width: 34px;
+    height: 34px;
+  }
+  .drawer-inner {
+    padding: 14px 20px 12px;
+  }
+  .drawer-title {
+    font-size: 19px;
+    margin-bottom: 8px;
+  }
+  .drawer-lead {
+    font-size: 13px;
+    margin-bottom: 6px;
+    line-height: 1.28;
+  }
+  .drawer-body {
+    gap: 8px;
+  }
+  .inner-card {
+    padding: 10px 14px;
+    border-radius: 14px;
+  }
+  .inner-card-title {
+    font-size: 14px;
+  }
+  .drawer-footer {
+    padding-top: 8px;
+    flex-direction: row;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 14px;
+  }
+  .drawer-footer .btn-link {
+    order: -1;
+    white-space: nowrap;
+    padding: 6px 10px;
+  }
+  .btn-primary {
+    height: 46px;
+    padding: 0 18px 0 22px;
+    font-size: 16px;
+  }
+  .btn-primary .ico-wheel {
+    width: 24px;
+    height: 24px;
+  }
+  .metric-row {
+    font-size: 13px;
+    min-height: 22px;
+  }
+  .gold-pill {
+    min-height: 24px;
+    padding: 2px 8px 2px 6px;
+    font-size: 12px;
+  }
+  .gold-pill .coin {
+    width: 15px;
+    height: 15px;
+  }
+  .seg-pills {
+    margin-top: 8px;
+  }
+  .seg-pills button {
+    min-height: 26px;
+    padding: 4px 8px;
+  }
+  .underline-field input {
+    font-size: 16px;
+    padding: 3px 0 5px;
+  }
+}

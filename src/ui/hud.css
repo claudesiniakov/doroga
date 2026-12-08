@@ -1,0 +1,1153 @@
+/* ==========================================================================
+   In-Game HUD (#hud) — 1-to-1 Figma Page 2 (18:807, 18:809, 19:1378, 19:2517+)
+   Non-Negotiable L-037: Default-deny pointer-events passthrough on #hud.
+   Non-Negotiable AGENTS.md: ZERO backdrop-filter on @media (pointer: coarse).
+   ========================================================================== */
+
+#hud {
+  z-index: 25;
+  pointer-events: none !important;
+}
+
+/* L-037 Default-deny: EVERY direct child & overlay passes touches straight to #touch */
+#hud.show > * {
+  pointer-events: none;
+}
+
+/* Explicit allow-list of interactive HUD controls ONLY */
+#hud.show #pedBrake,
+#hud.show #pedGas,
+#hud.show #muteHud,
+#hud.show #fsHud,
+#hud.show #pauseBtn {
+  pointer-events: auto;
+}
+
+#hud.has-modal {
+  opacity: 0.42;
+}
+
+/* Police Siren Edge Flash (purely decorative, pointer-events: none) */
+.police-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.police-flash i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 26%;
+  pointer-events: none;
+  opacity: 0;
+}
+.police-flash i:first-child {
+  left: 0;
+  background: linear-gradient(90deg, rgba(230, 56, 56, 0.42) 0%, transparent 100%);
+  animation: sirenL 0.65s steps(2) infinite;
+}
+.police-flash i:last-child {
+  right: 0;
+  background: linear-gradient(270deg, rgba(46, 154, 255, 0.42) 0%, transparent 100%);
+  animation: sirenR 0.65s steps(2) infinite;
+}
+@keyframes sirenL {
+  0%, 49% { opacity: 0.9; }
+  50%, 100% { opacity: 0; }
+}
+@keyframes sirenR {
+  0%, 49% { opacity: 0; }
+  50%, 100% { opacity: 0.9; }
+}
+
+/* ---------- 1. Top Telemetry & Action Row ---------- */
+.hud-top {
+  position: fixed;
+  top: calc(16px + var(--safe-t));
+  left: calc(16px + var(--safe-l));
+  right: calc(16px + var(--safe-r));
+  z-index: 4;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.hud-left {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+/* Unified Split Capsule: Battery (left) + Body HP (right) — Figma 18:807 (216x52 each, r=24, rgba(9,33,53,0.6)) */
+.telemetry-capsule {
+  display: inline-flex;
+  align-items: stretch;
+  border-radius: var(--r-md);
+  border: 1px solid rgba(136, 162, 185, 0.72);
+  background: rgba(9, 33, 53, 0.60);
+  box-shadow: var(--sh-glass);
+  overflow: hidden;
+}
+
+.fuel {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 216px;
+  height: 52px;
+  padding: 0 16px;
+}
+.fuel.hp {
+  border-left: 1px solid rgba(136, 162, 185, 0.42);
+}
+.fuel .ic {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.fuel .fbar {
+  flex: 1 1 auto;
+  height: 5px;
+  border-radius: var(--r-pill);
+  background: #7688ac;
+  overflow: hidden;
+}
+.fuel .fbar > i {
+  display: block;
+  height: 100%;
+  width: 100%;
+  border-radius: var(--r-pill);
+  background: var(--grad-battery);
+  box-shadow: 0 0 4px rgba(72, 219, 147, 0.50);
+  transition: width 160ms linear;
+}
+.fuel.hp .fbar > i {
+  background: var(--grad-body);
+}
+.fuel.low .fbar > i {
+  background: linear-gradient(90deg, #e6513d 0%, #ff9374 100%);
+  box-shadow: 0 0 8px rgba(230, 81, 61, 0.72);
+}
+.fuel-pct {
+  display: inline-flex;
+  align-items: baseline;
+  min-width: 40px;
+  justify-content: flex-end;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.56);
+  font-variant-numeric: tabular-nums;
+}
+.fuel.pulse {
+  animation: hudPulse 320ms var(--ease-ui);
+}
+@keyframes hudPulse {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.04); }
+  100% { transform: scale(1); }
+}
+
+.hud-note {
+  display: none;
+  padding: 4px 12px;
+  border-radius: var(--r-pill);
+  background: var(--fg-glass-dark-solid);
+  border: 1px solid var(--fg-border-glass);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fg-ink-ice);
+}
+.hud-note:not(:empty) {
+  display: inline-flex;
+  align-items: center;
+}
+.hud-note.debt-note {
+  background: rgba(186, 40, 30, 0.84);
+  border-color: rgba(255, 198, 175, 0.55);
+  color: var(--fg-ink-white);
+}
+.hud-note.pvu-ready,
+.hud-note.goal-ready {
+  border-color: rgba(250, 226, 99, 0.6);
+  color: var(--fg-gold-light);
+}
+
+/* Top-Right Controls: Coins Pill + Sound + Pause (Figma 18:807 — borderless soft sky-glass) */
+.hud-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.hud-right-bar {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.coins {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 40px;
+  padding: 6px 14px 6px 10px;
+  border-radius: var(--r-pill);
+  background: linear-gradient(135deg, rgba(9, 28, 48, 0.72) 0%, rgba(28, 72, 108, 0.66) 100%);
+  border: 1px solid rgba(136, 162, 185, 0.28);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--fg-ink-white);
+  font-variant-numeric: tabular-nums;
+}
+.coins .coin {
+  width: 28px;
+  height: 28px;
+}
+.coins.debt {
+  background: rgba(186, 40, 30, 0.84);
+  color: var(--fg-ink-white);
+}
+.coins.pulse {
+  animation: hudPulse 300ms var(--ease-ui);
+}
+
+.hud-right-bar .icon-btn {
+  width: 40px;
+  height: 40px;
+  background: linear-gradient(135deg, rgba(9, 28, 48, 0.72) 0%, rgba(28, 72, 108, 0.66) 100%);
+  border: 1px solid rgba(136, 162, 185, 0.28);
+  color: var(--fg-ink-ice);
+}
+
+.chips {
+  display: none;
+}
+
+/* ---------- 2. Neon Glass Event Banners & Micro-Toasts (Figma 19:2517 / 19:2798 / 19:3528 / 19:3856) ----------
+   Non-Negotiable L-041: ZERO CSS background-color / border / box-shadow on the banner box!
+   The 962x321 (481x160 @1x, 3.00:1) transparent Figma chrome renders via ::before with exact
+   calibrated negative glow bleed so visible capsule edges stay crisp with ZERO double borders. */
+.banner {
+  position: fixed;
+  top: calc(85px + var(--safe-t));
+  left: calc(15px + var(--safe-l));
+  z-index: 4;
+  isolation: isolate;
+  width: 440px;
+  height: 88px;
+  padding: 20px 24px 16px 22px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: visible;
+  opacity: 0;
+  transform: translateY(-10px);
+  transition: opacity 200ms var(--ease-ui), transform 200ms var(--ease-ui);
+}
+.banner::before {
+  content: '';
+  position: absolute;
+  inset: -36px -21px;
+  z-index: -1;
+  pointer-events: none;
+  background-image: url('/ui/banner-micro.webp');
+  background-position: center;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+.banner > * {
+  position: relative;
+  z-index: 1;
+}
+.banner.on {
+  opacity: 1;
+  transform: translateY(0);
+}
+.banner.warn::before {
+  background-image: url('/ui/banner-warn.webp');
+  opacity: 0.94;
+}
+.banner.ok::before {
+  background-image: url('/ui/banner-ok.webp');
+  opacity: 0.94;
+}
+
+.banner-ic {
+  width: 24px;
+  height: 24px;
+  margin-top: 1px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.banner-content {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.banner-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.banner-title {
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: 18px;
+  line-height: 20px;
+  background: linear-gradient(180deg, #ffffff 0%, #cae4f9 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.banner.warn .banner-title,
+.toast:not(.ok) .banner-title {
+  background: linear-gradient(180deg, #ffffff 0%, #f9daca 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.banner.ok .banner-title,
+.toast.ok .banner-title {
+  background: linear-gradient(180deg, #ffffff 0%, #f9f3ca 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.banner-head .white-pill {
+  margin-top: -9px;
+  margin-right: -4px;
+  height: 24px;
+  padding: 0 9px;
+  font-size: 11px;
+  flex: none;
+}
+.banner-sub {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 18px;
+  color: rgba(255, 255, 255, 0.90);
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.banner-sub .gold-pill {
+  min-height: 24px;
+  padding: 2px 8px 2px 6px;
+  font-size: 13px;
+}
+.banner-sub .gold-pill .coin {
+  width: 17px;
+  height: 17px;
+}
+
+/* Top-Center 2-Slot Micro-Toast Stack (#comboStack — Figma 19:3856: 212x71 each, 3:1 exact) */
+.combo-stack {
+  position: fixed;
+  top: calc(24px + var(--safe-t));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  pointer-events: none;
+}
+.combo-badge {
+  position: relative;
+  isolation: isolate;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 204px;
+  height: 41px;
+  padding: 0 16px;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: visible;
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: 17px;
+  line-height: 20px;
+  color: #edf6ff;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: opacity 200ms var(--ease-ui), transform 200ms var(--ease-ui);
+}
+.combo-badge::before {
+  content: '';
+  position: absolute;
+  inset: -16px -10px;
+  z-index: -1;
+  pointer-events: none;
+  background-image: url('/ui/banner-micro.webp');
+  background-position: center;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+.combo-badge > * {
+  position: relative;
+  z-index: 1;
+}
+.combo-badge.gold {
+  color: #fefbe8;
+}
+.combo-badge.gold::before {
+  background-image: url('/ui/banner-ok.webp');
+  opacity: 0.92;
+}
+.combo-badge .coin {
+  width: 24px;
+  height: 24px;
+}
+.combo-badge.on {
+  display: inline-flex;
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Secondary Event Toast (#toast — exact 440x88 + 482x160 ::before Figma chrome, zero double border!) */
+.toast {
+  position: fixed;
+  top: calc(85px + var(--safe-t));
+  left: calc(15px + var(--safe-l));
+  z-index: 5;
+  isolation: isolate;
+  width: 440px;
+  height: 88px;
+  padding: 20px 24px 16px 22px;
+  display: flex;
+  align-items: flex-start;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: visible;
+  color: var(--fg-ink-white);
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: opacity 200ms var(--ease-ui), transform 200ms var(--ease-ui);
+}
+.banner.on ~ .toast:not(.is-chase) {
+  top: calc(184px + var(--safe-t));
+}
+.toast::before {
+  content: '';
+  position: absolute;
+  inset: -36px -21px;
+  z-index: -1;
+  pointer-events: none;
+  background-image: url('/ui/banner-warn.webp');
+  background-position: center;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  opacity: 0.94;
+}
+.toast > * {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+}
+.toast.ok::before {
+  background-image: url('/ui/banner-ok.webp');
+}
+.toast.on {
+  opacity: 1;
+  transform: translateY(0);
+}
+.toast-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+}
+.toast.is-chase {
+  top: auto;
+  left: 50%;
+  bottom: calc(20px + var(--safe-b));
+  transform: translate(-50%, 8px);
+  width: 440px;
+  height: 88px;
+}
+.toast.is-chase.on {
+  transform: translate(-50%, 0);
+}
+
+/* ---------- 3. Circular Glass Speedometer & Calendar Capsule (Figma 18:807: 200x200 + 227x54) ---------- */
+.hud-cluster {
+  position: fixed;
+  right: calc(21px + var(--safe-r));
+  bottom: calc(22px + var(--safe-b));
+  z-index: 4;
+  width: 227px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.speedo {
+  position: relative;
+  width: 200px;
+  height: 200px;
+  margin-bottom: -48px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.speedo::before {
+  content: '';
+  position: absolute;
+  inset: 21px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 46%, rgba(8, 22, 42, 0.72) 0%, rgba(10, 28, 52, 0.56) 62%, rgba(10, 28, 52, 0) 80%);
+}
+
+.speedo-glass,
+.speedo-glow {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.speedo-glass {
+  opacity: 0.90;
+}
+.speedo-glow {
+  opacity: 0.88;
+}
+
+.speedo .arc {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.speedo .arc .track {
+  fill: none;
+  stroke: url(#speedoTrackGrad);
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+.speedo .arc .fill {
+  fill: none;
+  stroke: url(#speedoFillGrad);
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-dasharray: 295;
+  stroke-dashoffset: 295;
+  filter: drop-shadow(0 0 8px rgba(48, 210, 255, 0.88));
+}
+
+.speedo .num {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 18px;
+}
+.speedo .num b {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 50px;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  background: linear-gradient(180deg, #ffffff 0%, #a7c3e2 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.speed-bar {
+  display: none;
+}
+
+/* Calendar Capsule (Figma 18:807 Content 227x54, r=24, rgba(9,33,53,0.6)) */
+.calendar-pill {
+  position: relative;
+  z-index: 2;
+  width: 227px;
+  height: 54px;
+  padding: 0 18px;
+  border-radius: var(--r-md);
+  border: 1px solid rgba(136, 162, 185, 0.72);
+  background: rgba(9, 33, 53, 0.60);
+  box-shadow: var(--sh-glass);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  overflow: hidden;
+}
+.calendar-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.calendar-month {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 13.5px;
+  line-height: 1.2;
+  text-transform: uppercase;
+  background: linear-gradient(180deg, #ffffff 0%, #cae4f9 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  white-space: nowrap;
+}
+.calendar-days {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 13.5px;
+  line-height: 1.2;
+  color: rgba(255, 255, 255, 0.54);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.year-mini-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.1);
+}
+.year-mini-bar > i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: left center;
+  transform: scaleX(0);
+  background: var(--fg-primary);
+}
+
+/* Hidden legacy odometer node kept only for JS compatibility */
+.odo {
+  display: none;
+}
+
+/* Desktop & Touch Control Hints */
+.controls-hint {
+  position: fixed;
+  left: 50%;
+  bottom: calc(20px + var(--safe-b));
+  transform: translateX(-50%);
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 16px;
+  border-radius: var(--r-pill);
+  background: rgba(9, 33, 53, 0.66);
+  border: 1px solid rgba(136, 162, 185, 0.35);
+  font-size: 12.5px;
+  color: var(--fg-ink-ice);
+  transition: opacity 320ms var(--ease-ui);
+}
+.controls-hint.hide {
+  opacity: 0;
+  visibility: hidden;
+}
+html.shot .touch-hint {
+  display: none !important;
+}
+.controls-hint kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  padding: 1px 5px;
+  margin-right: 3px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.16);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 10px;
+  color: var(--fg-ink-white);
+}
+.touch-hint {
+  display: none;
+}
+
+/* Desktop backdrop blur ONLY on pointer:fine */
+@media (pointer: fine) {
+  .telemetry-capsule,
+  .calendar-pill {
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+  }
+}
+
+/* ---------- 4. Touch Pedals (Hidden on Desktop, Figma Dock on Touch!) ---------- */
+.pedal {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .controls-hint {
+    display: none;
+  }
+  .touch-hint {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 2px;
+    top: calc(168px + var(--safe-t));
+    bottom: auto;
+    text-align: center;
+  }
+  .telemetry-capsule,
+  .calendar-pill,
+  .pedal {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background-color: var(--fg-glass-dark-solid);
+  }
+
+  /* Unified Bottom Control Dock: Left СТОП | Center Speedometer+Calendar | Right ГАЗ */
+  .pedal {
+    display: flex;
+    position: fixed;
+    bottom: calc(8px + var(--safe-b));
+    z-index: 3;
+    border: 1px solid rgba(51, 79, 105, 0.85);
+    background: var(--fg-glass-dark-solid);
+    box-shadow: var(--sh-glass);
+    touch-action: none;
+    user-select: none;
+  }
+
+  .pedal.brake {
+    left: calc(8px + var(--safe-l));
+    width: calc(50% - 8px - var(--safe-l));
+    height: 158px;
+    border-radius: 20px 0 0 20px;
+    border-right: 0;
+    align-items: center;
+    justify-content: flex-start;
+    padding-left: 18px;
+    padding-bottom: 26px;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 20px;
+    text-transform: uppercase;
+    color: #ff9f6a;
+  }
+  .pedal.brake.on {
+    background: linear-gradient(180deg, rgba(230, 81, 61, 0.55) 0%, rgba(16, 36, 56, 0.92) 100%);
+    border-color: rgba(255, 150, 94, 0.85);
+  }
+
+  .pedal.gas {
+    right: calc(8px + var(--safe-r));
+    width: calc(50% - 8px - var(--safe-r));
+    height: 310px;
+    border-radius: 20px 20px 20px 0;
+    overflow: hidden;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: flex-end;
+    padding-right: 22px;
+    padding-bottom: 58px;
+    transition: height 180ms var(--ease-ui);
+  }
+  .pedal.gas.collapsed {
+    height: 158px;
+    border-radius: 0 20px 20px 0;
+    border-left: 0;
+  }
+  .pedal.gas.dragging {
+    transition: none;
+  }
+
+  .gas-fill {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 0%;
+    z-index: 0;
+    background: linear-gradient(180deg, #98e6ff 0%, #3cb3e7 55%, #1676c8 100%);
+    opacity: 0.92;
+    pointer-events: none;
+  }
+
+  .gas-ticks {
+    position: absolute;
+    top: 10px;
+    right: 8px;
+    bottom: 10px;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-end;
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: 9px;
+    color: rgba(255, 255, 255, 0.45);
+    pointer-events: none;
+  }
+  .pedal.gas.collapsed .gas-ticks {
+    opacity: 0;
+  }
+
+  .gas-cue {
+    position: relative;
+    z-index: 2;
+    width: 24px;
+    height: 24px;
+    margin-bottom: 2px;
+    margin-right: 14px;
+    pointer-events: none;
+  }
+  .gas-val {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    pointer-events: none;
+  }
+  .gas-val span {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 20px;
+    line-height: 1.1;
+    text-transform: uppercase;
+    color: #9cff5e;
+  }
+  .gas-val div {
+    order: 2;
+    margin-top: 2px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 11px;
+    color: #b7f9b2;
+  }
+}
+
+/* ---------- 5. Mobile Portrait HUD Layout (390x844 — Figma 18:809 / 19:2576) ---------- */
+@media (max-width: 700px) and (orientation: portrait) {
+  .fuel {
+    width: 80px;
+    height: 52px;
+    padding: 0 12px;
+    gap: 8px;
+  }
+  .fuel-pct {
+    display: none;
+  }
+  .hud-right-bar {
+    gap: 8px;
+  }
+  .coins {
+    height: 40px;
+    padding: 6px 12px 6px 10px;
+    font-size: 15px;
+    background: linear-gradient(135deg, rgba(9, 28, 48, 0.74) 0%, rgba(28, 72, 108, 0.68) 100%);
+  }
+  .coins .coin {
+    width: 26px;
+    height: 26px;
+  }
+  .hud-right-bar .icon-btn {
+    width: 40px;
+    height: 40px;
+    background: linear-gradient(135deg, rgba(9, 28, 48, 0.74) 0%, rgba(28, 72, 108, 0.68) 100%);
+  }
+  .banner {
+    top: calc(79px + var(--safe-t));
+    left: calc(14px + var(--safe-l));
+    width: min(362px, calc(100vw - 28px));
+    height: 73px;
+    padding: 15px 15px 12px 15px;
+    gap: 8px;
+  }
+  .banner::before {
+    inset: -30px -18px;
+  }
+  .banner-title {
+    font-size: 16px;
+    line-height: 18px;
+  }
+  .banner-sub {
+    font-size: 11px;
+    line-height: 15px;
+    letter-spacing: -0.01em;
+  }
+  .banner-head .white-pill {
+    margin-top: -6px;
+    font-size: 10.5px;
+  }
+  .toast {
+    top: calc(79px + var(--safe-t));
+    left: calc(14px + var(--safe-l));
+    width: min(362px, calc(100vw - 28px));
+    height: 73px;
+    padding: 15px 15px 12px 15px;
+  }
+  .banner.on ~ .toast:not(.is-chase) {
+    top: calc(162px + var(--safe-t));
+  }
+  .toast::before {
+    inset: -30px -18px;
+  }
+  .toast.is-chase {
+    top: calc(218px + var(--safe-t));
+    bottom: auto;
+    left: calc(14px + var(--safe-l));
+    width: min(362px, calc(100vw - 28px));
+    height: 73px;
+    transform: translateY(-6px);
+  }
+  .toast.is-chase.on {
+    transform: translateY(0);
+  }
+  .combo-stack {
+    top: calc(168px + var(--safe-t));
+    gap: 8px;
+  }
+  .combo-badge {
+    width: 184px;
+    height: 37px;
+    font-size: 14.5px;
+    padding: 0 12px;
+  }
+  .combo-badge::before {
+    inset: -15px -9px;
+  }
+
+  /* Centered circular speedometer & calendar overlapping the bottom dock */
+  .hud-cluster {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    bottom: calc(18px + var(--safe-b));
+    z-index: 4;
+  }
+  .speedo {
+    width: 188px;
+    height: 188px;
+    margin-bottom: -44px;
+  }
+  .speedo .num b {
+    font-size: 48px;
+  }
+  .calendar-pill {
+    width: 227px;
+    height: 54px;
+  }
+}
+
+/* ---------- 6. Mobile Landscape HUD Layout (844x390) ---------- */
+@media (max-height: 460px) and (orientation: landscape) {
+  .hud-top {
+    top: calc(10px + var(--safe-t));
+    left: calc(12px + var(--safe-l));
+    right: calc(12px + var(--safe-r));
+  }
+  .fuel {
+    width: 124px;
+    height: 36px;
+    padding: 0 10px;
+    gap: 6px;
+  }
+  .fuel-pct {
+    min-width: 32px;
+    font-size: 11px;
+  }
+  .hud-right-bar {
+    gap: 8px;
+  }
+  .coins {
+    height: 36px;
+    padding: 4px 10px 4px 8px;
+    font-size: 13px;
+  }
+  .coins .coin {
+    width: 20px;
+    height: 20px;
+  }
+  .hud-right-bar .icon-btn {
+    width: 36px;
+    height: 36px;
+  }
+  .banner {
+    top: calc(56px + var(--safe-t));
+    left: calc(14px + var(--safe-l));
+    width: 344px;
+    height: 68px;
+    padding: 14px 18px 10px 16px;
+  }
+  .banner::before {
+    inset: -27px -16px;
+  }
+  .banner-ic {
+    width: 20px;
+    height: 20px;
+  }
+  .banner-ic img {
+    width: 20px;
+    height: 20px;
+  }
+  .banner-content {
+    gap: 2px;
+  }
+  .banner-title {
+    font-size: 14px;
+    line-height: 16px;
+  }
+  .banner-sub {
+    font-size: 10.8px;
+    line-height: 14px;
+  }
+  .banner-head .white-pill {
+    margin-top: -4px;
+    height: 20px;
+    padding: 0 7px;
+    font-size: 9.5px;
+  }
+  .combo-stack {
+    top: calc(56px + var(--safe-t));
+    gap: 6px;
+  }
+  .combo-badge {
+    width: 176px;
+    height: 36px;
+    padding: 0 12px;
+    font-size: 13px;
+  }
+  .combo-badge::before {
+    inset: -14px -8px;
+  }
+  .toast {
+    top: calc(56px + var(--safe-t));
+    left: calc(14px + var(--safe-l));
+    width: 344px;
+    height: 68px;
+    padding: 14px 18px 10px 16px;
+  }
+  .banner.on ~ .toast:not(.is-chase) {
+    top: calc(132px + var(--safe-t));
+  }
+  .toast::before {
+    inset: -27px -16px;
+  }
+  .toast.is-chase {
+    top: calc(74px + var(--safe-t));
+    bottom: auto;
+    left: auto;
+    right: calc(14px + var(--safe-r));
+    transform: translateY(-6px);
+    width: 280px;
+    height: 56px;
+    padding: 10px 14px;
+  }
+  .toast.is-chase::before {
+    inset: -23px -13px;
+  }
+  .toast.is-chase.on {
+    transform: translateY(0);
+  }
+  /* Top-center compact speedo+calendar keeps player car & road 100% unobstructed */
+  .hud-cluster {
+    top: calc(6px + var(--safe-t));
+    bottom: auto;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    width: auto;
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+  }
+  .speedo {
+    width: 46px;
+    height: 46px;
+    margin-bottom: 0;
+  }
+  .speedo .num {
+    margin-bottom: 0;
+  }
+  .speedo .num b {
+    font-size: 15px;
+  }
+  .calendar-pill {
+    width: 170px;
+    height: 36px;
+    padding: 0 11px;
+    border-radius: var(--r-sm);
+  }
+  .calendar-month,
+  .calendar-days {
+    font-size: 10.5px;
+  }
+  .pedal.brake {
+    width: 122px;
+    height: 90px;
+    border-radius: 20px;
+    border: 1px solid rgba(51, 79, 105, 0.85);
+    justify-content: center;
+    padding: 0;
+    font-size: 16px;
+  }
+  .pedal.gas {
+    width: 122px;
+    height: 214px;
+    border-radius: 20px;
+    border: 1px solid rgba(51, 79, 105, 0.85);
+    align-items: center;
+    justify-content: flex-end;
+    padding: 0 0 16px;
+  }
+  .pedal.gas.collapsed {
+    height: 90px;
+    border-radius: 20px;
+    border: 1px solid rgba(51, 79, 105, 0.85);
+  }
+  .gas-cue {
+    margin-right: 0;
+  }
+  .gas-val span {
+    font-size: 16px;
+  }
+  .touch-hint {
+    bottom: calc(108px + var(--safe-b));
+  }
+}

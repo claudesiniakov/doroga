@@ -1,7 +1,9 @@
 import * as THREE from 'three';
-import './style.css';
-import './interface.css';
-import './home.css';
+import './ui/tokens.css';
+import './ui/base.css';
+import './ui/home.css';
+import './ui/hud.css';
+import './ui/modals.css';
 import cars from './cars.json';
 import { Renderer, detectQuality, QualityName } from './render';
 import type { CarConfig, CarModel, CarPaintPreset } from './loft';
@@ -21,7 +23,7 @@ import { Input } from './input';
 import { GameAudio, type OncomingHornEvent } from './audio';
 import { ICON } from './icons';
 import { OSAGO_LESSON } from './osago-lesson';
-import { finishRecordRun, formatRecordDays, loadRecords, MAX_NICKNAME_LENGTH, saveRecord, startRecordRun } from './records';
+import { finishRecordRun, formatRecordDays, loadRecords, MAX_EMAIL_LENGTH, MAX_NICKNAME_LENGTH, saveRecord, startRecordRun } from './records';
 import { checkNickname } from '../server/nickname-rules.mjs';
 
 type State = 'loading' | 'garage' | 'drive' | 'pause' | 'station' | 'over' | 'protocol' | 'renewal' | 'breakdown' | 'yearReport' | 'returningHome' | 'policeCheck' | 'policeOk' | 'caught';
@@ -35,21 +37,32 @@ const coinAmount = (value: string | number) => {
   icon.className = 'coin';
   icon.setAttribute('role', 'img');
   icon.setAttribute('aria-label', 'монет');
-  amount.append(String(value), icon);
+  amount.append(icon, String(value));
   return amount;
+};
+const coinPill = (value: string | number, inline = false) => {
+  const pill = document.createElement('span');
+  pill.className = inline ? 'gold-pill gold-pill-inline' : 'gold-pill';
+  const icon = document.createElement('span');
+  icon.className = 'coin';
+  icon.setAttribute('aria-hidden', 'true');
+  pill.append(icon, String(value));
+  return pill;
 };
 
 const params = new URLSearchParams(location.search);
 const SHOT = params.get('shot'); // служебный режим для автоматических снимков
 if (SHOT) document.documentElement.classList.add('shot');
 
-const screens = ['loading', 'garage', 'hud', 'pause', 'station', 'breakdown', 'over', 'kbm', 'protocol', 'yearReport', 'policeCheck', 'policeOk', 'caught'] as const;
+const screens = ['loading', 'garage', 'hud', 'pause', 'station', 'breakdown', 'over', 'kbm', 'protocol', 'yearReport', 'policeCheck', 'policeOk', 'caught', 'noCoinsModal'] as const;
 const modalScreens = ['pause', 'station', 'breakdown', 'over', 'protocol', 'policeCheck', 'policeOk', 'caught'];
 function show(...ids: string[]) {
   for (const s of screens) $(s).classList.toggle('show', ids.includes(s));
   $('hud').classList.toggle('has-modal', ids.some((id) => modalScreens.includes(id)));
-  $('garage').inert = !ids.includes('garage') || ids.includes('kbm');
+  const garageModal = ids.includes('kbm') || ids.includes('noCoinsModal');
+  $('garage').inert = !ids.includes('garage') || garageModal;
   $('kbm').inert = !ids.includes('kbm');
+  $('noCoinsModal').inert = !ids.includes('noCoinsModal');
 }
 const nextFrame = () => new Promise<void>((r) => requestAnimationFrame(() => r()));
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
@@ -70,6 +83,16 @@ async function main() {
   // Иконки HUD и кнопок звука
   $('fuelIcon').innerHTML = ICON.battery;
   $('hpIcon').innerHTML = ICON.wrench;
+  // Show focus outlines only during keyboard navigation (never on programmatic modal .focus() or touch)
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Tab' || e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      document.body.classList.add('kbd-nav');
+    }
+  }, true);
+  window.addEventListener('pointerdown', () => {
+    document.body.classList.remove('kbd-nav');
+  }, true);
+
   const volSlider = $<HTMLInputElement>('volSlider');
   const volVal = $('volVal');
   const muteBtns = [$('muteBtn'), $('muteHud'), $('pauseMute')];
@@ -77,9 +100,12 @@ async function main() {
     const off = audio.muted || audio.volume <= 0.001;
     const pct = Math.round((audio.muted ? 0 : audio.volume) * 100);
     volSlider.value = String(Math.round(audio.volume * 100));
+    volSlider.style.setProperty('--vol-pct', `${pct}%`);
     volVal.textContent = `${pct}%`;
+    $('pauseAudioTitle').textContent = off ? 'Звук выключен' : 'Звук включён';
     for (const btn of muteBtns) {
       btn.innerHTML = off ? ICON.soundOff : ICON.soundOn;
+      if (btn.id === 'pauseMute') btn.querySelector('img')?.classList.add('ico-muted');
       btn.classList.toggle('muted', off);
       btn.setAttribute('aria-pressed', String(off));
       btn.setAttribute('aria-label', off ? 'Включить звук' : 'Выключить звук');
@@ -169,28 +195,47 @@ async function main() {
 
   const configs = cars as CarConfig[];
   const cfg = (SHOT && configs.find((config) => config.id === params.get('car'))) || configs[0];
-  let car: CarModel;
-  if (cfg.body === 'vette') {
-    await Promise.all([
-      preloadKometaModel(),
-      preloadTrafficPack().catch(() => undefined),
-      preloadDpsModel().catch(() => undefined),
-      preloadDpsOfficerModel().catch(() => undefined),
-      preloadMountainPanoramas(),
-      preloadFoliageKit(),
-      preloadEnvKit(),
-    ]);
-    car = buildVette({ ...cfg, sponsor: 'absolutins.ru' });
-  } else {
-    await Promise.all([
-      preloadTrafficPack().catch(() => undefined),
-      preloadMountainPanoramas(),
-      preloadFoliageKit(),
-      preloadEnvKit(),
-    ]);
-    const { buildPlayerCar } = await import('./player-car');
-    car = buildPlayerCar(cfg);
-  }
+  const ins = { kasko: false, osago: false };
+  try { Object.assign(ins, JSON.parse(localStorage.getItem('doroga.ins') || '{}')); } catch { /* нет хранилища */ }
+  let carColor: CarPaintPreset = 'white';
+  try {
+    const savedCol = localStorage.getItem('doroga.carColor');
+    if (savedCol === 'black' || savedCol === 'white') carColor = savedCol;
+  } catch { /* нет хранилища */ }
+  let car: CarModel | undefined;
+  let carReady: Promise<CarModel> | undefined;
+  const ensureCar = () => {
+    if (car) return Promise.resolve(car);
+    if (carReady) return carReady;
+    carReady = (async () => {
+      if (cfg.body === 'vette') {
+        await Promise.all([
+          preloadKometaModel(),
+          preloadTrafficPack().catch(() => undefined),
+          preloadDpsModel().catch(() => undefined),
+          preloadDpsOfficerModel().catch(() => undefined),
+          preloadMountainPanoramas(),
+          preloadFoliageKit(),
+          preloadEnvKit(),
+        ]);
+        car = buildVette({ ...cfg, sponsor: 'absolutins.ru' });
+      } else {
+        await Promise.all([
+          preloadTrafficPack().catch(() => undefined),
+          preloadMountainPanoramas(),
+          preloadFoliageKit(),
+          preloadEnvKit(),
+        ]);
+        const { buildPlayerCar } = await import('./player-car');
+        car = buildPlayerCar(cfg);
+      }
+      car.setPaintColor?.(carColor);
+      car.setLivery?.(ins.kasko || ins.osago);
+      return car;
+    })();
+    return carReady;
+  };
+  if (SHOT) await ensureCar();
   if (params.has('cbrRate')) {
     const reqRate = Number(params.get('cbrRate'));
     if (Number.isFinite(reqRate) && reqRate > 0) setCbrRatePct(reqRate);
@@ -202,10 +247,10 @@ async function main() {
   if (SHOT) {
     const { GarageScene } = await import('./garage');
     garage = new GarageScene(pmrem, document.body);
-    garage.attachCar(car);
+    garage.attachCar(await ensureCar());
   }
   loadBar(0.35, 'Прокладываем трассу…');
-  await nextFrame();
+  if (SHOT) await nextFrame();
 
   let drive: DriveScene;
   let driveReady: Promise<DriveScene> | undefined;
@@ -262,12 +307,15 @@ async function main() {
   let kaskoPrice = lsNum('doroga.kaskoPrice', KASKO);
   const fmtKm = (km: number) => `${km.toFixed(1).replace('.', ',')} км`;
   const updateEconomyUI = () => {
-    $('walletTop').textContent = fmtCoins(wallet);
+    const cost = insCost();
+    const remain = wallet - cost;
+    $('walletTop').textContent = fmtCoins(remain);
+    const origEl = $('walletOrig');
+    origEl.hidden = cost <= 0;
+    origEl.textContent = fmtCoins(wallet);
     $('walletCard').textContent = fmtCoins(wallet);
-    document.querySelector('#garage .wallet-top')?.classList.toggle('debt', wallet < 0);
-    document.querySelector('#garage .startcoins')?.classList.toggle('debt', wallet - insCost() < 0);
-    $('go').textContent = state === 'renewal'
-      ? (ins.osago || ins.kasko ? 'Продолжить путь' : 'Продолжить без страховки') : 'Поехать';
+    document.querySelector('#garage .wallet-top')?.classList.toggle('debt', remain < 0);
+    $('goLabel').textContent = 'Поехали';
   };
 
   const ownRecordKey = 'doroga.ownTimeRecords';
@@ -292,18 +340,31 @@ async function main() {
   let recordLoad = 0;
   const recordForm = $<HTMLFormElement>('recordForm');
   const recordNickname = $<HTMLInputElement>('recordNickname');
+  const recordEmail = $<HTMLInputElement>('recordEmail');
+  const nickFieldWrap = $('nickFieldWrap');
+  const emailFieldWrap = $('emailFieldWrap');
   const ovAgain = $<HTMLButtonElement>('ovAgain');
   const ovGarage = $<HTMLButtonElement>('ovGarage');
   const recordStatus = $('recordStatus');
   recordNickname.maxLength = MAX_NICKNAME_LENGTH;
+  recordEmail.maxLength = MAX_EMAIL_LENGTH;
   const isValidRecordNickname = (nickname: string) => checkNickname(nickname).ok;
+  const isValidOptionalEmail = (val: string) => !val || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
   recordNickname.addEventListener('input', () => {
     const nickname = recordNickname.value.trim();
+    nickFieldWrap.classList.remove('is-error');
+    if (recordStatus.classList.contains('is-error')) {
+      recordStatus.classList.remove('is-error');
+      recordStatus.hidden = true;
+    }
     if (!isValidRecordNickname(nickname) || nickname === lastRecordNickname) return;
     lastRecordNickname = nickname;
     lsSet(recordNicknameKey, nickname);
   });
-  let latestRecordRow: HTMLTableRowElement | undefined;
+  recordEmail.addEventListener('input', () => {
+    emailFieldWrap.classList.remove('is-error');
+  });
+  let latestRecordRow: HTMLElement | undefined;
   const scrollToLatestRecord = () => {
     const row = latestRecordRow;
     const box = $('recordsScroll');
@@ -313,60 +374,96 @@ async function main() {
     const top = box.scrollTop + (rowRect.top - boxRect.top) - box.clientHeight / 2 + rowRect.height / 2;
     box.scrollTop = Math.max(0, Math.min(top, box.scrollHeight - box.clientHeight));
   };
+  const TROPHIES = ['./ui/trophy-gold.webp', './ui/trophy-silver.webp', './ui/trophy-bronze.webp'] as const;
+  const renderRecordsList = (entries: { id: number; nickname: string; daysText: string }[]) => {
+    const nodes = entries.map(({ id, nickname, daysText }, index) => {
+      const rank = index + 1;
+      const isLast = id > 0 && id === lastOwnRecordId;
+      const isOwn = isLast || (id > 0 && ownRecords.has(id));
+      if (rank <= 3) {
+        const card = document.createElement('div');
+        card.className = `podium-card rank-${rank}${isLast ? ' own-record last-record' : isOwn ? ' own-record' : ''}`;
+        card.setAttribute('role', 'listitem');
+        const img = document.createElement('img');
+        img.className = 'podium-trophy';
+        img.src = TROPHIES[rank - 1];
+        img.alt = '';
+        img.setAttribute('aria-hidden', 'true');
+        const nick = document.createElement('span');
+        nick.className = 'podium-nick';
+        nick.textContent = nickname;
+        const days = document.createElement('span');
+        days.className = 'podium-days';
+        days.textContent = daysText;
+        card.append(img, nick, days);
+        return card;
+      }
+      const row = document.createElement('div');
+      row.className = `record-row${isLast ? ' own-record last-record' : isOwn ? ' own-record' : ''}`;
+      row.setAttribute('role', 'listitem');
+      const rEl = document.createElement('span');
+      rEl.className = 'record-rank';
+      rEl.textContent = String(rank);
+      const nEl = document.createElement('span');
+      nEl.className = 'record-nick';
+      nEl.textContent = nickname;
+      const dEl = document.createElement('span');
+      dEl.className = 'record-days';
+      dEl.textContent = daysText;
+      row.append(rEl, nEl, dEl);
+      return row;
+    });
+    latestRecordRow = nodes.find((node) => node.classList.contains('last-record'));
+    $('recordsBody').replaceChildren(...nodes);
+  };
   const renderRecords = async () => {
     const request = ++recordLoad;
     const status = $('recordsEmpty');
-    status.textContent = 'Загружаем общие рекорды…';
+    status.textContent = 'Загружаем общий рейтинг…';
     status.hidden = false;
     const scroll = $('recordsScroll');
     scroll.hidden = true;
     try {
       const records = await loadRecords();
       if (request !== recordLoad) return;
-      status.textContent = 'Здесь будут результаты завершённых заездов.';
+      status.textContent = 'Здесь появятся результаты завершённых заездов.';
       status.hidden = records.length > 0;
       scroll.hidden = records.length === 0;
-      const rows = records.map(({ id, nickname, durationMs }, index) => {
-        const row = document.createElement('tr');
-        for (const cell of [String(index + 1), nickname, formatRecordDays(durationMs)]) {
-          row.insertCell().textContent = cell;
-        }
-        if (id === lastOwnRecordId) {
-          row.classList.add('own-record', 'last-record');
-          const label = document.createElement('span');
-          label.className = 'own-record-label';
-          label.textContent = 'Ваш последний заезд';
-          row.cells[1].append(' ', label);
-        } else if (ownRecords.has(id)) {
-          row.classList.add('own-record');
-          const label = document.createElement('span');
-          label.className = 'own-record-label';
-          label.textContent = 'Ваш заезд';
-          row.cells[1].append(' ', label);
-        }
-        return row;
-      });
-      latestRecordRow = rows.find((row) => row.classList.contains('last-record'));
-      $('recordsBody').replaceChildren(...rows);
-      const slide = document.querySelector('#slides .slide[data-name="Рекорды"]');
+      renderRecordsList(records.map(({ id, nickname, durationMs }) => ({
+        id, nickname, daysText: formatRecordDays(durationMs),
+      })));
+      const slide = document.querySelector('#slides .slide[data-name="Рейтинг"]');
       if (slide?.classList.contains('active')) requestAnimationFrame(() => scrollToLatestRecord());
     } catch {
-      if (request === recordLoad) status.textContent = 'Общие рекорды пока недоступны.';
+      if (request === recordLoad) status.textContent = 'Общий рейтинг пока недоступен.';
     }
   };
   const saveSummaryRecord = async () => {
     const summary = rankedSummary;
     const nickname = recordNickname.value.trim();
+    const email = recordEmail.value.trim();
     if (!summary || recordSaved || recordNickname.disabled || !nickname) return true;
     recordStatus.hidden = false;
+    recordStatus.classList.remove('is-error');
+    nickFieldWrap.classList.remove('is-error');
+    emailFieldWrap.classList.remove('is-error');
     const verdict = checkNickname(nickname);
     if (!verdict.ok) {
-      recordStatus.textContent = `${verdict.reason}. Придумайте другой ник.`;
+      nickFieldWrap.classList.add('is-error');
+      recordStatus.classList.add('is-error');
+      recordStatus.textContent = 'Такой ник не подойдёт, выбери другой';
       recordNickname.focus();
       return false;
     }
+    if (!isValidOptionalEmail(email)) {
+      emailFieldWrap.classList.add('is-error');
+      recordStatus.classList.add('is-error');
+      recordStatus.textContent = 'Проверьте формат эл. почты или оставьте поле пустым';
+      recordEmail.focus();
+      return false;
+    }
     savingRecord = true;
-    recordNickname.disabled = ovAgain.disabled = ovGarage.disabled = true;
+    recordNickname.disabled = recordEmail.disabled = ovAgain.disabled = ovGarage.disabled = true;
     recordStatus.textContent = 'Сохраняем результат…';
     try {
       const run = await summary.run;
@@ -375,7 +472,7 @@ async function main() {
         return true;
       }
       if (!await summary.finished) await finishRecordRun(run, summary.durationMs);
-      const { place, id } = await saveRecord(nickname, run);
+      const { place, id } = await saveRecord(nickname, run, email);
       if (place <= 100) {
         ownRecords.add(id);
         lsSet(ownRecordKey, [...ownRecords]);
@@ -388,14 +485,16 @@ async function main() {
       return true;
     } catch (error) {
       const reason = error instanceof Error && error.message ? error.message : '';
+      nickFieldWrap.classList.add('is-error');
+      recordStatus.classList.add('is-error');
       recordStatus.textContent = reason
-        ? `${reason}. Придумайте другой ник или очистите поле, чтобы выйти.`
-        : 'Не удалось сохранить результат. Повторите попытку или очистите поле ника, чтобы выйти.';
+        ? 'Такой ник не подойдёт, выбери другой'
+        : 'Не удалось сохранить результат. Повторите попытку или очистите поле ника.';
       recordNickname.focus();
       return false;
     } finally {
       savingRecord = false;
-      recordNickname.disabled = ovAgain.disabled = ovGarage.disabled = false;
+      recordNickname.disabled = recordEmail.disabled = ovAgain.disabled = ovGarage.disabled = false;
     }
   };
   recordForm.addEventListener('submit', (event) => {
@@ -427,11 +526,11 @@ async function main() {
         slides[i].classList.toggle('active', i === index);
       });
     };
-    const insuranceIndex = slides.findIndex((slide) => slide.dataset.name === 'Страховка');
-    openInsuranceTab = () => markSlide(insuranceIndex);
+    const insuranceIndex = slides.findIndex((slide) => slide.dataset.name === 'Страховка на год');
+    openInsuranceTab = () => markSlide(insuranceIndex >= 0 ? insuranceIndex : 0);
     openInsuranceTab();
-    const recordsIndex = slides.findIndex((slide) => slide.dataset.name === 'Рекорды');
-    openRecordsTab = () => { markSlide(recordsIndex); requestAnimationFrame(() => scrollToLatestRecord()); };
+    const recordsIndex = slides.findIndex((slide) => slide.dataset.name === 'Рейтинг');
+    openRecordsTab = () => { markSlide(recordsIndex >= 0 ? recordsIndex : 1); requestAnimationFrame(() => scrollToLatestRecord()); };
     tabsEl.addEventListener('click', (e) => {
       const button = (e.target as HTMLElement).closest('button');
       if (!button) return;
@@ -472,21 +571,8 @@ async function main() {
     ? (document.querySelector('.home-layout')!.getBoundingClientRect().right + 24) / innerWidth
     : undefined;
 
-  // В альбомной ориентации спидометр-полоса ставится ровно между чипами и месяцем.
-  const speedoEl = document.querySelector('.speedo') as HTMLElement;
-  const landscapeHud = matchMedia('(max-height: 500px) and (orientation: landscape)');
-  const layoutHud = () => {
-    if (!landscapeHud.matches) {
-      speedoEl.style.left = '';
-      speedoEl.style.right = '';
-      return;
-    }
-    const left = document.querySelector('.hud-left')!.getBoundingClientRect();
-    const month = $('calendarPill').getBoundingClientRect();
-    const pad = 12;
-    speedoEl.style.left = `${Math.round(left.right + pad)}px`;
-    speedoEl.style.right = `${Math.round(innerWidth - month.left + pad)}px`;
-  };
+  // Адаптивный layoutHud (спидометр и календарь позиционируются через CSS-кластер Figma)
+  const layoutHud = () => { /* чистая CSS-вёрстка без покадровых reflow */ };
   const resize = () => {
     renderedBackdrop = undefined;
     garageBackdropDirty = true;
@@ -511,6 +597,15 @@ async function main() {
     const profile = getYearProfile(yearNo);
     $('yearEscBadge').textContent = `Год ${profile.year}`;
     $('yearEscTitle').textContent = profile.shortTitle;
+    $('homeTitleText').textContent = `${yearNo}-Й ГОД`;
+    const sub = $('homeSubtitle');
+    if (yearNo === 2) {
+      sub.innerHTML = 'В этом году добавится <span class="accent-word">встречка</span> и более агрессивные водители';
+    } else if (yearNo === 3) {
+      sub.innerHTML = 'Плотный поток, <span class="accent-word">сужения 1+1</span> и частые проверки ДПС';
+    } else {
+      sub.textContent = `${profile.shortTitle} — держите дистанцию и полис`;
+    }
     const items = profile.bullets.map((b) => {
       const li = document.createElement('li');
       const ic = document.createElement('span');
@@ -527,13 +622,17 @@ async function main() {
   const enterGarage = () => {
     audio.setPaused(true);
     void renderRecords();
-    if (garage) garage.attachCar(car);
-    else drive?.previewRoad(car, cfg, previewLeft());
+    if (car) {
+      if (garage) garage.attachCar(car);
+      else drive?.previewRoad(car, cfg, previewLeft());
+    }
     garageBackdropDirty = true;
     $('garage').classList.remove('is-renewal');
+    $('homeTitleText').textContent = 'ОСАГО';
+    $('homeSubtitle').textContent = 'Научись водить с полисом';
     $('homeMode').hidden = true;
     $('yearEscalation').hidden = true;
-    $('yearGoalCard').hidden = false;
+    $('yearGoalCard').hidden = true;
     $('insuranceHeading').textContent = 'Страховка на год';
     openInsuranceTab();
     renderer.setExposure(garage ? 0.98 : 0.96);
@@ -555,13 +654,13 @@ async function main() {
       if (!SHOT) {
         state = 'loading';
         $('fade').classList.remove('on');
-        $('loading').classList.add('starting-drive');
+        $('loading').classList.add('starting-drive', 'wipe-in');
         loadBar(0.15, 'Готовим заезд…');
         show('loading');
         await nextFrame();
       }
-      await prepareDrive();
-      drive.attachCar(car, cfg);
+      const [readyCar] = await Promise.all([ensureCar(), prepareDrive()]);
+      drive.attachCar(readyCar, cfg);
       // Страховки оплачиваются только после успешной подготовки поездки.
       const startCoins = Math.max(0, wallet - insCost());
       drive.insurance = { ...ins, osagoPrice: osagoPrice(kbm) };
@@ -609,9 +708,9 @@ async function main() {
       if (SHOT) throw error;
       console.error(error);
       enterGarage();
-      $('go').textContent = 'Повторить выезд';
+      $('goLabel').textContent = 'Повторить выезд';
     } finally {
-      $('loading').classList.remove('starting-drive');
+      $('loading').classList.remove('starting-drive', 'wipe-in');
       startingDrive = false;
     }
   };
@@ -698,23 +797,17 @@ async function main() {
   input.onCamera = () => drive?.toggleCamera();
 
   // ——— страховки (покупаются перед заездом из стартовых монет) ———
-  const ins = { kasko: false, osago: false };
-  try { Object.assign(ins, JSON.parse(localStorage.getItem('doroga.ins') || '{}')); } catch { /* нет хранилища */ }
   function insCost() { return (ins.kasko ? kaskoPrice : 0) + (ins.osago ? osagoPrice(kbm) : 0); }
   // ливрея страховщика — при любой купленной страховке (видна сразу в гараже и в поездке)
   function applyLivery() {
-    car.setLivery?.(ins.kasko || ins.osago);
+    car?.setLivery?.(ins.kasko || ins.osago);
     garageBackdropDirty = true;
   }
   // цвет кузова (белый / чёрный)
-  let carColor: CarPaintPreset = 'white';
-  try {
-    const savedCol = localStorage.getItem('doroga.carColor');
-    if (savedCol === 'black' || savedCol === 'white') carColor = savedCol;
-  } catch { /* нет хранилища */ }
   const applyCarColor = (preset: CarPaintPreset) => {
     carColor = preset;
-    car.setPaintColor?.(preset);
+    $('garage').dataset.carColor = preset;
+    car?.setPaintColor?.(preset);
     garageBackdropDirty = true;
     for (const btn of $('carColorPicker').querySelectorAll<HTMLButtonElement>('.car-swatch')) {
       const on = btn.dataset.color === preset;
@@ -730,6 +823,27 @@ async function main() {
     if (!preset || (preset !== 'white' && preset !== 'black')) return;
     applyCarColor(preset);
   });
+
+  const openNoCoinsModal = (policyName: string, price: number) => {
+    const remain = Math.max(0, wallet - insCost());
+    $('noCoinsBody').replaceChildren(
+      `На ${policyName} вам не хватает монет. У вас `,
+      coinPill(remain, true),
+      ' монет, а полис стоит ',
+      coinPill(price, true),
+    );
+    show('garage', 'noCoinsModal');
+    $('noCoinsGo').focus({ preventScroll: true });
+  };
+  const closeNoCoinsModal = () => {
+    show('garage');
+  };
+  $('noCoinsClose').addEventListener('click', closeNoCoinsModal);
+  $('noCoinsGo').addEventListener('click', () => {
+    closeNoCoinsModal();
+    $('go').click();
+  });
+
   function renderIns() {
     const kaskoBlockedByDamage = state === 'renewal' && Boolean(drive) && drive.health < 100 && !renewalPrevHadKasko;
     if (kaskoBlockedByDamage && ins.kasko) ins.kasko = false;
@@ -742,7 +856,7 @@ async function main() {
     const kaskoNeed = Math.max(0, insCost() + kaskoPrice - wallet);
     const kaskoLocked = kaskoBlockedByDamage || (!ins.kasko && kaskoNeed > 0);
     const kaskoBtn = $('insKasko') as HTMLButtonElement;
-    kaskoBtn.disabled = kaskoLocked;
+    kaskoBtn.disabled = false;
     kaskoBtn.classList.toggle('locked', kaskoLocked);
     $('kaskoOption').classList.toggle('locked', kaskoLocked);
     const kaskoBadge = $('kaskoNeedBadge');
@@ -773,30 +887,19 @@ async function main() {
     $('kaskoPrice').textContent = String(kaskoPrice);
     $('insKasko').classList.toggle('on', ins.kasko);
     $('insOsago').classList.toggle('on', ins.osago);
+    $('insOsago').classList.toggle('locked', osagoLocked);
     $('insKasko').setAttribute('aria-pressed', String(ins.kasko));
     $('insOsago').setAttribute('aria-pressed', String(ins.osago));
+    $('slides').classList.toggle('has-selection', ins.osago || ins.kasko);
     $('osagoPrice').textContent = String(oPrice);
     $('osagoOption').classList.toggle('locked', osagoLocked);
     const needBadge = $('osagoNeedBadge');
     needBadge.hidden = !osagoLocked;
     if (osagoLocked) needBadge.textContent = `нужно ещё ${osagoNeed}`;
-    const bundleCost = oPrice + kaskoPrice;
-    const goalCard = $('yearGoalCard');
-    const showGoal = state !== 'renewal';
-    goalCard.hidden = !showGoal;
-    if (showGoal) {
-      const safeWallet = Math.max(0, wallet);
-      const done = safeWallet >= bundleCost;
-      goalCard.classList.toggle('done', done);
-      $('yearGoalLabel').textContent = done ? 'Хватает на ОСАГО + КАСКО' : 'ОСАГО + КАСКО ко 2-му году';
-      $('yearGoalVal').textContent = `${Math.min(safeWallet, bundleCost)} / ${bundleCost}`;
-      $('yearGoalBar').style.width = `${Math.min(100, Math.round((safeWallet / Math.max(1, bundleCost)) * 100))}%`;
-    }
     const change = lastKbmChange && lastKbmChange.from !== lastKbmChange.to ? lastKbmChange : null;
-    $('kbmNow').replaceChildren('Ваш КБМ: ', String(fmtK(KBM[kbm].k)), ' · класс ', KBM[kbm].cls);
-    if (change) {
-      $('kbmNow').append(` · за год: ${fmtK(KBM[change.from].k)} → ${fmtK(KBM[change.to].k)}`);
-    }
+    $('kbmPillVal').textContent = `ВАШ КБМ: ${fmtK(KBM[kbm].k)}`;
+    $('kbmPillCls').textContent = `КЛАСС: ${KBM[kbm].cls}`;
+    $('kbmNow').textContent = `Ваш КБМ: ${fmtK(KBM[kbm].k)} · класс ${KBM[kbm].cls}`;
     $('kbmWhy').hidden = !change;
     $('startCoins').textContent = fmtCoins(wallet - insCost());
     applyLivery();
@@ -806,7 +909,6 @@ async function main() {
   const lessonKey = 'doroga.osagoLessonSeen';
   let lessonSeen = false;
   try { lessonSeen = localStorage.getItem(lessonKey) === '1'; } catch { /* нет хранилища */ }
-  let firstLaunchLessonOpened = false;
   let lessonIndex = 0;
   let kbmTrigger: HTMLElement | null = null;
   const lesson = $('osagoLesson');
@@ -826,7 +928,7 @@ async function main() {
   const renderOsagoCard = () => {
     const card = OSAGO_LESSON[lessonIndex];
     lesson.hidden = false;
-    $('kbmTitle').textContent = 'Как рассчитывается стоимость ОСАГО?';
+    $('kbmTitle').textContent = 'КАК СЧИТАЕТСЯ СТОИМОСТЬ?';
     $('osagoCount').textContent = `${lessonIndex + 1} / ${OSAGO_LESSON.length}`;
     const factors = document.createDocumentFragment();
     OSAGO_LESSON.forEach(({ factor }, index) => {
@@ -854,8 +956,14 @@ async function main() {
     $('osagoCardTitle').textContent = card.title;
     $('osagoExplanation').textContent = card.explanation;
     const example = formatFactor(osagoFactors(kbm)[lessonIndex]);
-    $('osagoGameValue').replaceChildren('В игре · ', lessonIndex === 0 ? coinAmount(example) : `${card.factor} = ${example}`);
+    const gv = $('osagoGameValue');
+    if (lessonIndex === 0) {
+      gv.replaceChildren(Object.assign(document.createElement('span'), { className: 'coin' }), `В ИГРЕ ВСЕГДА ${example}`);
+    } else {
+      gv.replaceChildren(`В ИГРЕ: ${card.factor} = ${example}`);
+    }
     lessonBack.disabled = lessonIndex === 0;
+    lessonBack.hidden = lessonIndex === 0;
     lessonNext.textContent = lessonIndex === OSAGO_LESSON.length - 1 ? 'Понятно' : 'Далее';
     referenceTable.replaceChildren();
     lessonDetails.open = false;
@@ -932,7 +1040,20 @@ async function main() {
     show('garage');
     kbmTrigger?.focus({ preventScroll: true });
   };
-  $('insKasko').addEventListener('click', () => { ins.kasko = !ins.kasko; renderIns(); });
+  $('insKasko').addEventListener('click', () => {
+    const kaskoBlockedByDamage = state === 'renewal' && Boolean(drive) && drive.health < 100 && !renewalPrevHadKasko;
+    if (kaskoBlockedByDamage) {
+      $('kaskoRepairBtn').focus({ preventScroll: true });
+      return;
+    }
+    if (ins.kasko) { ins.kasko = false; renderIns(); return; }
+    if (insCost() + kaskoPrice > wallet) {
+      openNoCoinsModal('Каско', kaskoPrice);
+      return;
+    }
+    ins.kasko = true;
+    renderIns();
+  });
   $('kaskoRepairBtn').addEventListener('click', () => {
     if (state !== 'renewal' || !drive) return;
     const res = drive.applyRenewalRepair(wallet, renewalRepairPrice);
@@ -944,7 +1065,11 @@ async function main() {
   });
   $('insOsago').addEventListener('click', () => {
     if (ins.osago) { ins.osago = false; renderIns(); return; }
-    if (insCost() + osagoPrice(kbm) > wallet) return;
+    const oPrice = osagoPrice(kbm);
+    if (insCost() + oPrice > wallet) {
+      openNoCoinsModal('ОСАГО', oPrice);
+      return;
+    }
     ins.osago = true;
     renderIns();
   });
@@ -964,74 +1089,55 @@ async function main() {
   $('kbmClose').addEventListener('click', closeKbm);
   renderIns();
 
-  // ——— автосервис: ремонт и зарядка ———
+  // ——— автосервис: единый экран Заряд 10% + Ремонт 10% (Figma 19:2938 / 19:3075) ———
   let stationService: 'repair' | 'charge' = 'repair';
   const updateStation = () => {
-    const repair = stationService === 'repair';
-    for (const [id, active] of [['stRepairTab', repair], ['stChargeTab', !repair]] as const) {
-      const tab = $(id);
-      tab.classList.toggle('on', active);
-      tab.setAttribute('aria-pressed', String(active));
-    }
     const canLeave = drive.fuel > 0 && drive.health > 0;
     const leave = $<HTMLButtonElement>('stLeave');
     leave.disabled = !canLeave;
-    leave.textContent = canLeave ? 'Уехать'
+    $('stLeaveLabel').textContent = canLeave ? 'Уехать'
       : drive.health <= 0 ? 'Для выезда нужен ремонт' : 'Для выезда нужен заряд';
     $('stEnd').hidden = canLeave;
-    const full = $<HTMLButtonElement>('stFull'), ten = $<HTMLButtonElement>('stTen');
     const spendable = Math.max(0, drive.coins);
     $('stCoins').textContent = fmtCoins(drive.coins);
-    $('stEyebrow').textContent = 'Автосервис';
-    if (repair) {
-      $('stTitle').textContent = 'Отремонтировать?';
-      $('stTank').textContent = String(Math.round(drive.health));
-      $('stUnit').textContent = '%';
-      $('stTankBar').style.width = `${drive.health}%`;
-      $('stBarWrap').classList.add('hp');
-      const kasko = drive.insurance.kasko;
-      const pvuPct = Math.round(drive.availablePvuRepair);
-      $('stPvuRow').hidden = pvuPct <= 0;
-      if (pvuPct > 0) $('stPvuVal').textContent = `+${pvuPct} % бесплатно`;
-      $('stPrice').replaceChildren(...(kasko ? ['по КАСКО — бесплатно'] : [coinAmount(drive.repairPrice), ' за 10 %']));
-      const need = Math.max(0, 100 - drive.health);
-      const paidNeed = Math.max(0, need - pvuPct);
-      const canPaidPct = kasko ? paidNeed : Math.min(paidNeed, Math.floor(spendable / drive.repairPrice) * 10);
-      const canPct = Math.min(need, pvuPct + canPaidPct);
-      const fullCost = drive.repairCost(canPct);
-      full.disabled = canPct <= 0;
-      full.replaceChildren(...(need <= 0 ? ['Машина целая']
-        : canPct <= 0 ? ['Не хватает монет']
-          : fullCost === 0
-            ? [pvuPct > 0 && !kasko ? `По ОСАГО +${Math.round(canPct)} %` : 'Полный ремонт · бесплатно']
-            : [canPct < need ? `Ремонт +${Math.round(canPct)} % · ` : 'Полный ремонт · ', coinAmount(fullCost)]));
-      if (!kasko && pvuPct > 0 && canPaidPct > 0) {
-        ten.disabled = false;
-        ten.replaceChildren(`По ОСАГО +${pvuPct} %`);
-        ten.style.display = '';
-      } else {
-        ten.disabled = canPct <= 0;
-        ten.replaceChildren('+10 % · ', kasko || pvuPct >= 10 ? 'бесплатно' : coinAmount(drive.repairPrice));
-        ten.style.display = need > 10 && canPct > 0 && !(pvuPct > 0 && !kasko && canPaidPct === 0) ? '' : 'none';
-      }
-    } else {
-      $('stPvuRow').hidden = true;
-      $('stTitle').textContent = 'Зарядить батарею?';
-      $('stTank').textContent = String(Math.round(drive.fuel));
-      $('stUnit').textContent = '%';
-      $('stTankBar').style.width = `${drive.fuel}%`;
-      $('stBarWrap').classList.remove('hp');
-      $('stPrice').replaceChildren(coinAmount(CHARGE_PRICE), ' за 10 %');
-      const need = Math.max(0, 100 - drive.fuel);
-      const canPct = Math.min(need, Math.floor(spendable / CHARGE_PRICE) * 10);
-      full.disabled = canPct <= 0;
-      full.replaceChildren(...(need <= 0 ? ['Батарея полная']
-        : canPct <= 0 ? ['Не хватает монет']
-          : [canPct < need ? `Заряд · +${canPct} % за ` : 'Полный заряд · ', coinAmount(drive.chargeCost(canPct))]));
-      ten.disabled = canPct <= 0;
-      ten.replaceChildren('+10 % · ', coinAmount(CHARGE_PRICE));
-      ten.style.display = need > 10 && canPct > 0 ? '' : 'none';
-    }
+
+    // 1. Charge card (10% steps)
+    const fuelPct = Math.round(drive.fuel);
+    const chargeNeed = Math.max(0, 100 - drive.fuel);
+    const canCharge = chargeNeed > 0 && spendable >= CHARGE_PRICE;
+    $('stChargePrice').textContent = String(CHARGE_PRICE);
+    $('stChargeBar').style.width = `${Math.min(100, Math.max(0, drive.fuel))}%`;
+    const chPctEl = $('stChargePct');
+    chPctEl.textContent = `${fuelPct}%`;
+    chPctEl.style.setProperty('--pct', `${Math.min(84, Math.max(0, fuelPct))}%`);
+    const chargeBtn = $<HTMLButtonElement>('stChargeBtn');
+    chargeBtn.hidden = chargeNeed <= 0 || !canCharge;
+    chargeBtn.disabled = !canCharge;
+
+    // 2. Repair card (10% steps + free PVU / KASKO)
+    const hpPct = Math.round(drive.health);
+    const kasko = drive.insurance.kasko;
+    const pvuPct = Math.round(drive.availablePvuRepair);
+    const repairNeed = Math.max(0, 100 - drive.health);
+    const canRepair = repairNeed > 0 && (kasko || pvuPct > 0 || spendable >= drive.repairPrice);
+    $('stRepairLabel').textContent = kasko ? 'Ремонт по КАСКО — бесплатно' : 'Ремонт 10%';
+    $('stRepairBadge').hidden = kasko;
+    $('stRepairPrice').textContent = String(drive.repairPrice);
+    $('stRepairBar').style.width = `${Math.min(100, Math.max(0, drive.health))}%`;
+    const repPctEl = $('stRepairPct');
+    repPctEl.textContent = `${hpPct}%`;
+    repPctEl.style.setProperty('--pct', `${Math.min(84, Math.max(0, hpPct))}%`);
+    const repairBtn = $<HTMLButtonElement>('stRepairBtn');
+    repairBtn.hidden = repairNeed <= 0 || !canRepair;
+    repairBtn.disabled = !canRepair;
+    repairBtn.textContent = kasko ? 'Починить' : 'Отремонтировать';
+
+    $('stPvuRow').hidden = pvuPct <= 0 || kasko || repairNeed <= 0;
+    if (pvuPct > 0) $('stPvuVal').textContent = `+${pvuPct}% бесплатно`;
+
+    // Coral danger glow when player needs service but cannot afford anything (Figma 19:3075)
+    const blockedNoCoins = (chargeNeed > 0 && !canCharge) && (repairNeed > 0 ? !canRepair : true);
+    $('stationDrawer').classList.toggle('glow-danger', blockedNoCoins);
   };
   const onStation: NonNullable<DriveScene['onStation']> = () => {
     stationService = drive.health <= 0 ? 'repair' : drive.fuel <= 0 ? 'charge' : 'repair';
@@ -1040,23 +1146,23 @@ async function main() {
     updateStation();
     show('hud', 'station');
   };
-  const buyService = (full: boolean) => {
+  const buyService = (kind: 'repair' | 'charge', step: number) => {
     if (state !== 'station') return;
-    let got = 0;
-    if (stationService === 'repair') {
-      const pvuPct = Math.round(drive.availablePvuRepair);
-      const stepPct = !full && !drive.insurance.kasko && pvuPct > 0 ? pvuPct : (full ? 100 : 10);
-      got = drive.repair(stepPct);
-    } else {
-      got = drive.charge(full ? 100 : 10);
-    }
+    const got = kind === 'repair' ? drive.repair(step) : drive.charge(step);
     if (got > 0) audio.playService();
     updateStation();
   };
+  $('stChargeBtn').addEventListener('click', () => buyService('charge', 10));
+  $('stRepairBtn').addEventListener('click', () => buyService('repair', drive.insurance.kasko ? 100 : 10));
+  $('stPvuBtn').addEventListener('click', () => {
+    const pvuPct = Math.round(drive.availablePvuRepair);
+    if (pvuPct > 0) buyService('repair', pvuPct);
+  });
+  $('stationClose').addEventListener('click', () => $('stLeave').click());
   $('stRepairTab').addEventListener('click', () => { stationService = 'repair'; updateStation(); });
   $('stChargeTab').addEventListener('click', () => { stationService = 'charge'; updateStation(); });
-  $('stFull').addEventListener('click', () => buyService(true));
-  $('stTen').addEventListener('click', () => buyService(false));
+  $('stFull').addEventListener('click', () => buyService(stationService, 100));
+  $('stTen').addEventListener('click', () => buyService(stationService, 10));
   // ——— ДПС: протокол за езду без ОСАГО ———
   const onPolice: NonNullable<DriveScene['onPolice']> = () => {
     state = 'protocol';
@@ -1066,28 +1172,26 @@ async function main() {
     $('prPlace').textContent = `трасса, ${(drive.odometer / 1000).toFixed(1).replace('.', ',')} км`;
     $('prCar').textContent = `${cfg.name}, г/н ${cfg.plate}`;
     if (drive.insurance.osago) {
-      // Полис в порядке: протокол не составляется, штрафа нет.
-      $('prTitle').textContent = 'ПРОВЕРКА';
-      $('prSub').textContent = 'документов';
-      $('prViolation').textContent = 'полис ОСАГО действует, нарушений нет';
-      $('prFine').textContent = 'нет';
-      $('prSign').replaceChildren('Продолжить');
+      $('protocolDrawer').classList.remove('glow-danger');
+      $('prTitle').textContent = 'ПРОВЕРКА ДОКУМЕНТОВ';
+      $('prSub').textContent = 'Полис ОСАГО действителен';
+      $('prViolation').textContent = 'Нарушений нет';
+      $('prFine').textContent = 'Нет';
+      $('prSignLabel').textContent = 'Продолжить';
     } else {
-      $('prTitle').textContent = 'ПРОТОКОЛ';
-      $('prSub').textContent = 'об административном правонарушении';
+      $('protocolDrawer').classList.add('glow-danger');
+      $('prTitle').textContent = 'ПРОТОКОЛ ДПС';
+      $('prSub').textContent = 'Об административном правонарушении';
       $('prViolation').textContent = 'управление без полиса ОСАГО — ч. 2 ст. 12.37 КоАП РФ';
       const fine = $('prFine');
-      fine.replaceChildren('штраф ', coinAmount(POLICE_FINE));
+      fine.replaceChildren(coinPill(POLICE_FINE, true));
       if (drive.coins < 0) {
-        if (drive.policePaid > 0) fine.append(' · списано ', coinAmount(drive.policePaid));
         const debtLine = document.createElement('span');
         debtLine.className = 'p-debt';
-        debtLine.append('Нечем платить. Вы должны: ', coinAmount(Math.abs(drive.coins)));
+        debtLine.append('Нечем платить. Долг на счёте: ', coinPill(Math.abs(drive.coins), true));
         fine.append(debtLine);
-      } else {
-        fine.append(' · списано со счёта');
       }
-      $('prSign').replaceChildren('Подписать протокол');
+      $('prSignLabel').textContent = 'Подписать и оплатить';
     }
     show('hud', 'protocol');
   };
@@ -1106,7 +1210,7 @@ async function main() {
     input.enabled = false;
     audio.setPaused(true);
     $('policeFlash').hidden = true;
-    $('toast').classList.remove('on');
+    $('toast').classList.remove('on', 'is-chase');
     setBanner('');
     updateHud();
     const caughtEl = $('caught');
@@ -1116,52 +1220,62 @@ async function main() {
     caughtEl.classList.toggle('is-fine', !outcome.arrested);
 
     if (!outcome.arrested) {
+      $('caughtClose').hidden = false;
       $('caughtEyebrow').textContent = `Задержание ${outcome.catchNo} из 3`;
-      $('caughtTitle').textContent = 'Патруль остановил вас';
+      $('caughtTitle').textContent = 'ПАТРУЛЬ ОСТАНОВИЛ ВАС';
       $('caughtLead').textContent = outcome.catchNo === 1
-        ? 'Полицейские приняли решение отпустить вас со штрафами (ДТП в погоне не было):'
-        : 'Полицейские приняли решение отпустить вас с повышенным штрафом за повторное нарушение:';
+        ? 'Так как во время погони ДТП не было, полицейские приняли решение отпустить вас со штрафами'
+        : 'Полицейские приняли решение отпустить вас с повышенным штрафом за повторное нарушение';
       const items: HTMLLIElement[] = [];
-      const liChase = document.createElement('li');
-      const chaseLabel = outcome.catchNo === 1
-        ? 'Неостановка по требованию инспектора (ч. 2 ст. 12.25 КоАП РФ): '
-        : 'Повторная неостановка (ч. 4 ст. 12.25 КоАП РФ): ';
-      liChase.append(chaseLabel, Object.assign(document.createElement('b'), { textContent: '' }));
-      liChase.lastElementChild!.replaceChildren(coinAmount(outcome.chaseFine));
-      items.push(liChase);
+      const addFineRow = (name: string, art: string, sum: number) => {
+        const li = document.createElement('li');
+        li.className = 'caught-fine-item';
+        const txt = document.createElement('div');
+        txt.className = 'caught-fine-text';
+        const n = document.createElement('span');
+        n.className = 'caught-fine-name';
+        n.textContent = name;
+        const a = document.createElement('span');
+        a.className = 'caught-fine-art';
+        a.textContent = art;
+        txt.append(n, a);
+        li.append(txt, coinPill(sum));
+        items.push(li);
+      };
+      addFineRow(
+        outcome.catchNo === 1 ? 'Неостановка по требованию инспектора' : 'Повторная неостановка',
+        outcome.catchNo === 1 ? 'ч.2 ст. 12.25 КоАП РФ' : 'ч.4 ст. 12.25 КоАП РФ',
+        outcome.chaseFine,
+      );
       if (outcome.noOsagoFine > 0) {
-        const liOsago = document.createElement('li');
-        liOsago.append('Отдельно — управление без полиса ОСАГО (ч. 2 ст. 12.37 КоАП РФ): ', Object.assign(document.createElement('b'), { textContent: '' }));
-        liOsago.lastElementChild!.replaceChildren(coinAmount(outcome.noOsagoFine));
-        items.push(liOsago);
+        addFineRow('Управление без полиса ОСАГО', 'ч.2 ст. 12.37 КоАП РФ', outcome.noOsagoFine);
       }
       if (outcome.debtAfter > 0) {
         const liDebt = document.createElement('li');
-        const debtSpan = document.createElement('span');
-        debtSpan.className = 'p-debt';
-        debtSpan.append('Нечем платить. Долг на счёте: ', coinAmount(outcome.debtAfter));
-        liDebt.append(debtSpan);
+        liDebt.className = 'caught-fine-debt';
+        liDebt.append('Нечем платить. Долг на счёте:', coinPill(outcome.debtAfter));
         items.push(liDebt);
       }
       finesList.replaceChildren(...items);
       finesList.hidden = false;
       $('caughtArticle').textContent = outcome.catchNo === 1
-        ? 'По ч. 2 ст. 12.25 КоАП РФ за первичную неостановку без аварий назначают штраф 7 000–10 000 ₽. При повторном задержании штраф вырастет, а при 3-м или ДТП в погоне — арест 15 суток.'
-        : 'По ч. 4 ст. 12.25 КоАП РФ за повторный отказ остановиться грозит штраф 10 000 ₽ или лишение прав на 4–6 мес. Следующее задержание (3-е) или любое ДТП в погоне — 15 суток и конец заезда.';
+        ? 'По ч.2 ст. 12.25 КоАП РФ за первичную неостановку без аварий назначают штраф 7 000 — 10 000 ₽. При повторном задержании штраф вырастет, а при третьем или ДТП в погоне — арест 15 суток.'
+        : 'По ч.4 ст. 12.25 КоАП РФ за повторный отказ остановиться грозит штраф 10 000 ₽ или лишение прав на 4–6 мес. При третьем задержании или ДТП в погоне — арест 15 суток.';
       actionBtn.hidden = false;
-      actionBtn.textContent = 'Продолжить путь';
+      $('caughtActionLabel').textContent = 'Продолжить путь';
       restartBtn.hidden = true;
       show('hud', 'caught');
       actionBtn.focus({ preventScroll: true });
     } else {
+      $('caughtClose').hidden = true;
       $('caughtEyebrow').textContent = outcome.reason === 'crash' ? 'ДТП в процессе ухода' : '3-е задержание за игру';
-      $('caughtTitle').textContent = 'Административный арест — 15 суток';
+      $('caughtTitle').textContent = 'АРЕСТ 15 СУТОК';
       $('caughtLead').textContent = outcome.reason === 'crash'
-        ? `В процессе ухода от погони произошло ДТП (${outcome.chaseCrashes}). Полиция назначила арест 15 суток — игра закончена.`
-        : 'Вы попались полиции в 3-й раз за игру. Назначен административный арест 15 суток — игра закончена.';
+        ? 'В процессе ухода от погони произошло ДТП. Полиция назначила арест 15 суток — игра закончена.'
+        : 'Вы попались полиции в 3-й раз за игру. Полиция назначила арест 15 суток — игра закончена.';
       finesList.replaceChildren();
       finesList.hidden = true;
-      $('caughtArticle').textContent = 'Ст. 19.3 КоАП РФ — неповиновение законному требованию сотрудника полиции при преследовании: штраф 2 000–4 000 ₽, обязательные работы 40–120 часов или административный арест до 15 суток.';
+      $('caughtArticle').textContent = 'По ст. 19.3 КоАП РФ — неповиновение законному требованию сотрудника полиции при преследовании: штраф 2 000 — 4 000 ₽, обязательные работы 40–120 часов или административный арест до 15 суток.';
       actionBtn.hidden = true;
       restartBtn.hidden = false;
       show('hud', 'caught');
@@ -1191,6 +1305,16 @@ async function main() {
     show('hud');
     drive.stopAtPolice();
   });
+  $('policeCheckClose').addEventListener('click', () => $('policeStop').click());
+  $('caughtClose').addEventListener('click', () => {
+    if (!$('caughtAction').hidden) $('caughtAction').click();
+  });
+  const showChaseBanner = (title = 'За вами погоня!', sub = 'Если сбавите скорость, вас остановят') => {
+    const toast = $('toast');
+    toast.innerHTML = `<div class="toast-row"><span class="banner-ic">${ICON.siren}</span><div class="banner-content"><div class="banner-title">${title}</div><div class="banner-sub">${sub}</div></div></div>`;
+    toast.classList.remove('ok');
+    toast.classList.add('on', 'is-chase');
+  };
   $('policeFlee').addEventListener('click', () => {
     if (state !== 'policeCheck') return;
     state = 'drive';
@@ -1198,16 +1322,8 @@ async function main() {
     show('hud');
     drive.startChase();
     $('policeFlash').hidden = false;
-    const toast = $('toast');
-    const warn = document.createElement('div');
-    warn.textContent = 'За вами погоня — держите скорость!';
-    const chase = document.createElement('div');
-    chase.textContent = 'Сбавите ход — патруль перекроет трассу';
-    toast.replaceChildren(warn, chase);
-    toast.classList.remove('ok');
-    toast.classList.add('on');
     clearTimeout(toastTimer);
-    toastTimer = window.setTimeout(() => toast.classList.remove('on'), 4500);
+    showChaseBanner();
   });
   $('caughtAction').addEventListener('click', () => {
     if (state !== 'caught') return;
@@ -1241,9 +1357,11 @@ async function main() {
   // ——— удары, подбор, обгоны и аудио-отклик ———
   let toastTimer = 0;
   let comboTimer = 0;
+  let comboCoinsTimer = 0;
   let pulseCoinsTimer = 0;
   let pulseFuelTimer = 0;
   const comboBadge = $('comboBadge');
+  const comboBadgeCoins = $('comboBadgeCoins');
   const coinsBox = $('coinsBox');
   const pulseEl = (el: HTMLElement, isCoins: boolean) => {
     el.classList.remove('pulse');
@@ -1258,11 +1376,23 @@ async function main() {
     }
   };
   const showCombo = (nodes: (string | Node)[], gold = false, ms = 1650) => {
-    comboBadge.replaceChildren(...nodes);
-    comboBadge.classList.toggle('gold', gold);
-    comboBadge.classList.add('on');
-    clearTimeout(comboTimer);
-    comboTimer = window.setTimeout(() => comboBadge.classList.remove('on'), ms);
+    const el = gold ? comboBadgeCoins : comboBadge;
+    const wrapped = nodes.map((n) => {
+      if (typeof n !== 'string') return n;
+      const sp = document.createElement('span');
+      sp.textContent = n;
+      return sp;
+    });
+    el.replaceChildren(...wrapped);
+    el.classList.toggle('gold', gold);
+    el.classList.add('on');
+    if (gold) {
+      clearTimeout(comboCoinsTimer);
+      comboCoinsTimer = window.setTimeout(() => el.classList.remove('on'), ms);
+    } else {
+      clearTimeout(comboTimer);
+      comboTimer = window.setTimeout(() => el.classList.remove('on'), ms);
+    }
   };
   const onPassBy = (e: PassByEvent) => {
     audio.playPassBy(e.side, e.relSpeed);
@@ -1270,7 +1400,13 @@ async function main() {
   const onSafeStreak = (e: SafeStreakEvent) => {
     audio.playSafeStreak();
     pulseEl(coinsBox, true);
-    showCombo([`${e.days} дней без ДТП · +`, coinAmount(e.bonus)], true, 2100);
+    showCombo([coinAmount(`+ ${e.bonus}`)], true, 2200);
+    const t = $('toast');
+    t.classList.remove('is-chase');
+    t.innerHTML = `<div class="toast-row"><span class="banner-ic">${ICON.thumbsUp}</span><div class="banner-content"><div class="banner-title">Отличное вождение</div><div class="banner-sub">${e.days} дней без ДТП</div></div></div>`;
+    t.classList.add('ok', 'on');
+    clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => { if (!drive?.chase.active) t.classList.remove('on'); }, 3400);
   };
   const onLaneShift = (dir: number) => {
     audio.playLaneShift(dir);
@@ -1278,18 +1414,27 @@ async function main() {
   const onOncomingWarn = (ev: OncomingHornEvent) => {
     audio.playOncomingHorn(ev);
   };
+  const formatCoinsToast = (n: number) => {
+    const abs = Math.abs(Math.round(n));
+    const mod100 = abs % 100;
+    const mod10 = abs % 10;
+    const word = mod100 >= 11 && mod100 <= 14 ? 'монет' : mod10 === 1 ? 'монета' : mod10 >= 2 && mod10 <= 4 ? 'монеты' : 'монет';
+    return `+ ${abs} ${word}`;
+  };
   const onPickup: NonNullable<DriveScene['onPickup']> = (kind, amount) => {
     if (kind === 'coin') {
       audio.playCoin(amount);
       pulseEl(coinsBox, true);
       if (amount >= 3) {
-        showCombo(['+', coinAmount(amount)], amount >= 5, 1350);
+        showCombo([coinAmount(formatCoinsToast(amount))], true, 1700);
       }
       return;
     }
     audio.playBattery();
     pulseEl($('fuelBox'), false);
-    showCombo([`+${amount} % заряда`], false, 1900);
+    const zapWrap = document.createElement('span');
+    zapWrap.innerHTML = ICON.zap;
+    showCombo([zapWrap, `+ ${amount}% заряда`], false, 1900);
   };
   const onDamage: NonNullable<DriveScene['onDamage']> = ({
     ownDamage,
@@ -1303,35 +1448,47 @@ async function main() {
     debtAfter,
   }) => {
     const t = $('toast');
-    const damage = document.createElement('div');
-    const payout = document.createElement('div');
+    t.classList.remove('is-chase');
+    const row = document.createElement('div');
+    row.className = 'toast-row';
+    const ic = document.createElement('span');
+    ic.className = 'banner-ic';
+    ic.innerHTML = ICON.zapWarn;
+    const content = document.createElement('div');
+    content.className = 'banner-content';
+    const head = document.createElement('div');
+    head.className = 'banner-head';
+    const title = document.createElement('span');
+    title.className = 'banner-title';
+    title.textContent = headOn ? 'Встречное столкновение' : knockedMoto ? 'Сбит мотоциклист' : 'Ущерб кузову';
+    const pill = document.createElement('span');
+    pill.className = 'white-pill';
+    pill.textContent = headOn ? '-100%' : `-${ownDamage}%`;
+    head.append(title, pill);
+    const sub = document.createElement('div');
+    sub.className = 'banner-sub';
     if (headOn) {
-      damage.textContent = 'Встречное столкновение · Кузов −100 %';
-      payout.append(covered ? 'ОСАГО покрыло ущерб встречному: ' : 'Ущерб встречному из ваших: ', coinAmount(paidToVictim));
-      if (!covered && debtAfter > 0) payout.append(' · Долг: ', coinAmount(debtAfter));
+      sub.append(covered ? 'ОСАГО покрыло встречному ' : 'Вы заплатили из своих ', coinPill(paidToVictim));
+      if (!covered && debtAfter > 0) sub.append(' долг ', coinPill(debtAfter));
     } else if (fault === 'npc') {
-      damage.textContent = `Кузов −${ownDamage} % (виновен сосед)`;
-      payout.textContent = pvuCredit > 0
-        ? `Направление ОСАГО: +${pvuCredit} % в сервисе`
-        : 'Без ОСАГО нет направления в сервис';
-    } else if (knockedMoto) {
-      damage.textContent = `Сбит мотоциклист · Кузов −${ownDamage} %`;
-      payout.append(
-        covered ? 'ОСАГО покрыло байк и здоровье: ' : 'Байк и здоровье из ваших: ',
-        coinAmount(paidToVictim),
-      );
-      if (!covered && debtAfter > 0) payout.append(' · Долг: ', coinAmount(debtAfter));
-      else if (healthDamage > 0) payout.append(' (за здоровье: ', coinAmount(healthDamage), ')');
+      sub.textContent = pvuCredit > 0
+        ? `Виновен сосед · направление ОСАГО +${pvuCredit}% в сервисе`
+        : 'Виновен сосед · без ОСАГО нет направления в сервис';
     } else {
-      damage.textContent = `Кузов −${ownDamage} %`;
-      payout.append(covered ? 'ОСАГО покрыло ущерб другому: ' : 'Ущерб другому из ваших: ', coinAmount(paidToVictim));
-      if (!covered && debtAfter > 0) payout.append(' · Долг: ', coinAmount(debtAfter));
+      sub.append(covered ? 'Покрыло ОСАГО ' : 'Вы заплатили из своих ', coinPill(paidToVictim));
+      if (!covered && debtAfter > 0) sub.append(' долг ', coinPill(debtAfter));
+      else if (healthDamage > 0) sub.append(' (здоровье ', coinPill(healthDamage), ')');
     }
-    t.replaceChildren(damage, payout);
+    content.append(head, sub);
+    row.append(ic, content);
+    t.replaceChildren(row);
     t.classList.toggle('ok', covered && !headOn);
     t.classList.add('on');
     clearTimeout(toastTimer);
-    toastTimer = window.setTimeout(() => t.classList.remove('on'), 4200);
+    toastTimer = window.setTimeout(() => {
+      if (drive?.chase.active) showChaseBanner();
+      else t.classList.remove('on');
+    }, 4200);
   };
   $('stLeave').addEventListener('click', () => {
     if (state !== 'station' || !drive.leaveStation()) return;
@@ -1344,21 +1501,25 @@ async function main() {
     finishRun();
     state = 'over';
     input.enabled = false;
-    $('toast').classList.remove('on');
+    $('toast').classList.remove('on', 'is-chase');
     setBanner('');
     updateHud();
     const t = lastTrip;
     const isHeadOn = drive.endReason === 'wreck' && drive.isHeadOnWreck;
     $('ovEyebrow').hidden = !isHeadOn;
     $('ovEyebrow').textContent = isHeadOn ? 'Встречное столкновение · кузов −100 %' : `Страховой год №${t.num}`;
-    $('ovTitle').textContent = drive.endReason === 'wreck' ? 'Машина разбита'
-      : drive.endReason === 'charge' ? 'Заряд кончился' : 'Заезд завершён';
+    $('ovTitle').textContent = drive.endReason === 'wreck' ? 'МАШИНА РАЗБИТА'
+      : drive.endReason === 'charge' ? 'ЗАРЯД КОНЧИЛСЯ' : 'ЗАЕЗД ЗАВЕРШЁН';
     const durationMs = Math.floor(activeRunSeconds * 1000);
     recordSaved = false;
     rankedSummary = undefined;
     recordForm.reset();
+    nickFieldWrap.classList.remove('is-error');
+    emailFieldWrap.classList.remove('is-error');
+    recordStatus.classList.remove('is-error');
     recordNickname.value = lastRecordNickname;
     recordNickname.disabled = false;
+    recordEmail.disabled = false;
     recordForm.hidden = durationMs <= 0;
     recordStatus.hidden = true;
     if (durationMs > 0) {
@@ -1373,6 +1534,7 @@ async function main() {
         if (summary !== rankedSummary || state !== 'over' || savingRecord) return;
         if (!token) {
           recordNickname.disabled = true;
+          recordEmail.disabled = true;
           recordStatus.hidden = false;
           recordStatus.textContent = 'Сервер рекордов был недоступен при старте заезда.';
         }
@@ -1383,42 +1545,45 @@ async function main() {
     $('ovKm').textContent = fmtKm(t.km);
     $('ovDaysRow').hidden = false;
     $('ovDays').textContent = formatRecordDays(Math.max(durationMs, drive.totalDays * 1000));
-    $('ovRewardRow').style.display = 'none';
+    $('ovRewardRow').hidden = true;
     $('ovCrashes').textContent = String(runCrashes);
     const { osago, kasko, ownVictims, ownService, hadOsago, hadKasko } = drive.payouts;
-    $('ovOsagoRow').hidden = !hadOsago;
-    $('ovKaskoRow').hidden = !hadKasko;
-    $('ovOsago').replaceChildren(coinAmount(osago));
-    $('ovKasko').replaceChildren(coinAmount(kasko));
-    $('ovOwnVictims').replaceChildren(coinAmount(ownVictims));
-    $('ovOwnService').replaceChildren(coinAmount(ownService));
+    $('ovOsagoRow').hidden = !hadOsago || osago <= 0;
+    $('ovKaskoRow').hidden = !hadKasko || kasko <= 0;
+    $('ovOsago').replaceChildren(coinPill(osago));
+    $('ovKasko').replaceChildren(coinPill(kasko));
+    $('ovOwnVictims').replaceChildren(coinPill(ownVictims));
+    $('ovOwnService').replaceChildren(coinPill(ownService));
     $('ovWalletRow').hidden = true;
     $('ovCoins').textContent = String(wallet);
-    $('ovAgain').textContent = 'Начать новый заезд';
+    $('ovAgainLabel').textContent = 'Новый заезд';
     const ch = lastKbmChange;
     $('ovKbmRow').hidden = !ch;
     if (ch) $('ovKbm').replaceChildren(...(ch.from === ch.to ? [`класс ${KBM[ch.to].cls} (без изменений)`]
-      : [`класс ${KBM[ch.from].cls} → ${KBM[ch.to].cls} · ОСАГО `, coinAmount(osagoPrice(ch.from)), ' → ', coinAmount(osagoPrice(ch.to))]));
+      : [`класс ${KBM[ch.from].cls} → ${KBM[ch.to].cls}`]));
     show('hud', 'over');
   };
   const onEmpty: NonNullable<DriveScene['onEmpty']> = () => {
     if (drive.endReason === 'wreck') {
       state = 'breakdown';
       input.enabled = false;
-      $('toast').classList.remove('on');
+      $('toast').classList.remove('on', 'is-chase');
       setBanner('');
       updateHud();
+      const kaskoFree = drive.assistanceCost === 0;
+      $('breakdownDrawer').classList.toggle('glow-danger', !kaskoFree);
+      $('towKaskoBanner').hidden = !kaskoFree;
       $('towEyebrow').textContent = drive.isHeadOnWreck ? 'Встречное столкновение · кузов −100 %' : 'Поломка на трассе';
       $('towWallet').textContent = fmtCoins(drive.coins);
       $('towWalletRow').classList.toggle('debt', drive.coins < 0);
       const cost = drive.assistanceCost;
       const minimum = drive.assistanceMinimumCost;
-      $('towPrice').replaceChildren(coinAmount(cost));
-      $('towRepair').replaceChildren(coinAmount(drive.repairCost(10)));
+      $('towPrice').replaceChildren(kaskoFree ? '0 (КАСКО)' : coinPill(cost));
+      $('towRepair').replaceChildren(kaskoFree ? '0 (КАСКО)' : coinPill(drive.repairCost(10)));
       const call = $<HTMLButtonElement>('towCall');
       call.disabled = minimum > 0 && drive.coins < minimum;
-      call.replaceChildren(...(call.disabled ? ['Для выезда нужно ', coinAmount(minimum)]
-        : cost === 0 ? ['Вызвать помощь по КАСКО'] : ['Вызвать помощь · ', coinAmount(cost)]));
+      $('towCallLabel').replaceChildren(...(call.disabled ? ['Для выезда нужно ', coinAmount(minimum)]
+        : cost === 0 ? ['Эвакуация по КАСКО'] : ['Вызвать эвакуатор · ', coinAmount(cost)]));
       show('hud', 'breakdown');
       call.disabled ? $('towEnd').focus() : call.focus();
       return;
@@ -1445,7 +1610,7 @@ async function main() {
     const debtRow = $('yearDebtInterestRow');
     debtRow.hidden = lastYearDebtInterest <= 0;
     if (lastYearDebtInterest > 0) {
-      $('yearDebtInterestLabel').textContent = `Процент по долгу (ставка ЦБ ${formatCbrRatePct()} %)`;
+      $('yearDebtInterestLabel').textContent = `Процент по долгу (ставка ЦБ ${formatCbrRatePct()}\u00A0%)`;
       $('yearDebtInterest').replaceChildren(coinAmount(`−${lastYearDebtInterest}`));
     }
     const change = lastKbmChange;
@@ -1480,7 +1645,7 @@ async function main() {
     call.disabled = true;
     const end = $<HTMLButtonElement>('towEnd');
     end.disabled = true;
-    call.textContent = 'Эвакуируем к ближайшей остановке…';
+    $('towCallLabel').textContent = 'Эвакуируем к сервису…';
     try {
       await fade(true);
       drive.towToService();
@@ -1493,15 +1658,16 @@ async function main() {
     if (state === 'breakdown') showRunSummary();
   });
   $('stEnd').addEventListener('click', () => {
-    if (state !== 'station' || drive.health > 0) return;
-    drive.endReason = 'wreck';
+    if (state !== 'station' || (drive.health > 0 && drive.fuel > 0)) return;
+    drive.endReason = drive.health <= 0 ? 'wreck' : 'charge';
     drive.phase = 'stopped';
     showRunSummary();
   });
   // Сохранение рекорда не должно блокировать выход с итогов.
   const leaveSummary = async (openRecords: boolean) => {
     if (state !== 'over' || savingRecord) return;
-    await saveSummaryRecord().catch(() => false);
+    const ok = await saveSummaryRecord().catch(() => false);
+    if (!ok && recordNickname.value.trim()) return;
     if (state !== 'over') return;
     state = 'returningHome';
     await fade(true);
@@ -1511,6 +1677,7 @@ async function main() {
   };
   ovAgain.addEventListener('click', () => { void leaveSummary(false); });
   ovGarage.addEventListener('click', () => { void leaveSummary(true); });
+  $('overClose').addEventListener('click', () => { void leaveSummary(false); });
   const onCrash: NonNullable<DriveScene['onCrash']> = (e) => {
     audio.playCrash(e.severity, e.side, e.sideSign ?? 0);
     const hit = $('hit');
@@ -1521,6 +1688,11 @@ async function main() {
     if (!SHOT && activated && navigator.vibrate) navigator.vibrate(e.side ? 60 : 120);
   };
   addEventListener('keydown', (e) => {
+    if (!$('noCoinsModal').inert && e.code === 'Escape') {
+      e.preventDefault();
+      closeNoCoinsModal();
+      return;
+    }
     const osagoDialog = $('kbm');
     if (!osagoDialog.inert) {
       if (e.code === 'Escape') {
@@ -1596,11 +1768,10 @@ async function main() {
       if (landscape) await (screen.orientation as any)?.lock?.('landscape').catch(() => undefined);
     } catch { /* браузер отказал — играем в окне */ }
   };
-  if (fsEnabled && !standalone && !SHOT) {
-    $('fsBtn').hidden = false;
-    $('fsBtn').addEventListener('click', () => (isFs() ? document.exitFullscreen?.() : enterFs(false)));
-    // На телефоне кнопка полного экрана нужна и во время заезда — в обеих ориентациях.
-    if (touchControls.matches) {
+  if (fsEnabled && !standalone) {
+    // Главное меню (#garage) строго по Figma: только монеты и звук, без лишней кнопки полного экрана.
+    // На телефоне вход в полный экран выполняется при старте заезда и доступен через #fsHud.
+    if (touchControls.matches && !SHOT) {
       $('fsHud').hidden = false;
       $('fsHud').addEventListener('click', () => (isFs() ? document.exitFullscreen?.() : enterFs(false)));
     }
@@ -1647,16 +1818,8 @@ if (!SHOT) {
       layoutHud();
       if (drive.chase.active) {
         $('policeFlash').hidden = false;
-        const toast = $('toast');
-        const warn = document.createElement('div');
-        warn.textContent = 'Погоня ДПС продолжается в новом году!';
-        const chase = document.createElement('div');
-        chase.textContent = 'Сбавите ход — патруль перекроет трассу';
-        toast.replaceChildren(warn, chase);
-        toast.classList.remove('ok');
-        toast.classList.add('on');
         clearTimeout(toastTimer);
-        toastTimer = window.setTimeout(() => toast.classList.remove('on'), 4500);
+        showChaseBanner('Погоня ДПС продолжается!', 'Если сбавите скорость, вас остановят');
       }
       return;
     }
@@ -1666,32 +1829,55 @@ if (!SHOT) {
     startDrive();
   });
   $('pauseBtn').addEventListener('click', pause);
-  $('resume').addEventListener('click', resume);
+  let pendingQuality: QualityName | null = null;
+  const applyPendingQualityAndResume = async () => {
+    if (pendingQuality && pendingQuality !== renderer.quality.name) {
+      const q = pendingQuality;
+      pendingQuality = null;
+      if (!SHOT) {
+        $('loading').classList.add('wipe-in');
+        loadBar(0.5, 'Применяем графику…');
+        show('loading');
+        await nextFrame();
+      }
+      renderer.setQuality(q);
+      renderedBackdrop = undefined;
+      garageBackdropDirty = true;
+      drive?.setShadowMapSize(renderer.quality.shadowMap);
+      drive?.setVfxQuality(vfxQualityOf(q));
+      if (!SHOT) {
+        renderer.render(drive.scene, drive.camera, time);
+        await nextFrame();
+        $('loading').classList.remove('wipe-in');
+      }
+    }
+    resume();
+  };
+  $('resume').addEventListener('click', () => { void applyPendingQualityAndResume(); });
+  $('pauseClose').addEventListener('click', () => { void applyPendingQualityAndResume(); });
   $('toGarage').addEventListener('click', () => {
     if (state !== 'pause') return;
+    pendingQuality = null;
     drive.v = 0;
     drive.phase = 'stopped';
     showRunSummary();
   });
 
   const markQuality = () => {
+    const cur = pendingQuality ?? renderer.quality.name;
     for (const b of $('qualitySeg').querySelectorAll('button')) {
-      b.classList.toggle('on', (b as HTMLElement).dataset.q === renderer.quality.name);
+      b.classList.toggle('on', (b as HTMLElement).dataset.q === cur);
     }
   };
   $('qualitySeg').addEventListener('click', (e) => {
     const q = (e.target as HTMLElement).dataset.q as QualityName | undefined;
     if (!q) return;
-    renderer.setQuality(q);
-    renderedBackdrop = undefined;
-    garageBackdropDirty = true;
-    drive?.setShadowMapSize(renderer.quality.shadowMap);
-    drive?.setVfxQuality(vfxQualityOf(q));
+    pendingQuality = q;
     markQuality();
   });
 
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  const SPEEDO_LEN = 252;
+  const SPEEDO_LEN = 295;
   const speedEl = $('speed'), arcEl = $('speedArc'), odoEl = $('odo'), speedBar = $('speedBar');
   const drums = [...odoEl.querySelectorAll<HTMLElement>('.drum')].reverse();
   const initialDrumCount = drums.length;
@@ -1746,6 +1932,8 @@ if (!SHOT) {
   const yearMiniBar = $('yearMiniBar');
   const months = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
   const dateLabel = $('calendarDate');
+  const calMonthEl = $('calendarMonth');
+  const calDaysEl = $('calendarDays');
   let chipsKey = '';
   let bannerKey = '';
   let lastFuelPct = -1;
@@ -1758,18 +1946,17 @@ if (!SHOT) {
   let lastHudNote = '';
   let lastYearPct = -1;
   let lastSeasonAccent = '';
-  const setBanner = (html: string, warn = false) => {
-    const key = html + warn;
+  const setBanner = (html: string, warn = false, ok = false) => {
+    const key = `${html}|${warn}|${ok}`;
     if (key === bannerKey) return;
     bannerKey = key;
     banner.classList.toggle('on', !!html);
     banner.classList.toggle('warn', warn);
+    banner.classList.toggle('ok', ok);
     if (html) banner.innerHTML = html;
   };
-  const icWrench = `<span class="banner-ic">${ICON.wrench}</span>`;
-  const icPolice = `<span class="banner-ic">${ICON.police}</span>`;
-  const icOncoming = `<span class="banner-ic">${ICON.oncoming}</span>`;
-  const icAlert = `<span class="banner-ic">${ICON.alert}</span>`;
+  const neonBanner = (iconHtml: string, title: string, sub = '', badge = '') =>
+    `<span class="banner-ic">${iconHtml}</span><div class="banner-content"><div class="banner-head"><span class="banner-title">${title}</span>${badge ? `<span class="white-pill">${badge}</span>` : ''}</div>${sub ? `<div class="banner-sub">${sub}</div>` : ''}</div>`;
   const updateHud = () => {
     const f = drive.fuel / drive.tank;
     const fuelPct = Math.round(f * 1000) / 10;
@@ -1802,11 +1989,14 @@ if (!SHOT) {
       lastSeasonAccent = accent;
       yearMiniBar.style.background = accent;
     }
-    const yearPrefix = drive.yearNo >= 2 ? (touchControls.matches ? `Г${drive.yearNo} · ` : `Год ${drive.yearNo} · `) : '';
-    const curDate = `${yearPrefix}${months[drive.month]} · ${drive.yearDay}/365`;
+    const yearPrefix = drive.yearNo >= 2 ? `Г${drive.yearNo} · ` : '';
+    const monthStr = `${yearPrefix}${months[drive.month]}`;
+    const daysStr = `${drive.yearDay} / 365`;
+    const curDate = `${monthStr} · ${daysStr}`;
     if (dateLabel.textContent !== curDate) {
       dateLabel.textContent = curDate;
-      if (landscapeHud.matches) layoutHud();
+      calMonthEl.textContent = monthStr;
+      calDaysEl.textContent = daysStr;
     }
     setOdo(drive.totalDays);
     const hp = drive.health / 100;
@@ -1829,63 +2019,90 @@ if (!SHOT) {
     if (ck !== chipsKey) {
       chipsKey = ck;
       $('insChips').innerHTML = (drive.insurance.kasko ? '<i>КАСКО</i>' : '') + (drive.insurance.osago ? '<i>ОСАГО</i>' : '');
-      layoutHud();
     }
     const ph = drive.phase;
-    // Игровое время: DAYS_PER_SECOND игровых дней в секунду.
     const daysFor = (meters: number) => Math.max(1, Math.round((meters / Math.max(10, drive.v)) * DAYS_PER_SECOND));
+    const inDaysBadge = (days: number) => {
+      const mod100 = days % 100;
+      const mod10 = days % 10;
+      const word = mod100 >= 11 && mod100 <= 14 ? 'ДНЕЙ' : mod10 === 1 ? 'ДЕНЬ' : mod10 >= 2 && mod10 <= 4 ? 'ДНЯ' : 'ДНЕЙ';
+      return `ЧЕРЕЗ ${days} ${word}`;
+    };
     const nextEx = drive.world.path.nextExit(drive.s);
     const toExit = nextEx.s0 - drive.s, toStation = nextEx.sStop - drive.s;
-    const place = `${icWrench}Автосервис`;
-    const toPlace = toStation;
     const toPolice = drive.policeS !== null && drive.policeFine === 0 && !drive.chase.offered ? drive.policeS - drive.s : Infinity;
-    if (ph === 'policeIn' || ph === 'protocol') setBanner(`${icPolice}Остановка ДПС<small>проверка документов</small>`, true);
-    else if (ph === 'drive' && toPolice > 0 && toPolice < 450) setBanner(`${icPolice}Впереди пост ДПС<small>через ${daysFor(toPolice)} дн. · ${drive.insurance.osago ? 'проверка полиса' : 'полиса ОСАГО нет'}</small>`, true);
-    else if (ph === 'pitIn') setBanner(`${icWrench}Заезжаем в автосервис<small>${touchControls.matches ? 'свайп влево' : '←'} — отмена, на обочину</small>`);
-    else if (ph === 'refuel') setBanner(`${icWrench}Автосервис`);
-    else if (drive.waitingToMerge) setBanner('Ждём свободную полосу');
-    else if (ph === 'pitOut' || ph === 'policeOut') setBanner('Выезжаем на трассу');
-    else if (ph === 'empty') setBanner('Заряд кончился', true);
-    else if (ph === 'wrecked') setBanner(drive.isHeadOnWreck ? '' : 'Машина разбита', true);
-    else if (ph === 'drive' && drive.onOncomingSide) setBanner(`${icAlert}Встречная полоса!<small>вернитесь в правый ряд</small>`, true);
-    else if (ph === 'drive' && drive.upcomingTransition) {
+    if (ph === 'policeIn' || ph === 'protocol') {
+      setBanner(neonBanner(ICON.siren, 'Остановка ДПС', 'Проверка документов'), true);
+    } else if (ph === 'drive' && toPolice > 0 && toPolice < 450) {
+      setBanner(neonBanner(
+        ICON.siren,
+        'Впереди пост ДПС',
+        drive.insurance.osago ? 'Приготовьтесь предъявить полис ОСАГО' : 'Полиса ОСАГО нет — инспектор остановит',
+        inDaysBadge(daysFor(toPolice)),
+      ), true);
+    } else if (ph === 'pitIn') {
+      setBanner(neonBanner(ICON.zap, 'Заезжаем в автосервис', `${touchControls.matches ? 'Свайп влево' : 'Нажмите ←'}, чтобы вернуться на обочину`), false);
+    } else if (ph === 'refuel') {
+      setBanner(neonBanner(ICON.zap, 'Автосервис', 'Обслуживание автомобиля'), false);
+    } else if (drive.waitingToMerge) {
+      setBanner(neonBanner(ICON.zap, 'Ждём свободную полосу'), false);
+    } else if (ph === 'pitOut' || ph === 'policeOut') {
+      setBanner(neonBanner(ICON.zap, 'Выезжаем на трассу'), false);
+    } else if (ph === 'empty') {
+      setBanner(neonBanner(ICON.zapWarn, 'Заряд кончился'), true);
+    } else if (ph === 'wrecked') {
+      setBanner(drive.isHeadOnWreck ? '' : neonBanner(ICON.zapWarn, 'Машина разбита'), true);
+    } else if (ph === 'drive' && drive.onOncomingSide) {
+      setBanner(neonBanner(ICON.siren, 'Встречная полоса!', 'Вернитесь в правый ряд'), true);
+    } else if (ph === 'drive' && drive.upcomingTransition) {
       const tr = drive.upcomingTransition;
-      if (tr.to === 'twoway4' && tr.from === 'oneway3') setBanner(`${icOncoming}Двустороннее движение<small>держитесь правой стороны · знаки 5.6 и 1.21</small>`, true);
-      else if (tr.to === 'twoway2') setBanner(`${icOncoming}Сужение дороги · 1+1<small>правая полоса заканчивается</small>`, true);
-      else setBanner(`${icOncoming}Расширение дороги<small>2 полосы туда, 2 обратно</small>`);
-    }
-    else if (ph === 'drive' && drive.lane === 2) setBanner(`${place}<small>бокс через ${daysFor(toPlace)} дн. · ${touchControls.matches ? 'свайп влево' : '←'} — на обочину</small>`);
-    else if (ph === 'drive' && toExit < 700 && toPlace > 30 && (drive.health < 85 || drive.fuel < 55 || drive.availablePvuRepair > 0 || drive.exitOpen)) {
+      if (tr.to === 'twoway4' && tr.from === 'oneway3') setBanner(neonBanner(ICON.siren, 'Двустороннее движение', 'Держитесь правой стороны'), true);
+      else if (tr.to === 'twoway2') setBanner(neonBanner(ICON.siren, 'Сужение дороги · 1+1', 'Правая полоса заканчивается'), true);
+      else setBanner(neonBanner(ICON.zap, 'Расширение дороги', '2 полосы туда, 2 обратно'), false);
+    } else if (ph === 'drive' && drive.lane === 2) {
+      setBanner(neonBanner(ICON.zap, 'Заезжаем в автосервис', `${touchControls.matches ? 'Свайп влево' : 'Нажмите ←'}, чтобы вернуться на обочину`, inDaysBadge(daysFor(toStation))), false);
+    } else if (ph === 'drive' && toExit < 700 && toStation > 30) {
       const pvuPct = Math.round(drive.availablePvuRepair);
       const urgent = hp < 0.35 || f < 0.25;
-      const pvuHint = pvuPct > 0 ? ` · ремонт по ОСАГО +${pvuPct} %` : '';
-      const alreadyRight = drive.d >= drive.world.path.halfWidthAt(drive.s) - 3.6;
-      const openHint = drive.onRightShoulder
-        ? `${touchControls.matches ? 'свайп вправо' : '→'} — заехать в сервис`
-        : `${touchControls.matches ? '2 свайпа вправо' : '→ на обочину, затем → в сервис'}`;
-      setBanner(!drive.exitOpen
-        ? `${place} через ${daysFor(toExit)} дн.<small>${alreadyRight ? 'держитесь правой полосы' : 'перестройтесь в правую полосу'}${pvuHint}</small>`
-        : `${place}: съезд открыт<small>${openHint}${pvuHint}</small>`, urgent);
-    } else setBanner('');
+      if (!drive.exitOpen) {
+        const soonSub = pvuPct > 0
+          ? `Держитесь обочины · ремонт ОСАГО +${pvuPct}%`
+          : 'Держитесь около обочины, если хотите заехать';
+        setBanner(neonBanner(
+          urgent ? ICON.zapWarn : ICON.zap,
+          'Скоро автосервис',
+          soonSub,
+          inDaysBadge(daysFor(toExit)),
+        ), urgent);
+      } else {
+        const onRightShoulder = drive.lane === 4;
+        const enterSub = pvuPct > 0
+          ? (onRightShoulder
+            ? `${touchControls.matches ? 'Свайп вправо' : 'Нажмите → ещё раз'} · ОСАГО +${pvuPct}%`
+            : `Сверните вправо на съезд · ОСАГО +${pvuPct}%`)
+          : (onRightShoulder
+            ? `${touchControls.matches ? 'Свайп вправо' : 'Нажмите → ещё раз'}, чтобы заехать в сервис`
+            : 'Сверните на обочину и съезд вправо');
+        setBanner(neonBanner(
+          urgent ? ICON.zapWarn : ICON.zap,
+          urgent ? 'Нужно в автосервис' : 'Съезд в автосервис открыт',
+          urgent
+            ? (pvuPct > 0 ? `Сверните вправо · ремонт ОСАГО +${pvuPct}%` : 'Сверните на обочину, чтобы заехать в автосервис')
+            : enterSub,
+        ), urgent);
+      }
+    } else {
+      setBanner('');
+    }
     const pvuNotePct = Math.round(drive.availablePvuRepair);
-    const bundleGoal = osagoPrice(kbm) + kaskoPrice;
     let note = '';
     let noteClass = '';
     if (ph === 'drive' && drive.coins < 0) {
       note = `Долг · ${Math.abs(drive.coins)}`;
       noteClass = 'debt-note';
-    } else if (ph === 'drive' && hp < 0.35) {
-      note = `Сервис через ${daysFor(toStation)} дн.`;
     } else if (ph === 'drive' && pvuNotePct > 0) {
-      note = `Направление ОСАГО · +${pvuNotePct} %`;
+      note = `Направление ОСАГО · +${pvuNotePct}%`;
       noteClass = 'pvu-ready';
-    } else if (ph === 'drive' && drive.yearNo === 1 && (!drive.insurance.osago || !drive.insurance.kasko)) {
-      if (drive.coins >= bundleGoal) {
-        note = 'Хватает на ОСАГО + КАСКО';
-        noteClass = 'goal-ready';
-      } else {
-        note = `ОСАГО + КАСКО · ${Math.max(0, drive.coins)}/${bundleGoal}`;
-      }
     }
     const noteKey = `${note}|${noteClass}`;
     if (noteKey !== lastHudNote) {
@@ -1979,21 +2196,24 @@ if (!SHOT) {
         speedBar.style.width = `${pace}%`;
       }
       setOdo(drive.totalDays);
-      const yp = drive.yearNo >= 2 ? (touchControls.matches ? `Г${drive.yearNo} · ` : `Год ${drive.yearNo} · `) : '';
-      const date = `${yp}${months[drive.month]} · ${drive.yearDay}/365`;
+      const yp = drive.yearNo >= 2 ? `Г${drive.yearNo} · ` : '';
+      const mStr = `${yp}${months[drive.month]}`;
+      const dStr = `${drive.yearDay} / 365`;
+      const date = `${mStr} · ${dStr}`;
       if (dateLabel.textContent !== date) {
         dateLabel.textContent = date;
-        if (landscapeHud.matches) layoutHud();
+        calMonthEl.textContent = mStr;
+        calDaysEl.textContent = dStr;
       }
     }
     renderer.render(drive.scene, drive.camera, time);
   };
 
   if (SHOT && garage) {
-    const [{ runShot }, scene] = await Promise.all([import('./shot'), prepareDrive()]);
-    scene.attachCar(car, cfg);
+    const [{ runShot }, scene, readyCar] = await Promise.all([import('./shot'), prepareDrive(), ensureCar()]);
+    scene.attachCar(readyCar, cfg);
     scene.reset(true);
-    garage.attachCar(car);
+    garage.attachCar(readyCar);
     const setTestWallet = (coins: number) => {
       wallet = coins;
       lsSet('doroga.wallet', wallet);
@@ -2019,35 +2239,228 @@ if (!SHOT) {
       renderIns();
       show('garage');
     };
-    await runShot(SHOT, { renderer, garage, drive: scene, audio, input, frame, startDrive, enterGarage, setTestWallet, openTestRenewal });
+    let uiDriveMode: '' | 'summer' | 'winter' = '';
+    const ensureUiDrive = async (winter: boolean) => {
+      const want = winter ? 'winter' : 'summer';
+      if (uiDriveMode !== want) {
+        await startDrive(true, winter ? 1200 : 260);
+        scene.setCalendarOverride(winter ? 0 : 6, 15, true);
+        scene.setSnow(winter);
+        scene.v = 34;
+        scene.fuel = 74;
+        scene.health = 82;
+        scene.coins = 48;
+        scene.insurance.osago = true;
+        scene.insurance.kasko = true;
+        for (let i = 0; i < 8; i++) frame(1 / 60);
+        uiDriveMode = want;
+      } else {
+        state = 'drive';
+        show('hud');
+      }
+      $('policeFlash').hidden = true;
+      $('toast').classList.remove('on', 'ok', 'is-chase');
+      $('comboBadge').classList.remove('on');
+      $('comboBadgeCoins').classList.remove('on');
+      setBanner('');
+      layoutHud();
+      updateHud();
+    };
+    const showUiState = async (id: string) => {
+      $('policeFlash').hidden = true;
+      $('toast').classList.remove('on', 'ok', 'is-chase');
+      $('comboBadge').classList.remove('on');
+      $('comboBadgeCoins').classList.remove('on');
+      setBanner('');
+      if (id === 'loading') {
+        state = 'loading';
+        loadBar(0.68, 'Готовим трассу…');
+        show('loading');
+        return;
+      }
+      if (id === 'garage_insurance' || id === 'garage_black' || id === 'garage_records_empty' || id === 'garage_records_full' || id === 'kbm_lesson' || id === 'kbm_why') {
+        uiDriveMode = '';
+        wallet = 40;
+        kbm = KBM_START;
+        ins.osago = id !== 'garage_black';
+        ins.kasko = false;
+        applyCarColor(id === 'garage_black' ? 'black' : 'white');
+        enterGarage();
+        applyLivery();
+        renderIns();
+        if (id === 'garage_insurance' || id === 'garage_black') {
+          openInsuranceTab();
+        } else if (id === 'garage_records_empty') {
+          openRecordsTab();
+          $('recordsEmpty').hidden = false;
+          $('recordsScroll').hidden = true;
+        } else if (id === 'garage_records_full') {
+          openRecordsTab();
+          $('recordsEmpty').hidden = true;
+          $('recordsScroll').hidden = false;
+          renderRecordsList([
+            { id: 1, nickname: 'Сахарный папаша', daysText: '1 831 день' },
+            { id: 2, nickname: 'Сергеич', daysText: '990 дней' },
+            { id: 3, nickname: 'Длинноназваньев', daysText: '701 день' },
+            { id: 4, nickname: 'Пётр Петрович', daysText: '700 дней' },
+            { id: 5, nickname: 'КометаПилот', daysText: '604 дня' },
+            { id: 6, nickname: 'Любитель чёрной машины', daysText: '530 дней' },
+            { id: 7, nickname: 'ШоссеМастер', daysText: '511 дней' },
+          ]);
+        } else if (id === 'kbm_lesson') {
+          openKbm(null);
+        } else if (id === 'kbm_why') {
+          lastKbmChange = { from: 3, to: 1 };
+          openKbmWhy($('kbmWhy'));
+        }
+        frame(1 / 60);
+        return;
+      }
+      if (id === 'garage_renewal_damaged') {
+        uiDriveMode = '';
+        await ensureUiDrive(false);
+        openTestRenewal(2, 55, 62, false);
+        frame(1 / 60);
+        return;
+      }
+      if (
+        id === 'hud_summer' || id === 'hud_winter' || id === 'hud_police_siren'
+        || id === 'hud_service_soon' || id === 'hud_service_open'
+        || id === 'hud_damage' || id === 'hud_streak' || id === 'hud_toasts'
+      ) {
+        await ensureUiDrive(id === 'hud_winter');
+        $('ctrlHint').classList.add('hide');
+        $('touchHint').classList.add('hide');
+        scene.policeS = null;
+        scene.policeFine = 0;
+        scene.chase.offered = false;
+        scene.fuel = 90;
+        scene.health = 100;
+        frame(1 / 60);
+        $('toast').classList.remove('on', 'ok', 'is-chase');
+        $('comboBadge').classList.remove('on');
+        $('comboBadgeCoins').classList.remove('on');
+        setBanner('');
+        if (id === 'hud_police_siren') {
+          $('policeFlash').hidden = false;
+          setBanner(neonBanner(ICON.siren, 'Впереди пост ДПС', 'Приготовьтесь предъявить полис ОСАГО', 'ЧЕРЕЗ 14 ДНЕЙ'), true);
+          showChaseBanner('За вами погоня!', 'Если сбавите скорость, вас остановят');
+        } else if (id === 'hud_service_soon') {
+          setBanner(neonBanner(ICON.zap, 'Скоро автосервис', 'Держитесь около обочины, если хотите заехать', 'ЧЕРЕЗ 14 ДНЕЙ'), false);
+        } else if (id === 'hud_service_open') {
+          setBanner(neonBanner(ICON.zapWarn, 'Нужно в автосервис', 'Сверните на обочину, чтобы заехать в автосервис'), true);
+        } else if (id === 'hud_damage') {
+          onDamage({
+            ownDamage: 18,
+            thirdPartyDamage: 12,
+            healthDamage: 0,
+            paidToVictim: 12,
+            covered: false,
+            fault: 'player',
+            pvuCredit: 0,
+            knockedMoto: false,
+            headOn: false,
+            debtAfter: 12,
+          });
+        } else if (id === 'hud_streak') {
+          const t = $('toast');
+          t.classList.remove('is-chase');
+          t.innerHTML = `<div class="toast-row"><span class="banner-ic">${ICON.thumbsUp}</span><div class="banner-content"><div class="banner-title">Отличное вождение</div><div class="banner-sub">60 дней без ДТП</div></div></div>`;
+          t.classList.add('ok', 'on');
+        } else if (id === 'hud_toasts') {
+          const zapWrap = document.createElement('span');
+          zapWrap.innerHTML = ICON.zap;
+          showCombo([zapWrap, '+ 6% заряда'], false, 60000);
+          showCombo([coinAmount('+ 3 монеты')], true, 60000);
+        }
+        return;
+      }
+      await ensureUiDrive(false);
+      if (id === 'pause') {
+        pause();
+      } else if (id === 'police_check') {
+        scene.insurance.osago = false;
+        onPoliceCheck();
+      } else if (id === 'police_ok') {
+        scene.insurance.osago = true;
+        onPoliceOk();
+      } else if (id === 'protocol_normal' || id === 'protocol_debt') {
+        scene.insurance.osago = false;
+        scene.coins = id === 'protocol_debt' ? -5 : 32;
+        scene.policePaid = id === 'protocol_debt' ? 3 : POLICE_FINE;
+        onPolice();
+      } else if (id === 'caught_fine') {
+        onCaught({ arrested: false, catchNo: 1, chaseFine: 10, noOsagoFine: 8, totalFine: 18, debtAfter: 6, chaseCrashes: 0, reason: 'first_fine' });
+      } else if (id === 'caught_arrest') {
+        onCaught({ arrested: true, catchNo: 3, chaseFine: 0, noOsagoFine: 0, totalFine: 0, debtAfter: 0, chaseCrashes: 1, reason: 'crash' });
+      } else if (id === 'station_repair_pvu' || id === 'station_charge') {
+        scene.health = id === 'station_charge' ? 29 : 54;
+        scene.fuel = id === 'station_charge' ? 29 : 38;
+        scene.coins = id === 'station_charge' ? 0 : 26;
+        scene.insurance.kasko = false;
+        scene.insurance.osago = true;
+        (scene as unknown as { osagoRepairCredit: number }).osagoRepairCredit = id === 'station_charge' ? 0 : 20;
+        onStation('repair');
+        stationService = id === 'station_charge' ? 'charge' : 'repair';
+        updateStation();
+      } else if (id === 'breakdown_paid' || id === 'breakdown_kasko') {
+        scene.health = 0;
+        scene.endReason = 'wreck';
+        (scene as unknown as { headOnWreck: boolean }).headOnWreck = id === 'breakdown_paid';
+        scene.insurance.kasko = id === 'breakdown_kasko';
+        scene.coins = id === 'breakdown_kasko' ? 12 : 4;
+        onEmpty();
+      } else if (id === 'over_total' || id === 'over_record') {
+        scene.endReason = id === 'over_total' ? 'wreck' : 'charge';
+        (scene as unknown as { headOnWreck: boolean }).headOnWreck = id === 'over_total';
+        scene.payouts.hadOsago = true;
+        scene.payouts.hadKasko = id === 'over_total';
+        scene.payouts.osago = 36;
+        scene.payouts.kasko = id === 'over_total' ? 24 : 0;
+        scene.payouts.ownVictims = 12;
+        scene.payouts.ownService = 8;
+        runCrashes = id === 'over_total' ? 2 : 0;
+        activeRunSeconds = id === 'over_record' ? 142 : 0;
+        lastKbmChange = { from: 3, to: 2 };
+        showRunSummary();
+        if (id === 'over_record') {
+          recordForm.hidden = false;
+          recordNickname.disabled = false;
+          recordEmail.disabled = false;
+          recordNickname.value = 'Осагонатор';
+          recordStatus.hidden = true;
+        }
+      } else if (id === 'year_report_debt') {
+        state = 'yearReport';
+        input.enabled = false;
+        $('yearReportEyebrow').textContent = 'Год 1 · 365 дней позади';
+        $('yearReportTitle').textContent = 'СТРАХОВОЙ ГОД 1 ЗАКРЫТ';
+        $('yearKm').textContent = '148,5 км';
+        $('yearCrashes').textContent = '1';
+        $('yearCoins').textContent = '64';
+        $('yearBonus').textContent = String(YEAR_BONUS);
+        $('yearDebtInterestRow').hidden = false;
+        $('yearDebtInterestLabel').textContent = `Процент по долгу (ставка ЦБ ${formatCbrRatePct()}\u00A0%)`;
+        $('yearDebtInterest').replaceChildren(coinPill('−4'));
+        $('yearKbmRow').hidden = false;
+        $('yearKbm').textContent = '1,17 → 1,00';
+        const nextPreview = $('yearNextPreview');
+        nextPreview.textContent = `Впереди Год 2 · ${getYearProfile(2).shortTitle}`;
+        nextPreview.hidden = false;
+        show('yearReport');
+      }
+      frame(1 / 60);
+    };
+    await runShot(SHOT, { renderer, garage, drive: scene, audio, input, frame, startDrive, enterGarage, setTestWallet, openTestRenewal, showUiState });
     return;
   }
 
-  // Держим брендированный загрузочный экран, пока 3D-трасса и первый кадр с «Кометой GT» полностью не отрисованы — никакого белого фона!
-  if (!SHOT && !garage) {
-    try {
-      loadBar(0.55, 'Загружаем побережье…');
-      const scene = await prepareDrive();
-      loadBar(0.75, 'Готовим трассу…');
-      await scene.previewRoadAsync(car, cfg, previewLeft(), (p) => loadBar(0.75 + p * 0.18));
-      loadBar(0.95, 'Первый кадр…');
-      renderer.setExposure(0.96);
-      renderer.setBloom(0.14, 2.18, 0.45);
-      renderer.setVignette(0.10);
-      scene.precompileShaders(renderer.gl);
-      renderer.render(scene.scene, scene.camera, time);
-      loadBar(1, 'Готово');
-      await nextFrame();
-    } catch (error) {
-      console.error(error);
-    }
-  }
-
+  // Главное меню открывается мгновенно со статичной ключевой иллюстрацией из Figma;
+  // тяжёлая 3D-сцена загружается по нажатию «Поехали» через голубую шторку «ЗАГРУЖАЕМ».
   enterGarage();
-  // При самом первом запуске приложения автоматически показываем 7-шаговый расчёт стоимости ОСАГО (без промежуточного попапа!)
-  if (!lessonSeen && !SHOT && !firstLaunchLessonOpened) {
-    firstLaunchLessonOpened = true;
-    openKbm(null);
+  // Мягко прогреваем 3D-модели в фоне, чтобы переход «Поехали» был максимально быстрым.
+  if (!SHOT) {
+    void ensureCar().catch(() => undefined);
   }
   // Экспорт телеметрии рендера для авто-QA (draw calls, triangles, resolution, DRS).
   (window as unknown as { __perfStats?: () => ReturnType<Renderer['getStats']> }).__perfStats = () => renderer.getStats();

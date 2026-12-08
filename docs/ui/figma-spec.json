@@ -1,0 +1,101 @@
+{
+  "version": "2.0",
+  "figmaUrl": "https://www.figma.com/design/LVaaTfXmhUMrrbMHX09sqg/%D0%9E%D0%A1%D0%90%D0%93%D0%9E-Game?node-id=0-1",
+  "capturedAt": "2026-12-08",
+  "fonts": {
+    "display": {
+      "family": "Rubik",
+      "figmaFamily": "Normalidad",
+      "weights": [700, 800, 900],
+      "source": "public/fonts/display-rubik-*.woff2",
+      "notes": "OFL Cyrillic compact geometric display black matching Normalidad Compact Black proportions and rounded-square terminals."
+    },
+    "body": {
+      "family": "Golos Text",
+      "figmaFamily": "Suisse Int'l",
+      "weights": [400, 500, 600, 700],
+      "source": "public/fonts/body-golos-*.woff2",
+      "notes": "OFL Cyrillic neo-grotesque matching Suisse Int'l Regular/Medium/SemiBold."
+    }
+  },
+  "tokens": {
+    "color": {
+      "surfacePrimary": "#ffffff",
+      "surfaceSecondary": "#f2f4f7",
+      "surfaceGlassDark": "rgba(9, 33, 53, 0.68)",
+      "surfaceGlassInactive": "rgba(9, 33, 53, 0.24)",
+      "surfaceScrim": "rgba(27, 39, 54, 0.74)",
+      "inkDark": "#20304a",
+      "inkSlate": "#2e3d57",
+      "inkMuted": "#7688ac",
+      "inkSoft": "#c1c9d9",
+      "inkIce": "#cde6ff",
+      "inkWhite": "#ffffff",
+      "accentPrimary": "#3cb3e7",
+      "accentDeep": "#1676c8",
+      "accentLink": "#2282cb",
+      "accentSkyBorder": "#55bdec",
+      "goldLight": "#fbf9e2",
+      "goldTop": "#fae263",
+      "goldDefault": "#de8a07",
+      "statusBattery": "#08f776",
+      "statusBatteryLight": "#60fabd",
+      "statusBody": "#03a9f5",
+      "statusBodyLight": "#57eafd",
+      "statusDanger": "#e6513d",
+      "glowInfo": "#afe6ff",
+      "glowDanger": "#ffc6af",
+      "borderCardLight": "#e4e9ee",
+      "borderPillLight": "#c8d0da",
+      "borderGlass": "rgba(136, 162, 185, 0.52)"
+    },
+    "radius": {
+      "sm": "16px",
+      "md": "24px",
+      "pill": "999px"
+    },
+    "shadow": {
+      "drawer": "0 0 24px rgba(0, 0, 0, 0.25)",
+      "innerCard": "0 4px 12px rgba(223, 214, 214, 0.25)",
+      "glassDark": "0 -8px 16px rgba(4, 38, 50, 0.20)",
+      "ctaText": "0 1px 2px rgba(13, 110, 156, 0.25)",
+      "barGlow": "0 0 6px rgba(72, 219, 147, 0.50)"
+    },
+    "spacing": {
+      "unit": 4,
+      "drawerPad": "40px",
+      "cardPad": "24px",
+      "gapSm": "8px",
+      "gapMd": "16px",
+      "gapLg": "24px"
+    },
+    "motion": {
+      "fast": "160ms cubic-bezier(0.22, 1, 0.36, 1)",
+      "drawer": "260ms cubic-bezier(0.22, 1, 0.36, 1)",
+      "wipe": "480ms cubic-bezier(0.22, 1, 0.36, 1)"
+    }
+  },
+  "componentGrammar": {
+    "drawer": "Right-aligned pure white (#ffffff) panel (606px desktop, full-bleed bottom/side sheet mobile), border-radius 24px, box-shadow 0 0 24px rgba(0,0,0,0.25), top-edge radial/linear ambient glow (#afe6ff info / #ffc6af danger), top-right 24x24 close icon, giant UPPERCASE display H1 (44-50px #20304a), scrollable content body, bottom full-width 86px glossy blue pill CTA + optional centered blue secondary text link.",
+    "darkGlassCard": "rgba(9, 33, 53, 0.68) container with 1px light-slate border, border-radius 24px, folder-style tabs (185px/187px) emerging cleanly from top edge, blue top glow when policy selected. No backdrop-filter on pointer:coarse.",
+    "primaryButton": "Height 86px (68px compact mobile), border-radius 999px, glossy sky-blue radial/linear gradient (#98e5ff -> #3cb3e7 -> #1676c8), 1px border #82d4f6, left-aligned 24px SemiBold white label + right-aligned 36x36 white steering wheel SVG.",
+    "smallPillButton": "Height 42px, padding 10px 22px, border-radius 999px, glossy blue gradient matching primaryButton, 14px Medium white label.",
+    "secondaryLink": "Transparent button, 14px Medium #2282cb text centered below primaryButton.",
+    "goldBadge": "border-radius 999px, padding 4px 10px, linear-gradient(135deg, #fae263, #de8a07), 20x20 coin-gold.webp + 15px display #fbf9e2 tabular-nums.",
+    "segmentedPills": "Row of pill buttons (radius 999px): active #2e3d57 white text, inactive #ffffff #7688ac text with 1px #c8d0da border, 10px UPPERCASE display font.",
+    "underlineInput": "Transparent field, 22-24px SemiBold #20304a, placeholder #b8d6ea, 3px bottom border #55bdec (turns #e6513d on error with 13px red caption below).",
+    "neonBanner": "Dark translucent rounded banner backed by Figma neon glass artwork (banner-warn / banner-ok / banner-micro), 24x24 white icon left, 18px Medium white title, 14px soft-white subtitle, optional white uppercase pill badge top-right.",
+    "hudTelemetry": "Unified top-left split dark-glass capsule (battery green bar + wrench cyan bar); top-right coin pill + 40x40 circular sound & pause buttons; bottom-right 200x200 glass speedometer overlapping 227x54 calendar capsule (mobile: unified bottom dock СТОП | speedometer+calendar | ^^ ГАЗ %)."
+  },
+  "copyVoice": {
+    "register": "вы",
+    "casing": "UPPERCASE for display headings, tabs, badges, months, СТОП/ГАЗ; Sentence case for body copy and CTAs.",
+    "rules": "100% verbatim Figma copy on all IN_FIGMA screens; identical tone/brevity on EXTRAPOLATED screens while keeping OSAGO limits (400 000 / 500 000 ₽), KBM, KoAP 12.37/12.25/19.3, and CBR rate accurate."
+  },
+  "retiredLegacy": {
+    "files": ["src/style.css", "src/interface.css", "src/home.css"],
+    "tokens": ["--ui-paper", "--ui-glass", "--ui-soft", "--ui-pale", "--ui-blue", "--ui-sky", "--home-accent"],
+    "colors": ["#ff8a3d", "#ffc06a", "#ff7a2f", "#ffb35c", "#005fb7", "#2ea8f6", "#0c2647", "#f4efe8"],
+    "selectors": [".car-card", ".slot", ".paper"]
+  }
+}

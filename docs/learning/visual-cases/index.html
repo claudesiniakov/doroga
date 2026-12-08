@@ -21,7 +21,7 @@
 </head>
 <body>
   <h1>Wall of Shame vs Gold Standard — Выученные уроки (doroga)</h1>
-  <p>Всего уроков: 37. Обновлено: 2026-12-07T21:15:50.298Z</p>
+  <p>Всего уроков: 42. Обновлено: 2026-12-08T19:30:48.898Z</p>
   
       <section class="card status-proven">
         <header>
@@ -530,6 +530,81 @@
         <div class="pair">
           <div class="col bad"><h4>BAD (Забраковано)</h4><img src="L-037_bad.png" alt="BAD"></div>
           <div class="col good"><h4>GOOD (Эталон)</h4><img src="L-037_good.png" alt="GOOD"></div>
+        </div>
+      </section>
+
+      <section class="card status-proven">
+        <header>
+          <span class="id">L-038</span>
+          <span class="domain">ui / blocker-defect</span>
+          <span class="badge">PROVEN (x3)</span>
+        </header>
+        <p><strong>Симптом:</strong> :</p>
+        <p><strong>Правило:</strong> Tighten vertical spacing/row heights in #over and ensure title + 5 stat rows + 2-column Nickname/Email inputs + footer fit cleanly inside 720px height without clipping, matching docs/ui/figma-bench/over_nick_ok.png.</p>
+        <p><strong>Гейт:</strong> <code>ui-qa.mjs DRAWER_CONTENT_CLIPPED + HUD_OVERLAP (#insChips/#toast/#comboBadge) 72/72 PASS + Blind Figma UI Critic R2 SHIP (9.4/10, 0 blockers, 0 majors)</code></p>
+        <div class="pair">
+          <div class="col bad"><h4>BAD (Забраковано)</h4><div class="empty">Нет кадра</div></div>
+          <div class="col good"><h4>GOOD (Эталон)</h4><img src="L-038_good.png" alt="GOOD"></div>
+        </div>
+      </section>
+
+      <section class="card status-proven">
+        <header>
+          <span class="id">L-039</span>
+          <span class="domain">ui / major-defect</span>
+          <span class="badge">PROVEN (x8)</span>
+        </header>
+        <p><strong>Симптом:</strong> :</p>
+        <p><strong>Правило:</strong> Keep the header to 2 lines like Figma caught_fine_desktop.png and tighten vertical gaps (plus safe scrollable body clearance above the footer) so all footnote lines remain fully visible.</p>
+        <p><strong>Гейт:</strong> <code>ui-qa.mjs DRAWER_CONTENT_CLIPPED + kbd-nav focus-visible + Rubik 700/800 + 72/72 PASS + Blind Figma UI Critic R4 SHIP (9.5/10, 0 blockers, 0 majors)</code></p>
+        <div class="pair">
+          <div class="col bad"><h4>BAD (Забраковано)</h4><div class="empty">Нет кадра</div></div>
+          <div class="col good"><h4>GOOD (Эталон)</h4><img src="L-039_good.png" alt="GOOD"></div>
+        </div>
+      </section>
+
+      <section class="card status-proven">
+        <header>
+          <span class="id">L-040</span>
+          <span class="domain">ui / figma-hero-crop-and-1to1-fidelity</span>
+          <span class="badge">PROVEN (x1)</span>
+        </header>
+        <p><strong>Симптом:</strong> Desktop Start Screen (#garage) cropped menu-bg-white.webp with guessed background-position: 62% 56%, slicing half the hero car trunk behind the left glass card and hiding the glowing blue lightning logo (Figma only touches the leftmost taillight tip); muddy left vignette killed sunlit trees; #loading had non-Figma progress bar; ui-qa.mjs sheets rendered 1x portrait build at half size next to 2x Figma PNG</p>
+        <p><strong>Правило:</strong> Always compute exact Figma source crop via pixel-correlation against docs/ui/figma-bench/*.png (crop desktop menu-bg to exact 1300x725 Figma frame), verify 1280x720 + 1440x900 + 1920x1080 + 390x844, remove non-Figma chrome/vignettes, enforce width:100% equal-scale pairs in ui-qa.mjs sheets, and gate Figma background &amp; layout fidelity automatically in ui-qa.mjs</p>
+        <p><strong>Гейт:</strong> <code>ui-qa.mjs FIGMA_HERO_CROP_DRIFT + FIGMA_HERO_CROP_DRIFT_MOBILE + equal-scale sheets + 72/72 PASS + Blind Figma UI Critic R4 SHIP (9.5/10, 0 blockers, 0 majors)</code></p>
+        <div class="pair">
+          <div class="col bad"><h4>BAD (Забраковано)</h4><img src="L-040_bad.png" alt="BAD"></div>
+          <div class="col good"><h4>GOOD (Эталон)</h4><img src="L-040_good.png" alt="GOOD"></div>
+        </div>
+      </section>
+
+      <section class="card status-proven">
+        <header>
+          <span class="id">L-041</span>
+          <span class="domain">ui / figma-banner-double-border-and-node-spec-parity</span>
+          <span class="badge">PROVEN (x1)</span>
+        </header>
+        <p><strong>Симптом:</strong> HUD neon glass banners (.banner, .toast, .combo-badge) rendered an ugly double nested border with stretched aspect ratio (background-size 108% 155% inside a bordered 24px box), warm orange zap.svg on blue service banner, and missing Скоро автосервис countdown until exitOpen</p>
+        <p><strong>Правило:</strong> Always extract exact Figma node specs (ui-qa.mjs figma-specs -&gt; docs/ui/figma-nodes.json); NEVER apply CSS background-color, border, box-shadow, or stretched background-size on elements using transparent Figma raster chrome — render raster chrome at exact native aspect ratio via ::before negative bleed; match per-theme icon tint variants (zap vs zap-warn); enforce DOUBLE_BORDER_ASSET, STRETCHED_BG_ASSET, and 1:1 sheet_component_crops.png in ui-qa.mjs</p>
+        <p><strong>Гейт:</strong> <code>ui-qa.mjs figma-specs (docs/ui/figma-nodes.json) + DOUBLE_BORDER_ASSET + STRETCHED_BG_ASSET + 87/87 PASS + 1:1 sheet_component_crops.png + web-qa PASS + Blind Figma UI Critic R7 SHIP (9.5/10, 0 blockers, 0 majors)</code></p>
+        <div class="pair">
+          <div class="col bad"><h4>BAD (Забраковано)</h4><img src="L-041_bad.png" alt="BAD"></div>
+          <div class="col good"><h4>GOOD (Эталон)</h4><img src="L-041_good.png" alt="GOOD"></div>
+        </div>
+      </section>
+
+      <section class="card status-proven">
+        <header>
+          <span class="id">L-042</span>
+          <span class="domain">ui / mobile-menu-vertical-bg-and-glass-parity</span>
+          <span class="badge">PROVEN (x1)</span>
+        </header>
+        <p><strong>Симптом:</strong> Mobile portrait start screen (402x874 / 390x844) cut off the background road halfway down into a solid dark #0b182a block, showed an extra non-Figma fullscreen button in the header, lost translucent glass over the road, and rendered both GT car tabs identically bright</p>
+        <p><strong>Правило:</strong> Always export dedicated mobile portrait Figma background layers (menu-bg-*-mobile.webp) covering 100% viewport height with zero solid-color bottom hacks; NEVER hide real UI controls conditionally on SHOT; check full-height mobile background parity (top+middle+side/bottom road margins) AND test both white and black car states + tall mobile viewports (402x874) in ui-qa.mjs</p>
+        <p><strong>Гейт:</strong> <code>menu-bg-*-mobile.webp (1040x1688 vertical Figma nodes 17:2363/17:2614) + ui-qa.mjs FIGMA_HERO_LOWER_ROAD_DRIFT_MOBILE + NON_FIGMA_MENU_HEADER_CONTROL + tall_phone 402x874 DPR3 + 92/92 PASS (0 warnings) + web-qa PASS (TOUCH PASS) + Blind Figma UI Critic R8 SHIP (9.6/10, 0 blockers, 0 majors)</code></p>
+        <div class="pair">
+          <div class="col bad"><h4>BAD (Забраковано)</h4><img src="L-042_bad.jpg" alt="BAD"></div>
+          <div class="col good"><h4>GOOD (Эталон)</h4><img src="L-042_good.png" alt="GOOD"></div>
         </div>
       </section>
 </body>

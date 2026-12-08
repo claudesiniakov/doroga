@@ -1,6 +1,7 @@
 export const MAX_NICKNAME_LENGTH = 24;
+export const MAX_EMAIL_LENGTH = 120;
 
-interface RecordEntry {
+export interface RecordEntry {
   nickname: string;
   id: number;
   durationMs: number;
@@ -42,8 +43,11 @@ export async function finishRecordRun(run: string, durationMs: number): Promise<
   await postRecord({ action: 'finish', run, durationMs });
 }
 
-export async function saveRecord(nickname: string, run: string): Promise<{ place: number; id: number }> {
-  return postRecord({ action: 'submit', run, nickname });
+export async function saveRecord(nickname: string, run: string, email?: string): Promise<{ place: number; id: number }> {
+  const payload: { action: string; run: string; nickname: string; email?: string } = { action: 'submit', run, nickname };
+  const cleanEmail = (email || '').trim();
+  if (cleanEmail) payload.email = cleanEmail;
+  return postRecord(payload);
 }
 
 const daysFormat = new Intl.NumberFormat('ru', { style: 'unit', unit: 'day', unitDisplay: 'long' });

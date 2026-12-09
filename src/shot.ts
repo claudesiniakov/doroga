@@ -1221,6 +1221,36 @@ export async function runShot(kind: string, ctx: {
     const chaseKeptAfterRenew = d.yearNo === 2 && d.phase === 'drive' && d.chase.active && d.chaseCarPose.stage === 'pursuit' && d.chaseCarPose.visible;
     log.push(`POLICE_EDGE_AND_YEAR_CARRY: depOverlaps=${departOverlaps} depSteered=${departSteered} polHit=${polCollisionHit}(gap=${polMinGapAfterHit.toFixed(2)}) yearCarry=${chaseKeptAtBreak}/${chaseKeptAfterRenew}`);
 
+    // 18b. L-044: Рестарт после погони и поимки (арест / конец заезда) 100% очищает погоню, патруль, мигалки и тост!
+    await ctx.startDrive(true, 450);
+    d.setSnow(false);
+    d.traffic.clear();
+    (d as any).policeDays = [];
+    d.policeS = null;
+    d.insurance = { kasko: false, osago: false, osagoPrice: 10 };
+    d.v = 32;
+    d.startChase();
+    // Симулируем ДТП во время погони (запускает toastTimer в onDamage) и поимку -> арест
+    d.onDamage?.({
+      ownDamage: 18, thirdPartyDamage: 12, healthDamage: 0, paidToVictim: 12,
+      covered: false, fault: 'player', pvuCredit: 0, knockedMoto: false, headOn: false, debtAfter: 0,
+    });
+    d.chaseCrashes = 1;
+    for (let i = 0; i < 600 && !d.chase.done; i++) {
+      d.update(1 / 60, { throttle: 0, brake: i > 14 && d.phase === 'drive' ? 1 : 0, laneShift: 0 }, 680 + i / 60);
+    }
+    const arrestedBeforeRestart = Boolean(d.lastCaughtOutcome?.arrested);
+    const activeAfterArrest = d.chase.active;
+    ctx.enterGarage();
+    const chaseActiveInGarage = d.chase.active || d.chaseCarPose.visible;
+    await ctx.startDrive(true, 450);
+    const toastAfterNewRun = document.getElementById('toast')!;
+    const pfAfterNewRun = document.getElementById('policeFlash')!;
+    const chaseResetOk = arrestedBeforeRestart && !activeAfterArrest && !chaseActiveInGarage
+      && !d.chase.active && d.chaseCarPose.stage === 'idle' && !d.chaseCarPose.visible
+      && pfAfterNewRun.hidden && !toastAfterNewRun.classList.contains('is-chase') && !toastAfterNewRun.classList.contains('on');
+    log.push(`CHASE_RESET_NEW_RUN: pass=${chaseResetOk} arrested=${arrestedBeforeRestart} activeAfterArrest=${activeAfterArrest} inGarage=${chaseActiveInGarage} newActive=${d.chase.active} stage=${d.chaseCarPose.stage} carVis=${d.chaseCarPose.visible} pfHidden=${pfAfterNewRun.hidden} toastChase=${toastAfterNewRun.classList.contains('is-chase')}`);
+
     log.push(`UI_COLOR_OSAGO: oldConfirm=${hasOldConfirm} directToggle=${osDirectOn} lessonOpens=${lessonOpens} black=${blackOn} white=${whiteOn}`);
     log.push(`METALLIC_PAINT: pass=${metallicPass} blackM=${blackMetal} blackLuma=${blackLuma} blackCoat=${blackCoat} whiteM=${whiteMetal} trDarkM=${trDark.metalness.toFixed(2)} trColM=${trColor.metalness.toFixed(2)} trWhiteM=${trWhite.metalness.toFixed(2)} trCommM=${trComm.metalness.toFixed(2)} glbTraffic=${glbLoaded}`);
 

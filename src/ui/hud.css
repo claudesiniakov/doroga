@@ -739,7 +739,7 @@ html.shot .touch-hint {
     background-color: var(--fg-glass-dark-solid);
   }
 
-  /* Unified Bottom Control Dock: Left СТОП | Center Speedometer+Calendar | Right ГАЗ */
+  /* Unified Bottom Control Dock: Portrait Touch ONLY (Landscape touch overrides cleanly to corner pads below!) */
   .pedal {
     display: flex;
     position: fixed;
@@ -761,7 +761,7 @@ html.shot .touch-hint {
     align-items: center;
     justify-content: flex-start;
     padding-left: 18px;
-    padding-bottom: 26px;
+    padding-bottom: 18px;
     font-family: var(--font-display);
     font-weight: 800;
     font-size: 20px;
@@ -783,7 +783,7 @@ html.shot .touch-hint {
     align-items: flex-end;
     justify-content: flex-end;
     padding-right: 22px;
-    padding-bottom: 58px;
+    padding-bottom: 48px;
     transition: height 180ms var(--ease-ui);
   }
   .pedal.gas.collapsed {
@@ -862,8 +862,8 @@ html.shot .touch-hint {
   }
 }
 
-/* ---------- 5. Mobile Portrait HUD Layout (390x844 — Figma 18:809 / 19:2576) ---------- */
-@media (max-width: 700px) and (orientation: portrait) {
+/* ---------- 5. Portrait HUD Layout (ALL portrait phones & touch tablets — Figma 18:809 / 19:2576) ---------- */
+@media (max-width: 700px) and (orientation: portrait), (pointer: coarse) and (orientation: portrait) {
   .fuel {
     width: 80px;
     height: 52px;
@@ -975,8 +975,8 @@ html.shot .touch-hint {
   }
 }
 
-/* ---------- 6. Mobile Landscape HUD Layout (844x390) ---------- */
-@media (max-height: 460px) and (orientation: landscape) {
+/* ---------- 6. Landscape HUD Layout (ALL rotated phones 375–560px height + ALL touch tablets in landscape!) ---------- */
+@media (max-height: 560px) and (orientation: landscape), (pointer: coarse) and (orientation: landscape) {
   .hud-top {
     top: calc(10px + var(--safe-t));
     left: calc(12px + var(--safe-l));
@@ -1012,11 +1012,11 @@ html.shot .touch-hint {
     top: calc(56px + var(--safe-t));
     left: calc(14px + var(--safe-l));
     width: 344px;
-    height: 68px;
-    padding: 14px 18px 10px 16px;
+    height: 64px;
+    padding: 12px 16px 10px 14px;
   }
   .banner::before {
-    inset: -27px -16px;
+    inset: -25px -16px;
   }
   .banner-ic {
     width: 20px;
@@ -1036,6 +1036,17 @@ html.shot .touch-hint {
   .banner-sub {
     font-size: 10.8px;
     line-height: 14px;
+    gap: 4px;
+  }
+  .banner-sub .gold-pill {
+    min-height: 20px;
+    padding: 1px 7px 1px 5px;
+    font-size: 11px;
+    gap: 3px;
+  }
+  .banner-sub .gold-pill .coin {
+    width: 14px;
+    height: 14px;
   }
   .banner-head .white-pill {
     margin-top: -4px;
@@ -1060,17 +1071,17 @@ html.shot .touch-hint {
     top: calc(56px + var(--safe-t));
     left: calc(14px + var(--safe-l));
     width: 344px;
-    height: 68px;
-    padding: 14px 18px 10px 16px;
+    height: 64px;
+    padding: 12px 16px 10px 14px;
   }
   .banner.on ~ .toast:not(.is-chase) {
-    top: calc(132px + var(--safe-t));
+    top: calc(134px + var(--safe-t));
   }
   .toast::before {
-    inset: -27px -16px;
+    inset: -25px -16px;
   }
   .toast.is-chase {
-    top: calc(74px + var(--safe-t));
+    top: calc(64px + var(--safe-t));
     bottom: auto;
     left: auto;
     right: calc(14px + var(--safe-r));
@@ -1085,7 +1096,7 @@ html.shot .touch-hint {
   .toast.is-chase.on {
     transform: translateY(0);
   }
-  /* Top-center compact speedo+calendar keeps player car & road 100% unobstructed */
+  /* Top-center compact speedo+calendar keeps player car & road 100% unobstructed on all landscape touch devices */
   .hud-cluster {
     top: calc(6px + var(--safe-t));
     bottom: auto;
@@ -1149,5 +1160,33 @@ html.shot .touch-hint {
   }
   .touch-hint {
     bottom: calc(108px + var(--safe-b));
+  }
+}
+
+/* Narrow Landscape Phones (<= 780px width, e.g. iPhone SE 667x375): prevent top-bar collision with center cluster */
+@media (max-width: 780px) and (orientation: landscape) {
+  .fuel {
+    width: 76px;
+    padding: 0 9px;
+    gap: 6px;
+  }
+  .fuel-pct {
+    display: none;
+  }
+  .speedo {
+    width: 42px;
+    height: 42px;
+  }
+  .calendar-pill {
+    width: 142px;
+    padding: 0 9px;
+    gap: 6px;
+  }
+  .calendar-month,
+  .calendar-days {
+    font-size: 9.8px;
+  }
+  .toast.is-chase {
+    width: 248px;
   }
 }

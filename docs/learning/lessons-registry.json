@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "updated_at": "2026-12-08T19:30:48.848Z",
+  "updated_at": "2026-12-09T10:23:15.079Z",
   "lessons": [
     {
       "id": "L-001",
@@ -673,6 +673,54 @@
       "recurrence_count": 1,
       "created_at": "2026-12-08T19:17:31.941Z",
       "updated_at": "2026-12-08T19:30:48.847Z"
+    },
+    {
+      "id": "L-043",
+      "domain": "ui",
+      "tag": "multiformat-responsive-and-strikethrough-parity",
+      "source": "user-and-team-qa",
+      "symptom": "Wallet old balance 30 40 lacks strikethrough; 320-360px portrait clips mute button and wraps СТРАХОВКА НА ГОД behind card; 461-640px landscape (854x480, 1024x471) chops Поехали and renders giant 100%-wide portrait pedal bar over car/speedo; 667x375 landscape speedo overlaps body HP; 834x1194 iPad portrait falls into desktop grid; !SHOT-only #fsHud chevron appears on real phones",
+      "cause": "text-decoration:none on .wallet-top-orig; breakpoint gaps (>820px portrait, >460px landscape); missing nowrap on tabs and narrow header scaling; !SHOT divergence enabling #fsHud; ui-qa.mjs only checked 3 nominal viewports without OSAGO-selected state",
+      "rule": "Always strikethrough .wallet-top-orig (line-through); use continuous portrait (@media (orientation: portrait)) and landscape (<=640px & <=460px) ladders with touch landscape pedals scoped to (pointer: coarse) and (orientation: landscape) regardless of height; keep tabs nowrap and narrow header <=320px safe; zero !SHOT-only HUD controls; gate all 12 viewports + garage_osago_selected in ui-qa.mjs",
+      "bad_image": "docs/learning/visual-cases/L-043_bad.png",
+      "good_image": "docs/learning/visual-cases/L-043_good.png",
+      "automated_check": "ui-qa.mjs capture (110/110 PASS, 0 warnings, 15 multiformat viewports, WALLET_ORIG_STRIKETHROUGH + NAV_OVERFLOW + TAB_WRAP_OR_CLIP + LANDSCAPE_PEDAL_TOO_WIDE + NON_FIGMA_HUD_CONTROL) + Blind Figma UI Critic R10 SHIP (9.6/10, 0 blockers, 0 majors)",
+      "status": "PROVEN",
+      "recurrence_count": 1,
+      "created_at": "2026-12-09T09:37:51.955Z",
+      "updated_at": "2026-12-09T10:23:14.964Z"
+    },
+    {
+      "id": "L-044",
+      "domain": "handling",
+      "tag": "chase-state-full-reset-on-run-end",
+      "source": "user-and-team-qa",
+      "symptom": "After starting a run, fleeing from DPS into a chase, getting caught, and starting a new run, the chase state/banner persists into the new run",
+      "cause": "onDamage schedules a 4200ms toastTimer that re-opens showChaseBanner() while drive.chase.active remains true after arrest/run-end; finishRun(false), enterGarage(), drive.previewRoad(), and startDrive() did not stop drive.chase, clear pending HUD timers, or clear #toast/#banner/#comboBadge",
+      "rule": "Always call drive.stopChase() (full chase reset + hide chaseCar) on arrest, non-renewal finishRun(false), enterGarage(), and drive.previewRoad(), AND clear all pending HUD timers (toastTimer/noticeTimer/comboTimer/comboCoinsTimer) and DOM overlays (#toast/#banner/#policeFlash/#comboBadge) on every run end and startDrive(); verify via shot=fixes CHASE_RESET_NEW_RUN",
+      "bad_image": "docs/learning/visual-cases/L-044_bad.png",
+      "good_image": "docs/learning/visual-cases/L-044_good.png",
+      "automated_check": "shot=fixes CHASE_RESET_NEW_RUN (pass=true arrested=true activeAfterArrest=false inGarage=false newActive=false stage=idle carVis=false pfHidden=true toastChase=false) + POLICE_EDGE_AND_YEAR_CARRY (yearCarry=true/true)",
+      "status": "PROVEN",
+      "recurrence_count": 1,
+      "created_at": "2026-12-09T09:37:52.627Z",
+      "updated_at": "2026-12-09T10:23:15.022Z"
+    },
+    {
+      "id": "L-045",
+      "domain": "ui",
+      "tag": "banner-sub-overflow-narrow-landscape",
+      "source": "blind-figma-ui-critic-r9",
+      "symptom": "On 667x375 narrow landscape HUD, damage banner subtitle with two gold coin pills overflows banner right edge and clips the second debt badge",
+      "cause": "Narrow landscape rule shrunk .banner/.toast width to 312px while .banner-sub kept desktop 24px gold-pill padding and white-space:nowrap without a DOM overflow gate in ui-qa.mjs",
+      "rule": "Keep narrow landscape HUD banner/toast >=348px with compact 20px inline gold-pills and 4px gap so two-pill subtitles fit with generous margin; gate scrollWidth<=clientWidth and child .gold-pill right<=container right in ui-qa.mjs (BANNER_SUB_OVERFLOW)",
+      "bad_image": "docs/learning/visual-cases/L-045_bad.png",
+      "good_image": "docs/learning/visual-cases/L-045_good.png",
+      "automated_check": "ui-qa.mjs capture (BANNER_SUB_OVERFLOW=0 across all 110 shots incl. land_se_667x375_hud_damage) + Blind Figma UI Critic R10 SHIP (9.6/10, 0 blockers, 0 majors)",
+      "status": "PROVEN",
+      "recurrence_count": 1,
+      "created_at": "2026-12-09T10:12:01.871Z",
+      "updated_at": "2026-12-09T10:23:15.078Z"
     }
   ]
 }

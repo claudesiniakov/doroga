@@ -777,6 +777,8 @@ export class DriveScene {
     car.setBrake(0);
     car.setBlinker?.(0, false);
     this.placeCar(0);
+    this.stopChase();
+    this.policeS = null;
     if (this.police) this.police.vis.root.visible = false;
     this.traffic.group.visible = false;
     this.roadCoins.group.visible = false;
@@ -1839,12 +1841,18 @@ export class DriveScene {
     }
   }
 
-  /** Погоня прекращается, когда заканчивается страховой год. */
+  /** Полный сброс состояния погони (конец заезда, рестарт, выход в гараж, смена года без активной погони). */
   stopChase() {
-    if (!this.chase.active && this.chase.catchT < 0 && this.chase.stage === 'idle') return;
     this.chase.active = false;
+    this.chase.offered = false;
+    this.chase.peak = 0;
+    this.chase.slow = 0;
     this.chase.catchT = -1;
+    this.chase.done = false;
     this.chase.stage = 'idle';
+    this.chaseCrashes = 0;
+    this.policeHitCooldown = 0;
+    this.traffic.setPoliceBlocker(false);
     if (this.chaseCar) this.chaseCar.vis.root.visible = false;
   }
 
@@ -1959,6 +1967,8 @@ export class DriveScene {
       totalFine: chaseFine + noOsagoFine,
       debtAfter: this.coins < 0 ? -this.coins : 0,
     };
+    // При аресте (конец заезда) немедленно гасим флаг активной погони, чтобы таймеры HUD не возвращали баннер погони.
+    if (arrested) this.chase.active = false;
     this.lastCaughtOutcome = outcome;
     return outcome;
   }

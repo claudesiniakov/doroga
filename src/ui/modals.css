@@ -571,8 +571,8 @@
   }
 }
 
-/* ---------- 7. Compact Landscape Drawer Overrides (844x390) ---------- */
-@media (max-height: 460px) and (orientation: landscape) {
+/* ---------- 7. Compact Landscape Drawer Overrides (height <= 580px: 667x375, 844x390, 854x480, 1024x471) ---------- */
+@media (max-height: 580px) and (orientation: landscape) {
   #pause .pause-audio-head {
     margin-bottom: 6px;
     gap: 10px;

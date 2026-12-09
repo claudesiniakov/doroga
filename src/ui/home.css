@@ -176,6 +176,8 @@
 .wallet-top {
   display: inline-flex;
   align-items: center;
+  flex: none;
+  white-space: nowrap;
   gap: 6px;
   height: 40px;
   padding: 6px 14px 6px 10px;
@@ -195,6 +197,7 @@
 .wallet-top-nums {
   display: inline-flex;
   align-items: baseline;
+  white-space: nowrap;
   gap: 6px;
   font-family: var(--font-display);
   font-weight: 700;
@@ -204,15 +207,18 @@
   font-variant-numeric: tabular-nums;
 }
 .wallet-top-orig {
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 700;
-  color: rgba(255, 255, 255, 0.50);
-  text-decoration: none;
+  color: rgba(255, 255, 255, 0.56);
+  text-decoration: line-through;
+  text-decoration-thickness: 1.8px;
+  text-decoration-color: rgba(255, 255, 255, 0.72);
 }
 
 .icon-btn {
   width: 40px;
   height: 40px;
+  flex: none;
   border-radius: var(--r-pill);
   display: inline-flex;
   align-items: center;
@@ -345,6 +351,7 @@
   text-transform: uppercase;
   letter-spacing: 0.01em;
   text-align: center;
+  white-space: nowrap;
   transition: background var(--dur-fast) var(--ease-ui), color var(--dur-fast) var(--ease-ui), border-color var(--dur-fast) var(--ease-ui);
 }
 .home-tabs button.on {
@@ -745,6 +752,7 @@
   font-size: 13px;
   line-height: 1.2;
   text-transform: uppercase;
+  white-space: nowrap;
   transition: background var(--dur-fast) var(--ease-ui), color var(--dur-fast) var(--ease-ui), border-color var(--dur-fast) var(--ease-ui);
 }
 #garage[data-car-color="black"] .car-tab:not(.on),
@@ -770,8 +778,8 @@
   z-index: 3;
 }
 
-/* ---------- 5. Mobile Portrait Main Menu (390x844 & tall phones — Figma 1:51 / 17:2511 / 18:624) ---------- */
-@media (max-width: 820px) and (orientation: portrait) {
+/* ---------- 5. Portrait Main Menu (ALL portrait phones & tablets — Figma 1:51 / 17:2511 / 18:624) ---------- */
+@media (orientation: portrait) {
   #loading {
     padding: calc(36px + var(--safe-t)) calc(22px + var(--safe-r)) calc(34px + var(--safe-b)) calc(22px + var(--safe-l));
   }
@@ -851,7 +859,7 @@
   .home-tabs button {
     height: 82px;
     padding: 17px 8px 42px;
-    font-size: 13px;
+    font-size: clamp(11px, 3.3vw, 13px);
     background: rgba(9, 33, 53, 0.16);
     border-color: rgba(114, 146, 174, 0.34);
     color: rgba(168, 194, 222, 0.56);
@@ -931,7 +939,7 @@
   .car-tab {
     height: 84px;
     padding: 15px 8px 46px;
-    font-size: 12.5px;
+    font-size: clamp(11px, 3.2vw, 12.5px);
     background: rgba(9, 33, 53, 0.22);
     border-color: rgba(114, 146, 174, 0.34);
     color: rgba(154, 182, 210, 0.56);
@@ -958,8 +966,77 @@
   }
 }
 
-/* Compact safety fallback for short portrait phones (<= 740px height, e.g. iPhone SE) */
-@media (max-width: 820px) and (max-height: 740px) and (orientation: portrait) {
+/* Tablet Portrait centering (iPad Mini/Air/Pro portrait >= 560px) */
+@media (min-width: 560px) and (orientation: portrait) {
+  .home-content,
+  .home-launch {
+    max-width: 460px;
+    margin-inline: auto;
+  }
+  .hero-wordmark {
+    font-size: clamp(68px, 11vw, 88px);
+  }
+  .hero-subtitle {
+    font-size: clamp(22px, 3.4vw, 28px);
+  }
+}
+
+/* Narrow Portrait Phones (320px–380px, e.g. Android 360x800 & iPhone SE 320px) — zero header/tab overflow */
+@media (max-width: 380px) and (orientation: portrait) {
+  #garage {
+    padding-left: calc(16px + var(--safe-l));
+    padding-right: calc(16px + var(--safe-r));
+  }
+  .home-nav {
+    gap: 8px;
+  }
+  .brand-logo img {
+    width: 118px;
+    height: 32px;
+  }
+  .top-right {
+    gap: 8px;
+  }
+  .wallet-top {
+    height: 36px;
+    padding: 4px 10px 4px 8px;
+    gap: 5px;
+  }
+  .wallet-top .coin-lg {
+    width: 22px;
+    height: 22px;
+  }
+  .wallet-top-nums {
+    font-size: 14px;
+    gap: 4px;
+  }
+  .wallet-top-orig {
+    font-size: 13px;
+  }
+  #garage .icon-btn {
+    width: 36px;
+    height: 36px;
+  }
+  .home-tabs button {
+    font-size: clamp(10.5px, 3.1vw, 12px);
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+  .slide {
+    padding: 18px 16px 18px;
+  }
+  .osago-price-half {
+    padding: 0 7px 0 6px;
+    font-size: 12px;
+  }
+  .osago-help {
+    padding: 0 9px;
+    font-size: 11.5px;
+  }
+}
+
+/* Compact safety fallback for short portrait phones (<= 740px height, e.g. Android Chrome with bars / iPhone SE) */
+@media (max-height: 740px) and (orientation: portrait) {
   #garage {
     padding: calc(12px + var(--safe-t)) calc(18px + var(--safe-r)) calc(14px + var(--safe-b)) calc(18px + var(--safe-l));
   }
@@ -976,8 +1053,8 @@
     margin-bottom: -28px;
   }
   .home-tabs button {
-    height: 66px;
-    padding: 14px 8px 32px;
+    height: 68px;
+    padding: 14px 6px 34px;
   }
   .slide {
     padding: 16px 16px 14px;
@@ -986,11 +1063,11 @@
     gap: 12px;
   }
   .car-color-tabs {
-    margin-bottom: -30px;
+    margin-bottom: -32px;
   }
   .car-tab {
-    height: 68px;
-    padding: 12px 8px 34px;
+    height: 74px;
+    padding: 13px 8px 40px;
   }
   .home-launch .btn-primary {
     height: 70px;
@@ -998,7 +1075,98 @@
   }
 }
 
-/* ---------- 6. Mobile Landscape Main Menu (844x390) ---------- */
+/* ---------- 6A. Medium Landscape Main Menu (height 461–640px: 854x480, 1024x471, 960x540, laptops) ---------- */
+@media (max-height: 640px) and (orientation: landscape) {
+  #garage {
+    padding: calc(12px + var(--safe-t)) calc(28px + var(--safe-r)) calc(16px + var(--safe-b)) calc(28px + var(--safe-l));
+  }
+  .brand-logo img {
+    width: 126px;
+    height: 34px;
+  }
+  .home-layout {
+    grid-template-columns: minmax(300px, 354px) 1fr minmax(256px, 320px);
+    padding-top: 6px;
+    gap: 0 14px;
+  }
+  .hero-wordmark {
+    font-size: clamp(38px, 5vw, 56px);
+  }
+  .hero-dot {
+    width: 11px;
+    height: 11px;
+  }
+  .hero-subtitle {
+    font-size: clamp(15px, 1.9vw, 20px);
+    margin-top: 3px;
+  }
+  .home-tabs {
+    margin-bottom: -24px;
+  }
+  .home-tabs button {
+    height: 60px;
+    padding: 12px 8px 26px;
+    font-size: 11.5px;
+  }
+  .slide {
+    padding: 14px 16px 14px;
+  }
+  .ins {
+    gap: 12px;
+  }
+  .ins-group {
+    gap: 5px;
+  }
+  .ins-toggle {
+    font-size: 16px;
+    min-height: 36px;
+    margin: -4px 0;
+  }
+  .ins-desc {
+    font-size: 11.5px;
+    line-height: 1.24;
+  }
+  .records-slide {
+    height: 232px;
+    padding: 12px 12px;
+  }
+  .podium-card {
+    height: 48px;
+    padding-left: 50px;
+  }
+  .podium-trophy {
+    width: 54px;
+    height: 50px;
+  }
+  .car-color-tabs {
+    margin-bottom: -26px;
+  }
+  .car-tab {
+    height: 68px;
+    padding: 12px 8px 32px;
+    font-size: 11.5px;
+    color: var(--fg-ink-ice);
+    background: rgba(9, 33, 53, 0.52);
+  }
+  .home-launch .btn-primary {
+    height: 64px;
+    padding: 0 24px 0 28px;
+    font-size: 20px;
+  }
+  .home-launch .btn-primary .ico-wheel {
+    width: 28px;
+    height: 28px;
+  }
+}
+
+/* Hide verbose insurance descriptions on very short landscape (<= 520px) so car & full card never clip */
+@media (max-height: 520px) and (orientation: landscape) {
+  .ins-desc {
+    display: none;
+  }
+}
+
+/* ---------- 6B. Phone Landscape Main Menu (<= 460px height: 844x390, 667x375) ---------- */
 @media (max-height: 460px) and (orientation: landscape) {
   #garage {
     padding: calc(10px + var(--safe-t)) calc(20px + var(--safe-r)) calc(12px + var(--safe-b)) calc(20px + var(--safe-l));
@@ -1008,7 +1176,7 @@
     height: 30px;
   }
   .home-layout {
-    grid-template-columns: minmax(290px, 340px) 1fr minmax(240px, 280px);
+    grid-template-columns: minmax(276px, 326px) 1fr minmax(230px, 276px);
     padding-top: 4px;
     gap: 0 12px;
   }
@@ -1027,9 +1195,11 @@
     margin-bottom: -20px;
   }
   .home-tabs button {
-    height: 52px;
-    padding: 10px 6px 22px;
-    font-size: 9px;
+    height: 54px;
+    padding: 11px 6px 24px;
+    font-size: 10.5px;
+    background: rgba(9, 33, 53, 0.42);
+    color: #c4d6ec;
   }
   .slide {
     padding: 12px 14px 12px;

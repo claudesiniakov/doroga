@@ -38,6 +38,7 @@ function hasFlag(flag) {
 const CANONICAL_STATES = [
   { id: 'loading', screen: 'loading', group: 'boot', label: 'Загрузка / Splash' },
   { id: 'garage_insurance', screen: 'garage', group: 'home', label: 'Главная — Страховка (Год 1, белая GT)' },
+  { id: 'garage_osago_selected', screen: 'garage', group: 'home', label: 'Главная — Выбран ОСАГО (зачёркнутый баланс)' },
   { id: 'garage_black', screen: 'garage', group: 'home', label: 'Главная — Страховка (Год 1, чёрная GT)' },
   { id: 'garage_renewal_damaged', screen: 'garage', group: 'home', label: 'Главная — Продление (Год 2, ремонт под КАСКО)' },
   { id: 'garage_records_empty', screen: 'garage', group: 'home', label: 'Главная — Рекорды (пусто)' },
@@ -76,6 +77,7 @@ const VIEWPORTS = {
 
 const KEY_RESPONSIVE_STATES = [
   'garage_insurance',
+  'garage_osago_selected',
   'garage_black',
   'garage_renewal_damaged',
   'hud_summer',
@@ -835,6 +837,87 @@ async function runDomAuditOnPage(page, { stateId, viewportName, isMobile, requir
       });
     }
 
+    // 8. L-043 Multi-Format Parity, Strikethrough Balance, Single-Line Tabs, Nav Bounds & Landscape Pedals
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    if (stateId.startsWith('garage_')) {
+      const origEl = document.getElementById('walletOrig');
+      if (origEl && !origEl.hidden && origEl.getBoundingClientRect().width > 1) {
+        const deco = getComputedStyle(origEl).textDecorationLine || '';
+        if (!deco.includes('line-through')) {
+          issues.push(`WALLET_ORIG_STRIKETHROUGH_MISSING (textDecorationLine="${deco}")`);
+        }
+      }
+      const logoR = document.querySelector('#garage .brand-logo')?.getBoundingClientRect();
+      const wtR = document.querySelector('#garage .wallet-top')?.getBoundingClientRect();
+      const muteR = document.getElementById('muteBtn')?.getBoundingClientRect();
+      if (logoR && wtR && logoR.right > wtR.left + 1) {
+        issues.push(`NAV_OVERFLOW (logo.right=${Math.round(logoR.right)} > wallet.left=${Math.round(wtR.left)})`);
+      }
+      if (wtR && muteR && wtR.right > muteR.left + 1) {
+        issues.push(`NAV_OVERFLOW (wallet.right=${Math.round(wtR.right)} > mute.left=${Math.round(muteR.left)})`);
+      }
+      if (muteR && muteR.right > vw + 1) {
+        issues.push(`NAV_OVERFLOW (mute.right=${Math.round(muteR.right)} > vw=${vw})`);
+      }
+      const slidesR = document.getElementById('slides')?.getBoundingClientRect();
+      for (const tabSel of ['#home-tab-0', '#home-tab-1']) {
+        const tabEl = document.querySelector(tabSel);
+        if (!tabEl || tabEl.offsetParent === null) continue;
+        const range = document.createRange();
+        range.selectNodeContents(tabEl);
+        const lineRects = [...range.getClientRects()].filter((cr) => cr.width > 1 && cr.height > 1);
+        const distinctYs = new Set(lineRects.map((cr) => Math.round(cr.top / 6)));
+        if (distinctYs.size > 1) {
+          issues.push(`TAB_WRAP_OR_CLIP (${tabSel} wrapped onto ${distinctYs.size} lines)`);
+        }
+        if (slidesR && lineRects.length) {
+          const textBot = Math.max(...lineRects.map((cr) => cr.bottom));
+          if (textBot > slidesR.top + 1) {
+            issues.push(`TAB_WRAP_OR_CLIP (${tabSel} textBot=${Math.round(textBot)} > slides.top=${Math.round(slidesR.top)})`);
+          }
+        }
+      }
+      const goR = document.getElementById('go')?.getBoundingClientRect();
+      if (goR && (goR.bottom > vh + 2 || goR.right > vw + 2)) {
+        issues.push(`GO_CTA_CLIPPED (go=${Math.round(goR.right)}x${Math.round(goR.bottom)} > ${vw}x${vh})`);
+      }
+    }
+
+    if (stateId.startsWith('hud_')) {
+      const fsHud = document.getElementById('fsHud');
+      if (fsHud && !fsHud.hidden && getComputedStyle(fsHud).display !== 'none') {
+        issues.push('NON_FIGMA_HUD_CONTROL (#fsHud visible on HUD)');
+      }
+      for (const bSel of ['#banner', '#toast']) {
+        const bEl = document.querySelector(bSel);
+        if (!bEl || !bEl.classList.contains('on')) continue;
+        const sub = bEl.querySelector('.banner-sub');
+        if (sub) {
+          if (sub.scrollWidth > sub.clientWidth + 2) {
+            issues.push(`BANNER_SUB_OVERFLOW (${bSel} .banner-sub scrollWidth=${sub.scrollWidth} > clientWidth=${sub.clientWidth})`);
+          }
+          const bRect = bEl.getBoundingClientRect();
+          for (const gp of sub.querySelectorAll('.gold-pill')) {
+            const gRect = gp.getBoundingClientRect();
+            if (gRect.right > bRect.right - 4) {
+              issues.push(`BANNER_SUB_OVERFLOW (${bSel} .gold-pill right=${Math.round(gRect.right)} > banner.right=${Math.round(bRect.right)})`);
+            }
+          }
+        }
+      }
+      if (isMobile && vw > vh) {
+        for (const pSel of ['#pedBrake', '#pedGas']) {
+          const pEl = document.querySelector(pSel);
+          if (!pEl || getComputedStyle(pEl).display === 'none') continue;
+          const pr = pEl.getBoundingClientRect();
+          if (pr.width > 165) {
+            issues.push(`LANDSCAPE_PEDAL_TOO_WIDE (${pSel}: width=${Math.round(pr.width)} > 165px in ${vw}x${vh} landscape)`);
+          }
+        }
+      }
+    }
+
     return { issues, warnings, hudOverlaps, touchCheck, overflowX, chromeUrls };
   }, { stateId, isMobile, requiredFonts });
 }
@@ -1070,10 +1153,15 @@ async function cmdCapture() {
       await ctx.close();
     }
 
-    // L-042 Real Tall-Phone Smoke Check (402x874 DPR 3 — iPhone 17 without ?shot=ui so non-SHOT header/UI bugs cannot hide!)
+    // L-042 + L-043 Multi-Format Real-Device & Edge Viewport Sweep (320px narrow, 360x800 Android, 402x874 tall iPhone,
+    // 667x375 SE landscape, 854x480 & 1024x471 tall landscape, 834x1194 iPad portrait, 1024x768 iPad landscape, 1440x900 desktop)
     if (vpNames.includes('portrait')) {
       const tallDir = path.join(outDir, 'tall_phone');
+      const mfDir = path.join(outDir, 'multiformat');
       fs.mkdirSync(tallDir, { recursive: true });
+      fs.mkdirSync(mfDir, { recursive: true });
+
+      // 1) Real non-SHOT tall-phone check (402x874 DPR 3 — zero !SHOT chrome divergence!)
       const tctx = await browser.newContext({
         viewport: { width: 402, height: 874 },
         deviceScaleFactor: 3,
@@ -1088,11 +1176,13 @@ async function cmdCapture() {
       await tpage.waitForTimeout(300);
       const tallCheckWhite = await tpage.evaluate(() => {
         const fsBtn = document.getElementById('fsBtn');
+        const fsHud = document.getElementById('fsHud');
         const fsVisible = Boolean(fsBtn && !fsBtn.hidden && getComputedStyle(fsBtn).display !== 'none');
+        const fsHudVisible = Boolean(fsHud && !fsHud.hidden && getComputedStyle(fsHud).display !== 'none');
         const overflowX = document.documentElement.scrollWidth - window.innerWidth;
         const goRect = document.getElementById('go')?.getBoundingClientRect();
         const goClipped = !goRect || goRect.bottom > window.innerHeight + 2;
-        return { fsVisible, overflowX, goClipped };
+        return { fsVisible, fsHudVisible, overflowX, goClipped };
       });
       const whiteTallPng = path.join(tallDir, 'garage_white_402x874.png');
       await tpage.screenshot({ path: whiteTallPng, timeout: 60000 });
@@ -1105,6 +1195,7 @@ async function cmdCapture() {
       await tpage.screenshot({ path: blackTallPng, timeout: 60000 });
       const tallIssues = [];
       if (tallCheckWhite.fsVisible) tallIssues.push('NON_FIGMA_FS_BTN_REAL_MODE (#fsBtn visible outside ?shot=ui on 402x874)');
+      if (tallCheckWhite.fsHudVisible) tallIssues.push('NON_FIGMA_FS_HUD_REAL_MODE (#fsHud visible outside ?shot=ui on 402x874)');
       if (tallCheckWhite.overflowX > 2) tallIssues.push(`HORIZONTAL_OVERFLOW_402x874 (${tallCheckWhite.overflowX}px)`);
       if (tallCheckWhite.goClipped) tallIssues.push('CTA_CLIPPED_402x874 (#go bottom outside 874px viewport)');
       if (tallIssues.length) {
@@ -1117,6 +1208,40 @@ async function cmdCapture() {
       );
       console.log(`UI SHOT tall_phone/garage_402x874 ${tallIssues.length ? `[FAIL: ${tallIssues.join('; ')}]` : '[OK]'}`);
       await tctx.close();
+
+      // 2) L-043 Multi-Format Edge Viewport Matrix (portrait narrow/tall/tablet + rotated landscape small/tall/tablet + desktop 1440)
+      const MF_PROFILES = [
+        { tag: 'narrow_320x700', w: 320, h: 700, touch: true, mobile: true, states: ['garage_osago_selected'] },
+        { tag: 'android_360x800', w: 360, h: 800, touch: true, mobile: true, states: ['garage_osago_selected', 'hud_damage'] },
+        { tag: 'ipad_port_834x1194', w: 834, h: 1194, touch: true, mobile: true, states: ['garage_osago_selected', 'hud_summer'] },
+        { tag: 'land_se_667x375', w: 667, h: 375, touch: true, mobile: true, states: ['garage_osago_selected', 'hud_damage'] },
+        { tag: 'land_tall_854x480', w: 854, h: 480, touch: true, mobile: true, states: ['garage_osago_selected', 'hud_damage'] },
+        { tag: 'land_wide_1024x471', w: 1024, h: 471, touch: true, mobile: true, states: ['garage_osago_selected', 'hud_damage', 'pause'] },
+        { tag: 'ipad_land_1024x768', w: 1024, h: 768, touch: true, mobile: true, states: ['garage_osago_selected', 'hud_damage'] },
+        { tag: 'desk_1440x900', w: 1440, h: 900, touch: false, mobile: false, states: ['garage_osago_selected'] },
+      ];
+      for (const mp of MF_PROFILES) {
+        const mctx = await browser.newContext({ viewport: { width: mp.w, height: mp.h }, hasTouch: mp.touch, isMobile: mp.mobile });
+        await mctx.addInitScript(SUMMER_DATE_INIT);
+        const mpage = await mctx.newPage();
+        await mpage.goto(`${base}/?shot=ui&screen=${encodeURIComponent(mp.states[0])}&seed=1337&q=low`, { waitUntil: 'domcontentloaded' });
+        await mpage.waitForFunction(() => window.__ready === true, null, { timeout: 60000 });
+        await mpage.evaluate(() => document.fonts.ready);
+        for (const sid of mp.states) {
+          await mpage.evaluate(async (id) => { await window.__showUiState?.(id); }, sid);
+          await mpage.waitForTimeout(140);
+          const maudit = await runDomAuditOnPage(mpage, { stateId: sid, viewportName: mp.tag, isMobile: mp.mobile, requiredFonts });
+          const mPng = path.join(mfDir, `${mp.tag}_${sid}.png`);
+          await mpage.screenshot({ path: mPng, timeout: 60000 });
+          if (maudit.issues.length) {
+            report.pass = false;
+            report.failures.push({ viewport: mp.tag, state: sid, issues: maudit.issues });
+          }
+          report.shots.push({ viewport: mp.tag, state: sid, file: relPath(mPng), issues: maudit.issues, warnings: maudit.warnings });
+          console.log(`UI SHOT multiformat/${mp.tag}_${sid} ${maudit.issues.length ? `[FAIL: ${maudit.issues.join('; ')}]` : '[OK]'}`);
+        }
+        await mctx.close();
+      }
     }
 
     // Optional live UI flow video
@@ -1363,6 +1488,7 @@ async function cmdSheets() {
       { title: 'HUD — Телеметрия (заряд + кузов)', vp: 'desktop', state: 'hud_summer', figma: 'hud_desktop.png', box: { x: 0, y: 0, w: 470, h: 86 } },
       { title: 'HUD — Спидометр и календарь', vp: 'desktop', state: 'hud_summer', figma: 'hud_desktop.png', box: { x: 1000, y: 460, w: 280, h: 254 } },
       { title: 'Mobile Portrait — Баннер ДПС (390×844)', vp: 'portrait', state: 'hud_police_siren', figma: 'hud_dps_banner_mobile.png', box: { x: 0, y: 45, w: 390, h: 145 } },
+      { title: 'Главное меню — Шапка баланса (зачёркнуто) при выборе ОСАГО (Desktop)', vp: 'desktop', state: 'garage_osago_selected', figma: 'menu_osago_desktop.png', box: { x: 960, y: 0, w: 320, h: 80 } },
       { title: 'Главное меню — Табы GT + кнопка «Поехали» (Desktop)', vp: 'desktop', state: 'garage_insurance', figma: 'menu_white_desktop.png', box: { x: 820, y: 480, w: 440, h: 210 } },
       { title: 'Mobile Portrait 1:1 — Главная Белая (полный экран 390×844)', vp: 'portrait', state: 'garage_insurance', figma: 'menu_white_mobile.png', box: { x: 0, y: 0, w: 390, h: 844 } },
       { title: 'Mobile Portrait 1:1 — Главная Чёрная (полный экран 390×844)', vp: 'portrait', state: 'garage_black', figma: 'menu_black_mobile.png', box: { x: 0, y: 0, w: 390, h: 844 } },
@@ -1407,6 +1533,25 @@ async function cmdSheets() {
         1220,
       );
       sheetsBuilt++;
+    }
+
+    // 5. Multi-Format Edge Viewport Matrix Sheet (L-043 — narrow 320px, 360x800, 667x375 SE, 854x480, 1024x471, iPad portrait & landscape, 1440x900)
+    const mfDir = path.join(shotsDir, 'multiformat');
+    if (fs.existsSync(mfDir)) {
+      const mfFiles = fs.readdirSync(mfDir).filter((f) => f.endsWith('.png')).sort();
+      if (mfFiles.length) {
+        const mfCards = mfFiles.map((f) => {
+          const label = f.replace(/\.png$/, '');
+          return `<div class="card"><div class="cap"><span>${label}</span><span class="tag vp">MULTI-FORMAT</span></div><div class="imgbox"><img src="${fileToDataUrl(path.join(mfDir, f))}"></div></div>`;
+        }).join('');
+        await renderSheetHtml(
+          page,
+          sheetShell('Multi-Format Responsive Matrix (L-043)', `${mfFiles.length} real-device & edge viewports (portrait, rotated landscape, tablets, desktop)`, `<div class="grid3">${mfCards}</div>`),
+          path.join(outDir, 'sheet_multiformat_matrix.png'),
+          1800,
+        );
+        sheetsBuilt++;
+      }
     }
   } finally {
     await browser.close();

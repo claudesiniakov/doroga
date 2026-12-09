@@ -159,6 +159,22 @@ async function main() {
   });
 
   let noticeTimer = 0;
+  let toastTimer = 0;
+  let comboTimer = 0;
+  let comboCoinsTimer = 0;
+  const clearTransientHud = () => {
+    clearTimeout(toastTimer);
+    clearTimeout(noticeTimer);
+    clearTimeout(comboTimer);
+    clearTimeout(comboCoinsTimer);
+    $('policeFlash').hidden = true;
+    const toastEl = $('toast');
+    toastEl.classList.remove('on', 'ok', 'is-chase');
+    toastEl.replaceChildren();
+    $('comboBadge').classList.remove('on', 'gold');
+    $('comboBadgeCoins').classList.remove('on', 'gold');
+    setBanner('');
+  };
   const notify = (text: string) => {
     const toast = $('toast');
     const line = document.createElement('div');
@@ -621,6 +637,9 @@ async function main() {
 
   const enterGarage = () => {
     audio.setPaused(true);
+    drive?.stopChase();
+    clearTransientHud();
+    try { (screen.orientation as { unlock?: () => void })?.unlock?.(); } catch { /* ignore */ }
     void renderRecords();
     if (car) {
       if (garage) garage.attachCar(car);
@@ -686,7 +705,7 @@ async function main() {
       }
       wallet = startCoins;
       lsSet('doroga.wallet', wallet);
-      $('policeFlash').hidden = true;
+      clearTransientHud();
       runClosed = false;
       activeRunSeconds = 0;
       setOdo(0);
@@ -758,7 +777,9 @@ async function main() {
         saveKbm(kbm);
       } else lastKbmChange = null;
     } else {
-      // Заезд закончен: кошелёк и КБМ возвращаются к стартовым.
+      // Заезд закончен: погоня, кошелёк и КБМ возвращаются к стартовым.
+      drive?.stopChase();
+      clearTransientHud();
       wallet = START_COINS;
       kbm = KBM_START;
       kaskoPrice = KASKO;
@@ -791,8 +812,8 @@ async function main() {
     layoutHud();
     clock.update();
   };
-  portrait.addEventListener('change', (event) => {
-    if (touchControls.matches && event.matches) pause();
+  portrait.addEventListener('change', () => {
+    setTimeout(resize, 80);
   });
   input.onCamera = () => drive?.toggleCamera();
 
@@ -1209,9 +1230,7 @@ async function main() {
     state = 'caught';
     input.enabled = false;
     audio.setPaused(true);
-    $('policeFlash').hidden = true;
-    $('toast').classList.remove('on', 'is-chase');
-    setBanner('');
+    clearTransientHud();
     updateHud();
     const caughtEl = $('caught');
     const finesList = $('caughtFines');
@@ -1355,9 +1374,6 @@ async function main() {
     show('hud');
   });
   // ——— удары, подбор, обгоны и аудио-отклик ———
-  let toastTimer = 0;
-  let comboTimer = 0;
-  let comboCoinsTimer = 0;
   let pulseCoinsTimer = 0;
   let pulseFuelTimer = 0;
   const comboBadge = $('comboBadge');
@@ -1406,7 +1422,7 @@ async function main() {
     t.innerHTML = `<div class="toast-row"><span class="banner-ic">${ICON.thumbsUp}</span><div class="banner-content"><div class="banner-title">Отличное вождение</div><div class="banner-sub">${e.days} дней без ДТП</div></div></div>`;
     t.classList.add('ok', 'on');
     clearTimeout(toastTimer);
-    toastTimer = window.setTimeout(() => { if (!drive?.chase.active) t.classList.remove('on'); }, 3400);
+    toastTimer = window.setTimeout(() => { if (state !== 'drive' || !drive?.chase.active) t.classList.remove('on'); }, 3400);
   };
   const onLaneShift = (dir: number) => {
     audio.playLaneShift(dir);
@@ -1453,7 +1469,7 @@ async function main() {
     row.className = 'toast-row';
     const ic = document.createElement('span');
     ic.className = 'banner-ic';
-    ic.innerHTML = ICON.zapWarn;
+    ic.innerHTML = covered && !headOn ? ICON.zap : ICON.zapWarn;
     const content = document.createElement('div');
     content.className = 'banner-content';
     const head = document.createElement('div');
@@ -1468,15 +1484,17 @@ async function main() {
     const sub = document.createElement('div');
     sub.className = 'banner-sub';
     if (headOn) {
-      sub.append(covered ? 'ОСАГО покрыло встречному ' : 'Вы заплатили из своих ', coinPill(paidToVictim));
-      if (!covered && debtAfter > 0) sub.append(' долг ', coinPill(debtAfter));
+      sub.append(covered ? 'ОСАГО покрыло ' : 'Вы заплатили из своих ', coinPill(paidToVictim));
+      if (covered) sub.append(' · с вас 0');
+      else if (debtAfter > 0) sub.append(' долг ', coinPill(debtAfter));
     } else if (fault === 'npc') {
       sub.textContent = pvuCredit > 0
         ? `Виновен сосед · направление ОСАГО +${pvuCredit}% в сервисе`
         : 'Виновен сосед · без ОСАГО нет направления в сервис';
     } else {
       sub.append(covered ? 'Покрыло ОСАГО ' : 'Вы заплатили из своих ', coinPill(paidToVictim));
-      if (!covered && debtAfter > 0) sub.append(' долг ', coinPill(debtAfter));
+      if (covered) sub.append(' · с вас 0');
+      else if (debtAfter > 0) sub.append(' долг ', coinPill(debtAfter));
       else if (healthDamage > 0) sub.append(' (здоровье ', coinPill(healthDamage), ')');
     }
     content.append(head, sub);
@@ -1486,7 +1504,7 @@ async function main() {
     t.classList.add('on');
     clearTimeout(toastTimer);
     toastTimer = window.setTimeout(() => {
-      if (drive?.chase.active) showChaseBanner();
+      if (state === 'drive' && drive?.chase.active) showChaseBanner();
       else t.classList.remove('on');
     }, 4200);
   };
@@ -1501,8 +1519,7 @@ async function main() {
     finishRun();
     state = 'over';
     input.enabled = false;
-    $('toast').classList.remove('on', 'is-chase');
-    setBanner('');
+    clearTransientHud();
     updateHud();
     const t = lastTrip;
     const isHeadOn = drive.endReason === 'wreck' && drive.isHeadOnWreck;
@@ -1567,8 +1584,7 @@ async function main() {
     if (drive.endReason === 'wreck') {
       state = 'breakdown';
       input.enabled = false;
-      $('toast').classList.remove('on', 'is-chase');
-      setBanner('');
+      clearTransientHud();
       updateHud();
       const kaskoFree = drive.assistanceCost === 0;
       $('breakdownDrawer').classList.toggle('glow-danger', !kaskoFree);
@@ -1759,7 +1775,6 @@ async function main() {
   });
   const docEl = document.documentElement as HTMLElement & { webkitRequestFullscreen?: () => Promise<void> };
   const fsEnabled = !!(document.fullscreenEnabled || (document as any).webkitFullscreenEnabled);
-  const standalone = matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches || (navigator as any).standalone === true;
   const isFs = () => !!(document.fullscreenElement || (document as any).webkitFullscreenElement);
   const enterFs = async (landscape: boolean) => {
     if (!fsEnabled || isFs()) return;
@@ -1768,14 +1783,9 @@ async function main() {
       if (landscape) await (screen.orientation as any)?.lock?.('landscape').catch(() => undefined);
     } catch { /* браузер отказал — играем в окне */ }
   };
-  if (fsEnabled && !standalone) {
-    // Главное меню (#garage) строго по Figma: только монеты и звук, без лишней кнопки полного экрана.
-    // На телефоне вход в полный экран выполняется при старте заезда и доступен через #fsHud.
-    if (touchControls.matches && !SHOT) {
-      $('fsHud').hidden = false;
-      $('fsHud').addEventListener('click', () => (isFs() ? document.exitFullscreen?.() : enterFs(false)));
-    }
-  }
+  // Главное меню (#garage) и HUD (#hud) строго по Figma: только монеты, звук и пауза (без лишних !SHOT-кнопок).
+  $('fsBtn').hidden = true;
+  $('fsHud').hidden = true;
   for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(ev, () => setTimeout(resize, 50));
   if ('serviceWorker' in navigator && !SHOT && location.protocol === 'https:') {
   navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
@@ -1824,8 +1834,8 @@ if (!SHOT) {
       return;
     }
     if (state !== 'garage') return;
-    // на телефоне — сразу на весь экран и горизонтально (нажатие — жест пользователя, браузер разрешит)
-    if (touchControls.matches) enterFs(true);
+    // Не блокируем ориентацию экрана: игрок свободно играет и вертикально (портретный HUD), и горизонтально (landscape HUD).
+    if (touchControls.matches) enterFs(false);
     startDrive();
   });
   $('pauseBtn').addEventListener('click', pause);
@@ -2278,17 +2288,17 @@ if (!SHOT) {
         show('loading');
         return;
       }
-      if (id === 'garage_insurance' || id === 'garage_black' || id === 'garage_records_empty' || id === 'garage_records_full' || id === 'kbm_lesson' || id === 'kbm_why') {
+      if (id === 'garage_insurance' || id === 'garage_osago_selected' || id === 'garage_black' || id === 'garage_records_empty' || id === 'garage_records_full' || id === 'kbm_lesson' || id === 'kbm_why') {
         uiDriveMode = '';
         wallet = 40;
         kbm = KBM_START;
-        ins.osago = id !== 'garage_black';
+        ins.osago = id === 'garage_osago_selected';
         ins.kasko = false;
         applyCarColor(id === 'garage_black' ? 'black' : 'white');
         enterGarage();
         applyLivery();
         renderIns();
-        if (id === 'garage_insurance' || id === 'garage_black') {
+        if (id === 'garage_insurance' || id === 'garage_osago_selected' || id === 'garage_black') {
           openInsuranceTab();
         } else if (id === 'garage_records_empty') {
           openRecordsTab();
@@ -2362,6 +2372,7 @@ if (!SHOT) {
             headOn: false,
             debtAfter: 12,
           });
+          clearTimeout(toastTimer);
         } else if (id === 'hud_streak') {
           const t = $('toast');
           t.classList.remove('is-chase');

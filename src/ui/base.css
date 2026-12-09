@@ -95,7 +95,10 @@ html.shot .screen,
 html.shot .drawer,
 html.shot #loading,
 html.shot #fade,
-html.shot .loading-wheel {
+html.shot .loading-wheel,
+html.shot .toast,
+html.shot .banner,
+html.shot .combo-badge {
   transition: none !important;
   animation: none !important;
 }
@@ -619,8 +622,8 @@ html.shot .loading-wheel {
   }
 }
 
-/* Mobile Landscape Compact Drawer (height <= 460px) */
-@media (max-height: 460px) and (orientation: landscape) {
+/* Mobile & Compact Landscape Drawer (height <= 580px: 667x375, 844x390, 854x480, 1024x471) */
+@media (max-height: 580px) and (orientation: landscape) {
   .drawer-screen {
     padding: calc(8px + var(--safe-t)) calc(12px + var(--safe-r)) calc(8px + var(--safe-b)) calc(12px + var(--safe-l));
   }

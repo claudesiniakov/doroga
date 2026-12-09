@@ -2,8 +2,8 @@
   "generatedAt": "2026-12-08T19:18:00.000Z",
   "figmaUrl": "https://www.figma.com/design/LVaaTfXmhUMrrbMHX09sqg/%D0%9E%D0%A1%D0%90%D0%93%D0%9E-Game?node-id=0-1",
   "summary": {
-    "totalStates": 30,
-    "inFigma": 23,
+    "totalStates": 31,
+    "inFigma": 24,
     "extrapolated": 7,
     "unclassified": 0
   },
@@ -30,6 +30,18 @@
       "figmaRef": "docs/ui/figma-bench/menu_white_desktop.png",
       "figmaRefMobile": "docs/ui/figma-bench/menu_white_mobile.png",
       "anchorFrames": ["1:49", "12:1145", "12:1318", "12:1411", "17:1599", "1:51"],
+      "extrapolationRecipe": ""
+    },
+    {
+      "id": "garage_osago_selected",
+      "screen": "garage",
+      "group": "home",
+      "label": "Главная — Выбран ОСАГО (синее свечение + зачёркнутый баланс)",
+      "coverage": "IN_FIGMA",
+      "figmaNodeId": "12:1145",
+      "figmaRef": "docs/ui/figma-bench/menu_osago_desktop.png",
+      "figmaRefMobile": null,
+      "anchorFrames": ["12:1145", "1:49", "1:51"],
       "extrapolationRecipe": ""
     },
     {

@@ -28,7 +28,8 @@ Be ruthless, specific, and honest. A single leaked legacy component, a mismatche
 4. **3D Hero & Gameplay Readability**:
    - On Home (`#garage`), is the 3D hero car clearly visible, framed cleanly, and not buried under heavy panels?
    - On HUD (`#hud`), are speed, battery, body HP, calendar, coins, warnings, and pedals immediately legible over BOTH sunny summer AND bright snowy winter 3D backgrounds?
-5. **Responsive & Mobile Ergonomics (`1280×720`, `390×844`, `844×390`)**:
+5. **Responsive & Mobile Ergonomics (Full Multi-Format Matrix — `sheet_multiformat_matrix.png` + `1280×720`, `390×844`, `844×390`, `320×700`, `360×800`, `667×375`, `854×480`, `1024×471`, `834×1194`, `1024×768`, `1440×900`)**:
+   - Inspect **`sheets/sheet_multiformat_matrix.png`** thoroughly! Flag as **Blocker/Major** any clipped primary CTA (`Поехали`), wrapped/clipped folder tab (`СТРАХОВКА НА ГОД`), overflowing top header/mute button on `320–360px`, missing strikethrough on old coin balance (`30 40` instead of `30 ~~40~~`), portrait full-width pedals leaking into tall landscape (`854×480`, `1024×471`, `1024×768`), speedometer colliding with telemetry on `667×375` landscape, extra non-Figma `#fsHud`/`#fsBtn` controls, or tablet portrait falling into a cropped desktop grid.
    - Zero clipped buttons, zero truncated/overlapping text, zero horizontal overflow, zero HUD widget collisions.
    - Comfortable thumb reach and generous touch targets on mobile portrait & landscape; zero blocked steering zone.
 6. **Motion & Interactive Polish (from live `.mp4` video)**:

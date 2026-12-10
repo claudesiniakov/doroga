@@ -2,3 +2,7 @@ node_modules
 dist
 shots
 .doroga-records.sqlite*
+.env.local
+.qa-ui
+.qa-shots
+

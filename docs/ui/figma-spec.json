@@ -1,21 +1,21 @@
 {
-  "version": "2.0",
+  "version": "3.0",
   "figmaUrl": "https://www.figma.com/design/LVaaTfXmhUMrrbMHX09sqg/%D0%9E%D0%A1%D0%90%D0%93%D0%9E-Game?node-id=0-1",
-  "capturedAt": "2026-12-08",
+  "capturedAt": "2026-12-09",
   "fonts": {
     "display": {
-      "family": "Rubik",
+      "family": "Normalidad",
       "figmaFamily": "Normalidad",
-      "weights": [700, 800, 900],
-      "source": "public/fonts/display-rubik-*.woff2",
-      "notes": "OFL Cyrillic compact geometric display black matching Normalidad Compact Black proportions and rounded-square terminals."
+      "weights": [900],
+      "source": "public/fonts/Normalidad-Black.ttf",
+      "notes": "Exact brand Normalidad Compact Black font from Figma."
     },
     "body": {
-      "family": "Golos Text",
+      "family": "Suisse Intl",
       "figmaFamily": "Suisse Int'l",
       "weights": [400, 500, 600, 700],
-      "source": "public/fonts/body-golos-*.woff2",
-      "notes": "OFL Cyrillic neo-grotesque matching Suisse Int'l Regular/Medium/SemiBold."
+      "source": "public/fonts/SuisseIntl-*.ttf",
+      "notes": "Exact brand Suisse Int'l Regular/Medium/SemiBold/Bold font from Figma."
     }
   },
   "tokens": {

@@ -11,7 +11,7 @@
   flex-direction: column;
   justify-content: flex-end;
   align-items: flex-start;
-  padding: calc(40px + var(--safe-t)) calc(40px + var(--safe-r)) calc(64px + var(--safe-b)) calc(64px + var(--safe-l));
+  padding: calc(40 * var(--u) + var(--safe-t)) calc(40 * var(--u) + var(--safe-r)) calc(64 * var(--u) + var(--safe-b)) calc(64 * var(--u) + var(--safe-l));
   overflow: hidden;
 }
 
@@ -21,10 +21,19 @@
 
 @keyframes loadingCircleWipe {
   0% {
-    clip-path: circle(36px at calc(100% - 76px) calc(100% - 86px));
+    clip-path: circle(calc(20 * var(--u)) at calc(100% - 84 * var(--u)) calc(100% - 84 * var(--u)));
   }
   100% {
-    clip-path: circle(155% at calc(100% - 76px) calc(100% - 86px));
+    clip-path: circle(155% at calc(100% - 84 * var(--u)) calc(100% - 84 * var(--u)));
+  }
+}
+
+@keyframes loadingCircleWipeMobile {
+  0% {
+    clip-path: circle(20px at calc(100% - 44px) calc(100% - 44px));
+  }
+  100% {
+    clip-path: circle(155% at calc(100% - 44px) calc(100% - 44px));
   }
 }
 
@@ -32,20 +41,20 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 28px;
+  gap: calc(40 * var(--u));
 }
 
 .loading-wheel {
-  width: 64px;
-  height: 64px;
+  width: calc(64 * var(--u));
+  height: calc(64 * var(--u));
   display: flex;
   align-items: center;
   justify-content: center;
   animation: spinWheel 1.4s linear infinite;
 }
 .loading-wheel .ico-wheel-lg {
-  width: 64px;
-  height: 64px;
+  width: calc(64 * var(--u));
+  height: calc(64 * var(--u));
 }
 
 @keyframes spinWheel {
@@ -55,17 +64,17 @@
 
 .loading-word {
   font-family: var(--font-display);
-  font-weight: 800;
-  font-size: clamp(32px, 5.2vw, 64px);
-  line-height: 1.05;
-  letter-spacing: -0.02em;
+  font-weight: 900;
+  font-size: calc(64 * var(--u));
+  line-height: calc(72 * var(--u));
+  letter-spacing: 0;
   text-transform: uppercase;
   color: var(--fg-ink-white);
 }
 
 .loading-bar-wrap {
-  width: min(320px, 70vw);
-  height: 4px;
+  width: min(calc(320 * var(--u)), 70vw);
+  height: calc(4 * var(--u));
   border-radius: var(--r-pill);
   background: rgba(255, 255, 255, 0.28);
   overflow: hidden;
@@ -80,7 +89,7 @@
 }
 
 .loading-sub {
-  font-size: 14px;
+  font-size: calc(14 * var(--u));
   font-weight: 500;
   color: rgba(255, 255, 255, 0.82);
 }
@@ -90,8 +99,8 @@
   z-index: 20;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  padding: calc(16px + var(--safe-t)) calc(64px + var(--safe-r)) calc(44px + var(--safe-b)) calc(64px + var(--safe-l));
+  justify-content: flex-start;
+  padding: calc(16 * var(--u) + var(--safe-t)) calc(var(--grid-margin) + var(--safe-r)) calc(64 * var(--u) + var(--safe-b)) calc(var(--grid-margin) + var(--safe-l));
   overflow: hidden;
 }
 
@@ -132,28 +141,42 @@
   display: none;
 }
 
-/* Subtle left atmospheric scrim ONLY on Year 2+ Renewal over bright 3D sky (Year 1 matches Figma's bright sunlit pines with ZERO darkening!) */
+/* Figma 1:97 "bg-blur" [0,0 532x714] op=0.5 rgba(32,48,74,1) LAYER_BLUR(100) behind left title & glass card */
+#garage:not(.is-renewal)::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: calc(596 * var(--u));
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(32, 48, 74, 0.56) 0%, rgba(32, 48, 74, 0.44) 62%, rgba(32, 48, 74, 0) 100%);
+}
+
+/* Subtle left atmospheric scrim on Year 2+ Renewal over bright 3D sky */
 #garage.is-renewal::before {
   content: '';
   position: absolute;
   top: 0;
   bottom: 0;
   left: 0;
-  width: min(560px, 50vw);
+  width: min(calc(560 * var(--u)), 50vw);
   z-index: 1;
   pointer-events: none;
   background: linear-gradient(90deg, rgba(14, 24, 42, 0.72) 0%, rgba(14, 24, 42, 0.36) 62%, rgba(14, 24, 42, 0) 100%);
 }
 
-/* Top Header Bar */
+/* Top Header Bar (Figma 12:927 [64,16 1152x40]) */
 .home-nav {
   position: relative;
   z-index: 3;
+  flex: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  min-height: 40px;
+  gap: calc(16 * var(--u));
+  height: calc(40 * var(--u));
 }
 
 .brand-logo {
@@ -163,14 +186,14 @@
 }
 .brand-logo img {
   display: block;
-  width: 143px;
-  height: 39px;
+  width: calc(143 * var(--u));
+  height: calc(39 * var(--u));
 }
 
 .top-right {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: calc(20 * var(--u));
 }
 
 .wallet-top {
@@ -178,65 +201,70 @@
   align-items: center;
   flex: none;
   white-space: nowrap;
-  gap: 6px;
-  height: 40px;
-  padding: 6px 14px 6px 10px;
+  gap: calc(2 * var(--u));
+  height: calc(40 * var(--u));
+  padding: calc(6 * var(--u)) calc(12 * var(--u));
   border-radius: var(--r-pill);
-  background: linear-gradient(135deg, rgba(9, 28, 48, 0.42) 0%, rgba(28, 76, 114, 0.38) 100%);
-  border: 1px solid rgba(205, 230, 255, 0.16);
+  background: linear-gradient(147deg, rgba(0, 0, 0, 0.06) 0%, rgba(60, 124, 163, 0.06) 100%);
+  border: 0;
 }
-#garage.is-renewal .wallet-top,
+#garage.is-renewal .wallet-top {
+  background: linear-gradient(147deg, rgba(0, 0, 0, 0.40) 0%, rgba(60, 124, 163, 0.40) 100%);
+  border: 0;
+}
 #garage.is-renewal .icon-btn {
-  background: linear-gradient(135deg, rgba(9, 28, 48, 0.72) 0%, rgba(28, 72, 108, 0.66) 100%);
-  border: 1px solid rgba(136, 162, 185, 0.30);
+  background: linear-gradient(147deg, rgba(0, 0, 0, 0.50) 0%, rgba(60, 124, 163, 0.50) 100%);
+  border: 0;
 }
 .wallet-top.debt {
   background: rgba(180, 44, 32, 0.78);
-  border: 1px solid rgba(255, 198, 175, 0.45);
+  border: 0;
 }
 .wallet-top-nums {
   display: inline-flex;
   align-items: baseline;
   white-space: nowrap;
-  gap: 6px;
+  gap: calc(4 * var(--u));
   font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 16px;
-  line-height: 1.1;
-  color: var(--fg-ink-white);
-  font-variant-numeric: tabular-nums;
+  font-weight: 900;
+  font-size: calc(16 * var(--u));
+  line-height: calc(21 * var(--u));
+  color: var(--fg-ink-ice);
+  font-variant-numeric: proportional-nums;
+  font-feature-settings: "tnum" 0;
 }
 .wallet-top-orig {
-  font-size: 15px;
-  font-weight: 700;
-  color: rgba(255, 255, 255, 0.56);
+  font-size: calc(16 * var(--u));
+  font-weight: 900;
+  color: rgba(205, 230, 255, 0.25);
   text-decoration: line-through;
   text-decoration-thickness: 1.8px;
-  text-decoration-color: rgba(255, 255, 255, 0.72);
+  text-decoration-color: rgba(205, 230, 255, 0.55);
 }
 
 .icon-btn {
-  width: 40px;
-  height: 40px;
+  width: calc(40 * var(--u));
+  height: calc(40 * var(--u));
   flex: none;
   border-radius: var(--r-pill);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, rgba(9, 28, 48, 0.42) 0%, rgba(28, 76, 114, 0.38) 100%);
-  border: 1px solid rgba(205, 230, 255, 0.16);
-  color: var(--fg-ink-white);
+  background: linear-gradient(147deg, rgba(0, 0, 0, 0.06) 0%, rgba(60, 124, 163, 0.06) 100%);
+  border: 0;
+  color: var(--fg-ink-ice);
   transition: transform var(--dur-fast) var(--ease-ui), background var(--dur-fast) var(--ease-ui);
 }
 .icon-btn:hover {
-  background: rgba(16, 42, 68, 0.72);
+  background: rgba(16, 42, 68, 0.48);
 }
 .icon-btn:active {
   transform: scale(0.94);
 }
-.icon-btn svg {
-  width: 20px;
-  height: 20px;
+.icon-btn svg,
+.icon-btn img {
+  width: calc(20 * var(--u));
+  height: calc(20 * var(--u));
 }
 
 .ios-hint {
@@ -261,280 +289,404 @@
   color: var(--fg-ink-white);
 }
 
-/* Main Content Grid: Left Column (Hero + Card) & Bottom-Right Dock */
+/* Main Content Grid: Exact Figma 12-Col Layout (4 cols left menu | 4 cols hero car | 4 cols launch dock; min 360px safe for 1024px iPad) */
 .home-layout {
   position: relative;
   z-index: 3;
   flex: 1 1 auto;
   min-height: 0;
   display: grid;
-  grid-template-columns: minmax(340px, 371px) 1fr minmax(320px, 371px);
+  grid-template-columns: minmax(360px, var(--grid-4col)) 1fr minmax(310px, var(--grid-4col));
   grid-template-rows: auto 1fr;
-  align-items: end;
-  padding-top: 14px;
+  row-gap: calc(43 * var(--u));
+  align-items: stretch;
+  padding-top: calc(28 * var(--u));
+}
+@media (max-width: 1180px) and (min-height: 641px) and (orientation: landscape) {
+  #garage {
+    padding-left: calc(32px + var(--safe-l));
+    padding-right: calc(32px + var(--safe-r));
+  }
 }
 
-/* Hero Display Lockup ("ОСАГО." + "Научись водить с полисом") */
+/* Hero Display Lockup (Figma 12:953 [64,84 424x115]) */
 .home-hero-title {
   grid-column: 1 / 3;
   grid-row: 1;
   align-self: start;
-  max-width: 540px;
 }
 
 .hero-wordmark {
   display: inline-flex;
   align-items: baseline;
   font-family: var(--font-display);
-  font-weight: 800;
-  font-size: clamp(62px, 6.4vw, 84px);
-  line-height: 0.96;
-  letter-spacing: -0.025em;
+  font-weight: 900;
+  font-size: calc(80 * var(--u));
+  line-height: calc(84 * var(--u));
+  letter-spacing: calc(-1 * var(--u));
   text-transform: uppercase;
   color: var(--fg-ink-white);
-  text-shadow: 0 4px 20px rgba(8, 22, 40, 0.32);
+  text-shadow: 0 4px 20px rgba(8, 22, 40, 0.24);
 }
 .hero-dot {
   display: inline-block;
-  width: 15px;
-  height: 15px;
-  margin-left: 7px;
+  width: calc(16 * var(--u));
+  height: calc(16 * var(--u));
+  margin-left: calc(8 * var(--u));
   border-radius: 50%;
   background: var(--fg-primary);
   flex: none;
 }
 
 .hero-subtitle {
-  margin-top: 6px;
+  margin-top: 0;
   font-family: var(--font-body);
   font-weight: 500;
-  font-size: clamp(22px, 2.2vw, 27px);
-  line-height: 1.15;
+  font-size: calc(28 * var(--u));
+  line-height: calc(30.8 * var(--u));
   color: var(--fg-ink-white);
-  text-shadow: 0 2px 14px rgba(8, 22, 40, 0.55);
+  text-shadow: 0 2px 14px rgba(8, 22, 40, 0.45);
 }
 .hero-subtitle .accent-word {
   color: #6ce3ff;
   text-shadow: 0 2px 10px rgba(8, 22, 40, 0.85), 0 0 2px rgba(8, 22, 40, 0.9);
 }
+#garage.is-renewal .home-layout {
+  row-gap: calc(34 * var(--u));
+}
+#garage.is-renewal .hero-subtitle {
+  white-space: normal;
+  max-width: calc(424 * var(--u));
+  font-size: calc(18 * var(--u));
+  line-height: calc(19.8 * var(--u));
+  text-shadow: 0 2px 14px rgba(8, 22, 40, 0.85), 0 1px 3px rgba(8, 22, 40, 0.9);
+}
 
-/* Left Frosted Folder-Tabbed Card (371px) */
+/* Left Frosted Folder-Tabbed Card (Figma 12:1078 [64,242 371x408] — fills from title gap down to 64u bottom) */
 .home-content {
   grid-column: 1;
   grid-row: 2;
-  align-self: end;
+  align-self: stretch;
   width: 100%;
+  height: 100%;
+  min-height: 0;
   display: flex;
   flex-direction: column;
 }
 
-/* Folder Tabs Row */
+/* Folder Tabs Row — Per-button single-pass mask along .slides r=24 top edge so backdrop-filter blur(24px) NEVER gets blocked by an ancestor Backdrop Root AND zero double-glass seam renders (L-047) */
 .home-tabs {
+  flex: none;
   display: grid;
   grid-template-columns: 1fr 1fr;
   position: relative;
   z-index: 1;
-  margin-bottom: -26px;
+  height: calc(90 * var(--u));
+  margin-bottom: calc(-24 * var(--u));
 }
 .home-tabs button {
-  height: 82px;
-  padding: 20px 10px 36px;
+  height: 100%;
+  padding: calc(24 * var(--u)) calc(10 * var(--u)) calc(48 * var(--u));
   border-radius: var(--r-md) var(--r-md) 0 0;
-  border: 1px solid rgba(76, 97, 116, 0.48);
+  border: 1px solid rgba(76, 97, 116, 0.40);
   border-bottom: 0;
-  background: rgba(9, 33, 53, 0.26);
-  color: #a6bad6;
+  background: rgba(9, 33, 53, 0.10);
+  color: var(--fg-ink-muted);
   font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 13px;
-  line-height: 1.2;
+  font-weight: 900;
+  font-size: calc(14 * var(--u));
+  line-height: calc(18.5 * var(--u));
   text-transform: uppercase;
-  letter-spacing: 0.01em;
+  letter-spacing: 0;
   text-align: center;
   white-space: nowrap;
   transition: background var(--dur-fast) var(--ease-ui), color var(--dur-fast) var(--ease-ui), border-color var(--dur-fast) var(--ease-ui);
+}
+.home-tabs button:first-child {
+  --tab-btn-mask:
+    linear-gradient(#fff, #fff) 0 0 / 100% calc(100% - var(--r-md)) no-repeat,
+    radial-gradient(circle at 100% 100%, transparent calc(var(--r-md) - 0.5px), #fff var(--r-md)) 0 100% / var(--r-md) var(--r-md) no-repeat;
+  -webkit-mask: var(--tab-btn-mask);
+  mask: var(--tab-btn-mask);
+}
+.home-tabs button:last-child {
+  --tab-btn-mask:
+    linear-gradient(#fff, #fff) 0 0 / 100% calc(100% - var(--r-md)) no-repeat,
+    radial-gradient(circle at 0% 100%, transparent calc(var(--r-md) - 0.5px), #fff var(--r-md)) 100% 100% / var(--r-md) var(--r-md) no-repeat;
+  -webkit-mask: var(--tab-btn-mask);
+  mask: var(--tab-btn-mask);
+}
+.home-tabs button:not(.on):hover {
+  background: rgba(9, 33, 53, 0.24);
+  color: #a6bbd8;
 }
 .home-tabs button.on {
   position: relative;
   z-index: 2;
   background: rgba(9, 33, 53, 0.60);
-  border-color: rgba(76, 97, 116, 0.90);
+  border-color: rgba(76, 97, 116, 1);
   color: var(--fg-ink-white);
 }
+.home-tabs button.on .tab-label,
+.car-tab.on > span {
+  background: linear-gradient(180deg, #ffffff 0%, #cae4f9 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
 
-/* Desktop glass blur (strictly disabled on touch via @media below) */
+/* Desktop glass blur ONLY on Figma BACKGROUND_BLUR(24) surfaces (tabs, #slides, car-tabs — NEVER header pills!) */
 @media (pointer: fine) {
   .home-tabs button,
   .slides,
-  .car-tab,
-  #garage .wallet-top,
-  #garage .icon-btn {
-    backdrop-filter: blur(24px);
+  .car-tab {
     -webkit-backdrop-filter: blur(24px);
+    backdrop-filter: blur(24px);
   }
 }
 
 .slides {
   position: relative;
   z-index: 3;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
   border-radius: var(--r-md);
-  border: 1px solid rgba(76, 97, 116, 0.90);
+  border: 1px solid rgba(76, 97, 116, 1);
   background: rgba(9, 33, 53, 0.60);
   box-shadow: var(--sh-glass);
   overflow: hidden;
 }
 
-/* Soft blue top glow inside card when a policy is selected (Figma 12:1145) */
-.slides.has-selection {
-  border-color: rgba(88, 198, 250, 0.62);
-}
-.slides.has-selection::before {
+/* Soft blue inner glow inside card matching Figma 12:1145 (OSAGO top), 12:1318 (KASKO bottom), 12:1411 (both) — border stays Figma #4C6174! */
+.slides.has-osago::before {
   content: '';
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
-  height: 135px;
+  height: calc(145 * var(--u));
   pointer-events: none;
   z-index: 0;
   background: radial-gradient(92% 115% at 45% 0%, rgba(16, 152, 236, 0.62) 0%, rgba(18, 102, 168, 0.22) 56%, rgba(9, 33, 53, 0) 100%);
+}
+.slides.has-kasko::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: calc(145 * var(--u));
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(92% 115% at 45% 100%, rgba(16, 152, 236, 0.62) 0%, rgba(18, 102, 168, 0.22) 56%, rgba(9, 33, 53, 0) 100%);
 }
 
 .slide {
   position: relative;
   z-index: 1;
   display: none;
-  padding: 28px 26px 30px;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: calc(40 * var(--u)) calc(24 * var(--u));
+  overflow-y: auto;
 }
 .slide.active {
   display: flex;
   flex-direction: column;
 }
 
-/* Insurance Options List */
+/* Insurance Options List (Figma 2:55 gap=40, 2:46 gap=12) */
 .ins {
   display: flex;
   flex-direction: column;
-  gap: 32px;
+  gap: calc(40 * var(--u));
 }
 
 .ins-group {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: calc(12 * var(--u));
 }
 
 .ins-row-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: calc(10 * var(--u));
 }
 
 .ins-toggle {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
-  min-height: 32px;
+  gap: calc(12 * var(--u));
+  min-height: calc(31 * var(--u));
   text-align: left;
   color: var(--fg-ink-white);
-  font-size: 18px;
+  font-size: calc(18 * var(--u));
+  line-height: calc(19.8 * var(--u));
   font-weight: 500;
 }
 .ins-toggle.locked {
   opacity: 0.6;
 }
 
+/* Exact Figma Checkbox Component Set 12:996 (Default 12:995 / Default-Hover 12:998 / Active 12:999 / Disable 12:997) */
 .chk {
-  width: 28px;
-  height: 28px;
+  position: relative;
+  width: calc(28 * var(--u));
+  height: calc(28 * var(--u));
   flex: none;
-  border-radius: 8px;
-  border: 1.5px solid rgba(136, 162, 185, 0.6);
-  background: rgba(9, 33, 53, 0.45);
+  border-radius: calc(8 * var(--u));
+  border: 0;
+  background: transparent;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: border-color var(--dur-fast) var(--ease-ui), background var(--dur-fast) var(--ease-ui);
+  transition: background var(--dur-fast) var(--ease-ui);
+}
+.chk::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(180deg, #cfcfcf 0%, #475b6a 100%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+.ins-toggle:hover:not(.on):not(.locked) .chk::before {
+  background: linear-gradient(180deg, #8fd5f5 0%, #227ec8 100%);
+}
+.ins-toggle.locked .chk {
+  background: #293d54;
 }
 .chk .ico-chk {
-  width: 28px;
-  height: 28px;
+  position: relative;
+  z-index: 1;
+  width: calc(28 * var(--u));
+  height: calc(28 * var(--u));
   display: none;
 }
 .ins-toggle.on .chk {
-  border-color: transparent;
-  background: transparent;
+  background: linear-gradient(180deg, #7ad0f7 0%, #2681cb 100%);
+}
+.ins-toggle.on .chk::before {
+  background: linear-gradient(180deg, #ffffff 0%, #7cc0f5 100%);
 }
 .ins-toggle.on .chk .ico-chk {
   display: block;
 }
 
-/* Split Gold OSAGO Price + "Как считается?" Pill (Figma 1:49) */
+/* Split Gold OSAGO Price + "Как считается?" Pill (Figma 12:1032 Badge Gold — 1px gradient stroke #FAE263->#DE8A07 + TRANSPARENT left half! L-049) */
 .osago-split-badge {
+  position: relative;
   display: inline-flex;
   align-items: stretch;
-  height: 31px;
+  height: calc(31 * var(--u));
   border-radius: var(--r-pill);
-  border: 1px solid var(--fg-gold-default);
+  border: 0;
+  background: transparent;
   overflow: hidden;
   flex: none;
+}
+.osago-split-badge::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(180deg, #fae263 0%, #de8a07 100%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 2;
 }
 .osago-price-half {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 0 10px 0 8px;
-  background: rgba(9, 33, 53, 0.85);
-  color: var(--fg-ink-white);
+  gap: calc(3 * var(--u));
+  padding: calc(4 * var(--u)) calc(8 * var(--u));
+  background: transparent;
+  color: var(--fg-gold-light);
   font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 13.5px;
-  font-variant-numeric: tabular-nums;
+  font-weight: 900;
+  font-size: calc(16 * var(--u));
+  line-height: calc(21 * var(--u));
+  font-variant-numeric: proportional-nums;
+  font-feature-settings: "tnum" 0;
 }
 .osago-price-half .coin {
-  width: 18px;
-  height: 18px;
+  width: calc(20 * var(--u));
+  height: calc(20 * var(--u));
 }
 .osago-help {
   display: inline-flex;
   align-items: center;
-  padding: 0 12px;
-  background: var(--grad-gold);
+  padding: calc(4 * var(--u)) calc(8 * var(--u));
+  background: var(--fg-gold-solid);
   color: var(--fg-ink-white);
-  font-size: 13px;
+  font-family: var(--font-body);
+  font-size: calc(16 * var(--u));
+  line-height: calc(17.6 * var(--u));
   font-weight: 500;
   white-space: nowrap;
-  transition: filter var(--dur-fast) var(--ease-ui);
+  transition: background var(--dur-fast) var(--ease-ui), box-shadow var(--dur-fast) var(--ease-ui);
 }
 .osago-help:hover {
-  filter: brightness(1.08);
+  background: var(--fg-gold-hover);
+}
+.osago-help:active {
+  background: var(--fg-gold-solid);
+  box-shadow: inset 0 calc(4 * var(--u)) calc(8 * var(--u)) var(--fg-gold-pressed-shadow);
 }
 
-/* Outlined KASKO Coin Pill */
+/* Outlined KASKO Coin Pill (Figma 12:1068 Badge — 1px gradient stroke + TRANSPARENT fill!) */
 .kasko-price-pill {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  height: 31px;
-  padding: 0 12px 0 8px;
+  gap: calc(3 * var(--u));
+  height: calc(31 * var(--u));
+  padding: calc(4 * var(--u)) calc(8 * var(--u));
   border-radius: var(--r-pill);
-  border: 1px solid var(--fg-gold-default);
-  background: rgba(9, 33, 53, 0.72);
-  color: var(--fg-ink-white);
+  border: 0;
+  background: transparent;
+  color: var(--fg-gold-light);
   font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 13.5px;
-  font-variant-numeric: tabular-nums;
+  font-weight: 900;
+  font-size: calc(16 * var(--u));
+  line-height: calc(21 * var(--u));
+  font-variant-numeric: proportional-nums;
+  font-feature-settings: "tnum" 0;
   flex: none;
 }
-.kasko-price-pill .coin {
-  width: 18px;
-  height: 18px;
+.kasko-price-pill::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(180deg, #fae263 0%, #de8a07 100%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
 }
-.ins-group.locked .kasko-price-pill,
-.ins-group.locked .osago-split-badge {
-  border-color: rgba(140, 145, 149, 0.65);
+.kasko-price-pill .coin {
+  width: calc(20 * var(--u));
+  height: calc(20 * var(--u));
+}
+.ins-group.locked .kasko-price-pill::before,
+.ins-group.locked .osago-split-badge::before {
+  background: rgba(140, 145, 149, 0.65);
 }
 .ins-group.locked .kasko-price-pill .coin,
 .ins-group.locked .osago-price-half .coin {
@@ -545,79 +697,98 @@
 }
 
 .ins-desc {
-  font-size: 13.5px;
-  line-height: 1.32;
-  color: #9bb0cf;
+  font-size: calc(14 * var(--u));
+  line-height: calc(18.2 * var(--u));
+  color: var(--fg-ink-muted);
 }
 
 .kbm-pills-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  margin-top: 2px;
+  gap: calc(8 * var(--u));
+  margin-top: calc(8 * var(--u));
 }
 
 .kbm-why-btn {
-  height: 24px;
-  padding: 0 10px;
+  height: calc(24 * var(--u));
+  padding: 0 calc(10 * var(--u));
   border-radius: var(--r-pill);
   border: 1px solid rgba(255, 255, 255, 0.35);
   color: var(--fg-ink-ice);
-  font-size: 11px;
+  font-size: calc(11 * var(--u));
   font-weight: 600;
 }
 
-/* Renewal damaged body KASKO gate inside dark glass card */
+/* Renewal damaged body KASKO gate inside dark glass card — compact vertical rhythm so #kaskoRepairBar NEVER clips */
+#garage.is-renewal .insurance-slide {
+  padding: calc(20 * var(--u)) calc(22 * var(--u)) calc(18 * var(--u));
+}
+#garage.is-renewal .ins {
+  gap: calc(16 * var(--u));
+}
+#garage.is-renewal .ins-group {
+  gap: calc(8 * var(--u));
+}
+#garage.is-renewal .ins-desc {
+  font-size: calc(12.5 * var(--u));
+  line-height: calc(15.5 * var(--u));
+}
+#garage.is-renewal .kbm-pills-row {
+  margin-top: calc(2 * var(--u));
+}
 .kasko-repair-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding: 10px 12px;
+  gap: calc(8 * var(--u));
+  padding: calc(8 * var(--u)) calc(12 * var(--u));
   border-radius: var(--r-sm);
   background: rgba(230, 81, 61, 0.18);
   border: 1px solid rgba(255, 198, 175, 0.35);
-  font-size: 12.5px;
+  font-size: calc(12 * var(--u));
+  line-height: 1.25;
   color: #ffdcd0;
 }
 .kasko-repair-btn {
-  padding: 6px 12px;
+  padding: calc(6 * var(--u)) calc(12 * var(--u));
   border-radius: var(--r-pill);
   background: var(--grad-cta);
   color: var(--fg-ink-white);
-  font-size: 12px;
+  font-size: calc(12 * var(--u));
   font-weight: 600;
   white-space: nowrap;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: calc(4 * var(--u));
 }
 .kasko-repair-btn:disabled {
   opacity: 0.45;
   cursor: not-allowed;
 }
 
-/* ---------- 3. Ratings Tab (Top-3 Podium + Scrollable List) ---------- */
+/* ---------- 3. Ratings Tab (Figma 17:5559 — EXACT 342u container height, ZERO tab jump, EXACT 118x108 trophies) ---------- */
 .records-slide {
-  padding: 20px 18px 18px;
-  height: 332px;
+  padding: calc(23 * var(--u)) calc(8 * var(--u)) calc(2 * var(--u)) calc(23 * var(--u));
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
 }
 .records-empty {
   margin: auto;
   text-align: center;
-  font-size: 14px;
-  color: #9bb0cf;
-  padding: 24px 12px;
+  font-size: calc(14 * var(--u));
+  color: var(--fg-ink-muted);
+  padding: calc(24 * var(--u)) calc(12 * var(--u));
 }
 .records-scroll {
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
-  padding-right: 6px;
+  padding-right: calc(15 * var(--u));
 }
 .records-scroll::-webkit-scrollbar {
-  width: 6px;
+  width: calc(8 * var(--u));
 }
 .records-scroll::-webkit-scrollbar-track {
   background: transparent;
@@ -630,94 +801,107 @@
 .records-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: calc(8 * var(--u));
 }
 
-/* Top-3 Podium Cards (Figma 17:5559) */
+/* Top-3 Podium Cards (Figma 17:5705 / 18:589 / 18:594: 323x64, r=16, pad-right 24u, trophies [left:-47u, top:-9u, 118x108u]) */
 .podium-card {
   position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  height: 60px;
-  padding: 0 12px 0 54px;
+  gap: calc(6 * var(--u));
+  height: calc(64 * var(--u));
+  padding: 0 calc(24 * var(--u)) 0 calc(62 * var(--u));
   border-radius: var(--r-sm);
   overflow: hidden;
+  flex: none;
 }
 .podium-card.rank-1 {
-  background: var(--grad-gold);
-  color: var(--fg-gold-light);
+  background: linear-gradient(151deg, #fae263 0%, #de8a07 100%);
+  color: #fbf9e2;
 }
 .podium-card.rank-2 {
-  background: var(--grad-silver);
-  color: #5b6c88;
+  background: linear-gradient(151deg, #fffef6 0%, #d6cfc4 100%);
+  color: #a6b2c8;
 }
 .podium-card.rank-3 {
-  background: var(--grad-bronze);
-  color: #f3d7c2;
+  background: linear-gradient(151deg, #ad8161 0%, #8c5028 100%);
+  color: #c8a185;
 }
 .podium-trophy {
   position: absolute;
-  left: -14px;
-  top: 50%;
-  transform: translateY(-48%);
-  width: 68px;
-  height: 64px;
+  left: calc(-47 * var(--u));
+  top: calc(-9 * var(--u));
+  width: calc(118 * var(--u));
+  height: calc(108 * var(--u));
   object-fit: contain;
   pointer-events: none;
 }
 .podium-nick {
   font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 12.5px;
-  line-height: 1.2;
+  font-weight: 900;
+  font-size: calc(14 * var(--u));
+  line-height: calc(18.5 * var(--u));
   text-transform: uppercase;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .podium-days {
-  font-size: 12.5px;
-  font-weight: 500;
+  font-family: var(--font-body);
+  font-size: calc(14 * var(--u));
+  line-height: calc(18.2 * var(--u));
+  font-weight: 400;
   white-space: nowrap;
   flex: none;
-  font-variant-numeric: tabular-nums;
 }
 
-/* Rank 4+ clean rows */
+/* Rank 4+ clean rows (Figma 18:609..18:618: rank 34u col, exact 18u height + 8u gap = 26u pitch) */
 .record-row {
   display: grid;
-  grid-template-columns: 26px 1fr auto;
+  grid-template-columns: calc(34 * var(--u)) 1fr auto;
   align-items: center;
-  gap: 8px;
-  padding: 4px 6px;
-  border-radius: 8px;
-  font-size: 13.5px;
-  color: #a9bbd6;
+  gap: 0;
+  height: calc(18 * var(--u));
+  min-height: calc(18 * var(--u));
+  padding: 0;
+  border-radius: calc(6 * var(--u));
+  font-family: var(--font-body);
+  font-size: calc(14 * var(--u));
+  line-height: calc(18 * var(--u));
+  color: var(--fg-ink-muted);
+}
+.podium-card.rank-3 + .record-row {
+  margin-top: calc(4 * var(--u));
 }
 .record-row.own-record,
 .record-row.me {
   background: rgba(60, 179, 231, 0.18);
+  padding: calc(2 * var(--u)) calc(6 * var(--u));
+  margin-inline: calc(-6 * var(--u));
   color: var(--fg-ink-white);
 }
 .record-rank {
   font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 12px;
+  font-weight: 900;
+  font-size: calc(14 * var(--u));
+  line-height: calc(18 * var(--u));
   color: var(--fg-ink-muted);
 }
 .record-nick {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  padding-right: calc(8 * var(--u));
 }
 .record-days {
   white-space: nowrap;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: proportional-nums;
+  font-feature-settings: "tnum" 0;
 }
 
-/* ---------- 4. Bottom-Right Launch Dock (GT Белая/Чёрная + Поехали) ---------- */
+/* ---------- 4. Bottom-Right Launch Dock (Figma 17:2305 + 12:984: 4 cols wide, masked zero-seam car tabs) ---------- */
 .home-launch {
   grid-column: 3;
   grid-row: 2;
@@ -732,28 +916,47 @@
   grid-template-columns: 1fr 1fr;
   position: relative;
   z-index: 1;
-  margin-bottom: -36px;
+  height: calc(104 * var(--u));
+  margin-bottom: calc(-43 * var(--u));
+  --car-r: calc(43 * var(--u));
 }
 
 .car-tab {
-  height: 92px;
-  padding: 18px 10px 44px;
+  height: 100%;
+  padding: calc(23 * var(--u)) calc(10 * var(--u)) calc(62 * var(--u));
   border-radius: var(--r-md) var(--r-md) 0 0;
-  border: 1px solid rgba(255, 255, 255, 0.34);
+  border: 1px solid rgba(76, 97, 116, 0.40);
   border-bottom: 0;
-  background: rgba(218, 229, 242, 0.36);
+  background: rgba(9, 33, 53, 0.10);
   color: var(--fg-ink-dark);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
+  gap: calc(4 * var(--u));
   font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 13px;
-  line-height: 1.2;
+  font-weight: 900;
+  font-size: calc(14 * var(--u));
+  line-height: calc(18.5 * var(--u));
   text-transform: uppercase;
   white-space: nowrap;
   transition: background var(--dur-fast) var(--ease-ui), color var(--dur-fast) var(--ease-ui), border-color var(--dur-fast) var(--ease-ui);
+}
+.car-tab:first-child {
+  --car-btn-mask:
+    linear-gradient(#fff, #fff) 0 0 / 100% calc(100% - var(--car-r)) no-repeat,
+    radial-gradient(circle at 100% 100%, transparent calc(var(--car-r) - 0.5px), #fff var(--car-r)) 0 100% / var(--car-r) var(--car-r) no-repeat;
+  -webkit-mask: var(--car-btn-mask);
+  mask: var(--car-btn-mask);
+}
+.car-tab:last-child {
+  --car-btn-mask:
+    linear-gradient(#fff, #fff) 0 0 / 100% calc(100% - var(--car-r)) no-repeat,
+    radial-gradient(circle at 0% 100%, transparent calc(var(--car-r) - 0.5px), #fff var(--car-r)) 100% 100% / var(--car-r) var(--car-r) no-repeat;
+  -webkit-mask: var(--car-btn-mask);
+  mask: var(--car-btn-mask);
+}
+.car-tab:not(.on):hover {
+  background: rgba(9, 33, 53, 0.28);
 }
 #garage[data-car-color="black"] .car-tab:not(.on),
 #garage.is-renewal .car-tab:not(.on) {
@@ -765,12 +968,12 @@
   position: relative;
   z-index: 2;
   background: rgba(9, 33, 53, 0.60);
-  border-color: rgba(76, 97, 116, 0.90);
+  border-color: rgba(76, 97, 116, 1);
   color: var(--fg-ink-white);
 }
 .car-tab .ico-swatch {
-  width: 16px;
-  height: 16px;
+  width: calc(16 * var(--u));
+  height: calc(16 * var(--u));
 }
 
 .home-launch .btn-primary {
@@ -781,17 +984,25 @@
 /* ---------- 5. Portrait Main Menu (ALL portrait phones & tablets — Figma 1:51 / 17:2511 / 18:624) ---------- */
 @media (orientation: portrait) {
   #loading {
-    padding: calc(36px + var(--safe-t)) calc(22px + var(--safe-r)) calc(34px + var(--safe-b)) calc(22px + var(--safe-l));
+    padding: calc(24px + var(--safe-t)) calc(24px + var(--safe-r)) calc(24px + var(--safe-b)) calc(24px + var(--safe-l));
+  }
+  #loading.wipe-in {
+    animation: loadingCircleWipeMobile 480ms var(--ease-ui) forwards;
   }
   .loading-stack {
-    gap: 20px;
+    gap: 24px;
   }
   .loading-word {
-    font-size: clamp(42px, 12.2vw, 52px);
-    letter-spacing: -0.025em;
+    font-size: 50px;
+    line-height: 56.5px;
+    letter-spacing: 0;
   }
   #garage {
     padding: calc(16px + var(--safe-t)) calc(24px + var(--safe-r)) calc(24px + var(--safe-b)) calc(24px + var(--safe-l));
+  }
+  /* Desktop horizontal bg-blur 1:97 is desktop-only; portrait uses Figma 3:175 top sky wash only */
+  #garage:not(.is-renewal)::before {
+    display: none;
   }
   /* Figma 3:175 subtle top sky wash ONLY — zero bottom dark wall; sunlit road continues behind cards to y=100% */
   .menu-hero-bg::after {
@@ -811,153 +1022,235 @@
     background-size: cover;
     background-position: 50% 0%;
   }
+  .home-nav {
+    height: 40px;
+  }
   .brand-logo img {
     width: 143px;
     height: 39px;
   }
   .top-right {
-    gap: 12px;
+    gap: 20px;
+  }
+  .wallet-top {
+    height: 40px;
+    padding: 6px 12px;
+    gap: 2px;
+  }
+  #garage .icon-btn {
+    width: 40px;
+    height: 40px;
   }
   #garage:not(.is-renewal) .wallet-top,
   #garage:not(.is-renewal) .icon-btn {
-    background: linear-gradient(135deg, rgba(14, 38, 62, 0.24) 0%, rgba(44, 102, 146, 0.28) 100%);
-    border-color: rgba(255, 255, 255, 0.10);
+    background: linear-gradient(147deg, rgba(0, 0, 0, 0.06) 0%, rgba(60, 124, 163, 0.06) 100%);
+    border: 0;
   }
   .home-layout {
     display: flex;
     flex-direction: column;
     align-items: stretch;
     justify-content: flex-start;
-    padding-top: 24px;
+    padding-top: 29px;
     gap: 0;
   }
   .home-hero-title {
     margin-bottom: auto;
   }
   .hero-wordmark {
-    font-size: clamp(66px, 19.2vw, 78px);
-    line-height: 0.94;
-    letter-spacing: -0.025em;
+    font-size: clamp(64px, 20.5vw, 80px);
+    line-height: 84px;
+    letter-spacing: -1px;
   }
   .hero-dot {
-    width: 15px;
-    height: 15px;
-    margin-left: 6px;
+    width: 16px;
+    height: 16px;
+    margin-left: 8px;
   }
   .hero-subtitle {
-    font-size: clamp(20px, 5.9vw, 24px);
-    line-height: 1.16;
-    margin-top: 6px;
+    font-size: clamp(19px, 6.15vw, 24px);
+    line-height: 26.4px;
+    margin-top: 0;
+  }
+  #garage.is-renewal .hero-wordmark {
+    font-size: clamp(50px, 15.8vw, 66px);
+    line-height: 1.04;
+    white-space: nowrap;
+  }
+  #garage.is-renewal .hero-subtitle {
+    white-space: normal;
+    max-width: 100%;
+    font-size: clamp(15px, 4.4vw, 18px);
+    line-height: 1.22;
+    margin-top: 4px;
   }
   .home-content {
     margin-top: auto;
-    margin-bottom: 10px;
+    margin-bottom: 8px;
+    height: auto;
   }
   .home-tabs {
-    margin-bottom: -36px;
+    height: 68px;
+    margin-bottom: -24px;
   }
   .home-tabs button {
-    height: 82px;
-    padding: 17px 8px 42px;
-    font-size: clamp(11px, 3.3vw, 13px);
-    background: rgba(9, 33, 53, 0.16);
-    border-color: rgba(114, 146, 174, 0.34);
-    color: rgba(168, 194, 222, 0.56);
+    height: 100%;
+    padding: 15px 8px 36px;
+    font-size: clamp(11px, 3.1vw, 12px);
+    line-height: 15.8px;
+    background: rgba(9, 33, 53, 0.10);
+    border-color: rgba(76, 97, 116, 0.40);
+    color: #60798d;
+  }
+  .home-tabs button .tab-label {
+    line-height: 15.8px;
   }
   .home-tabs button.on {
-    background: rgba(9, 33, 53, 0.62);
-    border-color: rgba(114, 146, 174, 0.56);
+    background: rgba(9, 33, 53, 0.60);
+    border-color: rgba(76, 97, 116, 1);
     color: var(--fg-ink-white);
   }
   .slides {
-    background: rgba(9, 33, 53, 0.66);
-    border-color: rgba(114, 146, 174, 0.54);
+    height: 272px;
+    flex: none;
+    background: rgba(9, 33, 53, 0.60);
+    border-color: rgba(76, 97, 116, 1);
+  }
+  #garage.is-renewal .slides {
+    height: auto;
+    min-height: 272px;
+  }
+  #garage.is-renewal .insurance-slide {
+    padding: 14px 16px 14px;
+  }
+  #garage.is-renewal .ins {
+    gap: 10px;
+  }
+  #garage.is-renewal .ins-desc {
+    font-size: 11px;
+    line-height: 1.25;
   }
   .slide {
-    padding: 22px 22px 22px;
+    padding: 24px 23px 24px 24px;
   }
   .ins {
-    gap: 20px;
+    gap: 24px;
   }
   .ins-group {
-    gap: 8px;
+    gap: 12px;
   }
   .ins-toggle {
-    font-size: 16px;
-    gap: 10px;
-    min-height: 36px;
-    margin: -3px 0;
+    position: relative;
+    font-size: 14px;
+    line-height: 18.2px;
+    gap: 8px;
+    min-height: 20px;
+    margin: 0;
+  }
+  .ins-toggle::after {
+    content: '';
+    position: absolute;
+    inset: -8px -4px;
   }
   .chk,
   .chk .ico-chk {
-    width: 22px;
-    height: 22px;
+    width: 20px;
+    height: 20px;
     border-radius: 6px;
   }
   .osago-split-badge {
-    height: 30px;
+    height: 31px;
   }
   .osago-price-half {
-    padding: 0 9px 0 7px;
-    font-size: 13px;
+    padding: 4px 8px;
+    gap: 2px;
+    font-size: 12px;
+    line-height: 15.8px;
   }
   .osago-help {
-    padding: 0 11px;
-    font-size: 12.5px;
+    padding: 4px 8px;
+    font-size: 12px;
+    line-height: 15.6px;
   }
   .kasko-price-pill {
     height: 30px;
-    padding: 0 11px 0 7px;
-    font-size: 13px;
+    padding: 4px 8px;
+    gap: 2px;
+    font-size: 12px;
+    line-height: 15.8px;
   }
   .ins-desc {
     font-size: 12px;
-    line-height: 1.35;
-    color: #8fa6c6;
+    line-height: 16px;
+    color: var(--fg-ink-muted);
   }
-  .white-pill {
-    height: 22px;
-    padding: 0 10px;
-    font-size: 10.5px;
+  .kbm-pills-row {
+    margin-top: 0;
+    gap: 8px;
+  }
+  #garage .white-pill {
+    height: 21px;
+    padding: 4px 8px;
+    font-size: 10px;
+    line-height: 13.2px;
+    color: #0d1b27;
   }
   .records-slide {
-    height: 274px;
-    padding: 16px 14px;
+    padding: 23px 8px 4px 23px;
+  }
+  .records-scroll {
+    padding-right: 15px;
+  }
+  .records-list {
+    gap: 8px;
   }
   .podium-card {
-    height: 52px;
-    padding-left: 54px;
+    height: 40px;
+    padding: 0 24px 0 42px;
+  }
+  .record-row {
+    grid-template-columns: 31px 1fr auto;
+    height: 18px;
+    line-height: 18px;
   }
   .podium-trophy {
-    width: 60px;
-    height: 56px;
-    left: -8px;
+    width: 77px;
+    height: 70px;
+    left: -28px;
+    top: -4px;
+  }
+  .podium-days {
+    font-size: 12px;
+    line-height: 15.6px;
   }
   .car-color-tabs {
-    margin-bottom: -40px;
+    height: 70px;
+    margin-bottom: -25px;
+    --car-r: 25px;
   }
   .car-tab {
-    height: 84px;
-    padding: 15px 8px 46px;
-    font-size: clamp(11px, 3.2vw, 12.5px);
-    background: rgba(9, 33, 53, 0.22);
-    border-color: rgba(114, 146, 174, 0.34);
-    color: rgba(154, 182, 210, 0.56);
+    height: 100%;
+    padding: 13px 8px 36px;
+    font-size: clamp(11px, 3.1vw, 12px);
+    line-height: 15.8px;
+    background: rgba(9, 33, 53, 0.10);
+    border-color: rgba(76, 97, 116, 0.40);
+    color: #60798d;
   }
   #garage[data-car-color="black"] .car-tab:not(.on),
   #garage.is-renewal .car-tab:not(.on) {
-    background: rgba(9, 33, 53, 0.22);
-    border-color: rgba(114, 146, 174, 0.34);
-    color: rgba(154, 182, 210, 0.56);
+    background: rgba(9, 33, 53, 0.10);
+    border-color: rgba(76, 97, 116, 0.40);
+    color: #60798d;
   }
   .car-tab.on {
-    background: rgba(9, 33, 53, 0.64);
-    border-color: rgba(114, 146, 174, 0.56);
+    background: rgba(9, 33, 53, 0.60);
+    border-color: rgba(76, 97, 116, 1);
     color: var(--fg-ink-white);
   }
   .home-launch .btn-primary {
     height: 86px;
-    padding: 0 32px 0 38px;
+    padding: 24px 40px;
     font-size: 24px;
   }
   .home-launch .btn-primary .ico-wheel {
@@ -1017,6 +1310,12 @@
     width: 36px;
     height: 36px;
   }
+  .home-layout {
+    padding-top: 20px;
+  }
+  .hero-wordmark {
+    line-height: 1.05;
+  }
   .home-tabs button {
     font-size: clamp(10.5px, 3.1vw, 12px);
     padding-left: 6px;
@@ -1050,28 +1349,34 @@
     font-size: 18px;
   }
   .home-tabs {
-    margin-bottom: -28px;
+    height: 56px;
+    margin-bottom: -24px;
   }
   .home-tabs button {
-    height: 68px;
-    padding: 14px 6px 34px;
+    height: 100%;
+    padding: 10px 6px 30px;
+  }
+  .slides {
+    height: 244px;
   }
   .slide {
-    padding: 16px 16px 14px;
+    padding: 14px 16px 12px;
   }
   .ins {
-    gap: 12px;
+    gap: 10px;
   }
   .car-color-tabs {
-    margin-bottom: -32px;
+    height: 56px;
+    margin-bottom: -24px;
+    --car-r: 24px;
   }
   .car-tab {
-    height: 74px;
-    padding: 13px 8px 40px;
+    height: 100%;
+    padding: 9px 8px 30px;
   }
   .home-launch .btn-primary {
-    height: 70px;
-    font-size: 21px;
+    height: 64px;
+    font-size: 20px;
   }
 }
 
@@ -1100,16 +1405,29 @@
     font-size: clamp(15px, 1.9vw, 20px);
     margin-top: 3px;
   }
+  #garage.is-renewal .hero-subtitle {
+    white-space: normal;
+    max-width: min(360px, 50vw);
+    font-size: 13.5px;
+    line-height: 1.22;
+  }
   .home-tabs {
+    height: 60px;
     margin-bottom: -24px;
   }
   .home-tabs button {
-    height: 60px;
-    padding: 12px 8px 26px;
+    height: 100%;
+    padding: 11px 8px 30px;
     font-size: 11.5px;
   }
   .slide {
     padding: 14px 16px 14px;
+  }
+  #garage.is-renewal .insurance-slide {
+    padding: 10px 14px 10px;
+  }
+  #garage.is-renewal .ins {
+    gap: 8px;
   }
   .ins {
     gap: 12px;
@@ -1127,23 +1445,26 @@
     line-height: 1.24;
   }
   .records-slide {
-    height: 232px;
     padding: 12px 12px;
   }
   .podium-card {
     height: 48px;
-    padding-left: 50px;
+    padding-left: 54px;
   }
   .podium-trophy {
-    width: 54px;
-    height: 50px;
+    width: 82px;
+    height: 75px;
+    left: -30px;
+    top: -6px;
   }
   .car-color-tabs {
-    margin-bottom: -26px;
+    height: 64px;
+    margin-bottom: -24px;
+    --car-r: 24px;
   }
   .car-tab {
-    height: 68px;
-    padding: 12px 8px 32px;
+    height: 100%;
+    padding: 11px 8px 30px;
     font-size: 11.5px;
     color: var(--fg-ink-ice);
     background: rgba(9, 33, 53, 0.52);
@@ -1191,18 +1512,43 @@
     font-size: 14px;
     margin-top: 2px;
   }
-  .home-tabs {
+  #garage.is-renewal .hero-subtitle {
+    max-width: 100%;
+    font-size: 12.5px;
+    line-height: 1.15;
+  }
+  #garage.is-renewal .home-tabs {
+    height: 48px;
     margin-bottom: -20px;
   }
+  .home-tabs {
+    height: 56px;
+    margin-bottom: -24px;
+  }
   .home-tabs button {
-    height: 54px;
-    padding: 11px 6px 24px;
+    height: 100%;
+    padding: 9px 6px 28px;
     font-size: 10.5px;
     background: rgba(9, 33, 53, 0.42);
     color: #c4d6ec;
   }
   .slide {
     padding: 12px 14px 12px;
+  }
+  #garage.is-renewal .insurance-slide {
+    padding: 8px 12px 8px;
+  }
+  #garage.is-renewal .ins {
+    gap: 6px;
+  }
+  #garage.is-renewal .kasko-repair-bar {
+    padding: 5px 8px;
+    font-size: 11px;
+  }
+  #garage.is-renewal .kasko-repair-btn {
+    min-height: 30px;
+    padding: 5px 10px;
+    font-size: 11px;
   }
   .ins {
     gap: 10px;
@@ -1222,23 +1568,26 @@
     height: 24px;
   }
   .records-slide {
-    height: 196px;
     padding: 10px 10px;
   }
   .podium-card {
     height: 44px;
-    padding-left: 48px;
+    padding-left: 50px;
   }
   .podium-trophy {
-    width: 50px;
-    height: 46px;
+    width: 76px;
+    height: 70px;
+    left: -28px;
+    top: -6px;
   }
   .car-color-tabs {
+    height: 58px;
     margin-bottom: -24px;
+    --car-r: 24px;
   }
   .car-tab {
-    height: 60px;
-    padding: 10px 6px 28px;
+    height: 100%;
+    padding: 9px 6px 28px;
     font-size: 10.5px;
     color: var(--fg-ink-ice);
     background: rgba(9, 33, 53, 0.56);
@@ -1254,24 +1603,21 @@
   }
 }
 
-/* Year 1 static menu (#garage:not(.is-renewal)) has WebGL idle (dc=0), so frosted glass matches Figma on touch too.
+/* Year 1 static menu (#garage:not(.is-renewal)) has WebGL idle (dc=0), so frosted glass matches Figma BACKGROUND_BLUR(24) on touch too.
+   NEVER apply backdrop-filter to .wallet-top / .icon-btn (Figma has effects=[] on header pills!).
    Live 3D Year 2+ renewal (#garage.is-renewal) keeps ZERO backdrop-filter on touch devices per AGENTS.md! */
 #garage:not(.is-renewal) .home-tabs button,
 #garage:not(.is-renewal) .slides,
-#garage:not(.is-renewal) .car-tab,
-#garage:not(.is-renewal) .wallet-top,
-#garage:not(.is-renewal) .icon-btn {
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+#garage:not(.is-renewal) .car-tab {
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
 }
 @media (pointer: coarse) {
   #garage.is-renewal .home-tabs button,
   #garage.is-renewal .slides,
-  #garage.is-renewal .car-tab,
-  #garage.is-renewal .wallet-top,
-  #garage.is-renewal .icon-btn {
-    backdrop-filter: none !important;
+  #garage.is-renewal .car-tab {
     -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
   }
   #garage.is-renewal .slides,
   #garage.is-renewal .home-tabs button.on,

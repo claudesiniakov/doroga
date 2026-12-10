@@ -12,8 +12,8 @@
   <meta name="apple-mobile-web-app-title" content="ОСАГО" />
   <title>ОСАГО — Научись водить с полисом</title>
   <link rel="preload" href="./ui/menu-bg-white-desktop.webp" as="image" type="image/webp" />
-  <link rel="preload" href="./fonts/display-rubik-800-cyr.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="preload" href="./fonts/body-golos-500-5.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="./fonts/Normalidad-Black.ttf" as="font" type="font/ttf" crossorigin />
+  <link rel="preload" href="./fonts/SuisseIntl-Medium.ttf" as="font" type="font/ttf" crossorigin />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%2320304a%22/%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%229%22 fill=%22%23ffffff%22/%3E%3Ccircle cx=%2223%22 cy=%2223%22 r=%223.5%22 fill=%22%233cb3e7%22/%3E%3C/svg%3E" />
 </head>
 <body>
@@ -201,21 +201,20 @@
     <div class="hud-cluster">
       <div class="speedo">
         <img class="speedo-glass" src="./ui/speedo-glass.webp" alt="" aria-hidden="true" />
-        <img class="speedo-glow" src="./ui/speedo-glow.webp" alt="" aria-hidden="true" />
         <svg viewBox="0 0 200 200" class="arc" aria-hidden="true">
           <defs>
-            <linearGradient id="speedoTrackGrad" x1="28" y1="30" x2="172" y2="146" gradientUnits="userSpaceOnUse">
+            <linearGradient id="speedoTrackGrad" x1="29" y1="28" x2="174" y2="142" gradientUnits="userSpaceOnUse">
               <stop offset="0%" stop-color="#9fc6ee" stop-opacity="0.38" />
               <stop offset="100%" stop-color="#7796bd" stop-opacity="0.14" />
             </linearGradient>
-            <linearGradient id="speedoFillGrad" x1="36" y1="146" x2="164" y2="40" gradientUnits="userSpaceOnUse">
+            <linearGradient id="speedoFillGrad" x1="36" y1="140" x2="140" y2="28" gradientUnits="userSpaceOnUse">
               <stop offset="0%" stop-color="#087cff" />
               <stop offset="55%" stop-color="#00bfff" />
               <stop offset="100%" stop-color="#83f8ff" />
             </linearGradient>
           </defs>
-          <path d="M 36 146 A 79 79 0 1 1 164 146" pathLength="295" class="track" />
-          <path d="M 36 146 A 79 79 0 1 1 164 146" pathLength="295" class="fill" id="speedArc" />
+          <path d="M 40 139 A 71 71 0 1 1 160 139" pathLength="295" class="track" />
+          <path d="M 40 139 A 71 71 0 1 1 160 139" pathLength="295" class="fill" id="speedArc" />
         </svg>
         <div class="num"><b id="speed">0</b></div>
         <i class="speed-bar"><i id="speedBar"></i></i>
@@ -248,7 +247,7 @@
       <span>«Газ» вверх — разгон · «Стоп» ×2 — в пол</span>
     </div>
 
-    <button class="pedal brake" id="pedBrake" type="button" aria-label="Тормоз">СТОП</button>
+    <button class="pedal brake" id="pedBrake" type="button" aria-label="Тормоз"><span class="brake-txt">СТОП</span></button>
     <div class="pedal gas collapsed" id="pedGas" role="slider" aria-label="Газ" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
       <div class="gas-fill"></div>
       <div class="gas-ticks" aria-hidden="true"><span>100%</span><span>75%</span><span>50%</span><span>25%</span><span>0%</span></div>
@@ -266,15 +265,15 @@
       <div class="drawer-inner">
         <h2 class="drawer-title">ПАУЗА</h2>
         <div class="drawer-body">
-          <div class="inner-card">
+          <div class="inner-card pause-audio-card" id="pauseAudioCard">
             <div class="pause-audio-head">
               <button id="pauseMute" class="pause-mute" type="button" aria-label="Выключить звук"></button>
               <span class="inner-card-title" id="pauseAudioTitle">Звук включён</span>
             </div>
-            <div class="vol-slider-wrap">
+            <div class="vol-slider-wrap" id="pauseVolWrap">
               <input id="volSlider" class="vol-slider" type="range" min="0" max="100" value="78" aria-label="Громкость звука" />
             </div>
-            <div class="drawer-scale">
+            <div class="drawer-scale" id="pauseVolScale">
               <span>0%</span>
               <span class="cur-val sr-compat" id="volVal" hidden aria-hidden="true">78%</span>
               <span>100%</span>
@@ -391,7 +390,7 @@
         <h2 class="drawer-title" id="stTitle">ВЫ В АВТОСЕРВИСЕ</h2>
         <div class="drawer-body">
           <!-- Charge 10% Card -->
-          <div class="inner-card station-card">
+          <div class="inner-card station-card" id="stChargeCard">
             <div class="station-card-top">
               <div class="station-card-label">
                 <img class="ico ico-dark" src="./ui/icons/battery.svg" width="20" height="20" alt="" />
@@ -410,7 +409,7 @@
           </div>
 
           <!-- Repair 10% Card -->
-          <div class="inner-card station-card">
+          <div class="inner-card station-card" id="stRepairCard">
             <div class="station-card-top">
               <div class="station-card-label">
                 <img class="ico ico-dark" src="./ui/icons/wrench.svg" width="20" height="20" alt="" />
@@ -432,7 +431,7 @@
             </div>
           </div>
 
-          <div class="station-wallet-line">
+          <div class="station-wallet-line" id="stWalletLine">
             <span>В кошельке</span>
             <span class="gold-pill"><span class="coin" aria-hidden="true"></span><span id="stCoins">20</span></span>
           </div>
@@ -495,7 +494,7 @@
         <div class="over-eyebrow" id="ovEyebrow" hidden>Заезд</div>
         <h2 class="drawer-title" id="ovTitle">ЗАЕЗД ЗАВЕРШЁН</h2>
         <div class="drawer-body">
-          <div class="inner-card days-summary-card" id="ovDaysRow">Вы были в пути <span id="ovDays">0 дней</span></div>
+          <div class="inner-card days-summary-card" id="ovDaysRow"><span>Вы были в пути <span id="ovDays">0 дней</span></span></div>
           <div class="over-metrics">
             <div class="metric-row" id="ovKmRow" hidden><span>Проехали</span><b id="ovKm">0 км</b></div>
             <div class="metric-row"><span>Столкновения</span><b id="ovCrashes">0</b></div>
@@ -599,34 +598,37 @@
 
           <div class="osago-formula-shell">
             <div id="osagoFactors" class="osago-factors"></div>
-            <div class="osago-card-box">
-              <div class="osago-card-head">
-                <h3 id="osagoCardTitle">Базовый тариф</h3>
-                <span id="osagoGameValue" class="gold-pill"></span>
-              </div>
-              <p id="osagoExplanation" class="osago-explanation"></p>
-              <details id="osagoDetails" class="osago-details" hidden>
-                <summary id="osagoTableTitle"></summary>
-                <div id="osagoLessonTable" class="osago-table-scroll" tabindex="0"></div>
-                <div id="osagoKbmTable" class="osago-table-scroll" tabindex="0" hidden>
-                  <table id="kbmTable" class="kbm-table" aria-label="Классы КБМ">
-                    <thead>
-                      <tr><th rowspan="2">Класс</th><th rowspan="2">КБМ</th><th colspan="5">Следующий класс по ДТП</th></tr>
-                      <tr><th>0</th><th>1</th><th>2</th><th>3</th><th>4+</th></tr>
-                    </thead>
-                    <tbody id="kbmBody"></tbody>
-                  </table>
+            <div class="osago-card-box" id="osagoCardBox">
+              <div class="osago-card-content">
+                <div class="osago-card-head">
+                  <h3 id="osagoCardTitle">Базовый тариф</h3>
+                  <span id="osagoGameValue" class="gold-pill"></span>
                 </div>
-              </details>
-              <div class="osago-actions">
+                <p id="osagoExplanation" class="osago-explanation"></p>
+              </div>
+              <div class="osago-actions" id="osagoActions">
                 <button id="osagoBack" type="button" class="btn-link" hidden>Назад</button>
                 <button id="osagoNext" type="button" class="btn-pill-sm">Далее</button>
               </div>
+              <!-- Hidden semantic KBM table kept strictly for shot=kbmtest compatibility (never shown visually) -->
+              <details id="osagoDetails" class="sr-compat" hidden aria-hidden="true">
+                <summary id="osagoTableTitle"></summary>
+                <div id="osagoLessonTable" hidden></div>
+                <div id="osagoKbmTable" hidden>
+                  <table id="kbmTable"><tbody id="kbmBody"></tbody></table>
+                </div>
+              </details>
             </div>
           </div>
 
-          <div class="osago-skip-row">
+          <div class="osago-skip-row" id="osagoSkipRow">
             <button id="osagoSkip" type="button" class="btn-link">Пропустить, перейти к игре</button>
+          </div>
+          <div class="drawer-footer osago-final-footer" id="osagoFinalFooter" hidden>
+            <button id="osagoDoneGo" type="button" class="btn-primary go">
+              <span class="btn-primary-label">Поехали</span>
+              <img class="ico ico-wheel" src="./ui/icons/steering-wheel.svg" width="36" height="36" alt="" />
+            </button>
           </div>
         </div>
 

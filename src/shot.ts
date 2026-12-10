@@ -1221,7 +1221,8 @@ export async function runShot(kind: string, ctx: {
     const chaseKeptAfterRenew = d.yearNo === 2 && d.phase === 'drive' && d.chase.active && d.chaseCarPose.stage === 'pursuit' && d.chaseCarPose.visible;
     log.push(`POLICE_EDGE_AND_YEAR_CARRY: depOverlaps=${departOverlaps} depSteered=${departSteered} polHit=${polCollisionHit}(gap=${polMinGapAfterHit.toFixed(2)}) yearCarry=${chaseKeptAtBreak}/${chaseKeptAfterRenew}`);
 
-    // 18b. L-044: Рестарт после погони и поимки (арест / конец заезда) 100% очищает погоню, патруль, мигалки и тост!
+    // 18b. L-044 + арест -> итоги и рейтинг: после ареста кнопка #caughtRestart открывает #over с #recordForm,
+    // а рестарт 100% очищает погоню, патруль, мигалки и тост!
     await ctx.startDrive(true, 450);
     d.setSnow(false);
     d.traffic.clear();
@@ -1229,6 +1230,8 @@ export async function runShot(kind: string, ctx: {
     d.policeS = null;
     d.insurance = { kasko: false, osago: false, osagoPrice: 10 };
     d.v = 32;
+    // Накатываем несколько игровых дней через реальный игровой цикл, чтобы durationMs > 0
+    for (let i = 0; i < 60; i++) ctx.frame(1 / 20);
     d.startChase();
     // Симулируем ДТП во время погони (запускает toastTimer в onDamage) и поимку -> арест
     d.onDamage?.({
@@ -1241,6 +1244,22 @@ export async function runShot(kind: string, ctx: {
     }
     const arrestedBeforeRestart = Boolean(d.lastCaughtOutcome?.arrested);
     const activeAfterArrest = d.chase.active;
+    const caughtElArrest = document.getElementById('caught')!;
+    const caughtRestartBtn = document.getElementById('caughtRestart') as HTMLButtonElement;
+    const caughtShownOnArrest = caughtElArrest.classList.contains('show') && !caughtRestartBtn.hidden;
+    caughtRestartBtn.click();
+    const overElAfterArrest = document.getElementById('over')!;
+    const recordFormAfterArrest = document.getElementById('recordForm')!;
+    const ovDaysAfterArrest = document.getElementById('ovDays')?.textContent ?? '';
+    const daysAfterArrest = parseInt(ovDaysAfterArrest.replace(/\D+/g, ''), 10) || 0;
+    const arrestSummaryOk = caughtShownOnArrest
+      && !caughtElArrest.classList.contains('show')
+      && overElAfterArrest.classList.contains('show')
+      && !recordFormAfterArrest.hidden
+      && d.endReason === 'arrest'
+      && daysAfterArrest >= 5
+      && !d.chase.active && !d.chaseCarPose.visible;
+    log.push(`ARREST_SUMMARY_RECORD: pass=${arrestSummaryOk} caughtShown=${caughtShownOnArrest} overShown=${overElAfterArrest.classList.contains('show')} formVis=${!recordFormAfterArrest.hidden} reason=${d.endReason} days="${ovDaysAfterArrest}"`);
     ctx.enterGarage();
     const chaseActiveInGarage = d.chase.active || d.chaseCarPose.visible;
     await ctx.startDrive(true, 450);

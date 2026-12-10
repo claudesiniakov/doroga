@@ -8,7 +8,18 @@ Be ruthless, specific, and honest. A single leaked legacy component, a mismatche
 
 ## 1. Six Scoring Axes (Total `score_10` from `0.0` to `10.0`)
 
-1. **Figma Fidelity (`IN_FIGMA` screens)** — Inspect **`sheets/sheet_component_crops.png` FIRST (native 1:1 pixel scale)** and compare every `sheet_figma_vs_build_*.png` side-by-side:
+1. **Figma Fidelity (`IN_FIGMA` screens)** — Inspect **`frame-coverage-report.json` (54/54 frames + 3/3 COMPONENT_SET)**, **`node-diff-report.json` (Desktop 1280×714 + Mobile 390×844 + Wide 1920×1080 + Playwright hover/pressed/disabled)**, **`diff/diff_*.png` 3-panel 1:1 Pixel-Diff Heatmaps (Desktop + Mobile)**, and **`sheets/sheet_component_crops.png` FIRST (native 1:1 pixel scale)** and compare every `sheet_figma_vs_build_*.png` side-by-side:
+   - **Automated Frame-Coverage, Full-Style Node-Diff & Interactive-State Automatic Blocker Check (v5.0 — L-046..L-053):**
+     - If `frame-coverage-report.json` or `node-diff-report.json` contains ANY `FAIL` (including ANY unmapped Figma frame, ANY invented CSS border / extra `backdrop-filter: blur` / wrong fill opacity / wrong text color / wrong padding or gap, ANY missing variant like `pause_muted`/`station_nocoins`/`menu_kasko`/`over_nick_err`/`hud_gas_mobile`, or ANY failed `STATE_*` Playwright hover/pressed/disabled check), you MUST output `REJECT` / `FIX_FIRST` — never override a failed deterministic fidelity gate!
+     - Inspect EVERY magenta diff heatmap (`diff/diff_*.png`, including `menu_header_pills` & `hud_header_pills` 1:1 header crops): flag as an immediate **Blocker (`REJECT`)**:
+       - Any **invented border, invented `backdrop-filter: blur`, or visibly darkened fill** on borderless subtle Figma controls (e.g. top-right `badge_coin` / `sound` / `pause` pills, `.btn-pill-sm`, `.pause-mute`) vs `L-053_bad.png`.
+       - Any **double-glass / double-blur overlap artifact** between folder tabs (`СТРАХОВКА НА ГОД`/`РЕЙТИНГ` or `GT БЕЛАЯ`/`GT ЧЁРНАЯ`) and card/CTA.
+       - Any **non-transparent price pill left half** (`.osago-price-half` / `.kasko-price-pill` painted opaque dark instead of Figma translucent glass).
+       - Any **misaligned or left-clipped rating podium trophy** or **container height jump** when switching `Страховка на год` ↔ `Рейтинг` or stepping through `#kbm` steps 1–7.
+       - Any **speedometer dial bleeding through or below the calendar capsule**, or missing/washed-out Figma speedometer ring assets.
+       - Any **tiny fixed-pixel menu/drawer on `wide_1920x1080`** (must scale proportionally to Figma columns!).
+       - Any **wrong `#kbm` wizard chrome** (extra `Назад` button, collapsible `<details>` tables, wrong `В ИГРЕ: КТ = 1` badge copy, missing 3rd `passed` pill state, missing step-7 primary `Поехали` CTA, wrong `Далее` button gradient).
+       - Any **hover background circle on `.drawer-close`** or missing Figma hover/active states.
    - **Native 1:1 Component Chrome Purity (AUTOMATIC BLOCKER CHECK):** Inspect EVERY banner, toast, micro-toast, speedometer, telemetry pill, and button in `sheet_component_crops.png` at 100% scale! Flag as an immediate **Blocker (`REJECT`)**:
      - Any **double border / nested frame** (e.g. an outer CSS border/box wrapping a transparent glowing PNG with its own inner rim).
      - Any **stretched or squashed raster chrome** (distorted pill corners or stretched glare spots).

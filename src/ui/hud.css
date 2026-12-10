@@ -61,32 +61,34 @@
   50%, 100% { opacity: 0.9; }
 }
 
-/* ---------- 1. Top Telemetry & Action Row ---------- */
+/* ---------- 1. Top Telemetry & Action Row (Figma 18:807 — scales cleanly with --u on 1920x1080) ---------- */
 .hud-top {
   position: fixed;
-  top: calc(16px + var(--safe-t));
-  left: calc(16px + var(--safe-l));
-  right: calc(16px + var(--safe-r));
+  top: calc(16 * var(--u) + var(--safe-t));
+  left: calc(16 * var(--u) + var(--safe-l));
+  right: calc(16 * var(--u) + var(--safe-r));
   z-index: 4;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
+  gap: calc(12 * var(--u));
 }
 
 .hud-left {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 8px;
+  gap: calc(8 * var(--u));
 }
 
-/* Unified Split Capsule: Battery (left) + Body HP (right) — Figma 18:807 (216x52 each, r=24, rgba(9,33,53,0.6)) */
+/* Unified Split Capsule: Battery (left) + Body HP (right) — Figma 18:807 (18:837 [16,16 216x52] + 18:881 [231,16 216x52] = 431x52, r=24, rgba(9,33,53,0.6), stroke #88A2B9->#57758D) */
 .telemetry-capsule {
   display: inline-flex;
   align-items: stretch;
+  width: calc(431 * var(--u));
+  height: calc(52 * var(--u));
   border-radius: var(--r-md);
-  border: 1px solid rgba(136, 162, 185, 0.72);
+  border: 1px solid #88a2b9;
   background: rgba(9, 33, 53, 0.60);
   box-shadow: var(--sh-glass);
   overflow: hidden;
@@ -95,25 +97,32 @@
 .fuel {
   display: flex;
   align-items: center;
-  gap: 10px;
-  width: 216px;
-  height: 52px;
-  padding: 0 16px;
+  flex: 1 1 50%;
+  min-width: 0;
+  gap: calc(8 * var(--u));
+  height: 100%;
+  padding: 0 calc(15 * var(--u));
 }
 .fuel.hp {
   border-left: 1px solid rgba(136, 162, 185, 0.42);
 }
 .fuel .ic {
-  width: 20px;
-  height: 20px;
+  width: calc(20 * var(--u));
+  height: calc(20 * var(--u));
   flex: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
 }
+.fuel .ic svg,
+.fuel .ic img {
+  width: 100%;
+  height: 100%;
+}
 .fuel .fbar {
   flex: 1 1 auto;
-  height: 5px;
+  height: calc(5 * var(--u));
+  margin-right: calc(4 * var(--u));
   border-radius: var(--r-pill);
   background: #7688ac;
   overflow: hidden;
@@ -137,14 +146,16 @@
 .fuel-pct {
   display: inline-flex;
   align-items: baseline;
-  min-width: 40px;
+  min-width: calc(40 * var(--u));
   justify-content: flex-end;
   font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 14px;
-  line-height: 1;
-  color: rgba(255, 255, 255, 0.56);
-  font-variant-numeric: tabular-nums;
+  font-weight: 900;
+  font-size: calc(14 * var(--u));
+  line-height: calc(18.5 * var(--u));
+  color: #ffffff;
+  opacity: 0.5;
+  font-variant-numeric: proportional-nums;
+  font-feature-settings: "tnum" 0;
 }
 .fuel.pulse {
   animation: hudPulse 320ms var(--ease-ui);
@@ -157,11 +168,11 @@
 
 .hud-note {
   display: none;
-  padding: 4px 12px;
+  padding: calc(4 * var(--u)) calc(12 * var(--u));
   border-radius: var(--r-pill);
   background: var(--fg-glass-dark-solid);
   border: 1px solid var(--fg-border-glass);
-  font-size: 12px;
+  font-size: calc(12 * var(--u));
   font-weight: 600;
   color: var(--fg-ink-ice);
 }
@@ -180,38 +191,40 @@
   color: var(--fg-gold-light);
 }
 
-/* Top-Right Controls: Coins Pill + Sound + Pause (Figma 18:807 — borderless soft sky-glass) */
+/* Top-Right Controls: Coins Pill + Sound + Pause (Figma 18:807: ZERO border, ZERO blur, op=0.40 coins / op=0.50 buttons, gap=20u) */
 .hud-right {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 8px;
+  gap: calc(8 * var(--u));
 }
 
 .hud-right-bar {
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: calc(20 * var(--u));
 }
 
 .coins {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  height: 40px;
-  padding: 6px 14px 6px 10px;
+  gap: calc(2 * var(--u));
+  height: calc(40 * var(--u));
+  padding: calc(6 * var(--u)) calc(12 * var(--u));
   border-radius: var(--r-pill);
-  background: linear-gradient(135deg, rgba(9, 28, 48, 0.72) 0%, rgba(28, 72, 108, 0.66) 100%);
-  border: 1px solid rgba(136, 162, 185, 0.28);
+  background: linear-gradient(147deg, rgba(0, 0, 0, 0.40) 0%, rgba(60, 124, 163, 0.40) 100%);
+  border: 0;
   font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 16px;
-  color: var(--fg-ink-white);
-  font-variant-numeric: tabular-nums;
+  font-weight: 900;
+  font-size: calc(16 * var(--u));
+  line-height: calc(21.1 * var(--u));
+  color: var(--fg-ink-ice);
+  font-variant-numeric: proportional-nums;
+  font-feature-settings: "tnum" 0;
 }
 .coins .coin {
-  width: 28px;
-  height: 28px;
+  width: calc(28 * var(--u));
+  height: calc(28 * var(--u));
 }
 .coins.debt {
   background: rgba(186, 40, 30, 0.84);
@@ -222,10 +235,10 @@
 }
 
 .hud-right-bar .icon-btn {
-  width: 40px;
-  height: 40px;
-  background: linear-gradient(135deg, rgba(9, 28, 48, 0.72) 0%, rgba(28, 72, 108, 0.66) 100%);
-  border: 1px solid rgba(136, 162, 185, 0.28);
+  width: calc(40 * var(--u));
+  height: calc(40 * var(--u));
+  background: linear-gradient(147deg, rgba(0, 0, 0, 0.50) 0%, rgba(60, 124, 163, 0.50) 100%);
+  border: 0;
   color: var(--fg-ink-ice);
 }
 
@@ -233,35 +246,34 @@
   display: none;
 }
 
-/* ---------- 2. Neon Glass Event Banners & Micro-Toasts (Figma 19:2517 / 19:2798 / 19:3528 / 19:3856) ----------
-   Non-Negotiable L-041: ZERO CSS background-color / border / box-shadow on the banner box!
-   The 962x321 (481x160 @1x, 3.00:1) transparent Figma chrome renders via ::before with exact
-   calibrated negative glow bleed so visible capsule edges stay crisp with ZERO double borders. */
+/* ---------- 2. Neon Glass Event Banners & Micro-Toasts (Figma 19:2517 / 19:2798 / 19:3528 / 19:3856 — 100% var(--u) scaled!) ----------
+   Non-Negotiable L-041 & L-054: ZERO CSS background-color / border / box-shadow on the banner box, AND 100% var(--u) proportional scaling!
+   The 962x321 (481x160 @1x) transparent Figma chrome renders via ::before at [-6u, 49u, 482u x 160u] with 17u clean clearance below telemetry! */
 .banner {
   position: fixed;
-  top: calc(85px + var(--safe-t));
-  left: calc(15px + var(--safe-l));
+  top: calc(85 * var(--u) + var(--safe-t));
+  left: calc(15 * var(--u) + var(--safe-l));
   z-index: 4;
   isolation: isolate;
-  width: 440px;
-  height: 88px;
-  padding: 20px 24px 16px 22px;
+  width: calc(440 * var(--u));
+  height: calc(88 * var(--u));
+  padding: calc(20 * var(--u)) calc(18 * var(--u)) calc(16 * var(--u)) calc(21 * var(--u));
   display: flex;
   align-items: flex-start;
-  gap: 10px;
+  gap: calc(8 * var(--u));
   background: none;
   border: 0;
   border-radius: 0;
   box-shadow: none;
   overflow: visible;
   opacity: 0;
-  transform: translateY(-10px);
+  transform: translateY(calc(-10 * var(--u)));
   transition: opacity 200ms var(--ease-ui), transform 200ms var(--ease-ui);
 }
 .banner::before {
   content: '';
   position: absolute;
-  inset: -36px -21px;
+  inset: calc(-36 * var(--u)) calc(-21 * var(--u));
   z-index: -1;
   pointer-events: none;
   background-image: url('/ui/banner-micro.webp');
@@ -287,32 +299,38 @@
 }
 
 .banner-ic {
-  width: 24px;
-  height: 24px;
-  margin-top: 1px;
+  width: calc(24 * var(--u));
+  height: calc(24 * var(--u));
+  margin-top: 0;
   flex: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+}
+.banner-ic img,
+.banner-ic svg {
+  width: 100%;
+  height: 100%;
 }
 .banner-content {
   flex: 1 1 auto;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: calc(4 * var(--u));
 }
 .banner-head {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 8px;
+  gap: calc(8 * var(--u));
 }
 .banner-title {
+  margin-top: calc(2 * var(--u));
   font-family: var(--font-body);
   font-weight: 500;
-  font-size: 18px;
-  line-height: 20px;
+  font-size: calc(18 * var(--u));
+  line-height: calc(19.8 * var(--u));
   background: linear-gradient(180deg, #ffffff 0%, #cae4f9 100%);
   -webkit-background-clip: text;
   background-clip: text;
@@ -333,48 +351,55 @@
   color: transparent;
 }
 .banner-head .white-pill {
-  margin-top: -9px;
-  margin-right: -4px;
-  height: 24px;
-  padding: 0 9px;
-  font-size: 11px;
+  margin-top: calc(-9 * var(--u));
+  margin-right: 0;
+  height: calc(24 * var(--u));
+  padding: calc(4 * var(--u)) calc(8 * var(--u));
+  gap: calc(2 * var(--u));
+  font-size: calc(12 * var(--u));
+  line-height: calc(15.8 * var(--u));
   flex: none;
 }
 .banner-sub {
   font-family: var(--font-body);
   font-weight: 400;
-  font-size: 14px;
-  line-height: 18px;
+  font-size: calc(14 * var(--u));
+  line-height: calc(18.2 * var(--u));
   color: rgba(255, 255, 255, 0.90);
   display: flex;
   flex-wrap: nowrap;
   align-items: center;
-  gap: 6px;
+  gap: calc(6 * var(--u));
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow: visible;
+}
+.banner-sub:has(.gold-pill) {
+  margin-top: calc(-5 * var(--u));
 }
 .banner-sub .gold-pill {
-  min-height: 24px;
-  padding: 2px 8px 2px 6px;
-  font-size: 13px;
+  min-height: calc(29 * var(--u));
+  height: calc(29 * var(--u));
+  padding: calc(4 * var(--u)) calc(8 * var(--u));
+  gap: calc(2 * var(--u));
+  font-size: calc(16 * var(--u));
+  line-height: calc(21.1 * var(--u));
 }
 .banner-sub .gold-pill .coin {
-  width: 17px;
-  height: 17px;
+  width: calc(20 * var(--u));
+  height: calc(20 * var(--u));
 }
 
-/* Top-Center 2-Slot Micro-Toast Stack (#comboStack — Figma 19:3856: 212x71 each, 3:1 exact) */
+/* Top-Center 2-Slot Micro-Toast Stack (#comboStack — Figma 19:3856 / 19:3924: 22:4341 [574,8 212x71], center=680u=50%+40u, step=49u) */
 .combo-stack {
   position: fixed;
-  top: calc(24px + var(--safe-t));
-  left: 50%;
+  top: calc(24 * var(--u) + var(--safe-t));
+  left: calc(50% + 40 * var(--u));
   transform: translateX(-50%);
   z-index: 5;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: calc(9 * var(--u));
   pointer-events: none;
 }
 .combo-badge {
@@ -383,10 +408,10 @@
   display: none;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  width: 204px;
-  height: 41px;
-  padding: 0 16px;
+  gap: calc(8 * var(--u));
+  min-width: calc(192 * var(--u));
+  height: calc(40 * var(--u));
+  padding: 0 calc(16 * var(--u));
   background: none;
   border: 0;
   border-radius: 0;
@@ -394,18 +419,18 @@
   overflow: visible;
   font-family: var(--font-body);
   font-weight: 500;
-  font-size: 17px;
-  line-height: 20px;
+  font-size: calc(18 * var(--u));
+  line-height: calc(19.8 * var(--u));
   color: #edf6ff;
   white-space: nowrap;
   opacity: 0;
-  transform: translateY(-6px);
+  transform: translateY(calc(-6 * var(--u)));
   transition: opacity 200ms var(--ease-ui), transform 200ms var(--ease-ui);
 }
 .combo-badge::before {
   content: '';
   position: absolute;
-  inset: -16px -10px;
+  inset: calc(-16 * var(--u)) calc(-10 * var(--u));
   z-index: -1;
   pointer-events: none;
   background-image: url('/ui/banner-micro.webp');
@@ -417,16 +442,41 @@
   position: relative;
   z-index: 1;
 }
+.combo-badge .combo-ic {
+  width: calc(24 * var(--u));
+  height: calc(24 * var(--u));
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.combo-badge .combo-ic img,
+.combo-badge .combo-ic svg {
+  width: 100%;
+  height: 100%;
+}
+.combo-badge .combo-txt {
+  background: linear-gradient(180deg, #ffffff 0%, #cae4f9 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
 .combo-badge.gold {
   color: #fefbe8;
+}
+.combo-badge.gold .combo-txt {
+  background: linear-gradient(180deg, #ffffff 0%, #f9f3ca 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 .combo-badge.gold::before {
   background-image: url('/ui/banner-ok.webp');
   opacity: 0.92;
 }
 .combo-badge .coin {
-  width: 24px;
-  height: 24px;
+  width: calc(28 * var(--u));
+  height: calc(28 * var(--u));
 }
 .combo-badge.on {
   display: inline-flex;
@@ -434,16 +484,16 @@
   transform: translateY(0);
 }
 
-/* Secondary Event Toast (#toast — exact 440x88 + 482x160 ::before Figma chrome, zero double border!) */
+/* Secondary Event Toast (#toast — exact 440u x 88u + 482u x 160u ::before Figma chrome, 100% var(--u) scaled!) */
 .toast {
   position: fixed;
-  top: calc(85px + var(--safe-t));
-  left: calc(15px + var(--safe-l));
+  top: calc(85 * var(--u) + var(--safe-t));
+  left: calc(15 * var(--u) + var(--safe-l));
   z-index: 5;
   isolation: isolate;
-  width: 440px;
-  height: 88px;
-  padding: 20px 24px 16px 22px;
+  width: calc(440 * var(--u));
+  height: calc(88 * var(--u));
+  padding: calc(20 * var(--u)) calc(18 * var(--u)) calc(16 * var(--u)) calc(21 * var(--u));
   display: flex;
   align-items: flex-start;
   background: none;
@@ -453,16 +503,16 @@
   overflow: visible;
   color: var(--fg-ink-white);
   opacity: 0;
-  transform: translateY(-6px);
+  transform: translateY(calc(-6 * var(--u)));
   transition: opacity 200ms var(--ease-ui), transform 200ms var(--ease-ui);
 }
 .banner.on ~ .toast:not(.is-chase) {
-  top: calc(184px + var(--safe-t));
+  top: calc(184 * var(--u) + var(--safe-t));
 }
 .toast::before {
   content: '';
   position: absolute;
-  inset: -36px -21px;
+  inset: calc(-36 * var(--u)) calc(-21 * var(--u));
   z-index: -1;
   pointer-events: none;
   background-image: url('/ui/banner-warn.webp');
@@ -486,28 +536,29 @@
 .toast-row {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
+  gap: calc(8 * var(--u));
   width: 100%;
 }
 .toast.is-chase {
   top: auto;
   left: 50%;
-  bottom: calc(20px + var(--safe-b));
-  transform: translate(-50%, 8px);
-  width: 440px;
-  height: 88px;
+  bottom: calc(20 * var(--u) + var(--safe-b));
+  transform: translate(-50%, calc(8 * var(--u)));
+  width: calc(440 * var(--u));
+  height: calc(88 * var(--u));
 }
 .toast.is-chase.on {
   transform: translate(-50%, 0);
 }
 
-/* ---------- 3. Circular Glass Speedometer & Calendar Capsule (Figma 18:807: 200x200 + 227x54) ---------- */
+/* ---------- 3. Circular Glass Speedometer & Calendar Capsule (Figma 18:807: 18:977 [1049,494 200x200] + 18:893 [1032,633 227x54]) ----------
+   L-051: Calendar capsule cleanly overlaps & masks the bottom of the speedometer (overlap=61u) so dial NEVER bleeds through or below! */
 .hud-cluster {
   position: fixed;
-  right: calc(21px + var(--safe-r));
-  bottom: calc(22px + var(--safe-b));
+  right: calc(21 * var(--u) + var(--safe-r));
+  bottom: calc(27 * var(--u) + var(--safe-b));
   z-index: 4;
-  width: 227px;
+  width: calc(227 * var(--u));
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -515,37 +566,33 @@
 
 .speedo {
   position: relative;
-  width: 200px;
-  height: 200px;
-  margin-bottom: -48px;
+  width: calc(200 * var(--u));
+  height: calc(200 * var(--u));
+  margin-bottom: calc(-61 * var(--u));
   z-index: 1;
   display: flex;
   align-items: center;
   justify-content: center;
+  /* Clip bottom of speedometer cleanly inside calendar capsule top so ZERO dial/glow bleeds below or through it */
+  clip-path: inset(0 0 calc(56 * var(--u)) 0);
 }
 .speedo::before {
   content: '';
   position: absolute;
-  inset: 21px;
+  inset: calc(24 * var(--u));
   border-radius: 50%;
   pointer-events: none;
-  background: radial-gradient(circle at 50% 46%, rgba(8, 22, 42, 0.72) 0%, rgba(10, 28, 52, 0.56) 62%, rgba(10, 28, 52, 0) 80%);
+  background: radial-gradient(circle at 50% 48%, rgba(6, 20, 38, 0.88) 0%, rgba(9, 28, 50, 0.78) 68%, rgba(9, 28, 50, 0) 96%);
 }
 
-.speedo-glass,
-.speedo-glow {
+.speedo-glass {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: contain;
   pointer-events: none;
-}
-.speedo-glass {
-  opacity: 0.90;
-}
-.speedo-glow {
-  opacity: 0.88;
+  opacity: 0.92;
 }
 
 .speedo .arc {
@@ -564,11 +611,11 @@
 .speedo .arc .fill {
   fill: none;
   stroke: url(#speedoFillGrad);
-  stroke-width: 6;
+  stroke-width: 6.5;
   stroke-linecap: round;
   stroke-dasharray: 295;
   stroke-dashoffset: 295;
-  filter: drop-shadow(0 0 8px rgba(48, 210, 255, 0.88));
+  filter: drop-shadow(0 0 8px rgba(0, 191, 255, 0.95)) drop-shadow(0 0 18px rgba(8, 124, 255, 0.68));
 }
 
 .speedo .num {
@@ -577,15 +624,16 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin-bottom: 18px;
+  margin-bottom: calc(18 * var(--u));
 }
 .speedo .num b {
   font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 50px;
-  line-height: 1;
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
+  font-weight: 900;
+  font-size: calc(50 * var(--u));
+  line-height: calc(66 * var(--u));
+  letter-spacing: 0;
+  font-variant-numeric: proportional-nums;
+  font-feature-settings: "tnum" 0;
   background: linear-gradient(180deg, #ffffff 0%, #a7c3e2 100%);
   -webkit-background-clip: text;
   background-clip: text;
@@ -596,34 +644,38 @@
   display: none;
 }
 
-/* Calendar Capsule (Figma 18:807 Content 227x54, r=24, rgba(9,33,53,0.6)) */
+/* Calendar Capsule (Figma 18:893 [1032,633 227x54], r=24, rgba(9,33,53,0.60), stroke #88A2B9->#57758D, sits strictly ON TOP of speedometer) */
 .calendar-pill {
   position: relative;
-  z-index: 2;
-  width: 227px;
-  height: 54px;
-  padding: 0 18px;
+  z-index: 3;
+  width: calc(227 * var(--u));
+  height: calc(54 * var(--u));
+  padding: 0 calc(16 * var(--u));
   border-radius: var(--r-md);
-  border: 1px solid rgba(136, 162, 185, 0.72);
+  border: 1px solid #88a2b9;
   background: rgba(9, 33, 53, 0.60);
   box-shadow: var(--sh-glass);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: calc(10 * var(--u));
   overflow: hidden;
 }
 .calendar-left {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: calc(8 * var(--u));
   min-width: 0;
+}
+.calendar-left .ico {
+  width: calc(20 * var(--u));
+  height: calc(20 * var(--u));
 }
 .calendar-month {
   font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 13.5px;
-  line-height: 1.2;
+  font-weight: 900;
+  font-size: calc(14 * var(--u));
+  line-height: calc(18 * var(--u));
   text-transform: uppercase;
   background: linear-gradient(180deg, #ffffff 0%, #cae4f9 100%);
   -webkit-background-clip: text;
@@ -633,20 +685,17 @@
 }
 .calendar-days {
   font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 13.5px;
-  line-height: 1.2;
-  color: rgba(255, 255, 255, 0.54);
+  font-weight: 900;
+  font-size: calc(14 * var(--u));
+  line-height: calc(18.5 * var(--u));
+  word-spacing: -0.14em;
+  color: rgba(255, 255, 255, 0.50);
   white-space: nowrap;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: proportional-nums;
+  font-feature-settings: "tnum" 0;
 }
 .year-mini-bar {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 3px;
-  background: rgba(255, 255, 255, 0.1);
+  display: none;
 }
 .year-mini-bar > i {
   display: block;
@@ -666,17 +715,17 @@
 .controls-hint {
   position: fixed;
   left: 50%;
-  bottom: calc(20px + var(--safe-b));
+  bottom: calc(20 * var(--u) + var(--safe-b));
   transform: translateX(-50%);
   z-index: 3;
   display: inline-flex;
   align-items: center;
-  gap: 14px;
-  padding: 8px 16px;
+  gap: calc(14 * var(--u));
+  padding: calc(8 * var(--u)) calc(16 * var(--u));
   border-radius: var(--r-pill);
   background: rgba(9, 33, 53, 0.66);
   border: 1px solid rgba(136, 162, 185, 0.35);
-  font-size: 12.5px;
+  font-size: calc(12.5 * var(--u));
   color: var(--fg-ink-ice);
   transition: opacity 320ms var(--ease-ui);
 }
@@ -691,26 +740,26 @@ html.shot .touch-hint {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 20px;
-  padding: 1px 5px;
-  margin-right: 3px;
-  border-radius: 5px;
+  min-width: calc(20 * var(--u));
+  padding: calc(1 * var(--u)) calc(5 * var(--u));
+  margin-right: calc(3 * var(--u));
+  border-radius: calc(5 * var(--u));
   background: rgba(255, 255, 255, 0.16);
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: 10px;
+  font-size: calc(10 * var(--u));
   color: var(--fg-ink-white);
 }
 .touch-hint {
   display: none;
 }
 
-/* Desktop backdrop blur ONLY on pointer:fine */
+/* Desktop backdrop blur ONLY on pointer:fine (Figma 18:807 BACKGROUND_BLUR r=24) */
 @media (pointer: fine) {
   .telemetry-capsule,
   .calendar-pill {
-    backdrop-filter: blur(22px);
-    -webkit-backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(24px);
+    backdrop-filter: blur(24px);
   }
 }
 
@@ -734,19 +783,19 @@ html.shot .touch-hint {
   .telemetry-capsule,
   .calendar-pill,
   .pedal {
-    backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
-    background-color: var(--fg-glass-dark-solid);
+    backdrop-filter: none !important;
+    background-color: rgba(9, 33, 53, 0.60);
   }
 
-  /* Unified Bottom Control Dock: Portrait Touch ONLY (Landscape touch overrides cleanly to corner pads below!) */
+  /* Unified Bottom Control Dock: Portrait Touch ONLY (Figma 18:809: rgba(9,33,53,0.60), stroke #334F69->#2A4357) */
   .pedal {
     display: flex;
     position: fixed;
     bottom: calc(8px + var(--safe-b));
     z-index: 3;
-    border: 1px solid rgba(51, 79, 105, 0.85);
-    background: var(--fg-glass-dark-solid);
+    border: 1px solid #334f69;
+    background: rgba(9, 33, 53, 0.60);
     box-shadow: var(--sh-glass);
     touch-action: none;
     user-select: none;
@@ -755,18 +804,25 @@ html.shot .touch-hint {
   .pedal.brake {
     left: calc(8px + var(--safe-l));
     width: calc(50% - 8px - var(--safe-l));
-    height: 158px;
-    border-radius: 20px 0 0 20px;
+    height: 162px;
+    border-radius: 20px 20px 0 20px;
     border-right: 0;
-    align-items: center;
+    align-items: flex-start;
     justify-content: flex-start;
-    padding-left: 18px;
-    padding-bottom: 18px;
+    padding-top: 40px;
+    padding-left: 24px;
+    padding-bottom: 0;
+  }
+  .pedal.brake .brake-txt {
     font-family: var(--font-display);
-    font-weight: 800;
-    font-size: 20px;
+    font-weight: 900;
+    font-size: 24px;
+    line-height: 31.7px;
     text-transform: uppercase;
-    color: #ff9f6a;
+    background: linear-gradient(180deg, #f8d1b9 0%, #ff965e 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
   }
   .pedal.brake.on {
     background: linear-gradient(180deg, rgba(230, 81, 61, 0.55) 0%, rgba(16, 36, 56, 0.92) 100%);
@@ -776,19 +832,19 @@ html.shot .touch-hint {
   .pedal.gas {
     right: calc(8px + var(--safe-r));
     width: calc(50% - 8px - var(--safe-r));
-    height: 310px;
+    height: 335px;
     border-radius: 20px 20px 20px 0;
     overflow: hidden;
     flex-direction: column;
     align-items: flex-end;
     justify-content: flex-end;
-    padding-right: 22px;
-    padding-bottom: 48px;
+    padding-right: 35px;
+    padding-bottom: 73px;
     transition: height 180ms var(--ease-ui);
   }
   .pedal.gas.collapsed {
-    height: 158px;
-    border-radius: 0 20px 20px 0;
+    height: 162px;
+    border-radius: 20px 20px 20px 0;
     border-left: 0;
   }
   .pedal.gas.dragging {
@@ -809,9 +865,9 @@ html.shot .touch-hint {
 
   .gas-ticks {
     position: absolute;
-    top: 10px;
+    top: 7px;
     right: 8px;
-    bottom: 10px;
+    bottom: 5px;
     z-index: 1;
     display: flex;
     flex-direction: column;
@@ -819,7 +875,8 @@ html.shot .touch-hint {
     align-items: flex-end;
     font-family: var(--font-display);
     font-weight: 900;
-    font-size: 9px;
+    font-size: 10px;
+    line-height: 13.2px;
     color: rgba(255, 255, 255, 0.45);
     pointer-events: none;
   }
@@ -832,8 +889,8 @@ html.shot .touch-hint {
     z-index: 2;
     width: 24px;
     height: 24px;
-    margin-bottom: 2px;
-    margin-right: 14px;
+    margin-bottom: 5px;
+    margin-right: 11px;
     pointer-events: none;
   }
   .gas-val {
@@ -846,28 +903,55 @@ html.shot .touch-hint {
   }
   .gas-val span {
     font-family: var(--font-display);
-    font-weight: 800;
-    font-size: 20px;
-    line-height: 1.1;
+    font-weight: 900;
+    font-size: 24px;
+    line-height: 31.7px;
     text-transform: uppercase;
-    color: #9cff5e;
+    background: linear-gradient(180deg, #b9f8b9 0%, #9cff5e 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
   }
-  .gas-val div {
+  .gas-val div,
+  .gas-val div b {
     order: 2;
     margin-top: 2px;
     font-family: var(--font-display);
-    font-weight: 700;
-    font-size: 11px;
+    font-weight: 900;
+    font-size: 10px;
+    line-height: 13.2px;
     color: #b7f9b2;
+  }
+  .gas-val div b {
+    margin-top: 0;
   }
 }
 
 /* ---------- 5. Portrait HUD Layout (ALL portrait phones & touch tablets — Figma 18:809 / 19:2576) ---------- */
 @media (max-width: 700px) and (orientation: portrait), (pointer: coarse) and (orientation: portrait) {
-  .fuel {
-    width: 80px;
+  /* Deep-sky atmospheric top zenith scrim matching Figma 18:809 sky gradient so borderless 12% pills & #CDE6FF icons stay crisp over bright 3D summer/winter sky */
+  #hud::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: calc(116px + var(--safe-t));
+    z-index: 2;
+    pointer-events: none;
+    background: linear-gradient(180deg, rgba(16, 46, 78, 0.72) 0%, rgba(28, 72, 112, 0.38) 58%, rgba(28, 72, 112, 0) 100%);
+  }
+  .hud-top {
+    align-items: center;
+  }
+  .telemetry-capsule {
+    width: 159px;
     height: 52px;
-    padding: 0 12px;
+  }
+  .fuel {
+    flex: 1 1 50%;
+    height: 100%;
+    padding: 0 11px;
     gap: 8px;
   }
   .fuel-pct {
@@ -878,61 +962,88 @@ html.shot .touch-hint {
   }
   .coins {
     height: 40px;
-    padding: 6px 12px 6px 10px;
-    font-size: 15px;
-    background: linear-gradient(135deg, rgba(9, 28, 48, 0.74) 0%, rgba(28, 72, 108, 0.68) 100%);
+    padding: 6px 12px;
+    gap: 2px;
+    font-size: 16px;
+    background: linear-gradient(147deg, rgba(0, 0, 0, 0.12) 0%, rgba(60, 124, 163, 0.12) 100%);
+    border: 0;
   }
   .coins .coin {
-    width: 26px;
-    height: 26px;
+    width: 28px;
+    height: 28px;
   }
   .hud-right-bar .icon-btn {
     width: 40px;
     height: 40px;
-    background: linear-gradient(135deg, rgba(9, 28, 48, 0.74) 0%, rgba(28, 72, 108, 0.68) 100%);
+    background: linear-gradient(147deg, rgba(0, 0, 0, 0.12) 0%, rgba(60, 124, 163, 0.12) 100%);
+    border: 0;
   }
   .banner {
     top: calc(79px + var(--safe-t));
-    left: calc(14px + var(--safe-l));
-    width: min(362px, calc(100vw - 28px));
+    left: calc(12px + var(--safe-l));
+    width: min(363px, calc(100vw - 24px));
     height: 73px;
-    padding: 15px 15px 12px 15px;
+    padding: 14px 15px 12px 20px;
     gap: 8px;
   }
   .banner::before {
-    inset: -30px -18px;
+    inset: -30px -17.5px;
+  }
+  .banner-ic {
+    width: 24px;
+    height: 24px;
+    margin-top: 0;
+  }
+  .banner-content {
+    gap: 4px;
   }
   .banner-title {
+    margin-top: 4px;
     font-size: 16px;
-    line-height: 18px;
+    line-height: 17.6px;
   }
   .banner-sub {
+    font-size: 12px;
+    line-height: 15.6px;
+    letter-spacing: 0;
+    gap: 4px;
+  }
+  .banner-sub .gold-pill {
+    min-height: 20px;
+    height: 20px;
+    padding: 1px 6px 1px 5px;
     font-size: 11px;
-    line-height: 15px;
-    letter-spacing: -0.01em;
+    gap: 3px;
+  }
+  .banner-sub .gold-pill .coin {
+    width: 15px;
+    height: 15px;
   }
   .banner-head .white-pill {
-    margin-top: -6px;
-    font-size: 10.5px;
+    margin-top: -5px;
+    height: 24px;
+    padding: 4px 8px;
+    font-size: 12px;
+    line-height: 15.8px;
   }
   .toast {
     top: calc(79px + var(--safe-t));
-    left: calc(14px + var(--safe-l));
-    width: min(362px, calc(100vw - 28px));
+    left: calc(12px + var(--safe-l));
+    width: min(363px, calc(100vw - 24px));
     height: 73px;
-    padding: 15px 15px 12px 15px;
+    padding: 14px 15px 12px 20px;
   }
   .banner.on ~ .toast:not(.is-chase) {
     top: calc(162px + var(--safe-t));
   }
   .toast::before {
-    inset: -30px -18px;
+    inset: -30px -17.5px;
   }
   .toast.is-chase {
     top: calc(218px + var(--safe-t));
     bottom: auto;
-    left: calc(14px + var(--safe-l));
-    width: min(362px, calc(100vw - 28px));
+    left: calc(12px + var(--safe-l));
+    width: min(363px, calc(100vw - 24px));
     height: 73px;
     transform: translateY(-6px);
   }
@@ -941,10 +1052,11 @@ html.shot .touch-hint {
   }
   .combo-stack {
     top: calc(168px + var(--safe-t));
+    left: 50%;
     gap: 8px;
   }
   .combo-badge {
-    width: 184px;
+    min-width: 184px;
     height: 37px;
     font-size: 14.5px;
     padding: 0 12px;
@@ -953,21 +1065,22 @@ html.shot .touch-hint {
     inset: -15px -9px;
   }
 
-  /* Centered circular speedometer & calendar overlapping the bottom dock */
+  /* Centered circular speedometer & calendar overlapping the bottom dock (Figma 18:809: 200x200 + 227x54 @ y=763 -> bottom=27px) */
   .hud-cluster {
     left: 50%;
     right: auto;
     transform: translateX(-50%);
-    bottom: calc(18px + var(--safe-b));
+    bottom: calc(27px + var(--safe-b));
     z-index: 4;
   }
   .speedo {
-    width: 188px;
-    height: 188px;
-    margin-bottom: -44px;
+    width: 200px;
+    height: 200px;
+    margin-bottom: -61px;
+    clip-path: inset(0 0 56px 0);
   }
   .speedo .num b {
-    font-size: 48px;
+    font-size: 50px;
   }
   .calendar-pill {
     width: 227px;
@@ -982,9 +1095,13 @@ html.shot .touch-hint {
     left: calc(12px + var(--safe-l));
     right: calc(12px + var(--safe-r));
   }
-  .fuel {
-    width: 124px;
+  .telemetry-capsule {
+    width: 248px;
     height: 36px;
+  }
+  .fuel {
+    flex: 1 1 50%;
+    height: 100%;
     padding: 0 10px;
     gap: 6px;
   }
@@ -1112,6 +1229,7 @@ html.shot .touch-hint {
     width: 46px;
     height: 46px;
     margin-bottom: 0;
+    clip-path: none;
   }
   .speedo .num {
     margin-bottom: 0;
@@ -1136,7 +1254,10 @@ html.shot .touch-hint {
     border: 1px solid rgba(51, 79, 105, 0.85);
     justify-content: center;
     padding: 0;
+  }
+  .pedal.brake .brake-txt {
     font-size: 16px;
+    line-height: 20px;
   }
   .pedal.gas {
     width: 122px;
@@ -1165,8 +1286,11 @@ html.shot .touch-hint {
 
 /* Narrow Landscape Phones (<= 780px width, e.g. iPhone SE 667x375): prevent top-bar collision with center cluster */
 @media (max-width: 780px) and (orientation: landscape) {
+  .telemetry-capsule {
+    width: 152px;
+    height: 36px;
+  }
   .fuel {
-    width: 76px;
     padding: 0 9px;
     gap: 6px;
   }

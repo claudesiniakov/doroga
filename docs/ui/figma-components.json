@@ -1,0 +1,5829 @@
+{
+  "extractedAt": "2026-12-09T15:28:44.695Z",
+  "lastModified": "2026-12-09T12:58:22Z",
+  "componentCount": 8,
+  "componentSetCount": 3,
+  "referencedComponentIds": [
+    "12:1073",
+    "12:1074",
+    "12:995",
+    "12:1031",
+    "12:1068",
+    "12:917",
+    "12:963",
+    "12:1078",
+    "12:953",
+    "12:927",
+    "12:999",
+    "12:997",
+    "12:1137"
+  ],
+  "componentSets": {
+    "12:964": {
+      "id": "12:964",
+      "name": "button_primary",
+      "page": "Drafts",
+      "variants": [
+        {
+          "usedOnCanonical": true,
+          "id": "12:963",
+          "type": "COMPONENT",
+          "name": "State=Default",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 364,
+            "h": 86
+          },
+          "layout": {
+            "mode": "HORIZONTAL",
+            "primary": "SPACE_BETWEEN",
+            "counter": "CENTER",
+            "sizingH": "FIXED",
+            "sizingV": "HUG"
+          },
+          "constraints": {
+            "vertical": "TOP",
+            "horizontal": "LEFT"
+          },
+          "clips": true,
+          "radius": 999,
+          "padding": [
+            24,
+            40,
+            24,
+            40
+          ],
+          "gap": 145,
+          "fills": [
+            {
+              "type": "CUSTOM"
+            }
+          ],
+          "strokes": [
+            {
+              "type": "GRADIENT_LINEAR",
+              "stops": [
+                {
+                  "pos": 0,
+                  "color": "rgba(94, 194, 238, 1)"
+                },
+                {
+                  "pos": 1,
+                  "color": "rgba(171, 227, 251, 1)"
+                }
+              ],
+              "handles": [
+                {
+                  "x": 0.371,
+                  "y": 1
+                },
+                {
+                  "x": 0.113,
+                  "y": -0.119
+                },
+                {
+                  "x": 0.401,
+                  "y": 0.871
+                }
+              ],
+              "css": "linear-gradient(347deg, rgba(94, 194, 238, 1) 0%, rgba(171, 227, 251, 1) 100%)"
+            }
+          ],
+          "strokeWeight": 1,
+          "strokeAlign": "INSIDE",
+          "children": [
+            {
+              "id": "12:955",
+              "type": "TEXT",
+              "name": "Поехали",
+              "box": {
+                "x": 41,
+                "y": 28,
+                "w": 103,
+                "h": 31
+              },
+              "constraints": {
+                "vertical": "TOP",
+                "horizontal": "LEFT"
+              },
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "color": "rgba(255, 255, 255, 1)"
+                }
+              ],
+              "effects": [
+                {
+                  "type": "DROP_SHADOW",
+                  "radius": 2,
+                  "offset": [
+                    0,
+                    1
+                  ],
+                  "color": "rgba(13, 110, 156, 0.25)"
+                }
+              ],
+              "text": "Поехали",
+              "font": {
+                "family": "Suisse Int'l",
+                "weight": 600,
+                "size": 24,
+                "lineHeight": 31.1,
+                "align": "LEFT"
+              }
+            },
+            {
+              "id": "12:956",
+              "type": "FRAME",
+              "name": "steering-wheel 1",
+              "box": {
+                "x": 287,
+                "y": 25,
+                "w": 36,
+                "h": 36
+              },
+              "constraints": {
+                "vertical": "TOP",
+                "horizontal": "LEFT"
+              },
+              "clips": true,
+              "children": [
+                {
+                  "id": "12:957",
+                  "type": "VECTOR",
+                  "name": "Vector",
+                  "box": {
+                    "x": 291,
+                    "y": 39,
+                    "w": 12,
+                    "h": 3
+                  },
+                  "constraints": {
+                    "vertical": "SCALE",
+                    "horizontal": "SCALE"
+                  },
+                  "strokes": [
+                    {
+                      "type": "SOLID",
+                      "color": "rgba(255, 255, 255, 1)"
+                    }
+                  ],
+                  "strokeWeight": 2,
+                  "strokeAlign": "CENTER"
+                },
+                {
+                  "id": "12:958",
+                  "type": "VECTOR",
+                  "name": "Vector",
+                  "box": {
+                    "x": 305,
+                    "y": 46,
+                    "w": 0,
+                    "h": 12
+                  },
+                  "constraints": {
+                    "vertical": "SCALE",
+                    "horizontal": "SCALE"
+                  },
+                  "strokes": [
+                    {
+                      "type": "SOLID",
+                      "color": "rgba(255, 255, 255, 1)"
+                    }
+                  ],
+                  "strokeWeight": 2,
+                  "strokeAlign": "CENTER"
+                },
+                {
+                  "id": "12:959",
+                  "type": "VECTOR",
+                  "name": "Vector",
+                  "box": {
+                    "x": 308,
+                    "y": 39,
+                    "w": 12,
+                    "h": 3
+                  },
+                  "constraints": {
+                    "vertical": "SCALE",
+                    "horizontal": "SCALE"
+                  },
+                  "strokes": [
+                    {
+                      "type": "SOLID",
+                      "color": "rgba(255, 255, 255, 1)"
+                    }
+                  ],
+                  "strokeWeight": 2,
+                  "strokeAlign": "CENTER"
+                },
+                {
+                  "id": "12:960",
+                  "type": "VECTOR",
+                  "name": "Vector",
+                  "box": {
+                    "x": 290,
+                    "y": 28,
+                    "w": 30,
+                    "h": 30
+                  },
+                  "constraints": {
+                    "vertical": "SCALE",
+                    "horizontal": "SCALE"
+                  },
+                  "strokes": [
+                    {
+                      "type": "SOLID",
+                      "color": "rgba(255, 255, 255, 1)"
+                    }
+                  ],
+                  "strokeWeight": 2,
+                  "strokeAlign": "CENTER"
+                },
+                {
+                  "id": "12:961",
+                  "type": "VECTOR",
+                  "name": "Vector",
+                  "box": {
+                    "x": 302,
+                    "y": 40,
+                    "w": 6,
+                    "h": 6
+                  },
+                  "constraints": {
+                    "vertical": "SCALE",
+                    "horizontal": "SCALE"
+                  },
+                  "strokes": [
+                    {
+                      "type": "SOLID",
+                      "color": "rgba(255, 255, 255, 1)"
+                    }
+                  ],
+                  "strokeWeight": 2,
+                  "strokeAlign": "CENTER"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "usedOnCanonical": false,
+          "id": "12:965",
+          "type": "COMPONENT",
+          "name": "State=Hover",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 364,
+            "h": 86
+          },
+          "layout": {
+            "mode": "HORIZONTAL",
+            "primary": "SPACE_BETWEEN",
+            "counter": "CENTER",
+            "sizingH": "FIXED",
+            "sizingV": "HUG"
+          },
+          "constraints": {
+            "vertical": "TOP",
+            "horizontal": "LEFT"
+          },
+          "clips": true,
+          "radius": 999,
+          "padding": [
+            24,
+            40,
+            24,
+            40
+          ],
+          "gap": 145,
+          "fills": [
+            {
+              "type": "CUSTOM"
+            }
+          ],
+          "strokes": [
+            {
+              "type": "GRADIENT_LINEAR",
+              "stops": [
+                {
+                  "pos": 0,
+                  "color": "rgba(94, 194, 238, 1)"
+                },
+                {
+                  "pos": 1,
+                  "color": "rgba(249, 249, 249, 1)"
+                }
+              ],
+              "handles": [
+                {
+                  "x": 0.371,
+                  "y": 1
+                },
+                {
+                  "x": 0.113,
+                  "y": -0.119
+                },
+                {
+                  "x": 0.401,
+                  "y": 0.871
+                }
+              ],
+              "css": "linear-gradient(347deg, rgba(94, 194, 238, 1) 0%, rgba(249, 249, 249, 1) 100%)"
+            }
+          ],
+          "strokeWeight": 1,
+          "strokeAlign": "INSIDE",
+          "children": [
+            {
+              "id": "12:966",
+              "type": "TEXT",
+              "name": "Поехали",
+              "box": {
+                "x": 41,
+                "y": 28,
+                "w": 103,
+                "h": 31
+              },
+              "constraints": {
+                "vertical": "TOP",
+                "horizontal": "LEFT"
+              },
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "color": "rgba(255, 255, 255, 1)"
+                }
+              ],
+              "effects": [
+                {
+                  "type": "DROP_SHADOW",
+                  "radius": 2,
+                  "offset": [
+                    0,
+                    1
+                  ],
+                  "color": "rgba(13, 110, 156, 0.25)"
+                }
+              ],
+              "text": "Поехали",
+              "font": {
+                "family": "Suisse Int'l",
+                "weight": 600,
+                "size": 24,
+                "lineHeight": 31.1,
+                "align": "LEFT"
+              }
+            },
+            {
+              "id": "12:967",
+              "type": "FRAME",
+              "name": "steering-wheel 1",
+              "box": {
+                "x": 287,
+                "y": 25,
+                "w": 36,
+                "h": 36
+              },
+              "constraints": {
+                "vertical": "TOP",
+                "horizontal": "LEFT"
+              },
+              "clips": true,
+              "children": [
+                {
+                  "id": "12:968",
+                  "type": "VECTOR",
+                  "name": "Vector",
+                  "box": {
+                    "x": 291,
+                    "y": 39,
+                    "w": 12,
+                    "h": 3
+                  },
+                  "constraints": {
+                    "vertical": "SCALE",
+                    "horizontal": "SCALE"
+                  },
+                  "strokes": [
+                    {
+                      "type": "SOLID",
+                      "color": "rgba(255, 255, 255, 1)"
+                    }
+                  ],
+                  "strokeWeight": 2,
+                  "strokeAlign": "CENTER"
+                },
+                {
+                  "id": "12:969",
+                  "type": "VECTOR",
+                  "name": "Vector",
+                  "box": {
+                    "x": 305,
+                    "y": 46,
+                    "w": 0,
+                    "h": 12
+                  },
+                  "constraints": {
+                    "vertical": "SCALE",
+                    "horizontal": "SCALE"
+                  },
+                  "strokes": [
+                    {
+                      "type": "SOLID",
+                      "color": "rgba(255, 255, 255, 1)"
+                    }
+                  ],
+                  "strokeWeight": 2,
+                  "strokeAlign": "CENTER"
+                },
+                {
+                  "id": "12:970",
+                  "type": "VECTOR",
+                  "name": "Vector",
+                  "box": {
+                    "x": 308,
+                    "y": 39,
+                    "w": 12,
+                    "h": 3
+                  },
+                  "constraints": {
+                    "vertical": "SCALE",
+                    "horizontal": "SCALE"
+                  },
+                  "strokes": [
+                    {
+                      "type": "SOLID",
+                      "color": "rgba(255, 255, 255, 1)"
+                    }
+                  ],
+                  "strokeWeight": 2,
+                  "strokeAlign": "CENTER"
+                },
+                {
+                  "id": "12:971",
+                  "type": "VECTOR",
+                  "name": "Vector",
+                  "box": {
+                    "x": 290,
+                    "y": 28,
+                    "w": 30,
+                    "h": 30
+                  },
+                  "constraints": {
+                    "vertical": "SCALE",
+                    "horizontal": "SCALE"
+                  },
+                  "strokes": [
+                    {
+                      "type": "SOLID",
+                      "color": "rgba(255, 255, 255, 1)"
+                    }
+                  ],
+                  "strokeWeight": 2,
+                  "strokeAlign": "CENTER"
+                },
+                {
+                  "id": "12:972",
+                  "type": "VECTOR",
+                  "name": "Vector",
+                  "box": {
+                    "x": 302,
+                    "y": 40,
+                    "w": 6,
+                    "h": 6
+                  },
+                  "constraints": {
+                    "vertical": "SCALE",
+                    "horizontal": "SCALE"
+                  },
+                  "strokes": [
+                    {
+                      "type": "SOLID",
+                      "color": "rgba(255, 255, 255, 1)"
+                    }
+                  ],
+                  "strokeWeight": 2,
+                  "strokeAlign": "CENTER"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "usedOnCanonical": false,
+          "id": "12:973",
+          "type": "COMPONENT",
+          "name": "State=State3",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 364,
+            "h": 86
+          },
+          "layout": {
+            "mode": "HORIZONTAL",
+            "primary": "SPACE_BETWEEN",
+            "counter": "CENTER",
+            "sizingH": "FIXED",
+            "sizingV": "HUG"
+          },
+          "constraints": {
+            "vertical": "TOP",
+            "horizontal": "LEFT"
+          },
+          "clips": true,
+          "radius": 999,
+          "padding": [
+            24,
+            40,
+            24,
+            40
+          ],
+          "gap": 145,
+          "fills": [
+            {
+              "type": "CUSTOM"
+            }
+          ],
+          "strokes": [
+            {
+              "type": "GRADIENT_LINEAR",
+              "stops": [
+                {
+                  "pos": 0,
+                  "color": "rgba(94, 194, 238, 1)"
+                },
+                {
+                  "pos": 1,
+                  "color": "rgba(249, 249, 249, 1)"
+                }
+              ],
+              "handles": [
+                {
+                  "x": 0.371,
+                  "y": 1
+                },
+                {
+                  "x": 0.113,
+                  "y": -0.119
+                },
+                {
+                  "x": 0.401,
+                  "y": 0.871
+                }
+              ],
+              "css": "linear-gradient(347deg, rgba(94, 194, 238, 1) 0%, rgba(249, 249, 249, 1) 100%)"
+            }
+          ],
+          "strokeWeight": 1,
+          "strokeAlign": "INSIDE",
+          "effects": [
+            {
+              "type": "INNER_SHADOW",
+              "radius": 24,
+              "offset": [
+                0,
+                12
+              ],
+              "color": "rgba(22, 114, 194, 1)"
+            }
+          ],
+          "children": [
+            {
+              "id": "12:974",
+              "type": "TEXT",
+              "name": "Поехали",
+              "box": {
+                "x": 41,
+                "y": 28,
+                "w": 103,
+                "h": 31
+              },
+              "constraints": {
+                "vertical": "TOP",
+                "horizontal": "LEFT"
+              },
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "color": "rgba(255, 255, 255, 1)"
+                }
+              ],
+              "effects": [
+                {
+                  "type": "DROP_SHADOW",
+                  "radius": 2,
+                  "offset": [
+                    0,
+                    1
+                  ],
+                  "color": "rgba(13, 110, 156, 0.25)"
+                }
+              ],
+              "text": "Поехали",
+              "font": {
+                "family": "Suisse Int'l",
+                "weight": 600,
+                "size": 24,
+                "lineHeight": 31.1,
+                "align": "LEFT"
+              }
+            },
+            {
+              "id": "12:975",
+              "type": "FRAME",
+              "name": "steering-wheel 1",
+              "box": {
+                "x": 287,
+                "y": 25,
+                "w": 36,
+                "h": 36
+              },
+              "constraints": {
+                "vertical": "TOP",
+                "horizontal": "LEFT"
+              },
+              "clips": true,
+              "children": [
+                {
+                  "id": "12:976",
+                  "type": "VECTOR",
+                  "name": "Vector",
+                  "box": {
+                    "x": 291,
+                    "y": 39,
+                    "w": 12,
+                    "h": 3
+                  },
+                  "constraints": {
+                    "vertical": "SCALE",
+                    "horizontal": "SCALE"
+                  },
+                  "strokes": [
+                    {
+                      "type": "SOLID",
+                      "color": "rgba(255, 255, 255, 1)"
+                    }
+                  ],
+                  "strokeWeight": 2,
+                  "strokeAlign": "CENTER"
+                },
+                {
+                  "id": "12:977",
+                  "type": "VECTOR",
+                  "name": "Vector",
+                  "box": {
+                    "x": 305,
+                    "y": 46,
+                    "w": 0,
+                    "h": 12
+                  },
+                  "constraints": {
+                    "vertical": "SCALE",
+                    "horizontal": "SCALE"
+                  },
+                  "strokes": [
+                    {
+                      "type": "SOLID",
+                      "color": "rgba(255, 255, 255, 1)"
+                    }
+                  ],
+                  "strokeWeight": 2,
+                  "strokeAlign": "CENTER"
+                },
+                {
+                  "id": "12:978",
+                  "type": "VECTOR",
+                  "name": "Vector",
+                  "box": {
+                    "x": 308,
+                    "y": 39,
+                    "w": 12,
+                    "h": 3
+                  },
+                  "constraints": {
+                    "vertical": "SCALE",
+                    "horizontal": "SCALE"
+                  },
+                  "strokes": [
+                    {
+                      "type": "SOLID",
+                      "color": "rgba(255, 255, 255, 1)"
+                    }
+                  ],
+                  "strokeWeight": 2,
+                  "strokeAlign": "CENTER"
+                },
+                {
+                  "id": "12:979",
+                  "type": "VECTOR",
+                  "name": "Vector",
+                  "box": {
+                    "x": 290,
+                    "y": 28,
+                    "w": 30,
+                    "h": 30
+                  },
+                  "constraints": {
+                    "vertical": "SCALE",
+                    "horizontal": "SCALE"
+                  },
+                  "strokes": [
+                    {
+                      "type": "SOLID",
+                      "color": "rgba(255, 255, 255, 1)"
+                    }
+                  ],
+                  "strokeWeight": 2,
+                  "strokeAlign": "CENTER"
+                },
+                {
+                  "id": "12:980",
+                  "type": "VECTOR",
+                  "name": "Vector",
+                  "box": {
+                    "x": 302,
+                    "y": 40,
+                    "w": 6,
+                    "h": 6
+                  },
+                  "constraints": {
+                    "vertical": "SCALE",
+                    "horizontal": "SCALE"
+                  },
+                  "strokes": [
+                    {
+                      "type": "SOLID",
+                      "color": "rgba(255, 255, 255, 1)"
+                    }
+                  ],
+                  "strokeWeight": 2,
+                  "strokeAlign": "CENTER"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "12:996": {
+      "id": "12:996",
+      "name": "Checkbox",
+      "page": "Drafts",
+      "variants": [
+        {
+          "usedOnCanonical": true,
+          "id": "12:995",
+          "type": "COMPONENT",
+          "name": "State=Default",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 28,
+            "h": 28
+          },
+          "constraints": {
+            "vertical": "TOP",
+            "horizontal": "LEFT"
+          },
+          "clips": true,
+          "radius": 8,
+          "strokes": [
+            {
+              "type": "GRADIENT_LINEAR",
+              "stops": [
+                {
+                  "pos": 0,
+                  "color": "rgba(207, 207, 207, 1)"
+                },
+                {
+                  "pos": 1,
+                  "color": "rgba(71, 91, 106, 1)"
+                }
+              ],
+              "handles": [
+                {
+                  "x": 0.5,
+                  "y": 0
+                },
+                {
+                  "x": 0.5,
+                  "y": 1
+                },
+                {
+                  "x": 0,
+                  "y": 0
+                }
+              ],
+              "css": "linear-gradient(180deg, rgba(207, 207, 207, 1) 0%, rgba(71, 91, 106, 1) 100%)"
+            }
+          ],
+          "strokeWeight": 1,
+          "strokeAlign": "INSIDE"
+        },
+        {
+          "usedOnCanonical": true,
+          "id": "12:997",
+          "type": "COMPONENT",
+          "name": "State=Disable",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 28,
+            "h": 28
+          },
+          "constraints": {
+            "vertical": "TOP",
+            "horizontal": "LEFT"
+          },
+          "clips": true,
+          "radius": 8,
+          "fills": [
+            {
+              "type": "SOLID",
+              "color": "rgba(41, 61, 84, 1)"
+            }
+          ],
+          "strokes": [
+            {
+              "type": "GRADIENT_LINEAR",
+              "stops": [
+                {
+                  "pos": 0,
+                  "color": "rgba(207, 207, 207, 1)"
+                },
+                {
+                  "pos": 1,
+                  "color": "rgba(71, 91, 106, 1)"
+                }
+              ],
+              "handles": [
+                {
+                  "x": 0.5,
+                  "y": 0
+                },
+                {
+                  "x": 0.5,
+                  "y": 1
+                },
+                {
+                  "x": 0,
+                  "y": 0
+                }
+              ],
+              "css": "linear-gradient(180deg, rgba(207, 207, 207, 1) 0%, rgba(71, 91, 106, 1) 100%)"
+            }
+          ],
+          "strokeWeight": 1,
+          "strokeAlign": "INSIDE"
+        },
+        {
+          "usedOnCanonical": false,
+          "id": "12:998",
+          "type": "COMPONENT",
+          "name": "State=Default-Hover",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 28,
+            "h": 28
+          },
+          "constraints": {
+            "vertical": "TOP",
+            "horizontal": "LEFT"
+          },
+          "clips": true,
+          "radius": 8,
+          "strokes": [
+            {
+              "type": "GRADIENT_LINEAR",
+              "stops": [
+                {
+                  "pos": 0,
+                  "color": "rgba(143, 213, 245, 1)"
+                },
+                {
+                  "pos": 1,
+                  "color": "rgba(34, 126, 200, 1)"
+                }
+              ],
+              "handles": [
+                {
+                  "x": 0.5,
+                  "y": 0
+                },
+                {
+                  "x": 0.5,
+                  "y": 1
+                },
+                {
+                  "x": 0,
+                  "y": 0
+                }
+              ],
+              "css": "linear-gradient(180deg, rgba(143, 213, 245, 1) 0%, rgba(34, 126, 200, 1) 100%)"
+            }
+          ],
+          "strokeWeight": 1,
+          "strokeAlign": "INSIDE"
+        },
+        {
+          "usedOnCanonical": true,
+          "id": "12:999",
+          "type": "COMPONENT",
+          "name": "State=Active",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 28,
+            "h": 28
+          },
+          "constraints": {
+            "vertical": "TOP",
+            "horizontal": "LEFT"
+          },
+          "clips": true,
+          "radius": 8,
+          "fills": [
+            {
+              "type": "GRADIENT_LINEAR",
+              "stops": [
+                {
+                  "pos": 0,
+                  "color": "rgba(122, 208, 247, 1)"
+                },
+                {
+                  "pos": 1,
+                  "color": "rgba(38, 129, 203, 1)"
+                }
+              ],
+              "handles": [
+                {
+                  "x": 0.5,
+                  "y": 0
+                },
+                {
+                  "x": 0.5,
+                  "y": 1
+                },
+                {
+                  "x": 0,
+                  "y": 0
+                }
+              ],
+              "css": "linear-gradient(180deg, rgba(122, 208, 247, 1) 0%, rgba(38, 129, 203, 1) 100%)"
+            }
+          ],
+          "strokes": [
+            {
+              "type": "GRADIENT_LINEAR",
+              "stops": [
+                {
+                  "pos": 0,
+                  "color": "rgba(255, 255, 255, 1)"
+                },
+                {
+                  "pos": 1,
+                  "color": "rgba(124, 192, 245, 1)"
+                }
+              ],
+              "handles": [
+                {
+                  "x": 0.5,
+                  "y": 0
+                },
+                {
+                  "x": 0.5,
+                  "y": 1
+                },
+                {
+                  "x": 0,
+                  "y": 0
+                }
+              ],
+              "css": "linear-gradient(180deg, rgba(255, 255, 255, 1) 0%, rgba(124, 192, 245, 1) 100%)"
+            }
+          ],
+          "strokeWeight": 1,
+          "strokeAlign": "INSIDE",
+          "children": [
+            {
+              "id": "12:1004",
+              "type": "FRAME",
+              "name": "check 1",
+              "box": {
+                "x": 4,
+                "y": 4,
+                "w": 20,
+                "h": 20
+              },
+              "constraints": {
+                "vertical": "CENTER",
+                "horizontal": "CENTER"
+              },
+              "clips": true,
+              "children": [
+                {
+                  "id": "12:1005",
+                  "type": "VECTOR",
+                  "name": "Vector",
+                  "box": {
+                    "x": 7,
+                    "y": 9,
+                    "w": 13,
+                    "h": 9
+                  },
+                  "constraints": {
+                    "vertical": "SCALE",
+                    "horizontal": "SCALE"
+                  },
+                  "strokes": [
+                    {
+                      "type": "SOLID",
+                      "color": "rgba(255, 255, 255, 1)"
+                    }
+                  ],
+                  "strokeWeight": 2,
+                  "strokeAlign": "CENTER"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "12:1032": {
+      "id": "12:1032",
+      "name": "Badge Gold",
+      "page": "Drafts",
+      "variants": [
+        {
+          "usedOnCanonical": true,
+          "id": "12:1031",
+          "type": "COMPONENT",
+          "name": "State=Default",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 196,
+            "h": 31
+          },
+          "layout": {
+            "mode": "HORIZONTAL",
+            "counter": "CENTER",
+            "sizingH": "HUG",
+            "sizingV": "HUG"
+          },
+          "constraints": {
+            "vertical": "TOP",
+            "horizontal": "LEFT"
+          },
+          "children": [
+            {
+              "id": "12:1020",
+              "type": "FRAME",
+              "name": "Frame 1171279401",
+              "box": {
+                "x": 0,
+                "y": 0,
+                "w": 58,
+                "h": 31
+              },
+              "layout": {
+                "mode": "HORIZONTAL",
+                "counter": "CENTER",
+                "sizingH": "HUG",
+                "sizingV": "HUG"
+              },
+              "constraints": {
+                "vertical": "TOP",
+                "horizontal": "LEFT"
+              },
+              "radii": [
+                999,
+                0,
+                0,
+                999
+              ],
+              "padding": [
+                4,
+                8,
+                4,
+                8
+              ],
+              "gap": 2,
+              "strokes": [
+                {
+                  "type": "GRADIENT_LINEAR",
+                  "stops": [
+                    {
+                      "pos": 0,
+                      "color": "rgba(250, 226, 99, 1)"
+                    },
+                    {
+                      "pos": 1,
+                      "color": "rgba(222, 138, 7, 1)"
+                    }
+                  ],
+                  "handles": [
+                    {
+                      "x": 0.112,
+                      "y": 0.048
+                    },
+                    {
+                      "x": 0.647,
+                      "y": 1.016
+                    },
+                    {
+                      "x": -0.372,
+                      "y": 0.984
+                    }
+                  ],
+                  "css": "linear-gradient(151deg, rgba(250, 226, 99, 1) 0%, rgba(222, 138, 7, 1) 100%)"
+                }
+              ],
+              "strokeWeight": 1,
+              "strokeAlign": "INSIDE",
+              "children": [
+                {
+                  "id": "12:1021",
+                  "type": "RECTANGLE",
+                  "name": "Золотая монета с эмблемой «a.» 1",
+                  "box": {
+                    "x": 9,
+                    "y": 6,
+                    "w": 20,
+                    "h": 20
+                  },
+                  "constraints": {
+                    "vertical": "TOP",
+                    "horizontal": "LEFT"
+                  },
+                  "fills": [
+                    {
+                      "type": "IMAGE",
+                      "imageRef": "e0aaa37b3a2cd396d0cc757c31babc5a4b54f3f3",
+                      "scaleMode": "FILL"
+                    }
+                  ]
+                },
+                {
+                  "id": "12:1022",
+                  "type": "TEXT",
+                  "name": "12",
+                  "box": {
+                    "x": 31,
+                    "y": 5,
+                    "w": 18,
+                    "h": 21
+                  },
+                  "constraints": {
+                    "vertical": "TOP",
+                    "horizontal": "LEFT"
+                  },
+                  "fills": [
+                    {
+                      "type": "SOLID",
+                      "color": "rgba(251, 249, 226, 1)"
+                    }
+                  ],
+                  "text": "12",
+                  "font": {
+                    "family": "Normalidad",
+                    "weight": 900,
+                    "size": 16,
+                    "lineHeight": 21.1,
+                    "textCase": "UPPER",
+                    "align": "LEFT"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "12:1023",
+              "type": "FRAME",
+              "name": "Frame 1171279402",
+              "box": {
+                "x": 58,
+                "y": 0,
+                "w": 138,
+                "h": 31
+              },
+              "layout": {
+                "mode": "HORIZONTAL",
+                "counter": "CENTER",
+                "sizingH": "HUG",
+                "sizingV": "FIXED"
+              },
+              "constraints": {
+                "vertical": "TOP",
+                "horizontal": "LEFT"
+              },
+              "radii": [
+                0,
+                999,
+                999,
+                0
+              ],
+              "padding": [
+                4,
+                8,
+                4,
+                8
+              ],
+              "gap": 2,
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "color": "rgba(221, 137, 7, 1)"
+                }
+              ],
+              "children": [
+                {
+                  "id": "12:1024",
+                  "type": "TEXT",
+                  "name": "Как считается?",
+                  "box": {
+                    "x": 66,
+                    "y": 7,
+                    "w": 122,
+                    "h": 18
+                  },
+                  "constraints": {
+                    "vertical": "TOP",
+                    "horizontal": "LEFT"
+                  },
+                  "fills": [
+                    {
+                      "type": "SOLID",
+                      "color": "rgba(255, 255, 255, 1)"
+                    }
+                  ],
+                  "text": "Как считается?",
+                  "font": {
+                    "family": "Suisse Int'l",
+                    "weight": 500,
+                    "size": 16,
+                    "lineHeight": 17.6,
+                    "align": "LEFT"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "usedOnCanonical": false,
+          "id": "12:1045",
+          "type": "COMPONENT",
+          "name": "State=Pressed",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 196,
+            "h": 31
+          },
+          "layout": {
+            "mode": "HORIZONTAL",
+            "counter": "CENTER",
+            "sizingH": "HUG",
+            "sizingV": "HUG"
+          },
+          "constraints": {
+            "vertical": "TOP",
+            "horizontal": "LEFT"
+          },
+          "children": [
+            {
+              "id": "12:1046",
+              "type": "FRAME",
+              "name": "Frame 1171279401",
+              "box": {
+                "x": 0,
+                "y": 0,
+                "w": 58,
+                "h": 31
+              },
+              "layout": {
+                "mode": "HORIZONTAL",
+                "counter": "CENTER",
+                "sizingH": "HUG",
+                "sizingV": "HUG"
+              },
+              "constraints": {
+                "vertical": "TOP",
+                "horizontal": "LEFT"
+              },
+              "radii": [
+                999,
+                0,
+                0,
+                999
+              ],
+              "padding": [
+                4,
+                8,
+                4,
+                8
+              ],
+              "gap": 2,
+              "strokes": [
+                {
+                  "type": "GRADIENT_LINEAR",
+                  "stops": [
+                    {
+                      "pos": 0,
+                      "color": "rgba(250, 226, 99, 1)"
+                    },
+                    {
+                      "pos": 1,
+                      "color": "rgba(222, 138, 7, 1)"
+                    }
+                  ],
+                  "handles": [
+                    {
+                      "x": 0.112,
+                      "y": 0.048
+                    },
+                    {
+                      "x": 0.647,
+                      "y": 1.016
+                    },
+                    {
+                      "x": -0.372,
+                      "y": 0.984
+                    }
+                  ],
+                  "css": "linear-gradient(151deg, rgba(250, 226, 99, 1) 0%, rgba(222, 138, 7, 1) 100%)"
+                }
+              ],
+              "strokeWeight": 1,
+              "strokeAlign": "INSIDE",
+              "children": [
+                {
+                  "id": "12:1047",
+                  "type": "RECTANGLE",
+                  "name": "Золотая монета с эмблемой «a.» 1",
+                  "box": {
+                    "x": 9,
+                    "y": 6,
+                    "w": 20,
+                    "h": 20
+                  },
+                  "constraints": {
+                    "vertical": "TOP",
+                    "horizontal": "LEFT"
+                  },
+                  "fills": [
+                    {
+                      "type": "IMAGE",
+                      "imageRef": "e0aaa37b3a2cd396d0cc757c31babc5a4b54f3f3",
+                      "scaleMode": "FILL"
+                    }
+                  ]
+                },
+                {
+                  "id": "12:1048",
+                  "type": "TEXT",
+                  "name": "12",
+                  "box": {
+                    "x": 31,
+                    "y": 5,
+                    "w": 18,
+                    "h": 21
+                  },
+                  "constraints": {
+                    "vertical": "TOP",
+                    "horizontal": "LEFT"
+                  },
+                  "fills": [
+                    {
+                      "type": "SOLID",
+                      "color": "rgba(251, 249, 226, 1)"
+                    }
+                  ],
+                  "text": "12",
+                  "font": {
+                    "family": "Normalidad",
+                    "weight": 900,
+                    "size": 16,
+                    "lineHeight": 21.1,
+                    "textCase": "UPPER",
+                    "align": "LEFT"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "12:1049",
+              "type": "FRAME",
+              "name": "Frame 1171279402",
+              "box": {
+                "x": 58,
+                "y": 0,
+                "w": 138,
+                "h": 31
+              },
+              "layout": {
+                "mode": "HORIZONTAL",
+                "counter": "CENTER",
+                "sizingH": "HUG",
+                "sizingV": "FIXED"
+              },
+              "constraints": {
+                "vertical": "TOP",
+                "horizontal": "LEFT"
+              },
+              "radii": [
+                0,
+                999,
+                999,
+                0
+              ],
+              "padding": [
+                4,
+                8,
+                4,
+                8
+              ],
+              "gap": 2,
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "color": "rgba(221, 137, 7, 1)"
+                }
+              ],
+              "effects": [
+                {
+                  "type": "INNER_SHADOW",
+                  "radius": 8,
+                  "offset": [
+                    0,
+                    4
+                  ],
+                  "color": "rgba(189, 121, 16, 1)"
+                }
+              ],
+              "children": [
+                {
+                  "id": "12:1050",
+                  "type": "TEXT",
+                  "name": "Как считается?",
+                  "box": {
+                    "x": 66,
+                    "y": 7,
+                    "w": 122,
+                    "h": 18
+                  },
+                  "constraints": {
+                    "vertical": "TOP",
+                    "horizontal": "LEFT"
+                  },
+                  "fills": [
+                    {
+                      "type": "SOLID",
+                      "color": "rgba(255, 255, 255, 1)"
+                    }
+                  ],
+                  "text": "Как считается?",
+                  "font": {
+                    "family": "Suisse Int'l",
+                    "weight": 500,
+                    "size": 16,
+                    "lineHeight": 17.6,
+                    "align": "LEFT"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "usedOnCanonical": false,
+          "id": "12:1033",
+          "type": "COMPONENT",
+          "name": "State=Hover",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 196,
+            "h": 31
+          },
+          "layout": {
+            "mode": "HORIZONTAL",
+            "counter": "CENTER",
+            "sizingH": "HUG",
+            "sizingV": "HUG"
+          },
+          "constraints": {
+            "vertical": "TOP",
+            "horizontal": "LEFT"
+          },
+          "children": [
+            {
+              "id": "12:1034",
+              "type": "FRAME",
+              "name": "Frame 1171279401",
+              "box": {
+                "x": 0,
+                "y": 0,
+                "w": 58,
+                "h": 31
+              },
+              "layout": {
+                "mode": "HORIZONTAL",
+                "counter": "CENTER",
+                "sizingH": "HUG",
+                "sizingV": "HUG"
+              },
+              "constraints": {
+                "vertical": "TOP",
+                "horizontal": "LEFT"
+              },
+              "radii": [
+                999,
+                0,
+                0,
+                999
+              ],
+              "padding": [
+                4,
+                8,
+                4,
+                8
+              ],
+              "gap": 2,
+              "strokes": [
+                {
+                  "type": "GRADIENT_LINEAR",
+                  "stops": [
+                    {
+                      "pos": 0,
+                      "color": "rgba(250, 226, 99, 1)"
+                    },
+                    {
+                      "pos": 1,
+                      "color": "rgba(222, 138, 7, 1)"
+                    }
+                  ],
+                  "handles": [
+                    {
+                      "x": 0.112,
+                      "y": 0.048
+                    },
+                    {
+                      "x": 0.647,
+                      "y": 1.016
+                    },
+                    {
+                      "x": -0.372,
+                      "y": 0.984
+                    }
+                  ],
+                  "css": "linear-gradient(151deg, rgba(250, 226, 99, 1) 0%, rgba(222, 138, 7, 1) 100%)"
+                }
+              ],
+              "strokeWeight": 1,
+              "strokeAlign": "INSIDE",
+              "children": [
+                {
+                  "id": "12:1035",
+                  "type": "RECTANGLE",
+                  "name": "Золотая монета с эмблемой «a.» 1",
+                  "box": {
+                    "x": 9,
+                    "y": 6,
+                    "w": 20,
+                    "h": 20
+                  },
+                  "constraints": {
+                    "vertical": "TOP",
+                    "horizontal": "LEFT"
+                  },
+                  "fills": [
+                    {
+                      "type": "IMAGE",
+                      "imageRef": "e0aaa37b3a2cd396d0cc757c31babc5a4b54f3f3",
+                      "scaleMode": "FILL"
+                    }
+                  ]
+                },
+                {
+                  "id": "12:1036",
+                  "type": "TEXT",
+                  "name": "12",
+                  "box": {
+                    "x": 31,
+                    "y": 5,
+                    "w": 18,
+                    "h": 21
+                  },
+                  "constraints": {
+                    "vertical": "TOP",
+                    "horizontal": "LEFT"
+                  },
+                  "fills": [
+                    {
+                      "type": "SOLID",
+                      "color": "rgba(251, 249, 226, 1)"
+                    }
+                  ],
+                  "text": "12",
+                  "font": {
+                    "family": "Normalidad",
+                    "weight": 900,
+                    "size": 16,
+                    "lineHeight": 21.1,
+                    "textCase": "UPPER",
+                    "align": "LEFT"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "12:1037",
+              "type": "FRAME",
+              "name": "Frame 1171279402",
+              "box": {
+                "x": 58,
+                "y": 0,
+                "w": 138,
+                "h": 31
+              },
+              "layout": {
+                "mode": "HORIZONTAL",
+                "counter": "CENTER",
+                "sizingH": "HUG",
+                "sizingV": "FIXED"
+              },
+              "constraints": {
+                "vertical": "TOP",
+                "horizontal": "LEFT"
+              },
+              "radii": [
+                0,
+                999,
+                999,
+                0
+              ],
+              "padding": [
+                4,
+                8,
+                4,
+                8
+              ],
+              "gap": 2,
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "color": "rgba(229, 157, 47, 1)"
+                }
+              ],
+              "children": [
+                {
+                  "id": "12:1038",
+                  "type": "TEXT",
+                  "name": "Как считается?",
+                  "box": {
+                    "x": 66,
+                    "y": 7,
+                    "w": 122,
+                    "h": 18
+                  },
+                  "constraints": {
+                    "vertical": "TOP",
+                    "horizontal": "LEFT"
+                  },
+                  "fills": [
+                    {
+                      "type": "SOLID",
+                      "color": "rgba(255, 255, 255, 1)"
+                    }
+                  ],
+                  "text": "Как считается?",
+                  "font": {
+                    "family": "Suisse Int'l",
+                    "weight": 500,
+                    "size": 16,
+                    "lineHeight": 17.6,
+                    "align": "LEFT"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "components": {
+    "12:1078": {
+      "page": "Главное меню",
+      "section": "Меню",
+      "parentFrame": "1:49",
+      "id": "12:1078",
+      "type": "COMPONENT",
+      "name": "content",
+      "box": {
+        "x": 0,
+        "y": 0,
+        "w": 371,
+        "h": 408
+      },
+      "constraints": {
+        "vertical": "TOP",
+        "horizontal": "LEFT"
+      },
+      "children": [
+        {
+          "id": "12:1076",
+          "type": "INSTANCE",
+          "name": "active_tab",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 185,
+            "h": 105
+          },
+          "constraints": {
+            "vertical": "SCALE",
+            "horizontal": "SCALE"
+          },
+          "clips": true,
+          "radius": 24,
+          "fills": [
+            {
+              "type": "SOLID",
+              "opacity": 0.6,
+              "color": "rgba(9, 33, 53, 0.6)"
+            }
+          ],
+          "strokes": [
+            {
+              "type": "GRADIENT_LINEAR",
+              "stops": [
+                {
+                  "pos": 0,
+                  "color": "rgba(76, 97, 116, 1)"
+                },
+                {
+                  "pos": 1,
+                  "color": "rgba(69, 76, 82, 1)"
+                }
+              ],
+              "handles": [
+                {
+                  "x": 0.5,
+                  "y": 0
+                },
+                {
+                  "x": 0.5,
+                  "y": 1
+                },
+                {
+                  "x": 0,
+                  "y": 0
+                }
+              ],
+              "css": "linear-gradient(180deg, rgba(76, 97, 116, 1) 0%, rgba(69, 76, 82, 1) 100%)"
+            }
+          ],
+          "strokeWeight": 1,
+          "strokeAlign": "INSIDE",
+          "effects": [
+            {
+              "type": "BACKGROUND_BLUR",
+              "radius": 24
+            }
+          ],
+          "componentId": "12:1073",
+          "children": [
+            {
+              "id": "I12:1076;2:17",
+              "type": "TEXT",
+              "name": "Страховка на год",
+              "box": {
+                "x": 21,
+                "y": 24,
+                "w": 143,
+                "h": 18
+              },
+              "constraints": {
+                "vertical": "TOP",
+                "horizontal": "CENTER"
+              },
+              "fills": [
+                {
+                  "type": "GRADIENT_LINEAR",
+                  "stops": [
+                    {
+                      "pos": 0,
+                      "color": "rgba(255, 255, 255, 1)"
+                    },
+                    {
+                      "pos": 1,
+                      "color": "rgba(202, 228, 249, 1)"
+                    }
+                  ],
+                  "handles": [
+                    {
+                      "x": 0.566,
+                      "y": 0.778
+                    },
+                    {
+                      "x": 0,
+                      "y": 0
+                    },
+                    {
+                      "x": 0.573,
+                      "y": 0.495
+                    }
+                  ],
+                  "css": "linear-gradient(324deg, rgba(255, 255, 255, 1) 0%, rgba(202, 228, 249, 1) 100%)"
+                }
+              ],
+              "text": "Страховка на год",
+              "font": {
+                "family": "Normalidad",
+                "weight": 900,
+                "size": 14,
+                "lineHeight": 18.5,
+                "textCase": "UPPER",
+                "align": "LEFT"
+              }
+            }
+          ]
+        },
+        {
+          "id": "12:1077",
+          "type": "INSTANCE",
+          "name": "inactive_tab",
+          "box": {
+            "x": 184,
+            "y": 0,
+            "w": 187,
+            "h": 105
+          },
+          "constraints": {
+            "vertical": "SCALE",
+            "horizontal": "SCALE"
+          },
+          "clips": true,
+          "radius": 24,
+          "fills": [
+            {
+              "type": "SOLID",
+              "opacity": 0.1,
+              "color": "rgba(9, 33, 53, 0.1)"
+            }
+          ],
+          "strokes": [
+            {
+              "type": "GRADIENT_LINEAR",
+              "opacity": 0.4,
+              "stops": [
+                {
+                  "pos": 0,
+                  "color": "rgba(76, 97, 116, 0.4)"
+                },
+                {
+                  "pos": 1,
+                  "color": "rgba(69, 76, 82, 0.4)"
+                }
+              ],
+              "handles": [
+                {
+                  "x": 0.5,
+                  "y": 0
+                },
+                {
+                  "x": 0.5,
+                  "y": 1
+                },
+                {
+                  "x": 0,
+                  "y": 0
+                }
+              ],
+              "css": "linear-gradient(180deg, rgba(76, 97, 116, 0.4) 0%, rgba(69, 76, 82, 0.4) 100%)"
+            }
+          ],
+          "strokeWeight": 1,
+          "strokeAlign": "INSIDE",
+          "effects": [
+            {
+              "type": "BACKGROUND_BLUR",
+              "radius": 24
+            }
+          ],
+          "componentId": "12:1074",
+          "children": [
+            {
+              "id": "I12:1077;3:119",
+              "type": "TEXT",
+              "name": "рейтинг",
+              "box": {
+                "x": 244,
+                "y": 24,
+                "w": 68,
+                "h": 18
+              },
+              "constraints": {
+                "vertical": "TOP",
+                "horizontal": "CENTER"
+              },
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "color": "rgba(118, 136, 172, 1)"
+                }
+              ],
+              "text": "рейтинг",
+              "font": {
+                "family": "Normalidad",
+                "weight": 900,
+                "size": 14,
+                "lineHeight": 18.5,
+                "textCase": "UPPER",
+                "align": "LEFT"
+              }
+            }
+          ]
+        },
+        {
+          "id": "2:16",
+          "type": "FRAME",
+          "name": "Content",
+          "box": {
+            "x": 0,
+            "y": 66,
+            "w": 371,
+            "h": 342
+          },
+          "layout": {
+            "mode": "HORIZONTAL",
+            "counter": "CENTER",
+            "sizingH": "FIXED",
+            "sizingV": "HUG"
+          },
+          "constraints": {
+            "vertical": "CENTER",
+            "horizontal": "SCALE"
+          },
+          "clips": true,
+          "radius": 24,
+          "padding": [
+            40,
+            24,
+            40,
+            24
+          ],
+          "gap": 10,
+          "fills": [
+            {
+              "type": "SOLID",
+              "opacity": 0.6,
+              "color": "rgba(9, 33, 53, 0.6)"
+            }
+          ],
+          "strokes": [
+            {
+              "type": "GRADIENT_LINEAR",
+              "stops": [
+                {
+                  "pos": 0,
+                  "color": "rgba(76, 97, 116, 1)"
+                },
+                {
+                  "pos": 1,
+                  "color": "rgba(69, 76, 82, 1)"
+                }
+              ],
+              "handles": [
+                {
+                  "x": 0.5,
+                  "y": 0
+                },
+                {
+                  "x": 0.5,
+                  "y": 1
+                },
+                {
+                  "x": 0,
+                  "y": 0
+                }
+              ],
+              "css": "linear-gradient(180deg, rgba(76, 97, 116, 1) 0%, rgba(69, 76, 82, 1) 100%)"
+            }
+          ],
+          "strokeWeight": 1,
+          "strokeAlign": "INSIDE",
+          "effects": [
+            {
+              "type": "BACKGROUND_BLUR",
+              "radius": 24
+            },
+            {
+              "type": "DROP_SHADOW",
+              "radius": 16,
+              "offset": [
+                0,
+                -8
+              ],
+              "color": "rgba(4, 38, 50, 0.2)"
+            }
+          ],
+          "children": [
+            {
+              "id": "2:55",
+              "type": "FRAME",
+              "name": "Items",
+              "box": {
+                "x": 25,
+                "y": 107,
+                "w": 321,
+                "h": 260
+              },
+              "layout": {
+                "mode": "VERTICAL",
+                "sizingH": "FILL",
+                "sizingV": "HUG"
+              },
+              "constraints": {
+                "vertical": "TOP",
+                "horizontal": "LEFT"
+              },
+              "gap": 40,
+              "children": [
+                {
+                  "id": "2:46",
+                  "type": "FRAME",
+                  "name": "ОСАГО",
+                  "box": {
+                    "x": 25,
+                    "y": 107,
+                    "w": 321,
+                    "h": 141
+                  },
+                  "layout": {
+                    "mode": "VERTICAL",
+                    "sizingH": "FILL",
+                    "sizingV": "HUG"
+                  },
+                  "constraints": {
+                    "vertical": "TOP",
+                    "horizontal": "LEFT"
+                  },
+                  "gap": 12,
+                  "children": [
+                    {
+                      "id": "2:47",
+                      "type": "FRAME",
+                      "name": "title",
+                      "box": {
+                        "x": 25,
+                        "y": 107,
+                        "w": 321,
+                        "h": 31
+                      },
+                      "layout": {
+                        "mode": "HORIZONTAL",
+                        "primary": "SPACE_BETWEEN",
+                        "sizingH": "FILL",
+                        "sizingV": "HUG"
+                      },
+                      "constraints": {
+                        "vertical": "TOP",
+                        "horizontal": "LEFT"
+                      },
+                      "gap": 151,
+                      "children": [
+                        {
+                          "id": "2:48",
+                          "type": "FRAME",
+                          "name": "checkbox",
+                          "box": {
+                            "x": 25,
+                            "y": 107,
+                            "w": 104,
+                            "h": 28
+                          },
+                          "layout": {
+                            "mode": "HORIZONTAL",
+                            "counter": "CENTER",
+                            "sizingH": "HUG",
+                            "sizingV": "HUG"
+                          },
+                          "constraints": {
+                            "vertical": "TOP",
+                            "horizontal": "LEFT"
+                          },
+                          "gap": 12,
+                          "children": [
+                            {
+                              "id": "12:1012",
+                              "type": "INSTANCE",
+                              "name": "Checkbox",
+                              "box": {
+                                "x": 25,
+                                "y": 107,
+                                "w": 28,
+                                "h": 28
+                              },
+                              "constraints": {
+                                "vertical": "TOP",
+                                "horizontal": "LEFT"
+                              },
+                              "clips": true,
+                              "radius": 8,
+                              "strokes": [
+                                {
+                                  "type": "GRADIENT_LINEAR",
+                                  "stops": [
+                                    {
+                                      "pos": 0,
+                                      "color": "rgba(207, 207, 207, 1)"
+                                    },
+                                    {
+                                      "pos": 1,
+                                      "color": "rgba(71, 91, 106, 1)"
+                                    }
+                                  ],
+                                  "handles": [
+                                    {
+                                      "x": 0.5,
+                                      "y": 0
+                                    },
+                                    {
+                                      "x": 0.5,
+                                      "y": 1
+                                    },
+                                    {
+                                      "x": 0,
+                                      "y": 0
+                                    }
+                                  ],
+                                  "css": "linear-gradient(180deg, rgba(207, 207, 207, 1) 0%, rgba(71, 91, 106, 1) 100%)"
+                                }
+                              ],
+                              "strokeWeight": 1,
+                              "strokeAlign": "INSIDE",
+                              "componentId": "12:995",
+                              "componentProperties": {
+                                "State": "Default"
+                              }
+                            },
+                            {
+                              "id": "2:50",
+                              "type": "TEXT",
+                              "name": "ОСАГО",
+                              "box": {
+                                "x": 65,
+                                "y": 111,
+                                "w": 64,
+                                "h": 20
+                              },
+                              "constraints": {
+                                "vertical": "TOP",
+                                "horizontal": "LEFT"
+                              },
+                              "fills": [
+                                {
+                                  "type": "SOLID",
+                                  "color": "rgba(255, 255, 255, 1)"
+                                }
+                              ],
+                              "text": "ОСАГО",
+                              "font": {
+                                "family": "Suisse Int'l",
+                                "weight": 500,
+                                "size": 18,
+                                "lineHeight": 19.8,
+                                "align": "LEFT"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "12:1054",
+                          "type": "INSTANCE",
+                          "name": "Badge Gold",
+                          "box": {
+                            "x": 150,
+                            "y": 107,
+                            "w": 196,
+                            "h": 31
+                          },
+                          "layout": {
+                            "mode": "HORIZONTAL",
+                            "counter": "CENTER",
+                            "sizingH": "HUG",
+                            "sizingV": "HUG"
+                          },
+                          "constraints": {
+                            "vertical": "TOP",
+                            "horizontal": "LEFT"
+                          },
+                          "componentId": "12:1031",
+                          "componentProperties": {
+                            "State": "Default"
+                          },
+                          "children": [
+                            {
+                              "id": "I12:1054;12:1020",
+                              "type": "FRAME",
+                              "name": "Frame 1171279401",
+                              "box": {
+                                "x": 150,
+                                "y": 107,
+                                "w": 58,
+                                "h": 31
+                              },
+                              "layout": {
+                                "mode": "HORIZONTAL",
+                                "counter": "CENTER",
+                                "sizingH": "HUG",
+                                "sizingV": "HUG"
+                              },
+                              "constraints": {
+                                "vertical": "TOP",
+                                "horizontal": "LEFT"
+                              },
+                              "radii": [
+                                999,
+                                0,
+                                0,
+                                999
+                              ],
+                              "padding": [
+                                4,
+                                8,
+                                4,
+                                8
+                              ],
+                              "gap": 2,
+                              "strokes": [
+                                {
+                                  "type": "GRADIENT_LINEAR",
+                                  "stops": [
+                                    {
+                                      "pos": 0,
+                                      "color": "rgba(250, 226, 99, 1)"
+                                    },
+                                    {
+                                      "pos": 1,
+                                      "color": "rgba(222, 138, 7, 1)"
+                                    }
+                                  ],
+                                  "handles": [
+                                    {
+                                      "x": 0.112,
+                                      "y": 0.048
+                                    },
+                                    {
+                                      "x": 0.647,
+                                      "y": 1.016
+                                    },
+                                    {
+                                      "x": -0.372,
+                                      "y": 0.984
+                                    }
+                                  ],
+                                  "css": "linear-gradient(151deg, rgba(250, 226, 99, 1) 0%, rgba(222, 138, 7, 1) 100%)"
+                                }
+                              ],
+                              "strokeWeight": 1,
+                              "strokeAlign": "INSIDE",
+                              "children": [
+                                {
+                                  "id": "I12:1054;12:1021",
+                                  "type": "RECTANGLE",
+                                  "name": "Золотая монета с эмблемой «a.» 1",
+                                  "box": {
+                                    "x": 159,
+                                    "y": 113,
+                                    "w": 20,
+                                    "h": 20
+                                  },
+                                  "constraints": {
+                                    "vertical": "TOP",
+                                    "horizontal": "LEFT"
+                                  },
+                                  "fills": [
+                                    {
+                                      "type": "IMAGE",
+                                      "imageRef": "e0aaa37b3a2cd396d0cc757c31babc5a4b54f3f3",
+                                      "scaleMode": "FILL"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "id": "I12:1054;12:1022",
+                                  "type": "TEXT",
+                                  "name": "12",
+                                  "box": {
+                                    "x": 181,
+                                    "y": 112,
+                                    "w": 18,
+                                    "h": 21
+                                  },
+                                  "constraints": {
+                                    "vertical": "TOP",
+                                    "horizontal": "LEFT"
+                                  },
+                                  "fills": [
+                                    {
+                                      "type": "SOLID",
+                                      "color": "rgba(251, 249, 226, 1)"
+                                    }
+                                  ],
+                                  "text": "12",
+                                  "font": {
+                                    "family": "Normalidad",
+                                    "weight": 900,
+                                    "size": 16,
+                                    "lineHeight": 21.1,
+                                    "textCase": "UPPER",
+                                    "align": "LEFT"
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "id": "I12:1054;12:1023",
+                              "type": "FRAME",
+                              "name": "Frame 1171279402",
+                              "box": {
+                                "x": 208,
+                                "y": 107,
+                                "w": 138,
+                                "h": 31
+                              },
+                              "layout": {
+                                "mode": "HORIZONTAL",
+                                "counter": "CENTER",
+                                "sizingH": "HUG",
+                                "sizingV": "FIXED"
+                              },
+                              "constraints": {
+                                "vertical": "TOP",
+                                "horizontal": "LEFT"
+                              },
+                              "radii": [
+                                0,
+                                999,
+                                999,
+                                0
+                              ],
+                              "padding": [
+                                4,
+                                8,
+                                4,
+                                8
+                              ],
+                              "gap": 2,
+                              "fills": [
+                                {
+                                  "type": "SOLID",
+                                  "color": "rgba(221, 137, 7, 1)"
+                                }
+                              ],
+                              "children": [
+                                {
+                                  "id": "I12:1054;12:1024",
+                                  "type": "TEXT",
+                                  "name": "Как считается?",
+                                  "box": {
+                                    "x": 216,
+                                    "y": 114,
+                                    "w": 122,
+                                    "h": 18
+                                  },
+                                  "constraints": {
+                                    "vertical": "TOP",
+                                    "horizontal": "LEFT"
+                                  },
+                                  "fills": [
+                                    {
+                                      "type": "SOLID",
+                                      "color": "rgba(255, 255, 255, 1)"
+                                    }
+                                  ],
+                                  "text": "Как считается?",
+                                  "font": {
+                                    "family": "Suisse Int'l",
+                                    "weight": 500,
+                                    "size": 16,
+                                    "lineHeight": 17.6,
+                                    "align": "LEFT"
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "12:1063",
+                      "type": "FRAME",
+                      "name": "Frame 1171279423",
+                      "box": {
+                        "x": 25,
+                        "y": 150,
+                        "w": 321,
+                        "h": 98
+                      },
+                      "layout": {
+                        "mode": "VERTICAL",
+                        "sizingH": "FILL",
+                        "sizingV": "HUG"
+                      },
+                      "constraints": {
+                        "vertical": "TOP",
+                        "horizontal": "LEFT"
+                      },
+                      "gap": 20,
+                      "children": [
+                        {
+                          "id": "2:54",
+                          "type": "TEXT",
+                          "name": "Покрывает ущерб другим участникам ДТП  по вашей вине: до 400 000 ₽ за имущество  и до 500 000 ₽ за жизнь и здоровье",
+                          "box": {
+                            "x": 25,
+                            "y": 150,
+                            "w": 321,
+                            "h": 54
+                          },
+                          "constraints": {
+                            "vertical": "TOP",
+                            "horizontal": "LEFT"
+                          },
+                          "fills": [
+                            {
+                              "type": "SOLID",
+                              "color": "rgba(118, 136, 172, 1)"
+                            }
+                          ],
+                          "text": "Покрывает ущерб другим участникам ДТП  по вашей вине: до 400 000 ₽ за имущество  и до 500 000 ₽ за жизнь и здоровье",
+                          "font": {
+                            "family": "Suisse Int'l",
+                            "weight": 400,
+                            "size": 14,
+                            "lineHeight": 18.2,
+                            "align": "LEFT"
+                          }
+                        },
+                        {
+                          "id": "2:62",
+                          "type": "FRAME",
+                          "name": "badges",
+                          "box": {
+                            "x": 25,
+                            "y": 224,
+                            "w": 182,
+                            "h": 24
+                          },
+                          "layout": {
+                            "mode": "HORIZONTAL",
+                            "sizingH": "HUG",
+                            "sizingV": "HUG"
+                          },
+                          "constraints": {
+                            "vertical": "TOP",
+                            "horizontal": "LEFT"
+                          },
+                          "gap": 8,
+                          "children": [
+                            {
+                              "id": "2:56",
+                              "type": "FRAME",
+                              "name": "badge_white",
+                              "box": {
+                                "x": 25,
+                                "y": 224,
+                                "w": 101,
+                                "h": 24
+                              },
+                              "layout": {
+                                "mode": "HORIZONTAL",
+                                "counter": "CENTER",
+                                "sizingH": "HUG",
+                                "sizingV": "HUG"
+                              },
+                              "constraints": {
+                                "vertical": "TOP",
+                                "horizontal": "LEFT"
+                              },
+                              "radius": 999,
+                              "padding": [
+                                4,
+                                8,
+                                4,
+                                8
+                              ],
+                              "gap": 2,
+                              "fills": [
+                                {
+                                  "type": "SOLID",
+                                  "color": "rgba(255, 255, 255, 1)"
+                                }
+                              ],
+                              "children": [
+                                {
+                                  "id": "2:58",
+                                  "type": "TEXT",
+                                  "name": "ваш кбм: 1,17",
+                                  "box": {
+                                    "x": 33,
+                                    "y": 228,
+                                    "w": 85,
+                                    "h": 16
+                                  },
+                                  "constraints": {
+                                    "vertical": "TOP",
+                                    "horizontal": "LEFT"
+                                  },
+                                  "fills": [
+                                    {
+                                      "type": "SOLID",
+                                      "color": "rgba(32, 48, 74, 1)"
+                                    }
+                                  ],
+                                  "text": "ваш кбм: 1,17",
+                                  "font": {
+                                    "family": "Normalidad",
+                                    "weight": 900,
+                                    "size": 12,
+                                    "lineHeight": 15.8,
+                                    "textCase": "UPPER",
+                                    "align": "LEFT"
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "id": "2:60",
+                              "type": "FRAME",
+                              "name": "badge_white",
+                              "box": {
+                                "x": 134,
+                                "y": 224,
+                                "w": 73,
+                                "h": 24
+                              },
+                              "layout": {
+                                "mode": "HORIZONTAL",
+                                "counter": "CENTER",
+                                "sizingH": "HUG",
+                                "sizingV": "HUG"
+                              },
+                              "constraints": {
+                                "vertical": "TOP",
+                                "horizontal": "LEFT"
+                              },
+                              "radius": 999,
+                              "padding": [
+                                4,
+                                8,
+                                4,
+                                8
+                              ],
+                              "gap": 2,
+                              "fills": [
+                                {
+                                  "type": "SOLID",
+                                  "color": "rgba(255, 255, 255, 1)"
+                                }
+                              ],
+                              "children": [
+                                {
+                                  "id": "2:61",
+                                  "type": "TEXT",
+                                  "name": "класс: 3",
+                                  "box": {
+                                    "x": 142,
+                                    "y": 228,
+                                    "w": 57,
+                                    "h": 16
+                                  },
+                                  "constraints": {
+                                    "vertical": "TOP",
+                                    "horizontal": "LEFT"
+                                  },
+                                  "fills": [
+                                    {
+                                      "type": "SOLID",
+                                      "color": "rgba(32, 48, 74, 1)"
+                                    }
+                                  ],
+                                  "text": "класс: 3",
+                                  "font": {
+                                    "family": "Normalidad",
+                                    "weight": 900,
+                                    "size": 12,
+                                    "lineHeight": 15.8,
+                                    "textCase": "UPPER",
+                                    "align": "LEFT"
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "2:45",
+                  "type": "FRAME",
+                  "name": "Каско",
+                  "box": {
+                    "x": 25,
+                    "y": 288,
+                    "w": 321,
+                    "h": 79
+                  },
+                  "layout": {
+                    "mode": "VERTICAL",
+                    "sizingH": "FILL",
+                    "sizingV": "HUG"
+                  },
+                  "constraints": {
+                    "vertical": "TOP",
+                    "horizontal": "LEFT"
+                  },
+                  "gap": 12,
+                  "children": [
+                    {
+                      "id": "2:44",
+                      "type": "FRAME",
+                      "name": "title",
+                      "box": {
+                        "x": 25,
+                        "y": 288,
+                        "w": 321,
+                        "h": 31
+                      },
+                      "layout": {
+                        "mode": "HORIZONTAL",
+                        "primary": "SPACE_BETWEEN",
+                        "sizingH": "FILL",
+                        "sizingV": "HUG"
+                      },
+                      "constraints": {
+                        "vertical": "TOP",
+                        "horizontal": "LEFT"
+                      },
+                      "gap": 151,
+                      "children": [
+                        {
+                          "id": "2:25",
+                          "type": "FRAME",
+                          "name": "checbox",
+                          "box": {
+                            "x": 25,
+                            "y": 288,
+                            "w": 94,
+                            "h": 28
+                          },
+                          "layout": {
+                            "mode": "HORIZONTAL",
+                            "counter": "CENTER",
+                            "sizingH": "HUG",
+                            "sizingV": "HUG"
+                          },
+                          "constraints": {
+                            "vertical": "TOP",
+                            "horizontal": "LEFT"
+                          },
+                          "gap": 12,
+                          "children": [
+                            {
+                              "id": "12:1017",
+                              "type": "INSTANCE",
+                              "name": "Checkbox",
+                              "box": {
+                                "x": 25,
+                                "y": 288,
+                                "w": 28,
+                                "h": 28
+                              },
+                              "constraints": {
+                                "vertical": "TOP",
+                                "horizontal": "LEFT"
+                              },
+                              "clips": true,
+                              "radius": 8,
+                              "strokes": [
+                                {
+                                  "type": "GRADIENT_LINEAR",
+                                  "stops": [
+                                    {
+                                      "pos": 0,
+                                      "color": "rgba(207, 207, 207, 1)"
+                                    },
+                                    {
+                                      "pos": 1,
+                                      "color": "rgba(71, 91, 106, 1)"
+                                    }
+                                  ],
+                                  "handles": [
+                                    {
+                                      "x": 0.5,
+                                      "y": 0
+                                    },
+                                    {
+                                      "x": 0.5,
+                                      "y": 1
+                                    },
+                                    {
+                                      "x": 0,
+                                      "y": 0
+                                    }
+                                  ],
+                                  "css": "linear-gradient(180deg, rgba(207, 207, 207, 1) 0%, rgba(71, 91, 106, 1) 100%)"
+                                }
+                              ],
+                              "strokeWeight": 1,
+                              "strokeAlign": "INSIDE",
+                              "componentId": "12:995",
+                              "componentProperties": {
+                                "State": "Default"
+                              }
+                            },
+                            {
+                              "id": "12:1015",
+                              "type": "TEXT",
+                              "name": "Каско",
+                              "box": {
+                                "x": 65,
+                                "y": 292,
+                                "w": 54,
+                                "h": 20
+                              },
+                              "constraints": {
+                                "vertical": "TOP",
+                                "horizontal": "LEFT"
+                              },
+                              "fills": [
+                                {
+                                  "type": "SOLID",
+                                  "color": "rgba(255, 255, 255, 1)"
+                                }
+                              ],
+                              "text": "Каско",
+                              "font": {
+                                "family": "Suisse Int'l",
+                                "weight": 500,
+                                "size": 18,
+                                "lineHeight": 19.8,
+                                "align": "LEFT"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "12:1069",
+                          "type": "INSTANCE",
+                          "name": "Badge",
+                          "box": {
+                            "x": 288,
+                            "y": 288,
+                            "w": 58,
+                            "h": 31
+                          },
+                          "layout": {
+                            "mode": "HORIZONTAL",
+                            "counter": "CENTER",
+                            "sizingH": "HUG",
+                            "sizingV": "HUG"
+                          },
+                          "constraints": {
+                            "vertical": "TOP",
+                            "horizontal": "LEFT"
+                          },
+                          "radius": 999,
+                          "padding": [
+                            4,
+                            8,
+                            4,
+                            8
+                          ],
+                          "gap": 2,
+                          "strokes": [
+                            {
+                              "type": "GRADIENT_LINEAR",
+                              "stops": [
+                                {
+                                  "pos": 0,
+                                  "color": "rgba(250, 226, 99, 1)"
+                                },
+                                {
+                                  "pos": 1,
+                                  "color": "rgba(222, 138, 7, 1)"
+                                }
+                              ],
+                              "handles": [
+                                {
+                                  "x": 0.112,
+                                  "y": 0.048
+                                },
+                                {
+                                  "x": 0.647,
+                                  "y": 1.016
+                                },
+                                {
+                                  "x": -0.372,
+                                  "y": 0.984
+                                }
+                              ],
+                              "css": "linear-gradient(151deg, rgba(250, 226, 99, 1) 0%, rgba(222, 138, 7, 1) 100%)"
+                            }
+                          ],
+                          "strokeWeight": 1,
+                          "strokeAlign": "INSIDE",
+                          "componentId": "12:1068",
+                          "children": [
+                            {
+                              "id": "I12:1069;12:1065",
+                              "type": "RECTANGLE",
+                              "name": "Золотая монета с эмблемой «a.» 1",
+                              "box": {
+                                "x": 297,
+                                "y": 294,
+                                "w": 20,
+                                "h": 20
+                              },
+                              "constraints": {
+                                "vertical": "TOP",
+                                "horizontal": "LEFT"
+                              },
+                              "fills": [
+                                {
+                                  "type": "IMAGE",
+                                  "imageRef": "e0aaa37b3a2cd396d0cc757c31babc5a4b54f3f3",
+                                  "scaleMode": "FILL"
+                                }
+                              ]
+                            },
+                            {
+                              "id": "I12:1069;12:1066",
+                              "type": "TEXT",
+                              "name": "18",
+                              "box": {
+                                "x": 319,
+                                "y": 293,
+                                "w": 18,
+                                "h": 21
+                              },
+                              "constraints": {
+                                "vertical": "TOP",
+                                "horizontal": "LEFT"
+                              },
+                              "fills": [
+                                {
+                                  "type": "SOLID",
+                                  "color": "rgba(251, 249, 226, 1)"
+                                }
+                              ],
+                              "text": "18",
+                              "font": {
+                                "family": "Normalidad",
+                                "weight": 900,
+                                "size": 16,
+                                "lineHeight": 21.1,
+                                "textCase": "UPPER",
+                                "align": "LEFT"
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "2:21",
+                      "type": "TEXT",
+                      "name": "Оплачивает ремонт вашей машины после любого ДТП и эвакуацию при поломке",
+                      "box": {
+                        "x": 25,
+                        "y": 331,
+                        "w": 321,
+                        "h": 36
+                      },
+                      "constraints": {
+                        "vertical": "TOP",
+                        "horizontal": "LEFT"
+                      },
+                      "fills": [
+                        {
+                          "type": "SOLID",
+                          "color": "rgba(118, 136, 172, 1)"
+                        }
+                      ],
+                      "text": "Оплачивает ремонт вашей машины после любого ДТП и эвакуацию при поломке",
+                      "font": {
+                        "family": "Suisse Int'l",
+                        "weight": 400,
+                        "size": 14,
+                        "lineHeight": 18.2,
+                        "align": "LEFT"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "12:953": {
+      "page": "Главное меню",
+      "section": "Меню",
+      "parentFrame": "1:49",
+      "id": "12:953",
+      "type": "COMPONENT",
+      "name": "title",
+      "box": {
+        "x": 0,
+        "y": 0,
+        "w": 424,
+        "h": 115
+      },
+      "layout": {
+        "mode": "VERTICAL",
+        "sizingH": "FIXED",
+        "sizingV": "HUG"
+      },
+      "constraints": {
+        "vertical": "TOP",
+        "horizontal": "LEFT"
+      },
+      "children": [
+        {
+          "id": "1:98",
+          "type": "TEXT",
+          "name": "ОСАГО",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 279,
+            "h": 84
+          },
+          "constraints": {
+            "vertical": "TOP",
+            "horizontal": "LEFT"
+          },
+          "fills": [
+            {
+              "type": "SOLID",
+              "color": "rgba(255, 255, 255, 1)"
+            }
+          ],
+          "text": "ОСАГО",
+          "font": {
+            "family": "Normalidad",
+            "weight": 900,
+            "size": 80,
+            "lineHeight": 84,
+            "letterSpacing": -1,
+            "textCase": "UPPER",
+            "align": "LEFT"
+          }
+        },
+        {
+          "id": "1:99",
+          "type": "TEXT",
+          "name": "Научись водить с полисом",
+          "box": {
+            "x": 0,
+            "y": 84,
+            "w": 424,
+            "h": 31
+          },
+          "constraints": {
+            "vertical": "TOP",
+            "horizontal": "LEFT"
+          },
+          "fills": [
+            {
+              "type": "SOLID",
+              "color": "rgba(255, 255, 255, 1)"
+            }
+          ],
+          "text": "Научись водить с полисом",
+          "font": {
+            "family": "Suisse Int'l",
+            "weight": 500,
+            "size": 28,
+            "lineHeight": 30.8,
+            "align": "LEFT"
+          }
+        },
+        {
+          "id": "3:131",
+          "type": "ELLIPSE",
+          "name": "Ellipse 1",
+          "box": {
+            "x": 287,
+            "y": 55,
+            "w": 16,
+            "h": 16
+          },
+          "constraints": {
+            "vertical": "TOP",
+            "horizontal": "LEFT"
+          },
+          "fills": [
+            {
+              "type": "SOLID",
+              "color": "rgba(60, 179, 231, 1)"
+            }
+          ]
+        }
+      ]
+    },
+    "12:927": {
+      "page": "Главное меню",
+      "section": "Меню",
+      "parentFrame": "1:49",
+      "id": "12:927",
+      "type": "COMPONENT",
+      "name": "header",
+      "box": {
+        "x": 0,
+        "y": 0,
+        "w": 1152,
+        "h": 40
+      },
+      "layout": {
+        "mode": "HORIZONTAL",
+        "primary": "SPACE_BETWEEN",
+        "counter": "CENTER",
+        "sizingH": "FIXED",
+        "sizingV": "HUG"
+      },
+      "constraints": {
+        "vertical": "TOP",
+        "horizontal": "LEFT"
+      },
+      "gap": 443,
+      "children": [
+        {
+          "id": "12:926",
+          "type": "INSTANCE",
+          "name": "Logo AS",
+          "box": {
+            "x": 0,
+            "y": 1,
+            "w": 143,
+            "h": 39
+          },
+          "constraints": {
+            "vertical": "TOP",
+            "horizontal": "LEFT"
+          },
+          "componentId": "12:917",
+          "children": [
+            {
+              "id": "I12:926;1:67",
+              "type": "GROUP",
+              "name": "Group",
+              "box": {
+                "x": 45,
+                "y": 7,
+                "w": 68,
+                "h": 11
+              },
+              "constraints": {
+                "vertical": "SCALE",
+                "horizontal": "SCALE"
+              },
+              "children": [
+                {
+                  "id": "I12:926;1:68",
+                  "type": "VECTOR",
+                  "name": "Vector",
+                  "box": {
+                    "x": 45,
+                    "y": 8,
+                    "w": 11,
+                    "h": 10
+                  },
+                  "constraints": {
+                    "vertical": "SCALE",
+                    "horizontal": "SCALE"
+                  },
+                  "fills": [
+                    {
+                      "type": "SOLID",
+                      "color": "rgba(255, 255, 255, 1)"
+                    }
+                  ]
+                },
+                {
+                  "id": "I12:926;1:69",
+                  "type": "VECTOR",
+                  "name": "Vector",
+                  "box": {
+                    "x": 57,
+                    "y": 7,
+                    "w": 8,
+                    "h": 11
+                  },
+                  "constraints": {
+                    "vertical": "SCALE",
+                    "horizontal": "SCALE"
+                  },
+                  "fills": [
+                    {
+                      "type": "SOLID",
+                      "color": "rgba(255, 255, 255, 1)"
+                    }
+                  ]
+                },
+                {
+                  "id": "I12:926;1:70",
+                  "type": "VECTOR",
+                  "name": "Vector",
+                  "box": {
+                    "x": 66,
+                    "y": 10,
+                    "w": 7,
+                    "h": 8
+                  },
+                  "constraints": {
+                    "vertical": "SCALE",
+                    "horizontal": "SCALE"
+                  },
+                  "fills": [
+                    {
+                      "type": "SOLID",
+                      "color": "rgba(255, 255, 255, 1)"
+                    }
+                  ]
+                },
+                {
+                  "id": "I12:926;1:71",
+                  "type": "VECTOR",
+                  "name": "Vector",
+                  "box": {
+                    "x": 75,
+                    "y": 10,
+                    "w": 8,
+                    "h": 8
+                  },
+                  "constraints": {
+                    "vertical": "SCALE",
+                    "horizontal": "SCALE"
+                  },
+                  "fills": [
+                    {
+                      "type": "SOLID",
+                      "color": "rgba(255, 255, 255, 1)"
+                    }
+                  ]
+                },
+                {
+                  "id": "I12:926;1:72",
+                  "type": "VECTOR",
+                  "name": "Vector",
+                  "box": {
+                    "x": 83,
+                    "y": 10,
+                    "w": 8,
+                    "h": 8
+                  },
+                  "constraints": {
+                    "vertical": "SCALE",
+                    "horizontal": "SCALE"
+                  },
+                  "fills": [
+                    {
+                      "type": "SOLID",
+                      "color": "rgba(255, 255, 255, 1)"
+                    }
+                  ]
+                },
+                {
+                  "id": "I12:926;1:73",
+                  "type": "VECTOR",
+                  "name": "Vector",
+                  "box": {
+                    "x": 94,
+                    "y": 10,
+                    "w": 11,
+                    "h": 8
+                  },
+                  "constraints": {
+                    "vertical": "SCALE",
+                    "horizontal": "SCALE"
+                  },
+                  "fills": [
+                    {
+                      "type": "SOLID",
+                      "color": "rgba(255, 255, 255, 1)"
+                    }
+                  ]
+                },
+                {
+                  "id": "I12:926;1:74",
+                  "type": "VECTOR",
+                  "name": "Vector",
+                  "box": {
+                    "x": 106,
+                    "y": 10,
+                    "w": 7,
+                    "h": 8
+                  },
+                  "constraints": {
+                    "vertical": "SCALE",
+                    "horizontal": "SCALE"
+                  },
+                  "fills": [
+                    {
+                      "type": "SOLID",
+                      "color": "rgba(255, 255, 255, 1)"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "I12:926;1:75",
+              "type": "GROUP",
+              "name": "Group",
+              "box": {
+                "x": 45,
+                "y": 22,
+                "w": 98,
+                "h": 13
+              },
+              "constraints": {
+                "vertical": "SCALE",
+                "horizontal": "SCALE"
+              },
+              "children": [
+                {
+                  "id": "I12:926;1:76",
+                  "type": "VECTOR",
+                  "name": "Vector",
+                  "box": {
+                    "x": 45,
+                    "y": 22,
+                    "w": 9,
+                    "h": 10
+                  },
+                  "constraints": {
+                    "vertical": "SCALE",
+                    "horizontal": "SCALE"
+                  },
+                  "fills": [
+                    {
+                      "type": "SOLID",
+                      "color": "rgba(255, 255, 255, 1)"
+                    }
+                  ]
+                },
+                {
+                  "id": "I12:926;1:77",
+                  "type": "VECTOR",
+                  "name": "Vector",
+                  "box": {
+                    "x": 54,
+                    "y": 24,
+                    "w": 7,
+                    "h": 8
+                  },
+                  "constraints": {
+                    "vertical": "SCALE",
+                    "horizontal": "SCALE"
+                  },
+                  "fills": [
+                    {
+                      "type": "SOLID",
+                      "color": "rgba(255, 255, 255, 1)"
+                    }
+                  ]
+                },
+                {
+                  "id": "I12:926;1:78",
+                  "type": "VECTOR",
+                  "name": "Vector",
+                  "box": {
+                    "x": 63,
+                    "y": 24,
+                    "w": 8,
+                    "h": 11
+                  },
+                  "constraints": {
+                    "vertical": "SCALE",
+                    "horizontal": "SCALE"
+                  },
+                  "fills": [
+                    {
+                      "type": "SOLID",
+                      "color": "rgba(255, 255, 255, 1)"
+                    }
+                  ]
+                },
+                {
+                  "id": "I12:926;1:79",
+                  "type": "VECTOR",
+                  "name": "Vector",
+                  "box": {
+                    "x": 72,
+                    "y": 24,
+                    "w": 7,
+                    "h": 8
+                  },
+                  "constraints": {
+                    "vertical": "SCALE",
+                    "horizontal": "SCALE"
+                  },
+                  "fills": [
+                    {
+                      "type": "SOLID",
+                      "color": "rgba(255, 255, 255, 1)"
+                    }
+                  ]
+                },
+                {
+                  "id": "I12:926;1:80",
+                  "type": "VECTOR",
+                  "name": "Vector",
+                  "box": {
+                    "x": 80,
+                    "y": 24,
+                    "w": 8,
+                    "h": 8
+                  },
+                  "constraints": {
+                    "vertical": "SCALE",
+                    "horizontal": "SCALE"
+                  },
+                  "fills": [
+                    {
+                      "type": "SOLID",
+                      "color": "rgba(255, 255, 255, 1)"
+                    }
+                  ]
+                },
+                {
+                  "id": "I12:926;1:81",
+                  "type": "VECTOR",
+                  "name": "Vector",
+                  "box": {
+                    "x": 88,
+                    "y": 24,
+                    "w": 8,
+                    "h": 8
+                  },
+                  "constraints": {
+                    "vertical": "SCALE",
+                    "horizontal": "SCALE"
+                  },
+                  "fills": [
+                    {
+                      "type": "SOLID",
+                      "color": "rgba(255, 255, 255, 1)"
+                    }
+                  ]
+                },
+                {
+                  "id": "I12:926;1:82",
+                  "type": "VECTOR",
+                  "name": "Vector",
+                  "box": {
+                    "x": 98,
+                    "y": 24,
+                    "w": 7,
+                    "h": 8
+                  },
+                  "constraints": {
+                    "vertical": "SCALE",
+                    "horizontal": "SCALE"
+                  },
+                  "fills": [
+                    {
+                      "type": "SOLID",
+                      "color": "rgba(255, 255, 255, 1)"
+                    }
+                  ]
+                },
+                {
+                  "id": "I12:926;1:83",
+                  "type": "VECTOR",
+                  "name": "Vector",
+                  "box": {
+                    "x": 107,
+                    "y": 24,
+                    "w": 7,
+                    "h": 8
+                  },
+                  "constraints": {
+                    "vertical": "SCALE",
+                    "horizontal": "SCALE"
+                  },
+                  "fills": [
+                    {
+                      "type": "SOLID",
+                      "color": "rgba(255, 255, 255, 1)"
+                    }
+                  ]
+                },
+                {
+                  "id": "I12:926;1:84",
+                  "type": "VECTOR",
+                  "name": "Vector",
+                  "box": {
+                    "x": 116,
+                    "y": 24,
+                    "w": 7,
+                    "h": 8
+                  },
+                  "constraints": {
+                    "vertical": "SCALE",
+                    "horizontal": "SCALE"
+                  },
+                  "fills": [
+                    {
+                      "type": "SOLID",
+                      "color": "rgba(255, 255, 255, 1)"
+                    }
+                  ]
+                },
+                {
+                  "id": "I12:926;1:85",
+                  "type": "VECTOR",
+                  "name": "Vector",
+                  "box": {
+                    "x": 126,
+                    "y": 24,
+                    "w": 8,
+                    "h": 8
+                  },
+                  "constraints": {
+                    "vertical": "SCALE",
+                    "horizontal": "SCALE"
+                  },
+                  "fills": [
+                    {
+                      "type": "SOLID",
+                      "color": "rgba(255, 255, 255, 1)"
+                    }
+                  ]
+                },
+                {
+                  "id": "I12:926;1:86",
+                  "type": "VECTOR",
+                  "name": "Vector",
+                  "box": {
+                    "x": 135,
+                    "y": 24,
+                    "w": 8,
+                    "h": 8
+                  },
+                  "constraints": {
+                    "vertical": "SCALE",
+                    "horizontal": "SCALE"
+                  },
+                  "fills": [
+                    {
+                      "type": "SOLID",
+                      "color": "rgba(255, 255, 255, 1)"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "I12:926;1:87",
+              "type": "GROUP",
+              "name": "Group",
+              "box": {
+                "x": 0,
+                "y": 1,
+                "w": 39,
+                "h": 39
+              },
+              "constraints": {
+                "vertical": "SCALE",
+                "horizontal": "SCALE"
+              },
+              "children": [
+                {
+                  "id": "I12:926;1:95",
+                  "type": "BOOLEAN_OPERATION",
+                  "name": "Subtract",
+                  "box": {
+                    "x": 0,
+                    "y": 1,
+                    "w": 39,
+                    "h": 39
+                  },
+                  "constraints": {
+                    "vertical": "TOP",
+                    "horizontal": "LEFT"
+                  },
+                  "fills": [
+                    {
+                      "type": "SOLID",
+                      "color": "rgba(255, 255, 255, 1)"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "12:919",
+          "type": "FRAME",
+          "name": "right",
+          "box": {
+            "x": 1009,
+            "y": 0,
+            "w": 143,
+            "h": 40
+          },
+          "layout": {
+            "mode": "HORIZONTAL",
+            "counter": "CENTER",
+            "sizingH": "HUG",
+            "sizingV": "HUG"
+          },
+          "constraints": {
+            "vertical": "TOP",
+            "horizontal": "LEFT"
+          },
+          "gap": 20,
+          "children": [
+            {
+              "id": "3:120",
+              "type": "FRAME",
+              "name": "badge_coin",
+              "box": {
+                "x": 1009,
+                "y": 0,
+                "w": 83,
+                "h": 40
+              },
+              "layout": {
+                "mode": "HORIZONTAL",
+                "counter": "CENTER",
+                "sizingH": "HUG",
+                "sizingV": "HUG"
+              },
+              "constraints": {
+                "vertical": "TOP",
+                "horizontal": "LEFT"
+              },
+              "clips": true,
+              "radius": 999,
+              "padding": [
+                6,
+                12,
+                6,
+                12
+              ],
+              "gap": 2,
+              "fills": [
+                {
+                  "type": "GRADIENT_LINEAR",
+                  "opacity": 0.06,
+                  "stops": [
+                    {
+                      "pos": 0,
+                      "color": "rgba(0, 0, 0, 0.06)"
+                    },
+                    {
+                      "pos": 1,
+                      "color": "rgba(60, 124, 163, 0.06)"
+                    }
+                  ],
+                  "handles": [
+                    {
+                      "x": 0.25,
+                      "y": 0
+                    },
+                    {
+                      "x": 0.9,
+                      "y": 1
+                    },
+                    {
+                      "x": -0.25,
+                      "y": 0.325
+                    }
+                  ],
+                  "css": "linear-gradient(147deg, rgba(0, 0, 0, 0.06) 0%, rgba(60, 124, 163, 0.06) 100%)"
+                }
+              ],
+              "children": [
+                {
+                  "id": "3:127",
+                  "type": "RECTANGLE",
+                  "name": "Золотая монета с эмблемой «a.» 1",
+                  "box": {
+                    "x": 1021,
+                    "y": 6,
+                    "w": 28,
+                    "h": 28
+                  },
+                  "constraints": {
+                    "vertical": "TOP",
+                    "horizontal": "LEFT"
+                  },
+                  "fills": [
+                    {
+                      "type": "IMAGE",
+                      "imageRef": "e0aaa37b3a2cd396d0cc757c31babc5a4b54f3f3",
+                      "scaleMode": "FILL"
+                    }
+                  ]
+                },
+                {
+                  "id": "3:129",
+                  "type": "TEXT",
+                  "name": "100",
+                  "box": {
+                    "x": 1051,
+                    "y": 10,
+                    "w": 29,
+                    "h": 21
+                  },
+                  "constraints": {
+                    "vertical": "TOP",
+                    "horizontal": "LEFT"
+                  },
+                  "fills": [
+                    {
+                      "type": "SOLID",
+                      "color": "rgba(205, 230, 255, 1)"
+                    }
+                  ],
+                  "text": "100",
+                  "font": {
+                    "family": "Normalidad",
+                    "weight": 900,
+                    "size": 16,
+                    "lineHeight": 21.1,
+                    "textCase": "UPPER",
+                    "align": "LEFT"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "2:78",
+              "type": "FRAME",
+              "name": "sound",
+              "box": {
+                "x": 1112,
+                "y": 0,
+                "w": 40,
+                "h": 40
+              },
+              "constraints": {
+                "vertical": "TOP",
+                "horizontal": "LEFT"
+              },
+              "clips": true,
+              "radius": 999,
+              "fills": [
+                {
+                  "type": "GRADIENT_LINEAR",
+                  "opacity": 0.06,
+                  "stops": [
+                    {
+                      "pos": 0,
+                      "color": "rgba(0, 0, 0, 0.06)"
+                    },
+                    {
+                      "pos": 1,
+                      "color": "rgba(60, 124, 163, 0.06)"
+                    }
+                  ],
+                  "handles": [
+                    {
+                      "x": 0.25,
+                      "y": 0
+                    },
+                    {
+                      "x": 0.9,
+                      "y": 1
+                    },
+                    {
+                      "x": -0.25,
+                      "y": 0.325
+                    }
+                  ],
+                  "css": "linear-gradient(147deg, rgba(0, 0, 0, 0.06) 0%, rgba(60, 124, 163, 0.06) 100%)"
+                }
+              ],
+              "children": [
+                {
+                  "id": "2:82",
+                  "type": "FRAME",
+                  "name": "volume-2 1",
+                  "box": {
+                    "x": 1122,
+                    "y": 10,
+                    "w": 20,
+                    "h": 20
+                  },
+                  "constraints": {
+                    "vertical": "CENTER",
+                    "horizontal": "CENTER"
+                  },
+                  "clips": true,
+                  "children": [
+                    {
+                      "id": "2:83",
+                      "type": "VECTOR",
+                      "name": "Vector",
+                      "box": {
+                        "x": 1124,
+                        "y": 13,
+                        "w": 8,
+                        "h": 13
+                      },
+                      "constraints": {
+                        "vertical": "SCALE",
+                        "horizontal": "SCALE"
+                      },
+                      "strokes": [
+                        {
+                          "type": "SOLID",
+                          "color": "rgba(205, 230, 255, 1)"
+                        }
+                      ],
+                      "strokeWeight": 2,
+                      "strokeAlign": "CENTER"
+                    },
+                    {
+                      "id": "2:84",
+                      "type": "VECTOR",
+                      "name": "Vector",
+                      "box": {
+                        "x": 1135,
+                        "y": 18,
+                        "w": 1,
+                        "h": 5
+                      },
+                      "constraints": {
+                        "vertical": "SCALE",
+                        "horizontal": "SCALE"
+                      },
+                      "strokes": [
+                        {
+                          "type": "SOLID",
+                          "color": "rgba(205, 230, 255, 1)"
+                        }
+                      ],
+                      "strokeWeight": 2,
+                      "strokeAlign": "CENTER"
+                    },
+                    {
+                      "id": "2:85",
+                      "type": "VECTOR",
+                      "name": "Vector",
+                      "box": {
+                        "x": 1138,
+                        "y": 15,
+                        "w": 2,
+                        "h": 11
+                      },
+                      "constraints": {
+                        "vertical": "SCALE",
+                        "horizontal": "SCALE"
+                      },
+                      "strokes": [
+                        {
+                          "type": "SOLID",
+                          "color": "rgba(205, 230, 255, 1)"
+                        }
+                      ],
+                      "strokeWeight": 2,
+                      "strokeAlign": "CENTER"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "12:1137": {
+      "page": "Главное меню",
+      "section": "Меню",
+      "parentFrame": "1:51",
+      "id": "12:1137",
+      "type": "COMPONENT",
+      "name": "content_mobile",
+      "box": {
+        "x": 0,
+        "y": 0,
+        "w": 342,
+        "h": 305
+      },
+      "constraints": {
+        "vertical": "TOP",
+        "horizontal": "LEFT"
+      },
+      "children": [
+        {
+          "id": "3:190",
+          "type": "FRAME",
+          "name": "Frame 1171279414",
+          "box": {
+            "x": 0,
+            "y": -11,
+            "w": 171,
+            "h": 85
+          },
+          "constraints": {
+            "vertical": "SCALE",
+            "horizontal": "SCALE"
+          },
+          "clips": true,
+          "radius": 24,
+          "fills": [
+            {
+              "type": "SOLID",
+              "opacity": 0.6,
+              "color": "rgba(9, 33, 53, 0.6)"
+            }
+          ],
+          "strokes": [
+            {
+              "type": "GRADIENT_LINEAR",
+              "stops": [
+                {
+                  "pos": 0,
+                  "color": "rgba(76, 97, 116, 1)"
+                },
+                {
+                  "pos": 1,
+                  "color": "rgba(69, 76, 82, 1)"
+                }
+              ],
+              "handles": [
+                {
+                  "x": 0.5,
+                  "y": 0
+                },
+                {
+                  "x": 0.5,
+                  "y": 1
+                },
+                {
+                  "x": 0,
+                  "y": 0
+                }
+              ],
+              "css": "linear-gradient(180deg, rgba(76, 97, 116, 1) 0%, rgba(69, 76, 82, 1) 100%)"
+            }
+          ],
+          "strokeWeight": 1,
+          "strokeAlign": "INSIDE",
+          "effects": [
+            {
+              "type": "BACKGROUND_BLUR",
+              "radius": 24
+            }
+          ],
+          "children": [
+            {
+              "id": "3:191",
+              "type": "TEXT",
+              "name": "Страховка на год",
+              "box": {
+                "x": 25,
+                "y": 5,
+                "w": 122,
+                "h": 16
+              },
+              "constraints": {
+                "vertical": "TOP",
+                "horizontal": "CENTER"
+              },
+              "fills": [
+                {
+                  "type": "GRADIENT_LINEAR",
+                  "stops": [
+                    {
+                      "pos": 0,
+                      "color": "rgba(255, 255, 255, 1)"
+                    },
+                    {
+                      "pos": 1,
+                      "color": "rgba(202, 228, 249, 1)"
+                    }
+                  ],
+                  "handles": [
+                    {
+                      "x": 0.566,
+                      "y": 0.778
+                    },
+                    {
+                      "x": 0,
+                      "y": 0
+                    },
+                    {
+                      "x": 0.573,
+                      "y": 0.495
+                    }
+                  ],
+                  "css": "linear-gradient(324deg, rgba(255, 255, 255, 1) 0%, rgba(202, 228, 249, 1) 100%)"
+                }
+              ],
+              "text": "Страховка на год",
+              "font": {
+                "family": "Normalidad",
+                "weight": 900,
+                "size": 12,
+                "lineHeight": 15.8,
+                "textCase": "UPPER",
+                "align": "LEFT"
+              }
+            }
+          ]
+        },
+        {
+          "id": "3:192",
+          "type": "FRAME",
+          "name": "Frame 1171279415",
+          "box": {
+            "x": 171,
+            "y": -11,
+            "w": 171,
+            "h": 84
+          },
+          "constraints": {
+            "vertical": "SCALE",
+            "horizontal": "SCALE"
+          },
+          "clips": true,
+          "radius": 24,
+          "fills": [
+            {
+              "type": "SOLID",
+              "opacity": 0.1,
+              "color": "rgba(9, 33, 53, 0.1)"
+            }
+          ],
+          "strokes": [
+            {
+              "type": "GRADIENT_LINEAR",
+              "opacity": 0.4,
+              "stops": [
+                {
+                  "pos": 0,
+                  "color": "rgba(76, 97, 116, 0.4)"
+                },
+                {
+                  "pos": 1,
+                  "color": "rgba(69, 76, 82, 0.4)"
+                }
+              ],
+              "handles": [
+                {
+                  "x": 0.5,
+                  "y": 0
+                },
+                {
+                  "x": 0.5,
+                  "y": 1
+                },
+                {
+                  "x": 0,
+                  "y": 0
+                }
+              ],
+              "css": "linear-gradient(180deg, rgba(76, 97, 116, 0.4) 0%, rgba(69, 76, 82, 0.4) 100%)"
+            }
+          ],
+          "strokeWeight": 1,
+          "strokeAlign": "INSIDE",
+          "effects": [
+            {
+              "type": "BACKGROUND_BLUR",
+              "radius": 24
+            }
+          ],
+          "children": [
+            {
+              "id": "3:193",
+              "type": "TEXT",
+              "name": "рейтинг",
+              "box": {
+                "x": 223,
+                "y": 5,
+                "w": 58,
+                "h": 16
+              },
+              "constraints": {
+                "vertical": "CENTER",
+                "horizontal": "CENTER"
+              },
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "color": "rgba(96, 121, 141, 1)"
+                }
+              ],
+              "text": "рейтинг",
+              "font": {
+                "family": "Normalidad",
+                "weight": 900,
+                "size": 12,
+                "lineHeight": 15.8,
+                "textCase": "UPPER",
+                "align": "LEFT"
+              }
+            }
+          ]
+        },
+        {
+          "id": "3:194",
+          "type": "FRAME",
+          "name": "Content",
+          "box": {
+            "x": 0,
+            "y": 33,
+            "w": 342,
+            "h": 272
+          },
+          "layout": {
+            "mode": "VERTICAL",
+            "sizingH": "FIXED",
+            "sizingV": "HUG"
+          },
+          "constraints": {
+            "vertical": "CENTER",
+            "horizontal": "SCALE"
+          },
+          "clips": true,
+          "radius": 24,
+          "padding": [
+            24,
+            24,
+            24,
+            24
+          ],
+          "gap": 10,
+          "fills": [
+            {
+              "type": "SOLID",
+              "opacity": 0.6,
+              "color": "rgba(9, 33, 53, 0.6)"
+            }
+          ],
+          "strokes": [
+            {
+              "type": "GRADIENT_LINEAR",
+              "stops": [
+                {
+                  "pos": 0,
+                  "color": "rgba(76, 97, 116, 1)"
+                },
+                {
+                  "pos": 1,
+                  "color": "rgba(69, 76, 82, 1)"
+                }
+              ],
+              "handles": [
+                {
+                  "x": 0.5,
+                  "y": 0
+                },
+                {
+                  "x": 0.5,
+                  "y": 1
+                },
+                {
+                  "x": 0,
+                  "y": 0
+                }
+              ],
+              "css": "linear-gradient(180deg, rgba(76, 97, 116, 1) 0%, rgba(69, 76, 82, 1) 100%)"
+            }
+          ],
+          "strokeWeight": 1,
+          "strokeAlign": "INSIDE",
+          "effects": [
+            {
+              "type": "BACKGROUND_BLUR",
+              "radius": 24
+            },
+            {
+              "type": "DROP_SHADOW",
+              "radius": 16,
+              "offset": [
+                0,
+                -8
+              ],
+              "color": "rgba(4, 38, 50, 0.2)"
+            }
+          ],
+          "children": [
+            {
+              "id": "3:196",
+              "type": "FRAME",
+              "name": "Frame 1171279406",
+              "box": {
+                "x": 25,
+                "y": 58,
+                "w": 294,
+                "h": 222
+              },
+              "layout": {
+                "mode": "VERTICAL",
+                "sizingH": "FIXED",
+                "sizingV": "HUG"
+              },
+              "constraints": {
+                "vertical": "TOP",
+                "horizontal": "LEFT"
+              },
+              "gap": 24,
+              "children": [
+                {
+                  "id": "3:197",
+                  "type": "FRAME",
+                  "name": "Frame 1171279405",
+                  "box": {
+                    "x": 25,
+                    "y": 58,
+                    "w": 294,
+                    "h": 124
+                  },
+                  "layout": {
+                    "mode": "VERTICAL",
+                    "sizingH": "FILL",
+                    "sizingV": "HUG"
+                  },
+                  "constraints": {
+                    "vertical": "TOP",
+                    "horizontal": "LEFT"
+                  },
+                  "gap": 12,
+                  "children": [
+                    {
+                      "id": "3:198",
+                      "type": "FRAME",
+                      "name": "Frame 1171279403",
+                      "box": {
+                        "x": 25,
+                        "y": 58,
+                        "w": 294,
+                        "h": 31
+                      },
+                      "layout": {
+                        "mode": "HORIZONTAL",
+                        "primary": "SPACE_BETWEEN",
+                        "counter": "CENTER",
+                        "sizingH": "FILL",
+                        "sizingV": "HUG"
+                      },
+                      "constraints": {
+                        "vertical": "TOP",
+                        "horizontal": "LEFT"
+                      },
+                      "gap": 151,
+                      "children": [
+                        {
+                          "id": "3:199",
+                          "type": "FRAME",
+                          "name": "Frame 1171279398",
+                          "box": {
+                            "x": 25,
+                            "y": 64,
+                            "w": 78,
+                            "h": 20
+                          },
+                          "layout": {
+                            "mode": "HORIZONTAL",
+                            "counter": "CENTER",
+                            "sizingH": "HUG",
+                            "sizingV": "HUG"
+                          },
+                          "constraints": {
+                            "vertical": "TOP",
+                            "horizontal": "LEFT"
+                          },
+                          "gap": 8,
+                          "children": [
+                            {
+                              "id": "3:200",
+                              "type": "FRAME",
+                              "name": "Frame 1171279397",
+                              "box": {
+                                "x": 25,
+                                "y": 64,
+                                "w": 20,
+                                "h": 20
+                              },
+                              "constraints": {
+                                "vertical": "TOP",
+                                "horizontal": "LEFT"
+                              },
+                              "clips": true,
+                              "radius": 6,
+                              "strokes": [
+                                {
+                                  "type": "GRADIENT_LINEAR",
+                                  "stops": [
+                                    {
+                                      "pos": 0,
+                                      "color": "rgba(207, 207, 207, 1)"
+                                    },
+                                    {
+                                      "pos": 1,
+                                      "color": "rgba(71, 91, 106, 1)"
+                                    }
+                                  ],
+                                  "handles": [
+                                    {
+                                      "x": 0.5,
+                                      "y": 0
+                                    },
+                                    {
+                                      "x": 0.5,
+                                      "y": 1
+                                    },
+                                    {
+                                      "x": 0,
+                                      "y": 0
+                                    }
+                                  ],
+                                  "css": "linear-gradient(180deg, rgba(207, 207, 207, 1) 0%, rgba(71, 91, 106, 1) 100%)"
+                                }
+                              ],
+                              "strokeWeight": 1,
+                              "strokeAlign": "INSIDE"
+                            },
+                            {
+                              "id": "3:201",
+                              "type": "TEXT",
+                              "name": "ОСАГО",
+                              "box": {
+                                "x": 53,
+                                "y": 65,
+                                "w": 50,
+                                "h": 18
+                              },
+                              "constraints": {
+                                "vertical": "TOP",
+                                "horizontal": "LEFT"
+                              },
+                              "fills": [
+                                {
+                                  "type": "SOLID",
+                                  "color": "rgba(255, 255, 255, 1)"
+                                }
+                              ],
+                              "text": "ОСАГО",
+                              "font": {
+                                "family": "Suisse Int'l",
+                                "weight": 500,
+                                "size": 14,
+                                "lineHeight": 18.2,
+                                "align": "LEFT"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "3:202",
+                          "type": "FRAME",
+                          "name": "Frame 1171279408",
+                          "box": {
+                            "x": 159,
+                            "y": 58,
+                            "w": 160,
+                            "h": 31
+                          },
+                          "layout": {
+                            "mode": "HORIZONTAL",
+                            "counter": "CENTER",
+                            "sizingH": "HUG",
+                            "sizingV": "HUG"
+                          },
+                          "constraints": {
+                            "vertical": "TOP",
+                            "horizontal": "LEFT"
+                          },
+                          "children": [
+                            {
+                              "id": "3:203",
+                              "type": "FRAME",
+                              "name": "Frame 1171279401",
+                              "box": {
+                                "x": 159,
+                                "y": 59,
+                                "w": 53,
+                                "h": 30
+                              },
+                              "layout": {
+                                "mode": "HORIZONTAL",
+                                "counter": "CENTER",
+                                "sizingH": "HUG",
+                                "sizingV": "HUG"
+                              },
+                              "constraints": {
+                                "vertical": "TOP",
+                                "horizontal": "LEFT"
+                              },
+                              "radii": [
+                                999,
+                                0,
+                                0,
+                                999
+                              ],
+                              "padding": [
+                                4,
+                                8,
+                                4,
+                                8
+                              ],
+                              "gap": 2,
+                              "strokes": [
+                                {
+                                  "type": "GRADIENT_LINEAR",
+                                  "stops": [
+                                    {
+                                      "pos": 0,
+                                      "color": "rgba(250, 226, 99, 1)"
+                                    },
+                                    {
+                                      "pos": 1,
+                                      "color": "rgba(222, 138, 7, 1)"
+                                    }
+                                  ],
+                                  "handles": [
+                                    {
+                                      "x": 0.112,
+                                      "y": 0.048
+                                    },
+                                    {
+                                      "x": 0.647,
+                                      "y": 1.016
+                                    },
+                                    {
+                                      "x": -0.372,
+                                      "y": 0.984
+                                    }
+                                  ],
+                                  "css": "linear-gradient(151deg, rgba(250, 226, 99, 1) 0%, rgba(222, 138, 7, 1) 100%)"
+                                }
+                              ],
+                              "strokeWeight": 1,
+                              "strokeAlign": "INSIDE",
+                              "children": [
+                                {
+                                  "id": "3:204",
+                                  "type": "RECTANGLE",
+                                  "name": "Золотая монета с эмблемой «a.» 1",
+                                  "box": {
+                                    "x": 168,
+                                    "y": 64,
+                                    "w": 20,
+                                    "h": 20
+                                  },
+                                  "constraints": {
+                                    "vertical": "TOP",
+                                    "horizontal": "LEFT"
+                                  },
+                                  "fills": [
+                                    {
+                                      "type": "IMAGE",
+                                      "imageRef": "e0aaa37b3a2cd396d0cc757c31babc5a4b54f3f3",
+                                      "scaleMode": "FILL"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "id": "3:205",
+                                  "type": "TEXT",
+                                  "name": "12",
+                                  "box": {
+                                    "x": 190,
+                                    "y": 66,
+                                    "w": 13,
+                                    "h": 16
+                                  },
+                                  "constraints": {
+                                    "vertical": "TOP",
+                                    "horizontal": "LEFT"
+                                  },
+                                  "fills": [
+                                    {
+                                      "type": "SOLID",
+                                      "color": "rgba(251, 249, 226, 1)"
+                                    }
+                                  ],
+                                  "text": "12",
+                                  "font": {
+                                    "family": "Normalidad",
+                                    "weight": 900,
+                                    "size": 12,
+                                    "lineHeight": 15.8,
+                                    "textCase": "UPPER",
+                                    "align": "LEFT"
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "id": "3:206",
+                              "type": "FRAME",
+                              "name": "Frame 1171279402",
+                              "box": {
+                                "x": 212,
+                                "y": 58,
+                                "w": 107,
+                                "h": 31
+                              },
+                              "layout": {
+                                "mode": "HORIZONTAL",
+                                "counter": "CENTER",
+                                "sizingH": "HUG",
+                                "sizingV": "FIXED"
+                              },
+                              "constraints": {
+                                "vertical": "TOP",
+                                "horizontal": "LEFT"
+                              },
+                              "radii": [
+                                0,
+                                999,
+                                999,
+                                0
+                              ],
+                              "padding": [
+                                4,
+                                8,
+                                4,
+                                8
+                              ],
+                              "gap": 2,
+                              "fills": [
+                                {
+                                  "type": "SOLID",
+                                  "color": "rgba(221, 137, 7, 1)"
+                                }
+                              ],
+                              "children": [
+                                {
+                                  "id": "3:207",
+                                  "type": "TEXT",
+                                  "name": "Как считается?",
+                                  "box": {
+                                    "x": 220,
+                                    "y": 66,
+                                    "w": 91,
+                                    "h": 16
+                                  },
+                                  "constraints": {
+                                    "vertical": "TOP",
+                                    "horizontal": "LEFT"
+                                  },
+                                  "fills": [
+                                    {
+                                      "type": "SOLID",
+                                      "color": "rgba(255, 255, 255, 1)"
+                                    }
+                                  ],
+                                  "text": "Как считается?",
+                                  "font": {
+                                    "family": "Suisse Int'l",
+                                    "weight": 500,
+                                    "size": 12,
+                                    "lineHeight": 15.6,
+                                    "align": "LEFT"
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "3:208",
+                      "type": "TEXT",
+                      "name": "Покрывает ущерб другим участникам ДТП  по вашей вине: до 400 000 ₽ за имущество  и до 500 000 ₽ за жизнь и здоровье",
+                      "box": {
+                        "x": 25,
+                        "y": 101,
+                        "w": 294,
+                        "h": 48
+                      },
+                      "constraints": {
+                        "vertical": "TOP",
+                        "horizontal": "LEFT"
+                      },
+                      "fills": [
+                        {
+                          "type": "SOLID",
+                          "color": "rgba(118, 136, 172, 1)"
+                        }
+                      ],
+                      "text": "Покрывает ущерб другим участникам ДТП  по вашей вине: до 400 000 ₽ за имущество  и до 500 000 ₽ за жизнь и здоровье",
+                      "font": {
+                        "family": "Suisse Int'l",
+                        "weight": 400,
+                        "size": 12,
+                        "lineHeight": 15.6,
+                        "align": "LEFT"
+                      }
+                    },
+                    {
+                      "id": "3:209",
+                      "type": "FRAME",
+                      "name": "Frame 1171279407",
+                      "box": {
+                        "x": 25,
+                        "y": 161,
+                        "w": 158,
+                        "h": 21
+                      },
+                      "layout": {
+                        "mode": "HORIZONTAL",
+                        "sizingH": "HUG",
+                        "sizingV": "HUG"
+                      },
+                      "constraints": {
+                        "vertical": "TOP",
+                        "horizontal": "LEFT"
+                      },
+                      "gap": 8,
+                      "children": [
+                        {
+                          "id": "3:210",
+                          "type": "FRAME",
+                          "name": "Frame 1171279401",
+                          "box": {
+                            "x": 25,
+                            "y": 161,
+                            "w": 87,
+                            "h": 21
+                          },
+                          "layout": {
+                            "mode": "HORIZONTAL",
+                            "counter": "CENTER",
+                            "sizingH": "HUG",
+                            "sizingV": "HUG"
+                          },
+                          "constraints": {
+                            "vertical": "TOP",
+                            "horizontal": "LEFT"
+                          },
+                          "radius": 999,
+                          "padding": [
+                            4,
+                            8,
+                            4,
+                            8
+                          ],
+                          "gap": 2,
+                          "fills": [
+                            {
+                              "type": "SOLID",
+                              "color": "rgba(255, 255, 255, 1)"
+                            }
+                          ],
+                          "children": [
+                            {
+                              "id": "3:211",
+                              "type": "TEXT",
+                              "name": "ваш кбм: 1,17",
+                              "box": {
+                                "x": 33,
+                                "y": 165,
+                                "w": 71,
+                                "h": 13
+                              },
+                              "constraints": {
+                                "vertical": "TOP",
+                                "horizontal": "LEFT"
+                              },
+                              "fills": [
+                                {
+                                  "type": "SOLID",
+                                  "color": "rgba(13, 27, 39, 1)"
+                                }
+                              ],
+                              "text": "ваш кбм: 1,17",
+                              "font": {
+                                "family": "Normalidad",
+                                "weight": 900,
+                                "size": 10,
+                                "lineHeight": 13.2,
+                                "textCase": "UPPER",
+                                "align": "LEFT"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "3:212",
+                          "type": "FRAME",
+                          "name": "Frame 1171279404",
+                          "box": {
+                            "x": 120,
+                            "y": 161,
+                            "w": 63,
+                            "h": 21
+                          },
+                          "layout": {
+                            "mode": "HORIZONTAL",
+                            "counter": "CENTER",
+                            "sizingH": "HUG",
+                            "sizingV": "HUG"
+                          },
+                          "constraints": {
+                            "vertical": "TOP",
+                            "horizontal": "LEFT"
+                          },
+                          "radius": 999,
+                          "padding": [
+                            4,
+                            8,
+                            4,
+                            8
+                          ],
+                          "gap": 2,
+                          "fills": [
+                            {
+                              "type": "SOLID",
+                              "color": "rgba(255, 255, 255, 1)"
+                            }
+                          ],
+                          "children": [
+                            {
+                              "id": "3:213",
+                              "type": "TEXT",
+                              "name": "класс: 3",
+                              "box": {
+                                "x": 128,
+                                "y": 165,
+                                "w": 47,
+                                "h": 13
+                              },
+                              "constraints": {
+                                "vertical": "TOP",
+                                "horizontal": "LEFT"
+                              },
+                              "fills": [
+                                {
+                                  "type": "SOLID",
+                                  "color": "rgba(13, 27, 39, 1)"
+                                }
+                              ],
+                              "text": "класс: 3",
+                              "font": {
+                                "family": "Normalidad",
+                                "weight": 900,
+                                "size": 10,
+                                "lineHeight": 13.2,
+                                "textCase": "UPPER",
+                                "align": "LEFT"
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "3:214",
+                  "type": "FRAME",
+                  "name": "Frame 1171279404",
+                  "box": {
+                    "x": 25,
+                    "y": 206,
+                    "w": 294,
+                    "h": 74
+                  },
+                  "layout": {
+                    "mode": "VERTICAL",
+                    "sizingH": "FILL",
+                    "sizingV": "HUG"
+                  },
+                  "constraints": {
+                    "vertical": "TOP",
+                    "horizontal": "LEFT"
+                  },
+                  "gap": 12,
+                  "children": [
+                    {
+                      "id": "3:215",
+                      "type": "FRAME",
+                      "name": "Frame 1171279403",
+                      "box": {
+                        "x": 25,
+                        "y": 206,
+                        "w": 297,
+                        "h": 30
+                      },
+                      "layout": {
+                        "mode": "HORIZONTAL",
+                        "primary": "SPACE_BETWEEN",
+                        "counter": "CENTER",
+                        "sizingH": "FIXED",
+                        "sizingV": "HUG"
+                      },
+                      "constraints": {
+                        "vertical": "TOP",
+                        "horizontal": "LEFT"
+                      },
+                      "gap": 151,
+                      "children": [
+                        {
+                          "id": "3:216",
+                          "type": "FRAME",
+                          "name": "Frame 1171279398",
+                          "box": {
+                            "x": 25,
+                            "y": 211,
+                            "w": 70,
+                            "h": 20
+                          },
+                          "layout": {
+                            "mode": "HORIZONTAL",
+                            "counter": "CENTER",
+                            "sizingH": "HUG",
+                            "sizingV": "HUG"
+                          },
+                          "constraints": {
+                            "vertical": "TOP",
+                            "horizontal": "LEFT"
+                          },
+                          "gap": 8,
+                          "children": [
+                            {
+                              "id": "3:217",
+                              "type": "FRAME",
+                              "name": "Frame 1171279397",
+                              "box": {
+                                "x": 25,
+                                "y": 211,
+                                "w": 20,
+                                "h": 20
+                              },
+                              "constraints": {
+                                "vertical": "TOP",
+                                "horizontal": "LEFT"
+                              },
+                              "clips": true,
+                              "radius": 6,
+                              "strokes": [
+                                {
+                                  "type": "GRADIENT_LINEAR",
+                                  "stops": [
+                                    {
+                                      "pos": 0,
+                                      "color": "rgba(207, 207, 207, 1)"
+                                    },
+                                    {
+                                      "pos": 1,
+                                      "color": "rgba(71, 91, 106, 1)"
+                                    }
+                                  ],
+                                  "handles": [
+                                    {
+                                      "x": 0.5,
+                                      "y": 0
+                                    },
+                                    {
+                                      "x": 0.5,
+                                      "y": 1
+                                    },
+                                    {
+                                      "x": 0,
+                                      "y": 0
+                                    }
+                                  ],
+                                  "css": "linear-gradient(180deg, rgba(207, 207, 207, 1) 0%, rgba(71, 91, 106, 1) 100%)"
+                                }
+                              ],
+                              "strokeWeight": 1,
+                              "strokeAlign": "INSIDE"
+                            },
+                            {
+                              "id": "3:218",
+                              "type": "TEXT",
+                              "name": "Каско",
+                              "box": {
+                                "x": 53,
+                                "y": 212,
+                                "w": 42,
+                                "h": 18
+                              },
+                              "constraints": {
+                                "vertical": "TOP",
+                                "horizontal": "LEFT"
+                              },
+                              "fills": [
+                                {
+                                  "type": "SOLID",
+                                  "color": "rgba(255, 255, 255, 1)"
+                                }
+                              ],
+                              "text": "Каско",
+                              "font": {
+                                "family": "Suisse Int'l",
+                                "weight": 500,
+                                "size": 14,
+                                "lineHeight": 18.2,
+                                "align": "LEFT"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "3:219",
+                          "type": "FRAME",
+                          "name": "Frame 1171279401",
+                          "box": {
+                            "x": 268,
+                            "y": 206,
+                            "w": 54,
+                            "h": 30
+                          },
+                          "layout": {
+                            "mode": "HORIZONTAL",
+                            "counter": "CENTER",
+                            "sizingH": "HUG",
+                            "sizingV": "HUG"
+                          },
+                          "constraints": {
+                            "vertical": "TOP",
+                            "horizontal": "LEFT"
+                          },
+                          "radius": 999,
+                          "padding": [
+                            4,
+                            8,
+                            4,
+                            8
+                          ],
+                          "gap": 2,
+                          "strokes": [
+                            {
+                              "type": "GRADIENT_LINEAR",
+                              "stops": [
+                                {
+                                  "pos": 0,
+                                  "color": "rgba(250, 226, 99, 1)"
+                                },
+                                {
+                                  "pos": 1,
+                                  "color": "rgba(222, 138, 7, 1)"
+                                }
+                              ],
+                              "handles": [
+                                {
+                                  "x": 0.112,
+                                  "y": 0.048
+                                },
+                                {
+                                  "x": 0.647,
+                                  "y": 1.016
+                                },
+                                {
+                                  "x": -0.372,
+                                  "y": 0.984
+                                }
+                              ],
+                              "css": "linear-gradient(151deg, rgba(250, 226, 99, 1) 0%, rgba(222, 138, 7, 1) 100%)"
+                            }
+                          ],
+                          "strokeWeight": 1,
+                          "strokeAlign": "INSIDE",
+                          "children": [
+                            {
+                              "id": "3:220",
+                              "type": "RECTANGLE",
+                              "name": "Золотая монета с эмблемой «a.» 1",
+                              "box": {
+                                "x": 277,
+                                "y": 211,
+                                "w": 20,
+                                "h": 20
+                              },
+                              "constraints": {
+                                "vertical": "TOP",
+                                "horizontal": "LEFT"
+                              },
+                              "fills": [
+                                {
+                                  "type": "IMAGE",
+                                  "imageRef": "e0aaa37b3a2cd396d0cc757c31babc5a4b54f3f3",
+                                  "scaleMode": "FILL"
+                                }
+                              ]
+                            },
+                            {
+                              "id": "3:221",
+                              "type": "TEXT",
+                              "name": "18",
+                              "box": {
+                                "x": 299,
+                                "y": 213,
+                                "w": 14,
+                                "h": 16
+                              },
+                              "constraints": {
+                                "vertical": "TOP",
+                                "horizontal": "LEFT"
+                              },
+                              "fills": [
+                                {
+                                  "type": "SOLID",
+                                  "color": "rgba(251, 249, 226, 1)"
+                                }
+                              ],
+                              "text": "18",
+                              "font": {
+                                "family": "Normalidad",
+                                "weight": 900,
+                                "size": 12,
+                                "lineHeight": 15.8,
+                                "textCase": "UPPER",
+                                "align": "LEFT"
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "3:222",
+                      "type": "TEXT",
+                      "name": "Оплачивает ремонт вашей машины после любого ДТП и эвакуацию при поломке",
+                      "box": {
+                        "x": 25,
+                        "y": 248,
+                        "w": 294,
+                        "h": 32
+                      },
+                      "constraints": {
+                        "vertical": "TOP",
+                        "horizontal": "LEFT"
+                      },
+                      "fills": [
+                        {
+                          "type": "SOLID",
+                          "color": "rgba(118, 136, 172, 1)"
+                        }
+                      ],
+                      "text": "Оплачивает ремонт вашей машины после любого ДТП и эвакуацию при поломке",
+                      "font": {
+                        "family": "Suisse Int'l",
+                        "weight": 400,
+                        "size": 12,
+                        "lineHeight": 15.6,
+                        "align": "LEFT"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "3:195",
+              "type": "FRAME",
+              "name": "Frame 1171279399",
+              "box": {
+                "x": 32,
+                "y": 44,
+                "w": 307,
+                "h": 76
+              },
+              "layout": {
+                "mode": "VERTICAL",
+                "sizingH": "FIXED",
+                "sizingV": "FIXED"
+              },
+              "constraints": {
+                "vertical": "TOP",
+                "horizontal": "LEFT"
+              },
+              "gap": 12
+            }
+          ]
+        }
+      ]
+    },
+    "12:1074": {
+      "page": "Drafts",
+      "id": "12:1074",
+      "type": "COMPONENT",
+      "name": "inactive_tab",
+      "box": {
+        "x": 0,
+        "y": 0,
+        "w": 187,
+        "h": 105
+      },
+      "constraints": {
+        "vertical": "TOP",
+        "horizontal": "LEFT"
+      },
+      "clips": true,
+      "radius": 24,
+      "fills": [
+        {
+          "type": "SOLID",
+          "opacity": 0.1,
+          "color": "rgba(9, 33, 53, 0.1)"
+        }
+      ],
+      "strokes": [
+        {
+          "type": "GRADIENT_LINEAR",
+          "opacity": 0.4,
+          "stops": [
+            {
+              "pos": 0,
+              "color": "rgba(76, 97, 116, 0.4)"
+            },
+            {
+              "pos": 1,
+              "color": "rgba(69, 76, 82, 0.4)"
+            }
+          ],
+          "handles": [
+            {
+              "x": 0.5,
+              "y": 0
+            },
+            {
+              "x": 0.5,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "css": "linear-gradient(180deg, rgba(76, 97, 116, 0.4) 0%, rgba(69, 76, 82, 0.4) 100%)"
+        }
+      ],
+      "strokeWeight": 1,
+      "strokeAlign": "INSIDE",
+      "effects": [
+        {
+          "type": "BACKGROUND_BLUR",
+          "radius": 24
+        }
+      ],
+      "children": [
+        {
+          "id": "3:119",
+          "type": "TEXT",
+          "name": "рейтинг",
+          "box": {
+            "x": 60,
+            "y": 24,
+            "w": 68,
+            "h": 18
+          },
+          "constraints": {
+            "vertical": "TOP",
+            "horizontal": "CENTER"
+          },
+          "fills": [
+            {
+              "type": "SOLID",
+              "color": "rgba(96, 121, 141, 1)"
+            }
+          ],
+          "text": "рейтинг",
+          "font": {
+            "family": "Normalidad",
+            "weight": 900,
+            "size": 14,
+            "lineHeight": 18.5,
+            "textCase": "UPPER",
+            "align": "LEFT"
+          }
+        }
+      ]
+    },
+    "12:1073": {
+      "page": "Drafts",
+      "id": "12:1073",
+      "type": "COMPONENT",
+      "name": "active_tab",
+      "box": {
+        "x": 0,
+        "y": 0,
+        "w": 185,
+        "h": 105
+      },
+      "constraints": {
+        "vertical": "TOP",
+        "horizontal": "LEFT"
+      },
+      "clips": true,
+      "radius": 24,
+      "fills": [
+        {
+          "type": "SOLID",
+          "opacity": 0.6,
+          "color": "rgba(9, 33, 53, 0.6)"
+        }
+      ],
+      "strokes": [
+        {
+          "type": "GRADIENT_LINEAR",
+          "stops": [
+            {
+              "pos": 0,
+              "color": "rgba(76, 97, 116, 1)"
+            },
+            {
+              "pos": 1,
+              "color": "rgba(69, 76, 82, 1)"
+            }
+          ],
+          "handles": [
+            {
+              "x": 0.5,
+              "y": 0
+            },
+            {
+              "x": 0.5,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "css": "linear-gradient(180deg, rgba(76, 97, 116, 1) 0%, rgba(69, 76, 82, 1) 100%)"
+        }
+      ],
+      "strokeWeight": 1,
+      "strokeAlign": "INSIDE",
+      "effects": [
+        {
+          "type": "BACKGROUND_BLUR",
+          "radius": 24
+        }
+      ],
+      "children": [
+        {
+          "id": "2:17",
+          "type": "TEXT",
+          "name": "Страховка на год",
+          "box": {
+            "x": 21,
+            "y": 24,
+            "w": 143,
+            "h": 18
+          },
+          "constraints": {
+            "vertical": "TOP",
+            "horizontal": "CENTER"
+          },
+          "fills": [
+            {
+              "type": "GRADIENT_LINEAR",
+              "stops": [
+                {
+                  "pos": 0,
+                  "color": "rgba(255, 255, 255, 1)"
+                },
+                {
+                  "pos": 1,
+                  "color": "rgba(202, 228, 249, 1)"
+                }
+              ],
+              "handles": [
+                {
+                  "x": 0.566,
+                  "y": 0.778
+                },
+                {
+                  "x": 0,
+                  "y": 0
+                },
+                {
+                  "x": 0.573,
+                  "y": 0.495
+                }
+              ],
+              "css": "linear-gradient(324deg, rgba(255, 255, 255, 1) 0%, rgba(202, 228, 249, 1) 100%)"
+            }
+          ],
+          "text": "Страховка на год",
+          "font": {
+            "family": "Normalidad",
+            "weight": 900,
+            "size": 14,
+            "lineHeight": 18.5,
+            "textCase": "UPPER",
+            "align": "LEFT"
+          }
+        }
+      ]
+    },
+    "12:917": {
+      "page": "Drafts",
+      "id": "12:917",
+      "type": "COMPONENT",
+      "name": "Logo AS",
+      "box": {
+        "x": 0,
+        "y": 0,
+        "w": 143,
+        "h": 39
+      },
+      "constraints": {
+        "vertical": "TOP",
+        "horizontal": "LEFT"
+      },
+      "children": [
+        {
+          "id": "1:67",
+          "type": "GROUP",
+          "name": "Group",
+          "box": {
+            "x": 45,
+            "y": 6,
+            "w": 68,
+            "h": 11
+          },
+          "constraints": {
+            "vertical": "SCALE",
+            "horizontal": "SCALE"
+          },
+          "children": [
+            {
+              "id": "1:68",
+              "type": "VECTOR",
+              "name": "Vector",
+              "box": {
+                "x": 45,
+                "y": 7,
+                "w": 11,
+                "h": 10
+              },
+              "constraints": {
+                "vertical": "SCALE",
+                "horizontal": "SCALE"
+              },
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "color": "rgba(255, 255, 255, 1)"
+                }
+              ]
+            },
+            {
+              "id": "1:69",
+              "type": "VECTOR",
+              "name": "Vector",
+              "box": {
+                "x": 57,
+                "y": 6,
+                "w": 8,
+                "h": 11
+              },
+              "constraints": {
+                "vertical": "SCALE",
+                "horizontal": "SCALE"
+              },
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "color": "rgba(255, 255, 255, 1)"
+                }
+              ]
+            },
+            {
+              "id": "1:70",
+              "type": "VECTOR",
+              "name": "Vector",
+              "box": {
+                "x": 66,
+                "y": 10,
+                "w": 7,
+                "h": 8
+              },
+              "constraints": {
+                "vertical": "SCALE",
+                "horizontal": "SCALE"
+              },
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "color": "rgba(255, 255, 255, 1)"
+                }
+              ]
+            },
+            {
+              "id": "1:71",
+              "type": "VECTOR",
+              "name": "Vector",
+              "box": {
+                "x": 75,
+                "y": 10,
+                "w": 8,
+                "h": 8
+              },
+              "constraints": {
+                "vertical": "SCALE",
+                "horizontal": "SCALE"
+              },
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "color": "rgba(255, 255, 255, 1)"
+                }
+              ]
+            },
+            {
+              "id": "1:72",
+              "type": "VECTOR",
+              "name": "Vector",
+              "box": {
+                "x": 83,
+                "y": 10,
+                "w": 8,
+                "h": 8
+              },
+              "constraints": {
+                "vertical": "SCALE",
+                "horizontal": "SCALE"
+              },
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "color": "rgba(255, 255, 255, 1)"
+                }
+              ]
+            },
+            {
+              "id": "1:73",
+              "type": "VECTOR",
+              "name": "Vector",
+              "box": {
+                "x": 94,
+                "y": 10,
+                "w": 11,
+                "h": 8
+              },
+              "constraints": {
+                "vertical": "SCALE",
+                "horizontal": "SCALE"
+              },
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "color": "rgba(255, 255, 255, 1)"
+                }
+              ]
+            },
+            {
+              "id": "1:74",
+              "type": "VECTOR",
+              "name": "Vector",
+              "box": {
+                "x": 106,
+                "y": 10,
+                "w": 7,
+                "h": 8
+              },
+              "constraints": {
+                "vertical": "SCALE",
+                "horizontal": "SCALE"
+              },
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "color": "rgba(255, 255, 255, 1)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "1:75",
+          "type": "GROUP",
+          "name": "Group",
+          "box": {
+            "x": 45,
+            "y": 21,
+            "w": 98,
+            "h": 13
+          },
+          "constraints": {
+            "vertical": "SCALE",
+            "horizontal": "SCALE"
+          },
+          "children": [
+            {
+              "id": "1:76",
+              "type": "VECTOR",
+              "name": "Vector",
+              "box": {
+                "x": 45,
+                "y": 21,
+                "w": 9,
+                "h": 10
+              },
+              "constraints": {
+                "vertical": "SCALE",
+                "horizontal": "SCALE"
+              },
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "color": "rgba(255, 255, 255, 1)"
+                }
+              ]
+            },
+            {
+              "id": "1:77",
+              "type": "VECTOR",
+              "name": "Vector",
+              "box": {
+                "x": 54,
+                "y": 24,
+                "w": 7,
+                "h": 8
+              },
+              "constraints": {
+                "vertical": "SCALE",
+                "horizontal": "SCALE"
+              },
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "color": "rgba(255, 255, 255, 1)"
+                }
+              ]
+            },
+            {
+              "id": "1:78",
+              "type": "VECTOR",
+              "name": "Vector",
+              "box": {
+                "x": 63,
+                "y": 24,
+                "w": 8,
+                "h": 11
+              },
+              "constraints": {
+                "vertical": "SCALE",
+                "horizontal": "SCALE"
+              },
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "color": "rgba(255, 255, 255, 1)"
+                }
+              ]
+            },
+            {
+              "id": "1:79",
+              "type": "VECTOR",
+              "name": "Vector",
+              "box": {
+                "x": 72,
+                "y": 24,
+                "w": 7,
+                "h": 8
+              },
+              "constraints": {
+                "vertical": "SCALE",
+                "horizontal": "SCALE"
+              },
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "color": "rgba(255, 255, 255, 1)"
+                }
+              ]
+            },
+            {
+              "id": "1:80",
+              "type": "VECTOR",
+              "name": "Vector",
+              "box": {
+                "x": 80,
+                "y": 24,
+                "w": 8,
+                "h": 8
+              },
+              "constraints": {
+                "vertical": "SCALE",
+                "horizontal": "SCALE"
+              },
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "color": "rgba(255, 255, 255, 1)"
+                }
+              ]
+            },
+            {
+              "id": "1:81",
+              "type": "VECTOR",
+              "name": "Vector",
+              "box": {
+                "x": 88,
+                "y": 24,
+                "w": 8,
+                "h": 8
+              },
+              "constraints": {
+                "vertical": "SCALE",
+                "horizontal": "SCALE"
+              },
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "color": "rgba(255, 255, 255, 1)"
+                }
+              ]
+            },
+            {
+              "id": "1:82",
+              "type": "VECTOR",
+              "name": "Vector",
+              "box": {
+                "x": 98,
+                "y": 24,
+                "w": 7,
+                "h": 8
+              },
+              "constraints": {
+                "vertical": "SCALE",
+                "horizontal": "SCALE"
+              },
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "color": "rgba(255, 255, 255, 1)"
+                }
+              ]
+            },
+            {
+              "id": "1:83",
+              "type": "VECTOR",
+              "name": "Vector",
+              "box": {
+                "x": 107,
+                "y": 24,
+                "w": 7,
+                "h": 8
+              },
+              "constraints": {
+                "vertical": "SCALE",
+                "horizontal": "SCALE"
+              },
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "color": "rgba(255, 255, 255, 1)"
+                }
+              ]
+            },
+            {
+              "id": "1:84",
+              "type": "VECTOR",
+              "name": "Vector",
+              "box": {
+                "x": 116,
+                "y": 24,
+                "w": 7,
+                "h": 8
+              },
+              "constraints": {
+                "vertical": "SCALE",
+                "horizontal": "SCALE"
+              },
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "color": "rgba(255, 255, 255, 1)"
+                }
+              ]
+            },
+            {
+              "id": "1:85",
+              "type": "VECTOR",
+              "name": "Vector",
+              "box": {
+                "x": 126,
+                "y": 24,
+                "w": 8,
+                "h": 8
+              },
+              "constraints": {
+                "vertical": "SCALE",
+                "horizontal": "SCALE"
+              },
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "color": "rgba(255, 255, 255, 1)"
+                }
+              ]
+            },
+            {
+              "id": "1:86",
+              "type": "VECTOR",
+              "name": "Vector",
+              "box": {
+                "x": 135,
+                "y": 24,
+                "w": 8,
+                "h": 8
+              },
+              "constraints": {
+                "vertical": "SCALE",
+                "horizontal": "SCALE"
+              },
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "color": "rgba(255, 255, 255, 1)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "1:87",
+          "type": "GROUP",
+          "name": "Group",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 39,
+            "h": 39
+          },
+          "constraints": {
+            "vertical": "SCALE",
+            "horizontal": "SCALE"
+          },
+          "children": [
+            {
+              "id": "1:95",
+              "type": "BOOLEAN_OPERATION",
+              "name": "Subtract",
+              "box": {
+                "x": 0,
+                "y": 0,
+                "w": 39,
+                "h": 39
+              },
+              "constraints": {
+                "vertical": "TOP",
+                "horizontal": "LEFT"
+              },
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "color": "rgba(255, 255, 255, 1)"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "12:1068": {
+      "page": "Drafts",
+      "id": "12:1068",
+      "type": "COMPONENT",
+      "name": "Badge",
+      "box": {
+        "x": 0,
+        "y": 0,
+        "w": 58,
+        "h": 31
+      },
+      "layout": {
+        "mode": "HORIZONTAL",
+        "counter": "CENTER",
+        "sizingH": "HUG",
+        "sizingV": "HUG"
+      },
+      "constraints": {
+        "vertical": "TOP",
+        "horizontal": "LEFT"
+      },
+      "radius": 999,
+      "padding": [
+        4,
+        8,
+        4,
+        8
+      ],
+      "gap": 2,
+      "strokes": [
+        {
+          "type": "GRADIENT_LINEAR",
+          "stops": [
+            {
+              "pos": 0,
+              "color": "rgba(250, 226, 99, 1)"
+            },
+            {
+              "pos": 1,
+              "color": "rgba(222, 138, 7, 1)"
+            }
+          ],
+          "handles": [
+            {
+              "x": 0.112,
+              "y": 0.048
+            },
+            {
+              "x": 0.647,
+              "y": 1.016
+            },
+            {
+              "x": -0.372,
+              "y": 0.984
+            }
+          ],
+          "css": "linear-gradient(151deg, rgba(250, 226, 99, 1) 0%, rgba(222, 138, 7, 1) 100%)"
+        }
+      ],
+      "strokeWeight": 1,
+      "strokeAlign": "INSIDE",
+      "children": [
+        {
+          "id": "12:1065",
+          "type": "RECTANGLE",
+          "name": "Золотая монета с эмблемой «a.» 1",
+          "box": {
+            "x": 9,
+            "y": 6,
+            "w": 20,
+            "h": 20
+          },
+          "constraints": {
+            "vertical": "TOP",
+            "horizontal": "LEFT"
+          },
+          "fills": [
+            {
+              "type": "IMAGE",
+              "imageRef": "e0aaa37b3a2cd396d0cc757c31babc5a4b54f3f3",
+              "scaleMode": "FILL"
+            }
+          ]
+        },
+        {
+          "id": "12:1066",
+          "type": "TEXT",
+          "name": "18",
+          "box": {
+            "x": 31,
+            "y": 5,
+            "w": 18,
+            "h": 21
+          },
+          "constraints": {
+            "vertical": "TOP",
+            "horizontal": "LEFT"
+          },
+          "fills": [
+            {
+              "type": "SOLID",
+              "color": "rgba(251, 249, 226, 1)"
+            }
+          ],
+          "text": "18",
+          "font": {
+            "family": "Normalidad",
+            "weight": 900,
+            "size": 16,
+            "lineHeight": 21.1,
+            "textCase": "UPPER",
+            "align": "LEFT"
+          }
+        }
+      ]
+    }
+  }
+}

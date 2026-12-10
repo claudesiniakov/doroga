@@ -1,0 +1,487 @@
+{
+  "extractedAt": "2026-12-09T15:28:44.694Z",
+  "lastModified": "2026-12-09T12:58:22Z",
+  "gridCount": 30,
+  "grids": {
+    "1:49": {
+      "name": "Состояние по умолчанию - gt белая",
+      "section": "Меню",
+      "w": 1280,
+      "h": 714,
+      "layoutGrids": [
+        {
+          "pattern": "COLUMNS",
+          "alignment": "STRETCH",
+          "count": 12,
+          "sectionSize": 77.66666412353516,
+          "gutterSize": 20,
+          "offset": 64
+        }
+      ]
+    },
+    "17:2379": {
+      "name": "Состояние по умолчанию - gt черная",
+      "section": "Меню",
+      "w": 1280,
+      "h": 714,
+      "layoutGrids": [
+        {
+          "pattern": "COLUMNS",
+          "alignment": "STRETCH",
+          "count": 12,
+          "sectionSize": 77.66666412353516,
+          "gutterSize": 20,
+          "offset": 64
+        }
+      ]
+    },
+    "12:1145": {
+      "name": "Выбрано ОСАГО",
+      "section": "Меню",
+      "w": 1280,
+      "h": 714,
+      "layoutGrids": [
+        {
+          "pattern": "COLUMNS",
+          "alignment": "STRETCH",
+          "count": 12,
+          "sectionSize": 77.66666412353516,
+          "gutterSize": 20,
+          "offset": 64
+        }
+      ]
+    },
+    "17:1599": {
+      "name": "Клик по задизейбленному варианту",
+      "section": "Меню",
+      "w": 1280,
+      "h": 714,
+      "layoutGrids": [
+        {
+          "pattern": "COLUMNS",
+          "alignment": "STRETCH",
+          "count": 12,
+          "sectionSize": 77.66666412353516,
+          "gutterSize": 20,
+          "offset": 64
+        }
+      ]
+    },
+    "12:1318": {
+      "name": "Выбрано каско",
+      "section": "Меню",
+      "w": 1280,
+      "h": 714,
+      "layoutGrids": [
+        {
+          "pattern": "COLUMNS",
+          "alignment": "STRETCH",
+          "count": 12,
+          "sectionSize": 77.66666412353516,
+          "gutterSize": 20,
+          "offset": 64
+        }
+      ]
+    },
+    "12:1411": {
+      "name": "Выбрано и осаго и каско",
+      "section": "Меню",
+      "w": 1280,
+      "h": 714,
+      "layoutGrids": [
+        {
+          "pattern": "COLUMNS",
+          "alignment": "STRETCH",
+          "count": 12,
+          "sectionSize": 77.66666412353516,
+          "gutterSize": 20,
+          "offset": 64
+        }
+      ]
+    },
+    "1:51": {
+      "name": "Состояние по умолчанию - gt белая",
+      "section": "Меню",
+      "w": 390,
+      "h": 844,
+      "layoutGrids": [
+        {
+          "pattern": "COLUMNS",
+          "alignment": "STRETCH",
+          "count": 4,
+          "sectionSize": 76.5,
+          "gutterSize": 12,
+          "offset": 24
+        }
+      ]
+    },
+    "17:2511": {
+      "name": "Состояние по умолчанию - gt черная",
+      "section": "Меню",
+      "w": 390,
+      "h": 844,
+      "layoutGrids": [
+        {
+          "pattern": "COLUMNS",
+          "alignment": "STRETCH",
+          "count": 4,
+          "sectionSize": 76.5,
+          "gutterSize": 12,
+          "offset": 24
+        }
+      ]
+    },
+    "3:1600": {
+      "name": "Базовый тариф",
+      "section": "Меню",
+      "w": 1280,
+      "h": 714,
+      "layoutGrids": [
+        {
+          "pattern": "COLUMNS",
+          "alignment": "STRETCH",
+          "count": 12,
+          "sectionSize": 77.66666412353516,
+          "gutterSize": 20,
+          "offset": 64
+        }
+      ]
+    },
+    "12:242": {
+      "name": "КБМ",
+      "section": "Меню",
+      "w": 1280,
+      "h": 714,
+      "layoutGrids": [
+        {
+          "pattern": "COLUMNS",
+          "alignment": "STRETCH",
+          "count": 12,
+          "sectionSize": 77.66666412353516,
+          "gutterSize": 20,
+          "offset": 64
+        }
+      ]
+    },
+    "12:375": {
+      "name": "КВС",
+      "section": "Меню",
+      "w": 1280,
+      "h": 714,
+      "layoutGrids": [
+        {
+          "pattern": "COLUMNS",
+          "alignment": "STRETCH",
+          "count": 12,
+          "sectionSize": 77.66666412353516,
+          "gutterSize": 20,
+          "offset": 64
+        }
+      ]
+    },
+    "12:508": {
+      "name": "КВС",
+      "section": "Меню",
+      "w": 1280,
+      "h": 714,
+      "layoutGrids": [
+        {
+          "pattern": "COLUMNS",
+          "alignment": "STRETCH",
+          "count": 12,
+          "sectionSize": 77.66666412353516,
+          "gutterSize": 20,
+          "offset": 64
+        }
+      ]
+    },
+    "12:641": {
+      "name": "КО",
+      "section": "Меню",
+      "w": 1280,
+      "h": 714,
+      "layoutGrids": [
+        {
+          "pattern": "COLUMNS",
+          "alignment": "STRETCH",
+          "count": 12,
+          "sectionSize": 77.66666412353516,
+          "gutterSize": 20,
+          "offset": 64
+        }
+      ]
+    },
+    "12:774": {
+      "name": "КС",
+      "section": "Меню",
+      "w": 1280,
+      "h": 714,
+      "layoutGrids": [
+        {
+          "pattern": "COLUMNS",
+          "alignment": "STRETCH",
+          "count": 12,
+          "sectionSize": 77.66666412353516,
+          "gutterSize": 20,
+          "offset": 64
+        }
+      ]
+    },
+    "12:94": {
+      "name": "КТ",
+      "section": "Меню",
+      "w": 1280,
+      "h": 714,
+      "layoutGrids": [
+        {
+          "pattern": "COLUMNS",
+          "alignment": "STRETCH",
+          "count": 12,
+          "sectionSize": 77.66666412353516,
+          "gutterSize": 20,
+          "offset": 64
+        }
+      ]
+    },
+    "3:1492": {
+      "name": "Клик по задизейбленному варианту",
+      "section": "Меню",
+      "w": 390,
+      "h": 844,
+      "layoutGrids": [
+        {
+          "pattern": "COLUMNS",
+          "alignment": "STRETCH",
+          "count": 4,
+          "sectionSize": 76.5,
+          "gutterSize": 12,
+          "offset": 24
+        }
+      ]
+    },
+    "17:2098": {
+      "name": "Базовый тариф",
+      "section": "Меню",
+      "w": 390,
+      "h": 844,
+      "layoutGrids": [
+        {
+          "pattern": "COLUMNS",
+          "alignment": "STRETCH",
+          "count": 4,
+          "sectionSize": 76.5,
+          "gutterSize": 12,
+          "offset": 24
+        }
+      ]
+    },
+    "3:228": {
+      "name": "Desktop - начало анимации",
+      "section": "Меню",
+      "w": 1280,
+      "h": 714,
+      "layoutGrids": [
+        {
+          "pattern": "COLUMNS",
+          "alignment": "STRETCH",
+          "count": 12,
+          "sectionSize": 77.66666412353516,
+          "gutterSize": 20,
+          "offset": 64
+        }
+      ]
+    },
+    "3:313": {
+      "name": "Desktop - середина анимации",
+      "section": "Меню",
+      "w": 1280,
+      "h": 714,
+      "layoutGrids": [
+        {
+          "pattern": "COLUMNS",
+          "alignment": "STRETCH",
+          "count": 12,
+          "sectionSize": 77.66666412353516,
+          "gutterSize": 20,
+          "offset": 64
+        }
+      ]
+    },
+    "3:390": {
+      "name": "Desktop - конец анимации",
+      "section": "Меню",
+      "w": 1280,
+      "h": 714,
+      "layoutGrids": [
+        {
+          "pattern": "COLUMNS",
+          "alignment": "STRETCH",
+          "count": 12,
+          "sectionSize": 77.66666412353516,
+          "gutterSize": 20,
+          "offset": 64
+        }
+      ]
+    },
+    "3:710": {
+      "name": "Загрузка - руль вертится",
+      "section": "Меню",
+      "w": 1280,
+      "h": 714,
+      "layoutGrids": [
+        {
+          "pattern": "COLUMNS",
+          "alignment": "STRETCH",
+          "count": 12,
+          "sectionSize": 77.66666412353516,
+          "gutterSize": 20,
+          "offset": 64
+        }
+      ]
+    },
+    "3:467": {
+      "name": "Phone - начало анимации",
+      "section": "Меню",
+      "w": 390,
+      "h": 844,
+      "layoutGrids": [
+        {
+          "pattern": "COLUMNS",
+          "alignment": "STRETCH",
+          "count": 4,
+          "sectionSize": 76.5,
+          "gutterSize": 12,
+          "offset": 24
+        }
+      ]
+    },
+    "3:554": {
+      "name": "Phone - середина анимации",
+      "section": "Меню",
+      "w": 390,
+      "h": 844,
+      "layoutGrids": [
+        {
+          "pattern": "COLUMNS",
+          "alignment": "STRETCH",
+          "count": 4,
+          "sectionSize": 76.5,
+          "gutterSize": 12,
+          "offset": 24
+        }
+      ]
+    },
+    "3:632": {
+      "name": "Phone - конец анимации",
+      "section": "Меню",
+      "w": 390,
+      "h": 844,
+      "layoutGrids": [
+        {
+          "pattern": "COLUMNS",
+          "alignment": "STRETCH",
+          "count": 4,
+          "sectionSize": 76.5,
+          "gutterSize": 12,
+          "offset": 24
+        }
+      ]
+    },
+    "3:795": {
+      "name": "Загрузка - руль вертится",
+      "section": "Меню",
+      "w": 390,
+      "h": 844,
+      "layoutGrids": [
+        {
+          "pattern": "COLUMNS",
+          "alignment": "STRETCH",
+          "count": 4,
+          "sectionSize": 76.5,
+          "gutterSize": 12,
+          "offset": 24
+        }
+      ]
+    },
+    "17:2632": {
+      "name": "Звук отключен",
+      "section": "Меню",
+      "w": 1280,
+      "h": 714,
+      "layoutGrids": [
+        {
+          "pattern": "COLUMNS",
+          "alignment": "STRETCH",
+          "count": 12,
+          "sectionSize": 77.66666412353516,
+          "gutterSize": 20,
+          "offset": 64
+        }
+      ]
+    },
+    "17:5559": {
+      "name": "Состояние по умолчанию - gt белая",
+      "section": "Рейтинги",
+      "w": 1280,
+      "h": 714,
+      "layoutGrids": [
+        {
+          "pattern": "COLUMNS",
+          "alignment": "STRETCH",
+          "count": 12,
+          "sectionSize": 77.66666412353516,
+          "gutterSize": 20,
+          "offset": 64
+        }
+      ]
+    },
+    "18:624": {
+      "name": "Состояние по умолчанию - gt белая",
+      "section": "Рейтинги",
+      "w": 390,
+      "h": 844,
+      "layoutGrids": [
+        {
+          "pattern": "COLUMNS",
+          "alignment": "STRETCH",
+          "count": 4,
+          "sectionSize": 76.5,
+          "gutterSize": 12,
+          "offset": 24
+        }
+      ]
+    },
+    "19:1453": {
+      "name": "Меню паузы - звук включен",
+      "section": "Основной интерфейс",
+      "w": 390,
+      "h": 844,
+      "layoutGrids": [
+        {
+          "pattern": "COLUMNS",
+          "alignment": "STRETCH",
+          "count": 4,
+          "sectionSize": 76.5,
+          "gutterSize": 12,
+          "offset": 24
+        }
+      ]
+    },
+    "22:4394": {
+      "name": "Автосервис - внутри",
+      "section": "Игровой процесс",
+      "w": 390,
+      "h": 844,
+      "layoutGrids": [
+        {
+          "pattern": "COLUMNS",
+          "alignment": "STRETCH",
+          "count": 4,
+          "sectionSize": 76.5,
+          "gutterSize": 12,
+          "offset": 24
+        }
+      ]
+    }
+  }
+}

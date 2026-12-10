@@ -1,0 +1,8575 @@
+{
+  "version": "8.0.0",
+  "generatedAt": "2026-12-10T09:28:51.051Z",
+  "sourceDump": "docs/ui/figma-nodes-full.json",
+  "frameCoverage": {
+    "1:49": {
+      "state": "garage_insurance",
+      "viewport": "desktop",
+      "wave": "home",
+      "kind": "state",
+      "figmaBench": "menu_white_desktop.png"
+    },
+    "1:51": {
+      "state": "garage_insurance",
+      "viewport": "mobile",
+      "wave": "home",
+      "kind": "state",
+      "figmaBench": "menu_white_mobile.png"
+    },
+    "17:2379": {
+      "state": "garage_black",
+      "viewport": "desktop",
+      "wave": "home",
+      "kind": "state",
+      "figmaBench": "menu_black_desktop.png"
+    },
+    "17:2511": {
+      "state": "garage_black",
+      "viewport": "mobile",
+      "wave": "home",
+      "kind": "state",
+      "figmaBench": "menu_black_mobile.png"
+    },
+    "12:1145": {
+      "state": "garage_osago_selected",
+      "viewport": "desktop",
+      "wave": "home",
+      "kind": "state",
+      "figmaBench": "menu_osago_desktop.png"
+    },
+    "12:1318": {
+      "state": "menu_kasko",
+      "viewport": "desktop",
+      "wave": "home",
+      "kind": "state",
+      "figmaBench": "menu_kasko_desktop.png"
+    },
+    "12:1411": {
+      "state": "menu_both",
+      "viewport": "desktop",
+      "wave": "home",
+      "kind": "state",
+      "figmaBench": "menu_both_desktop.png"
+    },
+    "17:2632": {
+      "state": "menu_muted",
+      "viewport": "desktop",
+      "wave": "home",
+      "kind": "state",
+      "figmaBench": "menu_muted_desktop.png"
+    },
+    "17:5559": {
+      "state": "garage_records_full",
+      "viewport": "desktop",
+      "wave": "records",
+      "kind": "state",
+      "figmaBench": "records_desktop.png"
+    },
+    "18:624": {
+      "state": "garage_records_full",
+      "viewport": "mobile",
+      "wave": "records",
+      "kind": "state",
+      "figmaBench": "records_mobile.png"
+    },
+    "17:1599": {
+      "state": "no_coins_modal",
+      "viewport": "desktop",
+      "wave": "kbm_nocoins",
+      "kind": "state",
+      "figmaBench": "menu_nocoins_desktop.png"
+    },
+    "3:1492": {
+      "state": "no_coins_modal",
+      "viewport": "mobile",
+      "wave": "kbm_nocoins",
+      "kind": "state",
+      "figmaBench": "menu_nocoins_mobile.png"
+    },
+    "3:1600": {
+      "state": "kbm_lesson",
+      "viewport": "desktop",
+      "wave": "kbm_nocoins",
+      "kind": "state",
+      "figmaBench": "kbm_bt_desktop.png"
+    },
+    "17:2098": {
+      "state": "kbm_lesson",
+      "viewport": "mobile",
+      "wave": "kbm_nocoins",
+      "kind": "state",
+      "figmaBench": "kbm_bt_mobile.png"
+    },
+    "12:94": {
+      "state": "kbm_kt",
+      "viewport": "desktop",
+      "wave": "kbm_nocoins",
+      "kind": "state",
+      "figmaBench": "kbm_kt_desktop.png"
+    },
+    "12:242": {
+      "state": "kbm_kbm",
+      "viewport": "desktop",
+      "wave": "kbm_nocoins",
+      "kind": "state",
+      "figmaBench": "kbm_kbm_desktop.png"
+    },
+    "12:375": {
+      "state": "kbm_kvs",
+      "viewport": "desktop",
+      "wave": "kbm_nocoins",
+      "kind": "state",
+      "figmaBench": "kbm_kvs_desktop.png"
+    },
+    "12:508": {
+      "state": "kbm_km",
+      "viewport": "desktop",
+      "wave": "kbm_nocoins",
+      "kind": "state",
+      "figmaBench": "kbm_km_desktop.png"
+    },
+    "12:641": {
+      "state": "kbm_ko",
+      "viewport": "desktop",
+      "wave": "kbm_nocoins",
+      "kind": "state",
+      "figmaBench": "kbm_ko_desktop.png"
+    },
+    "12:774": {
+      "state": "kbm_ks",
+      "viewport": "desktop",
+      "wave": "kbm_nocoins",
+      "kind": "state",
+      "figmaBench": "kbm_ks_desktop.png"
+    },
+    "3:710": {
+      "state": "loading",
+      "viewport": "desktop",
+      "wave": "home",
+      "kind": "state",
+      "figmaBench": "loading_wheel_desktop.png"
+    },
+    "3:795": {
+      "state": "loading",
+      "viewport": "mobile",
+      "wave": "home",
+      "kind": "state",
+      "figmaBench": "loading_wheel_mobile.png"
+    },
+    "3:228": {
+      "state": "loading",
+      "viewport": "desktop",
+      "wave": "home",
+      "kind": "animation_keyframe",
+      "note": "loadingCircleWipe 0% desktop (#3CB3E7)"
+    },
+    "3:313": {
+      "state": "loading",
+      "viewport": "desktop",
+      "wave": "home",
+      "kind": "animation_keyframe",
+      "note": "loadingCircleWipe 50% desktop (#3CB3E7)"
+    },
+    "3:390": {
+      "state": "loading",
+      "viewport": "desktop",
+      "wave": "home",
+      "kind": "animation_keyframe",
+      "note": "loadingCircleWipe 100% desktop (#3CB3E7)"
+    },
+    "3:467": {
+      "state": "loading",
+      "viewport": "mobile",
+      "wave": "home",
+      "kind": "animation_keyframe",
+      "note": "loadingCircleWipe 0% mobile (#3CB3E7)"
+    },
+    "3:554": {
+      "state": "loading",
+      "viewport": "mobile",
+      "wave": "home",
+      "kind": "animation_keyframe",
+      "note": "loadingCircleWipe 50% mobile (#3CB3E7)"
+    },
+    "3:632": {
+      "state": "loading",
+      "viewport": "mobile",
+      "wave": "home",
+      "kind": "animation_keyframe",
+      "note": "loadingCircleWipe 100% mobile (#3CB3E7)"
+    },
+    "18:807": {
+      "state": "hud_summer",
+      "viewport": "desktop",
+      "wave": "hud",
+      "kind": "state",
+      "figmaBench": "hud_desktop.png"
+    },
+    "18:809": {
+      "state": "hud_summer",
+      "viewport": "mobile",
+      "wave": "hud",
+      "kind": "state",
+      "figmaBench": "hud_mobile.png"
+    },
+    "19:1378": {
+      "state": "hud_gas_mobile",
+      "viewport": "mobile",
+      "wave": "hud",
+      "kind": "state",
+      "figmaBench": "hud_gas_mobile.png"
+    },
+    "18:1088": {
+      "state": "pause",
+      "viewport": "desktop",
+      "wave": "drawers",
+      "kind": "state",
+      "figmaBench": "pause_desktop.png"
+    },
+    "19:1265": {
+      "state": "pause_muted",
+      "viewport": "desktop",
+      "wave": "drawers",
+      "kind": "state",
+      "figmaBench": "pause_muted_desktop.png"
+    },
+    "19:1453": {
+      "state": "pause",
+      "viewport": "mobile",
+      "wave": "drawers",
+      "kind": "state",
+      "figmaBench": "pause_mobile.png"
+    },
+    "19:2190": {
+      "state": "over_default",
+      "viewport": "desktop",
+      "wave": "drawers",
+      "kind": "state",
+      "figmaBench": "over_desktop.png"
+    },
+    "19:2324": {
+      "state": "over_nick_ok",
+      "viewport": "desktop",
+      "wave": "drawers",
+      "kind": "state",
+      "figmaBench": "over_nick_ok.png"
+    },
+    "19:2417": {
+      "state": "over_nick_err",
+      "viewport": "desktop",
+      "wave": "drawers",
+      "kind": "state",
+      "figmaBench": "over_nick_err.png"
+    },
+    "19:2517": {
+      "state": "hud_police_siren",
+      "viewport": "desktop",
+      "wave": "hud",
+      "kind": "state",
+      "figmaBench": "hud_dps_banner_desktop.png"
+    },
+    "19:2576": {
+      "state": "hud_police_siren",
+      "viewport": "mobile",
+      "wave": "hud",
+      "kind": "state",
+      "figmaBench": "hud_dps_banner_mobile.png"
+    },
+    "19:2682": {
+      "state": "hud_damage",
+      "viewport": "desktop",
+      "wave": "hud",
+      "kind": "state",
+      "figmaBench": "hud_damage_banner.png"
+    },
+    "19:2798": {
+      "state": "hud_service_soon",
+      "viewport": "desktop",
+      "wave": "hud",
+      "kind": "state",
+      "figmaBench": "hud_service_soon.png"
+    },
+    "19:2871": {
+      "state": "hud_service_enter",
+      "viewport": "desktop",
+      "wave": "hud",
+      "kind": "state",
+      "figmaBench": "hud_service_enter.png"
+    },
+    "19:3679": {
+      "state": "hud_service_open",
+      "viewport": "desktop",
+      "wave": "hud",
+      "kind": "state",
+      "figmaBench": "hud_service_open.png"
+    },
+    "19:3603": {
+      "state": "hud_streak",
+      "viewport": "desktop",
+      "wave": "hud",
+      "kind": "state",
+      "figmaBench": "hud_streak_banner.png"
+    },
+    "19:3528": {
+      "state": "hud_police_siren",
+      "viewport": "desktop",
+      "wave": "hud",
+      "kind": "state",
+      "figmaBench": "hud_chase_banner.png"
+    },
+    "19:3856": {
+      "state": "hud_toasts",
+      "viewport": "desktop",
+      "wave": "hud",
+      "kind": "state",
+      "figmaBench": "hud_charge_toast.png"
+    },
+    "19:3924": {
+      "state": "hud_toasts",
+      "viewport": "desktop",
+      "wave": "hud",
+      "kind": "state",
+      "figmaBench": "hud_multi_toast.png"
+    },
+    "19:2938": {
+      "state": "station_default",
+      "viewport": "desktop",
+      "wave": "drawers",
+      "kind": "state",
+      "figmaBench": "station_desktop.png"
+    },
+    "19:3075": {
+      "state": "station_nocoins",
+      "viewport": "desktop",
+      "wave": "drawers",
+      "kind": "state",
+      "figmaBench": "station_nocoins_desktop.png"
+    },
+    "22:4394": {
+      "state": "station_default",
+      "viewport": "mobile",
+      "wave": "drawers",
+      "kind": "state",
+      "figmaBench": "station_mobile.png"
+    },
+    "19:3317": {
+      "state": "police_check",
+      "viewport": "desktop",
+      "wave": "drawers",
+      "kind": "state",
+      "figmaBench": "police_check_desktop.png"
+    },
+    "19:3757": {
+      "state": "caught_fine",
+      "viewport": "desktop",
+      "wave": "drawers",
+      "kind": "state",
+      "figmaBench": "caught_fine_desktop.png"
+    },
+    "19:3996": {
+      "state": "caught_arrest",
+      "viewport": "desktop",
+      "wave": "drawers",
+      "kind": "state",
+      "figmaBench": "caught_arrest_desktop.png"
+    },
+    "19:4091": {
+      "state": "garage_renewal_damaged",
+      "viewport": "desktop",
+      "wave": "home",
+      "kind": "state",
+      "figmaBench": "renewal_desktop.png"
+    }
+  },
+  "interactiveStates": [
+    {
+      "id": "btn_primary_default",
+      "wave": "states",
+      "state": "garage_insurance",
+      "figmaSetId": "12:964",
+      "figmaVariantId": "12:963",
+      "selector": "#go",
+      "action": "default",
+      "expectBorderContains": "linear-gradient"
+    },
+    {
+      "id": "btn_primary_hover",
+      "wave": "states",
+      "state": "garage_insurance",
+      "figmaSetId": "12:964",
+      "figmaVariantId": "12:965",
+      "selector": "#go",
+      "action": "hover",
+      "expectBorderContains": "rgb(249, 249, 249)"
+    },
+    {
+      "id": "btn_primary_pressed",
+      "wave": "states",
+      "state": "garage_insurance",
+      "figmaSetId": "12:964",
+      "figmaVariantId": "12:973",
+      "selector": "#go",
+      "action": "pressed",
+      "expectShadowContains": "rgb(22, 114, 194)"
+    },
+    {
+      "id": "chk_default",
+      "wave": "states",
+      "state": "garage_insurance",
+      "figmaSetId": "12:996",
+      "figmaVariantId": "12:995",
+      "selector": "#insOsago .chk",
+      "action": "default",
+      "expectBorderContains": "rgb(207, 207, 207)"
+    },
+    {
+      "id": "chk_default_hover",
+      "wave": "states",
+      "state": "garage_insurance",
+      "figmaSetId": "12:996",
+      "figmaVariantId": "12:998",
+      "selector": "#insOsago .chk",
+      "targetSelector": "#insOsago",
+      "action": "hover",
+      "expectBorderContains": "rgb(143, 213, 245)"
+    },
+    {
+      "id": "chk_active",
+      "wave": "states",
+      "state": "garage_osago_selected",
+      "figmaSetId": "12:996",
+      "figmaVariantId": "12:999",
+      "selector": "#insOsago .chk",
+      "action": "default",
+      "expectBgImgContains": "rgb(122, 208, 247)"
+    },
+    {
+      "id": "chk_disable",
+      "wave": "states",
+      "state": "garage_osago_selected",
+      "figmaSetId": "12:996",
+      "figmaVariantId": "12:997",
+      "selector": "#insKasko .chk",
+      "action": "default",
+      "expectBgContains": "rgb(41, 61, 84)"
+    },
+    {
+      "id": "badge_gold_default",
+      "wave": "states",
+      "state": "garage_insurance",
+      "figmaSetId": "12:1032",
+      "figmaVariantId": "12:1031",
+      "selector": "#kbmLink",
+      "action": "default",
+      "expectBgContains": "rgb(221, 137, 7)"
+    },
+    {
+      "id": "badge_gold_hover",
+      "wave": "states",
+      "state": "garage_insurance",
+      "figmaSetId": "12:1032",
+      "figmaVariantId": "12:1033",
+      "selector": "#kbmLink",
+      "action": "hover",
+      "expectBgContains": "rgb(229, 157, 47)"
+    },
+    {
+      "id": "badge_gold_pressed",
+      "wave": "states",
+      "state": "garage_insurance",
+      "figmaSetId": "12:1032",
+      "figmaVariantId": "12:1045",
+      "selector": "#kbmLink",
+      "action": "pressed",
+      "expectShadowContains": "rgb(189, 121, 16)"
+    }
+  ],
+  "rules": [
+    {
+      "id": "garage_insurance_1_49_header",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:49",
+      "figmaNodeId": "12:927",
+      "selector": ".home-nav",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "garage_insurance_1_49_title",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:49",
+      "figmaNodeId": "12:953",
+      "selector": ".home-hero-title",
+      "check": [
+        "x",
+        "y"
+      ],
+      "tolPx": 6
+    },
+    {
+      "id": "garage_insurance_1_49_content",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:49",
+      "figmaNodeId": "12:1078",
+      "selector": ".home-content",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "tolPx": 5
+    },
+    {
+      "id": "garage_insurance_1_49_slides",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:49",
+      "figmaNodeId": "2:16",
+      "selector": "#slides",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radius"
+      ],
+      "tolPx": 5
+    },
+    {
+      "id": "garage_insurance_1_49_go",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:49",
+      "figmaNodeId": "12:984",
+      "selector": "#go",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "tolPx": 5
+    },
+    {
+      "id": "garage_black_17_2379_header",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "garage_black",
+      "figmaFrameId": "17:2379",
+      "figmaNodeId": "17:2387",
+      "selector": ".home-nav",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "garage_black_17_2379_title",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "garage_black",
+      "figmaFrameId": "17:2379",
+      "figmaNodeId": "17:2386",
+      "selector": ".home-hero-title",
+      "check": [
+        "x",
+        "y"
+      ],
+      "tolPx": 6
+    },
+    {
+      "id": "garage_black_17_2379_content",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "garage_black",
+      "figmaFrameId": "17:2379",
+      "figmaNodeId": "17:2385",
+      "selector": ".home-content",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "tolPx": 5
+    },
+    {
+      "id": "garage_black_17_2379_slides",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "garage_black",
+      "figmaFrameId": "17:2379",
+      "figmaNodeId": "I17:2385;2:16",
+      "selector": "#slides",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radius"
+      ],
+      "tolPx": 5
+    },
+    {
+      "id": "garage_black_17_2379_go",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "garage_black",
+      "figmaFrameId": "17:2379",
+      "figmaNodeId": "17:2405",
+      "selector": "#go",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "tolPx": 5
+    },
+    {
+      "id": "garage_osago_selected_12_1145_header",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "garage_osago_selected",
+      "figmaFrameId": "12:1145",
+      "figmaNodeId": "12:1278",
+      "selector": ".home-nav",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "garage_osago_selected_12_1145_title",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "garage_osago_selected",
+      "figmaFrameId": "12:1145",
+      "figmaNodeId": "12:1151",
+      "selector": ".home-hero-title",
+      "check": [
+        "x",
+        "y"
+      ],
+      "tolPx": 6
+    },
+    {
+      "id": "garage_osago_selected_12_1145_content",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "garage_osago_selected",
+      "figmaFrameId": "12:1145",
+      "figmaNodeId": "12:1236",
+      "selector": ".home-content",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "tolPx": 5
+    },
+    {
+      "id": "garage_osago_selected_12_1145_slides",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "garage_osago_selected",
+      "figmaFrameId": "12:1145",
+      "figmaNodeId": "12:1239",
+      "selector": "#slides",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radius",
+        "classPresent"
+      ],
+      "expectClass": "has-osago",
+      "tolPx": 5
+    },
+    {
+      "id": "garage_osago_selected_12_1145_go",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "garage_osago_selected",
+      "figmaFrameId": "12:1145",
+      "figmaNodeId": "12:1153",
+      "selector": "#go",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "tolPx": 5
+    },
+    {
+      "id": "menu_kasko_12_1318_header",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "menu_kasko",
+      "figmaFrameId": "12:1318",
+      "figmaNodeId": "12:1350",
+      "selector": ".home-nav",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "menu_kasko_12_1318_title",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "menu_kasko",
+      "figmaFrameId": "12:1318",
+      "figmaNodeId": "12:1349",
+      "selector": ".home-hero-title",
+      "check": [
+        "x",
+        "y"
+      ],
+      "tolPx": 6
+    },
+    {
+      "id": "menu_kasko_12_1318_content",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "menu_kasko",
+      "figmaFrameId": "12:1318",
+      "figmaNodeId": "12:1323",
+      "selector": ".home-content",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "tolPx": 5
+    },
+    {
+      "id": "menu_kasko_12_1318_slides",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "menu_kasko",
+      "figmaFrameId": "12:1318",
+      "figmaNodeId": "12:1326",
+      "selector": "#slides",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radius",
+        "classPresent"
+      ],
+      "expectClass": "has-kasko",
+      "tolPx": 5
+    },
+    {
+      "id": "menu_kasko_12_1318_go",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "menu_kasko",
+      "figmaFrameId": "12:1318",
+      "figmaNodeId": "12:1362",
+      "selector": "#go",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "tolPx": 5
+    },
+    {
+      "id": "menu_both_12_1411_header",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "menu_both",
+      "figmaFrameId": "12:1411",
+      "figmaNodeId": "12:1443",
+      "selector": ".home-nav",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "menu_both_12_1411_title",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "menu_both",
+      "figmaFrameId": "12:1411",
+      "figmaNodeId": "12:1442",
+      "selector": ".home-hero-title",
+      "check": [
+        "x",
+        "y"
+      ],
+      "tolPx": 6
+    },
+    {
+      "id": "menu_both_12_1411_content",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "menu_both",
+      "figmaFrameId": "12:1411",
+      "figmaNodeId": "12:1416",
+      "selector": ".home-content",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "tolPx": 5
+    },
+    {
+      "id": "menu_both_12_1411_slides",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "menu_both",
+      "figmaFrameId": "12:1411",
+      "figmaNodeId": "12:1419",
+      "selector": "#slides",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radius",
+        "classPresent"
+      ],
+      "expectClass": "has-kasko",
+      "tolPx": 5
+    },
+    {
+      "id": "menu_both_12_1411_go",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "menu_both",
+      "figmaFrameId": "12:1411",
+      "figmaNodeId": "12:1455",
+      "selector": "#go",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "tolPx": 5
+    },
+    {
+      "id": "menu_muted_17_2632_header",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "menu_muted",
+      "figmaFrameId": "17:2632",
+      "figmaNodeId": "17:2738",
+      "selector": ".home-nav",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "menu_muted_17_2632_title",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "menu_muted",
+      "figmaFrameId": "17:2632",
+      "figmaNodeId": "17:2639",
+      "selector": ".home-hero-title",
+      "check": [
+        "x",
+        "y"
+      ],
+      "tolPx": 6
+    },
+    {
+      "id": "menu_muted_17_2632_content",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "menu_muted",
+      "figmaFrameId": "17:2632",
+      "figmaNodeId": "17:2638",
+      "selector": ".home-content",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "tolPx": 5
+    },
+    {
+      "id": "menu_muted_17_2632_slides",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "menu_muted",
+      "figmaFrameId": "17:2632",
+      "figmaNodeId": "I17:2638;2:16",
+      "selector": "#slides",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radius"
+      ],
+      "tolPx": 5
+    },
+    {
+      "id": "menu_muted_17_2632_go",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "menu_muted",
+      "figmaFrameId": "17:2632",
+      "figmaNodeId": "17:2658",
+      "selector": "#go",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "tolPx": 5
+    },
+    {
+      "id": "menu_muted_17_2632_mute_pressed",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "menu_muted",
+      "figmaFrameId": "17:2632",
+      "figmaNodeId": "17:2738",
+      "selector": "#muteBtn",
+      "check": [
+        "classPresent"
+      ],
+      "expectClass": "muted"
+    },
+    {
+      "id": "garage_renewal_damaged_19_4091_header",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "garage_renewal_damaged",
+      "figmaFrameId": "19:4091",
+      "figmaNodeId": "19:4167",
+      "selector": ".home-nav",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "garage_renewal_damaged_19_4091_title",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "garage_renewal_damaged",
+      "figmaFrameId": "19:4091",
+      "figmaNodeId": "19:4269",
+      "selector": ".home-hero-title",
+      "check": [
+        "x",
+        "y"
+      ],
+      "tolPx": 6
+    },
+    {
+      "id": "garage_renewal_damaged_19_4091_content",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "garage_renewal_damaged",
+      "figmaFrameId": "19:4091",
+      "figmaNodeId": "19:4166",
+      "selector": ".home-content",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "tolPx": 5
+    },
+    {
+      "id": "garage_renewal_damaged_19_4091_slides",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "garage_renewal_damaged",
+      "figmaFrameId": "19:4091",
+      "figmaNodeId": "I19:4166;2:16",
+      "selector": "#slides",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radius"
+      ],
+      "tolPx": 5
+    },
+    {
+      "id": "garage_renewal_damaged_19_4091_go",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "garage_renewal_damaged",
+      "figmaFrameId": "19:4091",
+      "figmaNodeId": "19:4185",
+      "selector": "#go",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "tolPx": 5
+    },
+    {
+      "id": "mob_garage_insurance_1_51_header",
+      "wave": "home",
+      "viewport": "mobile",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:51",
+      "figmaNodeId": "12:1082",
+      "selector": ".home-nav",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "tolPx": 5
+    },
+    {
+      "id": "mob_garage_insurance_1_51_slides",
+      "wave": "home",
+      "viewport": "mobile",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:51",
+      "figmaNodeId": "3:194",
+      "selector": "#slides",
+      "check": [
+        "x",
+        "w",
+        "h",
+        "radius"
+      ],
+      "tolPx": 6
+    },
+    {
+      "id": "mob_garage_insurance_1_51_go",
+      "wave": "home",
+      "viewport": "mobile",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:51",
+      "figmaNodeId": "12:1126",
+      "selector": "#go",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "tolPx": 6
+    },
+    {
+      "id": "mob_garage_black_17_2511_header",
+      "wave": "home",
+      "viewport": "mobile",
+      "state": "garage_black",
+      "figmaFrameId": "17:2511",
+      "figmaNodeId": "17:2518",
+      "selector": ".home-nav",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "tolPx": 5
+    },
+    {
+      "id": "mob_garage_black_17_2511_slides",
+      "wave": "home",
+      "viewport": "mobile",
+      "state": "garage_black",
+      "figmaFrameId": "17:2511",
+      "figmaNodeId": "I17:2517;3:194",
+      "selector": "#slides",
+      "check": [
+        "x",
+        "w",
+        "h",
+        "radius"
+      ],
+      "tolPx": 6
+    },
+    {
+      "id": "mob_garage_black_17_2511_go",
+      "wave": "home",
+      "viewport": "mobile",
+      "state": "garage_black",
+      "figmaFrameId": "17:2511",
+      "figmaNodeId": "17:2534",
+      "selector": "#go",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "tolPx": 6
+    },
+    {
+      "id": "mob_garage_records_full_18_624_header",
+      "wave": "records",
+      "viewport": "mobile",
+      "state": "garage_records_full",
+      "figmaFrameId": "18:624",
+      "figmaNodeId": "18:631",
+      "selector": ".home-nav",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "tolPx": 5
+    },
+    {
+      "id": "mob_garage_records_full_18_624_slides",
+      "wave": "records",
+      "viewport": "mobile",
+      "state": "garage_records_full",
+      "figmaFrameId": "18:624",
+      "figmaNodeId": "18:732",
+      "selector": "#slides",
+      "check": [
+        "x",
+        "w",
+        "h",
+        "radius"
+      ],
+      "tolPx": 6
+    },
+    {
+      "id": "mob_garage_records_full_18_624_go",
+      "wave": "records",
+      "viewport": "mobile",
+      "state": "garage_records_full",
+      "figmaFrameId": "18:624",
+      "figmaNodeId": "18:647",
+      "selector": "#go",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "tolPx": 6
+    },
+    {
+      "id": "rec_desk_slides",
+      "wave": "records",
+      "viewport": "desktop",
+      "state": "garage_records_full",
+      "figmaFrameId": "17:5559",
+      "figmaNodeId": "17:5668",
+      "selector": "#slides",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "rec_desk_podium1",
+      "wave": "records",
+      "viewport": "desktop",
+      "state": "garage_records_full",
+      "figmaFrameId": "17:5559",
+      "figmaNodeId": "17:5705",
+      "selector": ".podium-card.rank-1",
+      "check": [
+        "h",
+        "radius"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "load_desk_wheel",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "loading",
+      "figmaFrameId": "3:710",
+      "figmaNodeId": "3:789",
+      "selector": ".loading-wheel",
+      "check": [
+        "x",
+        "w",
+        "h"
+      ],
+      "tolPx": 5
+    },
+    {
+      "id": "load_desk_word",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "loading",
+      "figmaFrameId": "3:710",
+      "figmaNodeId": "3:787",
+      "selector": ".loading-word",
+      "check": [
+        "x",
+        "fontFamily",
+        "fontWeight",
+        "fontSize"
+      ],
+      "tolPx": 6,
+      "tolFont": 3
+    },
+    {
+      "id": "load_mob_wheel",
+      "wave": "home",
+      "viewport": "mobile",
+      "state": "loading",
+      "figmaFrameId": "3:795",
+      "figmaNodeId": "3:874",
+      "selector": ".loading-wheel",
+      "check": [
+        "x",
+        "w",
+        "h"
+      ],
+      "tolPx": 5
+    },
+    {
+      "id": "load_mob_word",
+      "wave": "home",
+      "viewport": "mobile",
+      "state": "loading",
+      "figmaFrameId": "3:795",
+      "figmaNodeId": "3:873",
+      "selector": ".loading-word",
+      "check": [
+        "x",
+        "fontFamily",
+        "fontWeight"
+      ],
+      "tolPx": 6
+    },
+    {
+      "id": "pause_desktop_18_1088_drawer",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "pause",
+      "figmaFrameId": "18:1088",
+      "figmaNodeId": "18:1148",
+      "selector": "#pause .drawer",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radius"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "pause_desktop_18_1088_title",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "pause",
+      "figmaFrameId": "18:1088",
+      "figmaNodeId": "18:1150",
+      "figmaParentId": "18:1148",
+      "relativeTo": "#pause .drawer",
+      "selector": "#pause .drawer-title",
+      "check": [
+        "relX",
+        "relY",
+        "fontSize",
+        "lineHeight",
+        "letterSpacing",
+        "fontFamily",
+        "fontWeight"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "pause_desktop_18_1088_cta",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "pause",
+      "figmaFrameId": "18:1088",
+      "figmaNodeId": "18:1192",
+      "figmaParentId": "18:1148",
+      "relativeTo": "#pause .drawer",
+      "selector": "#pause .btn-primary",
+      "check": [
+        "relX",
+        "relY",
+        "w",
+        "h"
+      ],
+      "tolPx": 5
+    },
+    {
+      "id": "pause_desktop_18_1088_close_no_hover",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "pause",
+      "figmaFrameId": "18:1088",
+      "figmaNodeId": "18:1186",
+      "selector": "#pause .drawer-close",
+      "check": [
+        "bgAlphaMax"
+      ],
+      "expectBgAlphaMax": 0.01
+    },
+    {
+      "id": "pause_on_audio_card",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "pause",
+      "figmaFrameId": "18:1088",
+      "figmaNodeId": "18:1201",
+      "figmaParentId": "18:1148",
+      "relativeTo": "#pause .drawer",
+      "selector": "#pause .pause-audio-card",
+      "check": [
+        "relX",
+        "relY",
+        "w",
+        "h",
+        "radius"
+      ],
+      "tolPx": 5
+    },
+    {
+      "id": "pause_on_gfx_card",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "pause",
+      "figmaFrameId": "18:1088",
+      "figmaNodeId": "18:1228",
+      "figmaParentId": "18:1148",
+      "relativeTo": "#pause .drawer",
+      "selector": "#pause .pause-grid .inner-card:first-child",
+      "check": [
+        "relX",
+        "relY",
+        "w",
+        "h"
+      ],
+      "tolPx": 5
+    },
+    {
+      "id": "pause_on_shake_card",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "pause",
+      "figmaFrameId": "18:1088",
+      "figmaNodeId": "19:1248",
+      "figmaParentId": "18:1148",
+      "relativeTo": "#pause .drawer",
+      "selector": "#pause .pause-grid .inner-card:last-child",
+      "check": [
+        "relX",
+        "relY",
+        "w",
+        "h"
+      ],
+      "tolPx": 5
+    },
+    {
+      "id": "pause_on_grid_gap",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "pause",
+      "figmaFrameId": "18:1088",
+      "figmaNodeId": "18:1228",
+      "selector": "#pause .pause-grid",
+      "check": [
+        "colGap"
+      ],
+      "expectColGap": 24
+    },
+    {
+      "id": "pause_on_end_link",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "pause",
+      "figmaFrameId": "18:1088",
+      "figmaNodeId": "18:1185",
+      "figmaParentId": "18:1148",
+      "relativeTo": "#pause .drawer",
+      "selector": "#toGarage",
+      "check": [
+        "relY"
+      ],
+      "tolPx": 6
+    },
+    {
+      "id": "pause_muted_desktop_19_1265_drawer",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "pause_muted",
+      "figmaFrameId": "19:1265",
+      "figmaNodeId": "19:1325",
+      "selector": "#pause .drawer",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radius"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "pause_muted_desktop_19_1265_title",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "pause_muted",
+      "figmaFrameId": "19:1265",
+      "figmaNodeId": "19:1327",
+      "figmaParentId": "19:1325",
+      "relativeTo": "#pause .drawer",
+      "selector": "#pause .drawer-title",
+      "check": [
+        "relX",
+        "relY",
+        "fontSize",
+        "lineHeight",
+        "letterSpacing",
+        "fontFamily",
+        "fontWeight"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "pause_muted_desktop_19_1265_cta",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "pause_muted",
+      "figmaFrameId": "19:1265",
+      "figmaNodeId": "19:1332",
+      "figmaParentId": "19:1325",
+      "relativeTo": "#pause .drawer",
+      "selector": "#pause .btn-primary",
+      "check": [
+        "relX",
+        "relY",
+        "w",
+        "h"
+      ],
+      "tolPx": 5
+    },
+    {
+      "id": "pause_muted_desktop_19_1265_close_no_hover",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "pause_muted",
+      "figmaFrameId": "19:1265",
+      "figmaNodeId": "19:1329",
+      "selector": "#pause .drawer-close",
+      "check": [
+        "bgAlphaMax"
+      ],
+      "expectBgAlphaMax": 0.01
+    },
+    {
+      "id": "pause_muted_audio_card",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "pause_muted",
+      "figmaFrameId": "19:1265",
+      "figmaNodeId": "19:1333",
+      "figmaParentId": "19:1325",
+      "relativeTo": "#pause .drawer",
+      "selector": "#pause .pause-audio-card",
+      "check": [
+        "relX",
+        "relY",
+        "w",
+        "h"
+      ],
+      "tolPx": 5
+    },
+    {
+      "id": "pause_muted_gfx_card",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "pause_muted",
+      "figmaFrameId": "19:1265",
+      "figmaNodeId": "19:1345",
+      "figmaParentId": "19:1325",
+      "relativeTo": "#pause .drawer",
+      "selector": "#pause .pause-grid .inner-card:first-child",
+      "check": [
+        "relX",
+        "relY",
+        "w",
+        "h"
+      ],
+      "tolPx": 5
+    },
+    {
+      "id": "pause_muted_slider_hidden",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "pause_muted",
+      "figmaFrameId": "19:1265",
+      "selector": "#pause .vol-slider-wrap",
+      "expectVisible": false
+    },
+    {
+      "id": "pause_muted_scale_hidden",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "pause_muted",
+      "figmaFrameId": "19:1265",
+      "selector": "#pause .pause-audio-card .drawer-scale",
+      "expectVisible": false
+    },
+    {
+      "id": "pause_mobile_19_1453_drawer",
+      "wave": "drawers",
+      "viewport": "mobile",
+      "state": "pause",
+      "figmaFrameId": "19:1453",
+      "figmaNodeId": "19:1540",
+      "selector": "#pause .drawer",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radius"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "pause_mobile_19_1453_title",
+      "wave": "drawers",
+      "viewport": "mobile",
+      "state": "pause",
+      "figmaFrameId": "19:1453",
+      "figmaNodeId": "19:1542",
+      "figmaParentId": "19:1540",
+      "relativeTo": "#pause .drawer",
+      "selector": "#pause .drawer-title",
+      "check": [
+        "relX",
+        "relY",
+        "fontSize",
+        "lineHeight",
+        "letterSpacing",
+        "fontFamily",
+        "fontWeight"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "pause_mobile_19_1453_cta",
+      "wave": "drawers",
+      "viewport": "mobile",
+      "state": "pause",
+      "figmaFrameId": "19:1453",
+      "figmaNodeId": "19:1632",
+      "figmaParentId": "19:1540",
+      "relativeTo": "#pause .drawer",
+      "selector": "#pause .btn-primary",
+      "check": [
+        "relX",
+        "relY",
+        "w",
+        "h"
+      ],
+      "tolPx": 5
+    },
+    {
+      "id": "pause_mobile_19_1453_close_no_hover",
+      "wave": "drawers",
+      "viewport": "mobile",
+      "state": "pause",
+      "figmaFrameId": "19:1453",
+      "figmaNodeId": "19:1577",
+      "selector": "#pause .drawer-close",
+      "check": [
+        "bgAlphaMax"
+      ],
+      "expectBgAlphaMax": 0.01
+    },
+    {
+      "id": "pause_mob_audio_card",
+      "wave": "drawers",
+      "viewport": "mobile",
+      "state": "pause",
+      "figmaFrameId": "19:1453",
+      "figmaNodeId": "19:1566",
+      "figmaParentId": "19:1540",
+      "relativeTo": "#pause .drawer",
+      "selector": "#pause .pause-audio-card",
+      "check": [
+        "relX",
+        "relY",
+        "w",
+        "h"
+      ],
+      "tolPx": 6
+    },
+    {
+      "id": "pause_mob_gfx_card",
+      "wave": "drawers",
+      "viewport": "mobile",
+      "state": "pause",
+      "figmaFrameId": "19:1453",
+      "figmaNodeId": "19:1597",
+      "figmaParentId": "19:1540",
+      "relativeTo": "#pause .drawer",
+      "selector": "#pause .pause-grid .inner-card:first-child",
+      "check": [
+        "relX",
+        "relY",
+        "w",
+        "h"
+      ],
+      "tolPx": 6
+    },
+    {
+      "id": "pause_mob_shake_card",
+      "wave": "drawers",
+      "viewport": "mobile",
+      "state": "pause",
+      "figmaFrameId": "19:1453",
+      "figmaNodeId": "19:1620",
+      "figmaParentId": "19:1540",
+      "relativeTo": "#pause .drawer",
+      "selector": "#pause .pause-grid .inner-card:last-child",
+      "check": [
+        "relX",
+        "relY",
+        "w",
+        "h"
+      ],
+      "tolPx": 6
+    },
+    {
+      "id": "station_default_desktop_19_2938_drawer",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "station_default",
+      "figmaFrameId": "19:2938",
+      "figmaNodeId": "19:3004",
+      "selector": "#station .drawer",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radius"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "station_default_desktop_19_2938_title",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "station_default",
+      "figmaFrameId": "19:2938",
+      "figmaNodeId": "19:3006",
+      "figmaParentId": "19:3004",
+      "relativeTo": "#station .drawer",
+      "selector": "#station .drawer-title",
+      "check": [
+        "relX",
+        "relY",
+        "fontSize",
+        "lineHeight",
+        "letterSpacing",
+        "fontFamily",
+        "fontWeight"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "station_default_desktop_19_2938_cta",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "station_default",
+      "figmaFrameId": "19:2938",
+      "figmaNodeId": "19:3011",
+      "figmaParentId": "19:3004",
+      "relativeTo": "#station .drawer",
+      "selector": "#station .btn-primary",
+      "check": [
+        "relX",
+        "relY",
+        "w",
+        "h"
+      ],
+      "tolPx": 5
+    },
+    {
+      "id": "station_default_desktop_19_2938_close_no_hover",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "station_default",
+      "figmaFrameId": "19:2938",
+      "figmaNodeId": "19:3008",
+      "selector": "#station .drawer-close",
+      "check": [
+        "bgAlphaMax"
+      ],
+      "expectBgAlphaMax": 0.01
+    },
+    {
+      "id": "station_def_card1",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "station_default",
+      "figmaFrameId": "19:2938",
+      "figmaNodeId": "19:3055",
+      "figmaParentId": "19:3004",
+      "relativeTo": "#station .drawer",
+      "selector": "#stChargeCard",
+      "check": [
+        "relX",
+        "relY",
+        "w",
+        "h"
+      ],
+      "tolPx": 6
+    },
+    {
+      "id": "station_def_card2",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "station_default",
+      "figmaFrameId": "19:2938",
+      "figmaNodeId": "19:3038",
+      "figmaParentId": "19:3004",
+      "relativeTo": "#station .drawer",
+      "selector": "#stRepairCard",
+      "check": [
+        "relX",
+        "relY",
+        "w",
+        "h"
+      ],
+      "tolPx": 6
+    },
+    {
+      "id": "station_nocoins_desktop_19_3075_drawer",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "station_nocoins",
+      "figmaFrameId": "19:3075",
+      "figmaNodeId": "19:3135",
+      "selector": "#station .drawer",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radius"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "station_nocoins_desktop_19_3075_title",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "station_nocoins",
+      "figmaFrameId": "19:3075",
+      "figmaNodeId": "19:3137",
+      "figmaParentId": "19:3135",
+      "relativeTo": "#station .drawer",
+      "selector": "#station .drawer-title",
+      "check": [
+        "relX",
+        "relY",
+        "fontSize",
+        "lineHeight",
+        "letterSpacing",
+        "fontFamily",
+        "fontWeight"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "station_nocoins_desktop_19_3075_cta",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "station_nocoins",
+      "figmaFrameId": "19:3075",
+      "figmaNodeId": "22:4324",
+      "figmaParentId": "19:3135",
+      "relativeTo": "#station .drawer",
+      "selector": "#station .btn-primary",
+      "check": [
+        "relX",
+        "relY",
+        "w",
+        "h"
+      ],
+      "tolPx": 5
+    },
+    {
+      "id": "station_nocoins_desktop_19_3075_close_no_hover",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "station_nocoins",
+      "figmaFrameId": "19:3075",
+      "figmaNodeId": "19:3139",
+      "selector": "#station .drawer-close",
+      "check": [
+        "bgAlphaMax"
+      ],
+      "expectBgAlphaMax": 0.01
+    },
+    {
+      "id": "station_nc_danger_glow",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "station_nocoins",
+      "figmaFrameId": "19:3075",
+      "figmaNodeId": "19:3135",
+      "selector": "#station .drawer",
+      "check": [
+        "classPresent"
+      ],
+      "expectClass": "glow-danger"
+    },
+    {
+      "id": "station_nc_card1",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "station_nocoins",
+      "figmaFrameId": "19:3075",
+      "figmaNodeId": "19:3153",
+      "figmaParentId": "19:3135",
+      "relativeTo": "#station .drawer",
+      "selector": "#stChargeCard",
+      "check": [
+        "relX",
+        "relY",
+        "w",
+        "h"
+      ],
+      "tolPx": 6
+    },
+    {
+      "id": "station_nc_charge_btn_hidden",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "station_nocoins",
+      "figmaFrameId": "19:3075",
+      "selector": "#stChargeBtn",
+      "expectVisible": false
+    },
+    {
+      "id": "station_nc_repair_btn_hidden",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "station_nocoins",
+      "figmaFrameId": "19:3075",
+      "selector": "#stRepairBtn",
+      "expectVisible": false
+    },
+    {
+      "id": "station_default_mobile_22_4394_drawer",
+      "wave": "drawers",
+      "viewport": "mobile",
+      "state": "station_default",
+      "figmaFrameId": "22:4394",
+      "figmaNodeId": "22:4481",
+      "selector": "#station .drawer",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radius"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "station_default_mobile_22_4394_title",
+      "wave": "drawers",
+      "viewport": "mobile",
+      "state": "station_default",
+      "figmaFrameId": "22:4394",
+      "figmaNodeId": "22:4483",
+      "figmaParentId": "22:4481",
+      "relativeTo": "#station .drawer",
+      "selector": "#station .drawer-title",
+      "check": [
+        "relX",
+        "relY",
+        "fontSize",
+        "lineHeight",
+        "letterSpacing",
+        "fontFamily",
+        "fontWeight"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "station_default_mobile_22_4394_cta",
+      "wave": "drawers",
+      "viewport": "mobile",
+      "state": "station_default",
+      "figmaFrameId": "22:4394",
+      "figmaNodeId": "22:4525",
+      "figmaParentId": "22:4481",
+      "relativeTo": "#station .drawer",
+      "selector": "#station .btn-primary",
+      "check": [
+        "relX",
+        "relY",
+        "w",
+        "h"
+      ],
+      "tolPx": 5
+    },
+    {
+      "id": "station_default_mobile_22_4394_close_no_hover",
+      "wave": "drawers",
+      "viewport": "mobile",
+      "state": "station_default",
+      "figmaFrameId": "22:4394",
+      "figmaNodeId": "22:4521",
+      "selector": "#station .drawer-close",
+      "check": [
+        "bgAlphaMax"
+      ],
+      "expectBgAlphaMax": 0.01
+    },
+    {
+      "id": "station_mob_title_1line",
+      "wave": "drawers",
+      "viewport": "mobile",
+      "state": "station_default",
+      "figmaFrameId": "22:4394",
+      "selector": "#station .drawer-title",
+      "check": [
+        "maxLines"
+      ],
+      "expectMaxLines": 1
+    },
+    {
+      "id": "station_mob_card1",
+      "wave": "drawers",
+      "viewport": "mobile",
+      "state": "station_default",
+      "figmaFrameId": "22:4394",
+      "figmaNodeId": "22:4484",
+      "figmaParentId": "22:4481",
+      "relativeTo": "#station .drawer",
+      "selector": "#stChargeCard",
+      "check": [
+        "relX",
+        "relY",
+        "w",
+        "h"
+      ],
+      "tolPx": 8
+    },
+    {
+      "id": "station_mob_card2",
+      "wave": "drawers",
+      "viewport": "mobile",
+      "state": "station_default",
+      "figmaFrameId": "22:4394",
+      "figmaNodeId": "22:4549",
+      "figmaParentId": "22:4481",
+      "relativeTo": "#station .drawer",
+      "selector": "#stRepairCard",
+      "check": [
+        "relX",
+        "relY",
+        "w",
+        "h"
+      ],
+      "tolPx": 8
+    },
+    {
+      "id": "over_default_desktop_19_2190_drawer",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "over_default",
+      "figmaFrameId": "19:2190",
+      "figmaNodeId": "19:2250",
+      "selector": "#over .drawer",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radius"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "over_default_desktop_19_2190_title",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "over_default",
+      "figmaFrameId": "19:2190",
+      "figmaNodeId": "19:2252",
+      "figmaParentId": "19:2250",
+      "relativeTo": "#over .drawer",
+      "selector": "#over .drawer-title",
+      "check": [
+        "relX",
+        "relY",
+        "fontSize",
+        "lineHeight",
+        "letterSpacing",
+        "fontFamily",
+        "fontWeight"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "over_default_desktop_19_2190_cta",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "over_default",
+      "figmaFrameId": "19:2190",
+      "figmaNodeId": "19:2257",
+      "figmaParentId": "19:2250",
+      "relativeTo": "#over .drawer",
+      "selector": "#over .btn-primary",
+      "check": [
+        "relX",
+        "relY",
+        "w",
+        "h"
+      ],
+      "tolPx": 5
+    },
+    {
+      "id": "over_default_desktop_19_2190_close_no_hover",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "over_default",
+      "figmaFrameId": "19:2190",
+      "figmaNodeId": "19:2254",
+      "selector": "#over .drawer-close",
+      "check": [
+        "bgAlphaMax"
+      ],
+      "expectBgAlphaMax": 0.01
+    },
+    {
+      "id": "over_default_desktop_19_2190_days_card",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "over_default",
+      "figmaFrameId": "19:2190",
+      "figmaNodeId": "19:2293",
+      "figmaParentId": "19:2250",
+      "relativeTo": "#over .drawer",
+      "selector": "#over .days-summary-card",
+      "check": [
+        "relX",
+        "relY",
+        "w",
+        "h"
+      ],
+      "tolPx": 6
+    },
+    {
+      "id": "over_nick_ok_desktop_19_2324_drawer",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "over_nick_ok",
+      "figmaFrameId": "19:2324",
+      "figmaNodeId": "19:2384",
+      "selector": "#over .drawer",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radius"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "over_nick_ok_desktop_19_2324_title",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "over_nick_ok",
+      "figmaFrameId": "19:2324",
+      "figmaNodeId": "19:2386",
+      "figmaParentId": "19:2384",
+      "relativeTo": "#over .drawer",
+      "selector": "#over .drawer-title",
+      "check": [
+        "relX",
+        "relY",
+        "fontSize",
+        "lineHeight",
+        "letterSpacing",
+        "fontFamily",
+        "fontWeight"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "over_nick_ok_desktop_19_2324_cta",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "over_nick_ok",
+      "figmaFrameId": "19:2324",
+      "figmaNodeId": "19:2391",
+      "figmaParentId": "19:2384",
+      "relativeTo": "#over .drawer",
+      "selector": "#over .btn-primary",
+      "check": [
+        "relX",
+        "relY",
+        "w",
+        "h"
+      ],
+      "tolPx": 5
+    },
+    {
+      "id": "over_nick_ok_desktop_19_2324_close_no_hover",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "over_nick_ok",
+      "figmaFrameId": "19:2324",
+      "figmaNodeId": "19:2388",
+      "selector": "#over .drawer-close",
+      "check": [
+        "bgAlphaMax"
+      ],
+      "expectBgAlphaMax": 0.01
+    },
+    {
+      "id": "over_nick_ok_desktop_19_2324_days_card",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "over_nick_ok",
+      "figmaFrameId": "19:2324",
+      "figmaNodeId": "19:2392",
+      "figmaParentId": "19:2384",
+      "relativeTo": "#over .drawer",
+      "selector": "#over .days-summary-card",
+      "check": [
+        "relX",
+        "relY",
+        "w",
+        "h"
+      ],
+      "tolPx": 6
+    },
+    {
+      "id": "over_nick_err_desktop_19_2417_drawer",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "over_nick_err",
+      "figmaFrameId": "19:2417",
+      "figmaNodeId": "19:2477",
+      "selector": "#over .drawer",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radius"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "over_nick_err_desktop_19_2417_title",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "over_nick_err",
+      "figmaFrameId": "19:2417",
+      "figmaNodeId": "19:2479",
+      "figmaParentId": "19:2477",
+      "relativeTo": "#over .drawer",
+      "selector": "#over .drawer-title",
+      "check": [
+        "relX",
+        "relY",
+        "fontSize",
+        "lineHeight",
+        "letterSpacing",
+        "fontFamily",
+        "fontWeight"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "over_nick_err_desktop_19_2417_cta",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "over_nick_err",
+      "figmaFrameId": "19:2417",
+      "figmaNodeId": "19:2484",
+      "figmaParentId": "19:2477",
+      "relativeTo": "#over .drawer",
+      "selector": "#over .btn-primary",
+      "check": [
+        "relX",
+        "relY",
+        "w",
+        "h"
+      ],
+      "tolPx": 5
+    },
+    {
+      "id": "over_nick_err_desktop_19_2417_close_no_hover",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "over_nick_err",
+      "figmaFrameId": "19:2417",
+      "figmaNodeId": "19:2481",
+      "selector": "#over .drawer-close",
+      "check": [
+        "bgAlphaMax"
+      ],
+      "expectBgAlphaMax": 0.01
+    },
+    {
+      "id": "over_nick_err_desktop_19_2417_days_card",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "over_nick_err",
+      "figmaFrameId": "19:2417",
+      "figmaNodeId": "19:2485",
+      "figmaParentId": "19:2477",
+      "relativeTo": "#over .drawer",
+      "selector": "#over .days-summary-card",
+      "check": [
+        "relX",
+        "relY",
+        "w",
+        "h"
+      ],
+      "tolPx": 6
+    },
+    {
+      "id": "over_nick_err_desktop_19_2417_nick_err_wrap",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "over_nick_err",
+      "figmaFrameId": "19:2417",
+      "figmaNodeId": "19:2510",
+      "selector": "#nickFieldWrap",
+      "check": [
+        "classPresent"
+      ],
+      "expectClass": "is-error"
+    },
+    {
+      "id": "over_nick_err_desktop_19_2417_nick_err_msg",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "over_nick_err",
+      "figmaFrameId": "19:2417",
+      "figmaNodeId": "19:2510",
+      "selector": "#recordStatus",
+      "check": [
+        "classPresent"
+      ],
+      "expectClass": "is-error"
+    },
+    {
+      "id": "police_check_desktop_19_3317_drawer",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "police_check",
+      "figmaFrameId": "19:3317",
+      "figmaNodeId": "19:3377",
+      "selector": "#policeCheck .drawer",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radius"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "police_check_desktop_19_3317_title",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "police_check",
+      "figmaFrameId": "19:3317",
+      "figmaNodeId": "19:3379",
+      "figmaParentId": "19:3377",
+      "relativeTo": "#policeCheck .drawer",
+      "selector": "#policeCheck .drawer-title",
+      "check": [
+        "relX",
+        "relY",
+        "fontSize",
+        "lineHeight",
+        "letterSpacing",
+        "fontFamily",
+        "fontWeight"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "police_check_desktop_19_3317_cta",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "police_check",
+      "figmaFrameId": "19:3317",
+      "figmaNodeId": "19:3384",
+      "figmaParentId": "19:3377",
+      "relativeTo": "#policeCheck .drawer",
+      "selector": "#policeCheck .btn-primary",
+      "check": [
+        "relX",
+        "relY",
+        "w",
+        "h"
+      ],
+      "tolPx": 5
+    },
+    {
+      "id": "police_check_desktop_19_3317_close_no_hover",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "police_check",
+      "figmaFrameId": "19:3317",
+      "figmaNodeId": "19:3381",
+      "selector": "#policeCheck .drawer-close",
+      "check": [
+        "bgAlphaMax"
+      ],
+      "expectBgAlphaMax": 0.01
+    },
+    {
+      "id": "police_check_title_2lines",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "police_check",
+      "figmaFrameId": "19:3317",
+      "selector": "#policeCheck .drawer-title",
+      "check": [
+        "maxLines"
+      ],
+      "expectMaxLines": 2
+    },
+    {
+      "id": "police_check_lead",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "police_check",
+      "figmaFrameId": "19:3317",
+      "figmaNodeId": "19:3523",
+      "figmaParentId": "19:3377",
+      "relativeTo": "#policeCheck .drawer",
+      "selector": "#policeCheck .drawer-lead",
+      "check": [
+        "relX",
+        "relY",
+        "fontSize"
+      ],
+      "tolPx": 6
+    },
+    {
+      "id": "caught_fine_desktop_19_3757_drawer",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "caught_fine",
+      "figmaFrameId": "19:3757",
+      "figmaNodeId": "19:3817",
+      "selector": "#caught .drawer",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radius"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "caught_fine_desktop_19_3757_title",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "caught_fine",
+      "figmaFrameId": "19:3757",
+      "figmaNodeId": "19:3819",
+      "figmaParentId": "19:3817",
+      "relativeTo": "#caught .drawer",
+      "selector": "#caught .drawer-title",
+      "check": [
+        "relX",
+        "relY",
+        "fontSize",
+        "lineHeight",
+        "letterSpacing",
+        "fontFamily",
+        "fontWeight"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "caught_fine_desktop_19_3757_cta",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "caught_fine",
+      "figmaFrameId": "19:3757",
+      "figmaNodeId": "19:3824",
+      "figmaParentId": "19:3817",
+      "relativeTo": "#caught .drawer",
+      "selector": "#caught .btn-primary",
+      "check": [
+        "relX",
+        "relY",
+        "w",
+        "h"
+      ],
+      "tolPx": 5
+    },
+    {
+      "id": "caught_fine_desktop_19_3757_close_no_hover",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "caught_fine",
+      "figmaFrameId": "19:3757",
+      "figmaNodeId": "19:3821",
+      "selector": "#caught .drawer-close",
+      "check": [
+        "bgAlphaMax"
+      ],
+      "expectBgAlphaMax": 0.01
+    },
+    {
+      "id": "caught_fine_lead",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "caught_fine",
+      "figmaFrameId": "19:3757",
+      "figmaNodeId": "19:3825",
+      "figmaParentId": "19:3817",
+      "relativeTo": "#caught .drawer",
+      "selector": "#caughtLead",
+      "check": [
+        "relX",
+        "relY",
+        "fontSize"
+      ],
+      "tolPx": 6
+    },
+    {
+      "id": "caught_arrest_desktop_19_3996_drawer",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "caught_arrest",
+      "figmaFrameId": "19:3996",
+      "figmaNodeId": "19:4056",
+      "selector": "#caught .drawer",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radius"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "caught_arrest_desktop_19_3996_title",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "caught_arrest",
+      "figmaFrameId": "19:3996",
+      "figmaNodeId": "19:4058",
+      "figmaParentId": "19:4056",
+      "relativeTo": "#caught .drawer",
+      "selector": "#caught .drawer-title",
+      "check": [
+        "relX",
+        "relY",
+        "fontSize",
+        "lineHeight",
+        "letterSpacing",
+        "fontFamily",
+        "fontWeight"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "caught_arrest_desktop_19_3996_cta",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "caught_arrest",
+      "figmaFrameId": "19:3996",
+      "figmaNodeId": "19:4062",
+      "figmaParentId": "19:4056",
+      "relativeTo": "#caught .drawer",
+      "selector": "#caughtRestart",
+      "check": [
+        "relX",
+        "relY",
+        "w",
+        "h"
+      ],
+      "tolPx": 5
+    },
+    {
+      "id": "caught_arrest_lead",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "caught_arrest",
+      "figmaFrameId": "19:3996",
+      "figmaNodeId": "19:4063",
+      "figmaParentId": "19:4056",
+      "relativeTo": "#caught .drawer",
+      "selector": "#caughtLead",
+      "check": [
+        "relX",
+        "relY",
+        "fontSize"
+      ],
+      "tolPx": 6
+    },
+    {
+      "id": "no_coins_modal_desktop_17_1599_drawer",
+      "wave": "kbm_nocoins",
+      "viewport": "desktop",
+      "state": "no_coins_modal",
+      "figmaFrameId": "17:1599",
+      "figmaNodeId": "17:1690",
+      "selector": "#noCoinsModal .drawer",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radius"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "no_coins_modal_desktop_17_1599_title",
+      "wave": "kbm_nocoins",
+      "viewport": "desktop",
+      "state": "no_coins_modal",
+      "figmaFrameId": "17:1599",
+      "figmaNodeId": "17:1692",
+      "figmaParentId": "17:1690",
+      "relativeTo": "#noCoinsModal .drawer",
+      "selector": "#noCoinsModal .drawer-title",
+      "check": [
+        "relX",
+        "relY",
+        "fontSize",
+        "lineHeight",
+        "letterSpacing",
+        "fontFamily",
+        "fontWeight"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "no_coins_modal_desktop_17_1599_cta",
+      "wave": "kbm_nocoins",
+      "viewport": "desktop",
+      "state": "no_coins_modal",
+      "figmaFrameId": "17:1599",
+      "figmaNodeId": "17:1706",
+      "figmaParentId": "17:1690",
+      "relativeTo": "#noCoinsModal .drawer",
+      "selector": "#noCoinsModal .btn-primary",
+      "check": [
+        "relX",
+        "relY",
+        "w",
+        "h"
+      ],
+      "tolPx": 5
+    },
+    {
+      "id": "no_coins_modal_desktop_17_1599_close_no_hover",
+      "wave": "kbm_nocoins",
+      "viewport": "desktop",
+      "state": "no_coins_modal",
+      "figmaFrameId": "17:1599",
+      "figmaNodeId": "17:1728",
+      "selector": "#noCoinsModal .drawer-close",
+      "check": [
+        "bgAlphaMax"
+      ],
+      "expectBgAlphaMax": 0.01
+    },
+    {
+      "id": "nocoins_desk_lead",
+      "wave": "kbm_nocoins",
+      "viewport": "desktop",
+      "state": "no_coins_modal",
+      "figmaFrameId": "17:1599",
+      "figmaNodeId": "17:1693",
+      "figmaParentId": "17:1690",
+      "relativeTo": "#noCoinsModal .drawer",
+      "selector": "#noCoinsBody",
+      "check": [
+        "relX",
+        "relY",
+        "fontSize"
+      ],
+      "tolPx": 6
+    },
+    {
+      "id": "no_coins_modal_mobile_3_1492_drawer",
+      "wave": "kbm_nocoins",
+      "viewport": "mobile",
+      "state": "no_coins_modal",
+      "figmaFrameId": "3:1492",
+      "figmaNodeId": "3:1579",
+      "selector": "#noCoinsModal .drawer",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radius"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "no_coins_modal_mobile_3_1492_title",
+      "wave": "kbm_nocoins",
+      "viewport": "mobile",
+      "state": "no_coins_modal",
+      "figmaFrameId": "3:1492",
+      "figmaNodeId": "3:1581",
+      "figmaParentId": "3:1579",
+      "relativeTo": "#noCoinsModal .drawer",
+      "selector": "#noCoinsModal .drawer-title",
+      "check": [
+        "relX",
+        "relY",
+        "fontSize",
+        "lineHeight",
+        "letterSpacing",
+        "fontFamily",
+        "fontWeight"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "no_coins_modal_mobile_3_1492_cta",
+      "wave": "kbm_nocoins",
+      "viewport": "mobile",
+      "state": "no_coins_modal",
+      "figmaFrameId": "3:1492",
+      "figmaNodeId": "17:1745",
+      "figmaParentId": "3:1579",
+      "relativeTo": "#noCoinsModal .drawer",
+      "selector": "#noCoinsModal .btn-primary",
+      "check": [
+        "relX",
+        "relY",
+        "w",
+        "h"
+      ],
+      "tolPx": 5
+    },
+    {
+      "id": "no_coins_modal_mobile_3_1492_close_no_hover",
+      "wave": "kbm_nocoins",
+      "viewport": "mobile",
+      "state": "no_coins_modal",
+      "figmaFrameId": "3:1492",
+      "figmaNodeId": "17:1732",
+      "selector": "#noCoinsModal .drawer-close",
+      "check": [
+        "bgAlphaMax"
+      ],
+      "expectBgAlphaMax": 0.01
+    },
+    {
+      "id": "nocoins_mob_lead",
+      "wave": "kbm_nocoins",
+      "viewport": "mobile",
+      "state": "no_coins_modal",
+      "figmaFrameId": "3:1492",
+      "figmaNodeId": "3:1582",
+      "figmaParentId": "3:1579",
+      "relativeTo": "#noCoinsModal .drawer",
+      "selector": "#noCoinsBody",
+      "check": [
+        "relX",
+        "relY"
+      ],
+      "tolPx": 6
+    },
+    {
+      "id": "kbm_lesson_desktop_3_1600_drawer",
+      "wave": "kbm_nocoins",
+      "viewport": "desktop",
+      "state": "kbm_lesson",
+      "figmaFrameId": "3:1600",
+      "figmaNodeId": "3:1686",
+      "selector": "#kbm .drawer",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radius"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "kbm_lesson_desktop_3_1600_title",
+      "wave": "kbm_nocoins",
+      "viewport": "desktop",
+      "state": "kbm_lesson",
+      "figmaFrameId": "3:1600",
+      "figmaNodeId": "3:1688",
+      "figmaParentId": "3:1686",
+      "relativeTo": "#kbm .drawer",
+      "selector": "#kbm .drawer-title",
+      "check": [
+        "relX",
+        "relY",
+        "fontSize",
+        "lineHeight",
+        "letterSpacing",
+        "fontFamily",
+        "fontWeight"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "kbm_lesson_desktop_3_1600_close_no_hover",
+      "wave": "kbm_nocoins",
+      "viewport": "desktop",
+      "state": "kbm_lesson",
+      "figmaFrameId": "3:1600",
+      "figmaNodeId": "17:1762",
+      "selector": "#kbm .drawer-close",
+      "check": [
+        "bgAlphaMax"
+      ],
+      "expectBgAlphaMax": 0.01
+    },
+    {
+      "id": "kbm_lesson_desktop_3_1600_card",
+      "wave": "kbm_nocoins",
+      "viewport": "desktop",
+      "state": "kbm_lesson",
+      "figmaFrameId": "3:1600",
+      "figmaNodeId": "12:26",
+      "figmaParentId": "3:1686",
+      "relativeTo": "#kbm .drawer",
+      "selector": "#kbm .osago-card-box",
+      "check": [
+        "relX",
+        "relY",
+        "w",
+        "h"
+      ],
+      "tolPx": 6
+    },
+    {
+      "id": "kbm_kt_desktop_12_94_drawer",
+      "wave": "kbm_nocoins",
+      "viewport": "desktop",
+      "state": "kbm_kt",
+      "figmaFrameId": "12:94",
+      "figmaNodeId": "12:180",
+      "selector": "#kbm .drawer",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radius"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "kbm_kt_desktop_12_94_title",
+      "wave": "kbm_nocoins",
+      "viewport": "desktop",
+      "state": "kbm_kt",
+      "figmaFrameId": "12:94",
+      "figmaNodeId": "17:1794",
+      "figmaParentId": "12:180",
+      "relativeTo": "#kbm .drawer",
+      "selector": "#kbm .drawer-title",
+      "check": [
+        "relX",
+        "relY",
+        "fontSize",
+        "lineHeight",
+        "letterSpacing",
+        "fontFamily",
+        "fontWeight"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "kbm_kt_desktop_12_94_close_no_hover",
+      "wave": "kbm_nocoins",
+      "viewport": "desktop",
+      "state": "kbm_kt",
+      "figmaFrameId": "12:94",
+      "figmaNodeId": "17:1790",
+      "selector": "#kbm .drawer-close",
+      "check": [
+        "bgAlphaMax"
+      ],
+      "expectBgAlphaMax": 0.01
+    },
+    {
+      "id": "kbm_kt_desktop_12_94_card",
+      "wave": "kbm_nocoins",
+      "viewport": "desktop",
+      "state": "kbm_kt",
+      "figmaFrameId": "12:94",
+      "figmaNodeId": "17:1822",
+      "figmaParentId": "12:180",
+      "relativeTo": "#kbm .drawer",
+      "selector": "#kbm .osago-card-box",
+      "check": [
+        "relX",
+        "relY",
+        "w",
+        "h"
+      ],
+      "tolPx": 6
+    },
+    {
+      "id": "kbm_kbm_desktop_12_242_drawer",
+      "wave": "kbm_nocoins",
+      "viewport": "desktop",
+      "state": "kbm_kbm",
+      "figmaFrameId": "12:242",
+      "figmaNodeId": "12:328",
+      "selector": "#kbm .drawer",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radius"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "kbm_kbm_desktop_12_242_title",
+      "wave": "kbm_nocoins",
+      "viewport": "desktop",
+      "state": "kbm_kbm",
+      "figmaFrameId": "12:242",
+      "figmaNodeId": "17:1847",
+      "figmaParentId": "12:328",
+      "relativeTo": "#kbm .drawer",
+      "selector": "#kbm .drawer-title",
+      "check": [
+        "relX",
+        "relY",
+        "fontSize",
+        "lineHeight",
+        "letterSpacing",
+        "fontFamily",
+        "fontWeight"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "kbm_kbm_desktop_12_242_close_no_hover",
+      "wave": "kbm_nocoins",
+      "viewport": "desktop",
+      "state": "kbm_kbm",
+      "figmaFrameId": "12:242",
+      "figmaNodeId": "17:1844",
+      "selector": "#kbm .drawer-close",
+      "check": [
+        "bgAlphaMax"
+      ],
+      "expectBgAlphaMax": 0.01
+    },
+    {
+      "id": "kbm_kbm_desktop_12_242_card",
+      "wave": "kbm_nocoins",
+      "viewport": "desktop",
+      "state": "kbm_kbm",
+      "figmaFrameId": "12:242",
+      "figmaNodeId": "17:1873",
+      "figmaParentId": "12:328",
+      "relativeTo": "#kbm .drawer",
+      "selector": "#kbm .osago-card-box",
+      "check": [
+        "relX",
+        "relY",
+        "w",
+        "h"
+      ],
+      "tolPx": 6
+    },
+    {
+      "id": "kbm_kvs_desktop_12_375_drawer",
+      "wave": "kbm_nocoins",
+      "viewport": "desktop",
+      "state": "kbm_kvs",
+      "figmaFrameId": "12:375",
+      "figmaNodeId": "12:461",
+      "selector": "#kbm .drawer",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radius"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "kbm_kvs_desktop_12_375_title",
+      "wave": "kbm_nocoins",
+      "viewport": "desktop",
+      "state": "kbm_kvs",
+      "figmaFrameId": "12:375",
+      "figmaNodeId": "17:1896",
+      "figmaParentId": "12:461",
+      "relativeTo": "#kbm .drawer",
+      "selector": "#kbm .drawer-title",
+      "check": [
+        "relX",
+        "relY",
+        "fontSize",
+        "lineHeight",
+        "letterSpacing",
+        "fontFamily",
+        "fontWeight"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "kbm_kvs_desktop_12_375_close_no_hover",
+      "wave": "kbm_nocoins",
+      "viewport": "desktop",
+      "state": "kbm_kvs",
+      "figmaFrameId": "12:375",
+      "figmaNodeId": "17:1893",
+      "selector": "#kbm .drawer-close",
+      "check": [
+        "bgAlphaMax"
+      ],
+      "expectBgAlphaMax": 0.01
+    },
+    {
+      "id": "kbm_kvs_desktop_12_375_card",
+      "wave": "kbm_nocoins",
+      "viewport": "desktop",
+      "state": "kbm_kvs",
+      "figmaFrameId": "12:375",
+      "figmaNodeId": "17:1922",
+      "figmaParentId": "12:461",
+      "relativeTo": "#kbm .drawer",
+      "selector": "#kbm .osago-card-box",
+      "check": [
+        "relX",
+        "relY",
+        "w",
+        "h"
+      ],
+      "tolPx": 6
+    },
+    {
+      "id": "kbm_km_desktop_12_508_drawer",
+      "wave": "kbm_nocoins",
+      "viewport": "desktop",
+      "state": "kbm_km",
+      "figmaFrameId": "12:508",
+      "figmaNodeId": "12:594",
+      "selector": "#kbm .drawer",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radius"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "kbm_km_desktop_12_508_title",
+      "wave": "kbm_nocoins",
+      "viewport": "desktop",
+      "state": "kbm_km",
+      "figmaFrameId": "12:508",
+      "figmaNodeId": "17:1945",
+      "figmaParentId": "12:594",
+      "relativeTo": "#kbm .drawer",
+      "selector": "#kbm .drawer-title",
+      "check": [
+        "relX",
+        "relY",
+        "fontSize",
+        "lineHeight",
+        "letterSpacing",
+        "fontFamily",
+        "fontWeight"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "kbm_km_desktop_12_508_close_no_hover",
+      "wave": "kbm_nocoins",
+      "viewport": "desktop",
+      "state": "kbm_km",
+      "figmaFrameId": "12:508",
+      "figmaNodeId": "17:1942",
+      "selector": "#kbm .drawer-close",
+      "check": [
+        "bgAlphaMax"
+      ],
+      "expectBgAlphaMax": 0.01
+    },
+    {
+      "id": "kbm_km_desktop_12_508_card",
+      "wave": "kbm_nocoins",
+      "viewport": "desktop",
+      "state": "kbm_km",
+      "figmaFrameId": "12:508",
+      "figmaNodeId": "17:1971",
+      "figmaParentId": "12:594",
+      "relativeTo": "#kbm .drawer",
+      "selector": "#kbm .osago-card-box",
+      "check": [
+        "relX",
+        "relY",
+        "w",
+        "h"
+      ],
+      "tolPx": 6
+    },
+    {
+      "id": "kbm_ko_desktop_12_641_drawer",
+      "wave": "kbm_nocoins",
+      "viewport": "desktop",
+      "state": "kbm_ko",
+      "figmaFrameId": "12:641",
+      "figmaNodeId": "12:727",
+      "selector": "#kbm .drawer",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radius"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "kbm_ko_desktop_12_641_title",
+      "wave": "kbm_nocoins",
+      "viewport": "desktop",
+      "state": "kbm_ko",
+      "figmaFrameId": "12:641",
+      "figmaNodeId": "17:1991",
+      "figmaParentId": "12:727",
+      "relativeTo": "#kbm .drawer",
+      "selector": "#kbm .drawer-title",
+      "check": [
+        "relX",
+        "relY",
+        "fontSize",
+        "lineHeight",
+        "letterSpacing",
+        "fontFamily",
+        "fontWeight"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "kbm_ko_desktop_12_641_close_no_hover",
+      "wave": "kbm_nocoins",
+      "viewport": "desktop",
+      "state": "kbm_ko",
+      "figmaFrameId": "12:641",
+      "figmaNodeId": "17:2037",
+      "selector": "#kbm .drawer-close",
+      "check": [
+        "bgAlphaMax"
+      ],
+      "expectBgAlphaMax": 0.01
+    },
+    {
+      "id": "kbm_ko_desktop_12_641_card",
+      "wave": "kbm_nocoins",
+      "viewport": "desktop",
+      "state": "kbm_ko",
+      "figmaFrameId": "12:641",
+      "figmaNodeId": "17:2017",
+      "figmaParentId": "12:727",
+      "relativeTo": "#kbm .drawer",
+      "selector": "#kbm .osago-card-box",
+      "check": [
+        "relX",
+        "relY",
+        "w",
+        "h"
+      ],
+      "tolPx": 6
+    },
+    {
+      "id": "kbm_ks_desktop_12_774_drawer",
+      "wave": "kbm_nocoins",
+      "viewport": "desktop",
+      "state": "kbm_ks",
+      "figmaFrameId": "12:774",
+      "figmaNodeId": "12:860",
+      "selector": "#kbm .drawer",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radius"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "kbm_ks_desktop_12_774_title",
+      "wave": "kbm_nocoins",
+      "viewport": "desktop",
+      "state": "kbm_ks",
+      "figmaFrameId": "12:774",
+      "figmaNodeId": "17:2041",
+      "figmaParentId": "12:860",
+      "relativeTo": "#kbm .drawer",
+      "selector": "#kbm .drawer-title",
+      "check": [
+        "relX",
+        "relY",
+        "fontSize",
+        "lineHeight",
+        "letterSpacing",
+        "fontFamily",
+        "fontWeight"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "kbm_ks_desktop_12_774_cta",
+      "wave": "kbm_nocoins",
+      "viewport": "desktop",
+      "state": "kbm_ks",
+      "figmaFrameId": "12:774",
+      "figmaNodeId": "17:2047",
+      "figmaParentId": "12:860",
+      "relativeTo": "#kbm .drawer",
+      "selector": "#osagoDoneGo",
+      "check": [
+        "relX",
+        "relY",
+        "w",
+        "h"
+      ],
+      "tolPx": 5
+    },
+    {
+      "id": "kbm_ks_desktop_12_774_close_no_hover",
+      "wave": "kbm_nocoins",
+      "viewport": "desktop",
+      "state": "kbm_ks",
+      "figmaFrameId": "12:774",
+      "figmaNodeId": "17:2043",
+      "selector": "#kbm .drawer-close",
+      "check": [
+        "bgAlphaMax"
+      ],
+      "expectBgAlphaMax": 0.01
+    },
+    {
+      "id": "kbm_ks_desktop_12_774_card",
+      "wave": "kbm_nocoins",
+      "viewport": "desktop",
+      "state": "kbm_ks",
+      "figmaFrameId": "12:774",
+      "figmaNodeId": "17:2078",
+      "figmaParentId": "12:860",
+      "relativeTo": "#kbm .drawer",
+      "selector": "#kbm .osago-card-box",
+      "check": [
+        "relX",
+        "relY",
+        "w",
+        "h"
+      ],
+      "tolPx": 6
+    },
+    {
+      "id": "kbm_lesson_mobile_17_2098_drawer",
+      "wave": "kbm_nocoins",
+      "viewport": "mobile",
+      "state": "kbm_lesson",
+      "figmaFrameId": "17:2098",
+      "figmaNodeId": "17:2185",
+      "selector": "#kbm .drawer",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radius"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "kbm_lesson_mobile_17_2098_title",
+      "wave": "kbm_nocoins",
+      "viewport": "mobile",
+      "state": "kbm_lesson",
+      "figmaFrameId": "17:2098",
+      "figmaNodeId": "17:2187",
+      "figmaParentId": "17:2185",
+      "relativeTo": "#kbm .drawer",
+      "selector": "#kbm .drawer-title",
+      "check": [
+        "relX",
+        "relY",
+        "fontSize",
+        "lineHeight",
+        "letterSpacing",
+        "fontFamily",
+        "fontWeight"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "kbm_lesson_mobile_17_2098_close_no_hover",
+      "wave": "kbm_nocoins",
+      "viewport": "mobile",
+      "state": "kbm_lesson",
+      "figmaFrameId": "17:2098",
+      "figmaNodeId": "17:2190",
+      "selector": "#kbm .drawer-close",
+      "check": [
+        "bgAlphaMax"
+      ],
+      "expectBgAlphaMax": 0.01
+    },
+    {
+      "id": "kbm_mob_card",
+      "wave": "kbm_nocoins",
+      "viewport": "mobile",
+      "state": "kbm_lesson",
+      "figmaFrameId": "17:2098",
+      "figmaNodeId": "17:2231",
+      "figmaParentId": "17:2185",
+      "relativeTo": "#kbm .drawer",
+      "selector": "#kbm .osago-card-box",
+      "check": [
+        "relX",
+        "w",
+        "relY"
+      ],
+      "tolPx": 6
+    },
+    {
+      "id": "hud_desk_cal",
+      "wave": "hud",
+      "viewport": "desktop",
+      "state": "hud_summer",
+      "figmaFrameId": "18:807",
+      "figmaNodeId": "18:893",
+      "selector": "#calendarPill",
+      "check": [
+        "w",
+        "h",
+        "radius"
+      ],
+      "tolPx": 6
+    },
+    {
+      "id": "hud_desk_right",
+      "wave": "hud",
+      "viewport": "desktop",
+      "state": "hud_summer",
+      "figmaFrameId": "18:807",
+      "figmaNodeId": "18:819",
+      "selector": ".hud-right-bar",
+      "check": [
+        "h"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "hud_mob_brake",
+      "wave": "hud",
+      "viewport": "mobile",
+      "state": "hud_summer",
+      "figmaFrameId": "18:809",
+      "figmaNodeId": "18:1062",
+      "selector": "#pedBrake",
+      "check": [
+        "x",
+        "w",
+        "h"
+      ],
+      "tolPx": 8
+    },
+    {
+      "id": "hud_mob_gas_collapsed",
+      "wave": "hud",
+      "viewport": "mobile",
+      "state": "hud_summer",
+      "figmaFrameId": "18:809",
+      "figmaNodeId": "18:1076",
+      "selector": "#pedGas",
+      "check": [
+        "w",
+        "h"
+      ],
+      "tolPx": 8
+    },
+    {
+      "id": "hud_mob_cal",
+      "wave": "hud",
+      "viewport": "mobile",
+      "state": "hud_summer",
+      "figmaFrameId": "18:809",
+      "figmaNodeId": "18:1053",
+      "selector": "#calendarPill",
+      "check": [
+        "w",
+        "h"
+      ],
+      "tolPx": 8
+    },
+    {
+      "id": "hud_mob_gas_expanded",
+      "wave": "hud",
+      "viewport": "mobile",
+      "state": "hud_gas_mobile",
+      "figmaFrameId": "19:1378",
+      "figmaNodeId": "19:1381",
+      "selector": "#pedGas",
+      "check": [
+        "w",
+        "h"
+      ],
+      "tolPx": 10
+    },
+    {
+      "id": "mob_garage_insurance_1_51_title",
+      "wave": "home",
+      "viewport": "mobile",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:51",
+      "figmaNodeId": "12:1119",
+      "selector": ".home-hero-title",
+      "check": [
+        "x",
+        "y"
+      ],
+      "tolPx": 5
+    },
+    {
+      "id": "garage_renewal_damaged_19_4091_subtitle",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "garage_renewal_damaged",
+      "figmaFrameId": "19:4091",
+      "figmaNodeId": "19:4271",
+      "selector": "#garage .hero-subtitle",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "tolPx": 6
+    },
+    {
+      "id": "kbm_mob_formula_shell",
+      "wave": "kbm_nocoins",
+      "viewport": "mobile",
+      "state": "kbm_lesson",
+      "figmaFrameId": "17:2098",
+      "figmaNodeId": "17:2209",
+      "figmaParentId": "17:2185",
+      "relativeTo": "#kbm .drawer",
+      "selector": "#kbm .osago-formula-shell",
+      "check": [
+        "relX",
+        "relY",
+        "w"
+      ],
+      "tolPx": 6
+    },
+    {
+      "id": "style_menu_desk_wallet",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:49",
+      "figmaNodeId": "3:120",
+      "selector": ".wallet-top",
+      "check": [
+        "fill",
+        "stroke",
+        "backdropBlur",
+        "figmaPad",
+        "figmaGap",
+        "radius"
+      ]
+    },
+    {
+      "id": "style_menu_desk_sound",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:49",
+      "figmaNodeId": "2:78",
+      "selector": "#muteBtn",
+      "check": [
+        "fill",
+        "stroke",
+        "backdropBlur",
+        "radius"
+      ]
+    },
+    {
+      "id": "style_menu_desk_top_right",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:49",
+      "figmaNodeId": "12:919",
+      "selector": ".top-right",
+      "check": [
+        "figmaGap"
+      ]
+    },
+    {
+      "id": "style_menu_desk_active_tab",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:49",
+      "figmaNodeId": "12:1076",
+      "selector": "#home-tab-0",
+      "check": [
+        "fill",
+        "stroke",
+        "backdropBlur"
+      ]
+    },
+    {
+      "id": "style_menu_desk_inactive_tab",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:49",
+      "figmaNodeId": "12:1077",
+      "selector": "#home-tab-1",
+      "check": [
+        "fill",
+        "stroke",
+        "backdropBlur"
+      ]
+    },
+    {
+      "id": "style_menu_desk_active_tab_txt",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:49",
+      "figmaNodeId": "I12:1076;2:17",
+      "selector": "#home-tab-0 .tab-label",
+      "check": [
+        "textColor"
+      ]
+    },
+    {
+      "id": "style_menu_desk_inactive_tab_txt",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:49",
+      "figmaNodeId": "I12:1077;3:119",
+      "selector": "#home-tab-1",
+      "check": [
+        "textColor"
+      ]
+    },
+    {
+      "id": "style_menu_desk_slides",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:49",
+      "figmaNodeId": "2:16",
+      "selector": "#slides",
+      "check": [
+        "fill",
+        "stroke",
+        "backdropBlur",
+        "shadow"
+      ]
+    },
+    {
+      "id": "style_menu_desk_white_pill",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:49",
+      "figmaNodeId": "2:56",
+      "selector": ".kbm-pills-row .white-pill",
+      "check": [
+        "fill",
+        "stroke",
+        "figmaPad",
+        "figmaGap",
+        "radius"
+      ]
+    },
+    {
+      "id": "style_menu_desk_white_pill_txt",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:49",
+      "figmaNodeId": "2:58",
+      "selector": ".kbm-pills-row .white-pill",
+      "check": [
+        "fontSize",
+        "fontWeight",
+        "textColor"
+      ]
+    },
+    {
+      "id": "style_menu_desk_orig_wallet",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "garage_osago_selected",
+      "figmaFrameId": "17:1599",
+      "figmaNodeId": "17:1637",
+      "selector": "#walletOrig",
+      "check": [
+        "fontSize",
+        "fontWeight",
+        "textColor"
+      ]
+    },
+    {
+      "id": "style_menu_desk_osago_slides_stroke",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "garage_osago_selected",
+      "figmaFrameId": "12:1145",
+      "figmaNodeId": "12:1239",
+      "selector": "#slides",
+      "check": [
+        "fill",
+        "stroke",
+        "backdropBlur",
+        "shadow"
+      ]
+    },
+    {
+      "id": "style_drawer_scrim",
+      "wave": "kbm_nocoins",
+      "viewport": "desktop",
+      "state": "no_coins_modal",
+      "figmaFrameId": "17:1599",
+      "figmaNodeId": "17:1715",
+      "selector": "#noCoinsModal",
+      "check": [
+        "fill"
+      ]
+    },
+    {
+      "id": "style_renewal_desk_wallet",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "garage_renewal_damaged",
+      "figmaFrameId": "19:4091",
+      "figmaNodeId": "19:4094",
+      "selector": ".wallet-top",
+      "check": [
+        "fill",
+        "stroke",
+        "backdropBlur",
+        "figmaPad",
+        "figmaGap"
+      ]
+    },
+    {
+      "id": "style_renewal_desk_sound",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "garage_renewal_damaged",
+      "figmaFrameId": "19:4091",
+      "figmaNodeId": "19:4097",
+      "selector": "#muteBtn",
+      "check": [
+        "fill",
+        "stroke",
+        "backdropBlur"
+      ]
+    },
+    {
+      "id": "style_hud_desk_coins",
+      "wave": "hud",
+      "viewport": "desktop",
+      "state": "hud_summer",
+      "figmaFrameId": "18:807",
+      "figmaNodeId": "18:820",
+      "selector": "#hud .coins",
+      "check": [
+        "fill",
+        "stroke",
+        "backdropBlur",
+        "figmaPad",
+        "figmaGap",
+        "radius"
+      ]
+    },
+    {
+      "id": "style_hud_desk_coins_txt",
+      "wave": "hud",
+      "viewport": "desktop",
+      "state": "hud_summer",
+      "figmaFrameId": "18:807",
+      "figmaNodeId": "18:822",
+      "selector": "#hud .coins",
+      "check": [
+        "fontSize",
+        "fontWeight",
+        "textColor"
+      ]
+    },
+    {
+      "id": "style_hud_desk_mute",
+      "wave": "hud",
+      "viewport": "desktop",
+      "state": "hud_summer",
+      "figmaFrameId": "18:807",
+      "figmaNodeId": "18:823",
+      "selector": "#muteHud",
+      "check": [
+        "fill",
+        "stroke",
+        "backdropBlur",
+        "radius"
+      ]
+    },
+    {
+      "id": "style_hud_desk_pause",
+      "wave": "hud",
+      "viewport": "desktop",
+      "state": "hud_summer",
+      "figmaFrameId": "18:807",
+      "figmaNodeId": "18:829",
+      "selector": "#pauseBtn",
+      "check": [
+        "fill",
+        "stroke",
+        "backdropBlur",
+        "radius"
+      ]
+    },
+    {
+      "id": "style_hud_desk_right_bar",
+      "wave": "hud",
+      "viewport": "desktop",
+      "state": "hud_summer",
+      "figmaFrameId": "18:807",
+      "figmaNodeId": "18:819",
+      "selector": ".hud-right-bar",
+      "check": [
+        "figmaGap"
+      ]
+    },
+    {
+      "id": "style_hud_desk_telemetry",
+      "wave": "hud",
+      "viewport": "desktop",
+      "state": "hud_summer",
+      "figmaFrameId": "18:807",
+      "figmaNodeId": "18:837",
+      "selector": ".telemetry-capsule",
+      "check": [
+        "fill",
+        "stroke",
+        "backdropBlur",
+        "shadow"
+      ]
+    },
+    {
+      "id": "style_hud_desk_calendar",
+      "wave": "hud",
+      "viewport": "desktop",
+      "state": "hud_summer",
+      "figmaFrameId": "18:807",
+      "figmaNodeId": "18:893",
+      "selector": ".calendar-pill",
+      "check": [
+        "fill",
+        "stroke",
+        "backdropBlur",
+        "shadow"
+      ]
+    },
+    {
+      "id": "style_pause_audio_card",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "pause",
+      "figmaFrameId": "18:1088",
+      "figmaNodeId": "18:1201",
+      "selector": "#pauseAudioCard",
+      "check": [
+        "fill",
+        "stroke",
+        "shadow",
+        "radius"
+      ]
+    },
+    {
+      "id": "style_pause_mute_btn",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "pause",
+      "figmaFrameId": "18:1088",
+      "figmaNodeId": "18:1222",
+      "selector": "#pauseMute",
+      "check": [
+        "fill",
+        "stroke",
+        "radius"
+      ]
+    },
+    {
+      "id": "style_pause_seg_pill",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "pause",
+      "figmaFrameId": "18:1088",
+      "figmaNodeId": "18:1242",
+      "selector": "#pause .seg-pills button:not(.on)",
+      "check": [
+        "fill",
+        "stroke",
+        "radius"
+      ]
+    },
+    {
+      "id": "style_kbm_card_box",
+      "wave": "kbm_nocoins",
+      "viewport": "desktop",
+      "state": "kbm_lesson",
+      "figmaFrameId": "3:1600",
+      "figmaNodeId": "12:26",
+      "selector": "#kbm .osago-card-box",
+      "check": [
+        "fill",
+        "stroke",
+        "shadow",
+        "radius"
+      ]
+    },
+    {
+      "id": "style_kbm_next_btn",
+      "wave": "kbm_nocoins",
+      "viewport": "desktop",
+      "state": "kbm_lesson",
+      "figmaFrameId": "3:1600",
+      "figmaNodeId": "17:1787",
+      "selector": "#osagoNext",
+      "check": [
+        "stroke",
+        "shadow",
+        "figmaPad",
+        "radius"
+      ]
+    },
+    {
+      "id": "style_kbm_factor_pill",
+      "wave": "kbm_nocoins",
+      "viewport": "desktop",
+      "state": "kbm_lesson",
+      "figmaFrameId": "3:1600",
+      "figmaNodeId": "12:9",
+      "selector": "#kbm .osago-factor:not(.current):not(.passed)",
+      "check": [
+        "fill",
+        "stroke",
+        "radius"
+      ]
+    },
+    {
+      "id": "style_station_card",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "station_default",
+      "figmaFrameId": "19:2938",
+      "figmaNodeId": "19:3055",
+      "selector": "#stChargeCard",
+      "check": [
+        "fill",
+        "stroke",
+        "shadow",
+        "radius"
+      ]
+    },
+    {
+      "id": "style_station_btn",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "station_default",
+      "figmaFrameId": "19:2938",
+      "figmaNodeId": "22:4318",
+      "selector": "#stChargeBtn",
+      "check": [
+        "stroke",
+        "shadow",
+        "figmaPad",
+        "radius"
+      ]
+    },
+    {
+      "id": "style_over_days_card",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "over_default",
+      "figmaFrameId": "19:2190",
+      "figmaNodeId": "19:2293",
+      "selector": "#ovDaysRow",
+      "check": [
+        "fill",
+        "stroke",
+        "shadow",
+        "radius"
+      ]
+    },
+    {
+      "id": "style_menu_mob_wallet",
+      "wave": "home",
+      "viewport": "mobile",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:51",
+      "figmaNodeId": "I12:1082;3:120",
+      "selector": ".wallet-top",
+      "check": [
+        "fill",
+        "stroke",
+        "backdropBlur",
+        "figmaPad",
+        "figmaGap",
+        "radius"
+      ]
+    },
+    {
+      "id": "style_menu_mob_sound",
+      "wave": "home",
+      "viewport": "mobile",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:51",
+      "figmaNodeId": "I12:1082;2:78",
+      "selector": "#muteBtn",
+      "check": [
+        "fill",
+        "stroke",
+        "backdropBlur",
+        "radius"
+      ]
+    },
+    {
+      "id": "style_menu_mob_top_right",
+      "wave": "home",
+      "viewport": "mobile",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:51",
+      "figmaNodeId": "I12:1082;12:919",
+      "selector": ".top-right",
+      "check": [
+        "figmaGap"
+      ]
+    },
+    {
+      "id": "style_menu_mob_active_tab",
+      "wave": "home",
+      "viewport": "mobile",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:51",
+      "figmaNodeId": "3:190",
+      "selector": "#home-tab-0",
+      "check": [
+        "fill",
+        "stroke",
+        "backdropBlur"
+      ]
+    },
+    {
+      "id": "style_menu_mob_inactive_tab",
+      "wave": "home",
+      "viewport": "mobile",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:51",
+      "figmaNodeId": "3:192",
+      "selector": "#home-tab-1",
+      "check": [
+        "fill",
+        "stroke",
+        "backdropBlur"
+      ]
+    },
+    {
+      "id": "style_menu_mob_inactive_tab_txt",
+      "wave": "home",
+      "viewport": "mobile",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:51",
+      "figmaNodeId": "3:193",
+      "selector": "#home-tab-1",
+      "check": [
+        "textColor"
+      ]
+    },
+    {
+      "id": "style_menu_mob_slides",
+      "wave": "home",
+      "viewport": "mobile",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:51",
+      "figmaNodeId": "3:194",
+      "selector": "#slides",
+      "check": [
+        "fill",
+        "stroke",
+        "backdropBlur",
+        "shadow"
+      ]
+    },
+    {
+      "id": "style_menu_mob_ins_desc",
+      "wave": "home",
+      "viewport": "mobile",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:51",
+      "figmaNodeId": "3:208",
+      "selector": ".ins-desc",
+      "check": [
+        "textColor",
+        "fontSize"
+      ]
+    },
+    {
+      "id": "style_hud_mob_coins",
+      "wave": "hud",
+      "viewport": "mobile",
+      "state": "hud_summer",
+      "figmaFrameId": "18:809",
+      "figmaNodeId": "18:1002",
+      "selector": "#hud .coins",
+      "check": [
+        "fill",
+        "stroke",
+        "backdropBlur",
+        "figmaPad",
+        "figmaGap",
+        "radius"
+      ]
+    },
+    {
+      "id": "style_hud_mob_mute",
+      "wave": "hud",
+      "viewport": "mobile",
+      "state": "hud_summer",
+      "figmaFrameId": "18:809",
+      "figmaNodeId": "18:1005",
+      "selector": "#muteHud",
+      "check": [
+        "fill",
+        "stroke",
+        "backdropBlur",
+        "radius"
+      ]
+    },
+    {
+      "id": "style_hud_mob_right_bar",
+      "wave": "hud",
+      "viewport": "mobile",
+      "state": "hud_summer",
+      "figmaFrameId": "18:809",
+      "figmaNodeId": "18:1001",
+      "selector": ".hud-right-bar",
+      "check": [
+        "figmaGap"
+      ]
+    },
+    {
+      "id": "style_hud_mob_brake",
+      "wave": "hud",
+      "viewport": "mobile",
+      "state": "hud_summer",
+      "figmaFrameId": "18:809",
+      "figmaNodeId": "18:1062",
+      "selector": "#pedBrake",
+      "check": [
+        "fill",
+        "stroke",
+        "shadow"
+      ],
+      "skipBlurOnTouch": true
+    },
+    {
+      "id": "style_menu_mob_car_inactive_txt",
+      "wave": "home",
+      "viewport": "mobile",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:51",
+      "figmaNodeId": "17:2297",
+      "selector": "#carColorPicker .car-tab:not(.on)",
+      "check": [
+        "textColor"
+      ]
+    },
+    {
+      "id": "hud_desk_tel_fuel_box",
+      "wave": "hud",
+      "viewport": "desktop",
+      "state": "hud_summer",
+      "figmaFrameId": "18:807",
+      "figmaNodeId": "18:837",
+      "selector": "#fuelBox",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "hud_desk_tel_hp_box",
+      "wave": "hud",
+      "viewport": "desktop",
+      "state": "hud_summer",
+      "figmaFrameId": "18:807",
+      "figmaNodeId": "18:881",
+      "selector": "#hpBox",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "hud_desk_tel_fuel_icon",
+      "wave": "hud",
+      "viewport": "desktop",
+      "state": "hud_summer",
+      "figmaFrameId": "18:807",
+      "figmaNodeId": "18:867",
+      "selector": "#fuelIcon",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "hud_desk_tel_hp_icon",
+      "wave": "hud",
+      "viewport": "desktop",
+      "state": "hud_summer",
+      "figmaFrameId": "18:807",
+      "figmaNodeId": "18:891",
+      "selector": "#hpIcon",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "hud_desk_tel_fuel_track",
+      "wave": "hud",
+      "viewport": "desktop",
+      "state": "hud_summer",
+      "figmaFrameId": "18:807",
+      "figmaNodeId": "18:878",
+      "selector": "#fuelBox .fbar",
+      "check": [
+        "y",
+        "h",
+        "fill",
+        "radius"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "hud_desk_tel_hp_track",
+      "wave": "hud",
+      "viewport": "desktop",
+      "state": "hud_summer",
+      "figmaFrameId": "18:807",
+      "figmaNodeId": "18:889",
+      "selector": "#hpBox .fbar",
+      "check": [
+        "y",
+        "h",
+        "fill",
+        "radius"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "hud_desk_tel_fuel_pct",
+      "wave": "hud",
+      "viewport": "desktop",
+      "state": "hud_summer",
+      "figmaFrameId": "18:807",
+      "figmaNodeId": "18:876",
+      "selector": "#fuelBox .fuel-pct",
+      "check": [
+        "y",
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "textColor"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "hud_desk_tel_hp_pct",
+      "wave": "hud",
+      "viewport": "desktop",
+      "state": "hud_summer",
+      "figmaFrameId": "18:807",
+      "figmaNodeId": "18:888",
+      "selector": "#hpBox .fuel-pct",
+      "check": [
+        "y",
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "textColor"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "hud_desk_speedo_num",
+      "wave": "hud",
+      "viewport": "desktop",
+      "state": "hud_summer",
+      "figmaFrameId": "18:807",
+      "figmaNodeId": "18:936",
+      "selector": "#speed",
+      "check": [
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "textColor"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "hud_desk_cal_month",
+      "wave": "hud",
+      "viewport": "desktop",
+      "state": "hud_summer",
+      "figmaFrameId": "18:807",
+      "figmaNodeId": "18:908",
+      "selector": "#calendarMonth",
+      "check": [
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textColor"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "hud_desk_cal_days",
+      "wave": "hud",
+      "viewport": "desktop",
+      "state": "hud_summer",
+      "figmaFrameId": "18:807",
+      "figmaNodeId": "18:900",
+      "selector": "#calendarDays",
+      "check": [
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textColor"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "hud_mob_tel_fuel_box",
+      "wave": "hud",
+      "viewport": "mobile",
+      "state": "hud_summer",
+      "figmaFrameId": "18:809",
+      "figmaNodeId": "18:1021",
+      "selector": "#fuelBox",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "hud_mob_tel_hp_box",
+      "wave": "hud",
+      "viewport": "mobile",
+      "state": "hud_summer",
+      "figmaFrameId": "18:809",
+      "figmaNodeId": "18:1015",
+      "selector": "#hpBox",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "hud_mob_speedo_box",
+      "wave": "hud",
+      "viewport": "mobile",
+      "state": "hud_summer",
+      "figmaFrameId": "18:809",
+      "figmaNodeId": "18:1036",
+      "selector": ".speedo",
+      "check": [
+        "w",
+        "h"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "hud_mob_speedo_num",
+      "wave": "hud",
+      "viewport": "mobile",
+      "state": "hud_summer",
+      "figmaFrameId": "18:809",
+      "figmaNodeId": "18:1051",
+      "selector": "#speed",
+      "check": [
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "textColor"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "hud_mob_brake_label",
+      "wave": "hud",
+      "viewport": "mobile",
+      "state": "hud_summer",
+      "figmaFrameId": "18:809",
+      "figmaNodeId": "18:1078",
+      "selector": "#pedBrake .brake-txt",
+      "check": [
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textColor"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "hud_mob_gas_label",
+      "wave": "hud",
+      "viewport": "mobile",
+      "state": "hud_summer",
+      "figmaFrameId": "18:809",
+      "figmaNodeId": "18:1077",
+      "selector": "#pedGas .gas-val span",
+      "check": [
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textColor"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "hud_mob_gas_pct",
+      "wave": "hud",
+      "viewport": "mobile",
+      "state": "hud_summer",
+      "figmaFrameId": "18:809",
+      "figmaNodeId": "22:4387",
+      "selector": "#pedGas .gas-val div",
+      "check": [
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "textColor"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "hud_service_soon_icon_19_2798",
+      "wave": "hud",
+      "viewport": "desktop",
+      "state": "hud_service_soon",
+      "figmaFrameId": "19:2798",
+      "figmaNodeId": "19:3746",
+      "selector": "#banner .banner-ic",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "hud_service_soon_title_19_2798",
+      "wave": "hud",
+      "viewport": "desktop",
+      "state": "hud_service_soon",
+      "figmaFrameId": "19:2798",
+      "figmaNodeId": "19:3749",
+      "selector": "#banner .banner-title",
+      "check": [
+        "x",
+        "y",
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textColor"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "hud_service_soon_sub_19_2798",
+      "wave": "hud",
+      "viewport": "desktop",
+      "state": "hud_service_soon",
+      "figmaFrameId": "19:2798",
+      "figmaNodeId": "19:3748",
+      "selector": "#banner .banner-sub",
+      "check": [
+        "x",
+        "y",
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textColor"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "hud_service_soon_pill_19_2798",
+      "wave": "hud",
+      "viewport": "desktop",
+      "state": "hud_service_soon",
+      "figmaFrameId": "19:2798",
+      "figmaNodeId": "19:3751",
+      "selector": "#banner .white-pill",
+      "check": [
+        "y",
+        "h",
+        "fill",
+        "radius",
+        "figmaPad"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "hud_service_soon_pill_txt_19_2798",
+      "wave": "hud",
+      "viewport": "desktop",
+      "state": "hud_service_soon",
+      "figmaFrameId": "19:2798",
+      "figmaNodeId": "19:3752",
+      "selector": "#banner .white-pill",
+      "check": [
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textColor"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "hud_dps_icon_19_2517",
+      "wave": "hud",
+      "viewport": "desktop",
+      "state": "hud_police_siren",
+      "figmaFrameId": "19:2517",
+      "figmaNodeId": "19:2653",
+      "selector": "#banner .banner-ic",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "hud_dps_title_19_2517",
+      "wave": "hud",
+      "viewport": "desktop",
+      "state": "hud_police_siren",
+      "figmaFrameId": "19:2517",
+      "figmaNodeId": "19:2646",
+      "selector": "#banner .banner-title",
+      "check": [
+        "x",
+        "y",
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textColor"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "hud_dps_sub_19_2517",
+      "wave": "hud",
+      "viewport": "desktop",
+      "state": "hud_police_siren",
+      "figmaFrameId": "19:2517",
+      "figmaNodeId": "19:2648",
+      "selector": "#banner .banner-sub",
+      "check": [
+        "x",
+        "y",
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textColor"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "hud_dps_pill_19_2517",
+      "wave": "hud",
+      "viewport": "desktop",
+      "state": "hud_police_siren",
+      "figmaFrameId": "19:2517",
+      "figmaNodeId": "19:2650",
+      "selector": "#banner .white-pill",
+      "check": [
+        "y",
+        "h",
+        "fill",
+        "radius",
+        "figmaPad"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "hud_dps_mob_icon_19_2576",
+      "wave": "hud",
+      "viewport": "mobile",
+      "state": "hud_police_siren",
+      "figmaFrameId": "19:2576",
+      "figmaNodeId": "19:2665",
+      "selector": "#banner .banner-ic",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "hud_dps_mob_title_19_2576",
+      "wave": "hud",
+      "viewport": "mobile",
+      "state": "hud_police_siren",
+      "figmaFrameId": "19:2576",
+      "figmaNodeId": "19:2677",
+      "selector": "#banner .banner-title",
+      "check": [
+        "x",
+        "y",
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textColor"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "hud_dps_mob_sub_19_2576",
+      "wave": "hud",
+      "viewport": "mobile",
+      "state": "hud_police_siren",
+      "figmaFrameId": "19:2576",
+      "figmaNodeId": "19:2676",
+      "selector": "#banner .banner-sub",
+      "check": [
+        "x",
+        "y",
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textColor"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "hud_dps_mob_pill_19_2576",
+      "wave": "hud",
+      "viewport": "mobile",
+      "state": "hud_police_siren",
+      "figmaFrameId": "19:2576",
+      "figmaNodeId": "19:2674",
+      "selector": "#banner .white-pill",
+      "check": [
+        "y",
+        "h",
+        "fill",
+        "radius",
+        "figmaPad"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "hud_dps_mob_pill_txt_19_2576",
+      "wave": "hud",
+      "viewport": "mobile",
+      "state": "hud_police_siren",
+      "figmaFrameId": "19:2576",
+      "figmaNodeId": "19:2675",
+      "selector": "#banner .white-pill",
+      "check": [
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textColor"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "hud_chase_icon_19_3528",
+      "wave": "hud",
+      "viewport": "desktop",
+      "state": "hud_police_siren",
+      "figmaFrameId": "19:3528",
+      "figmaNodeId": "19:3589",
+      "selector": "#toast.is-chase .banner-ic",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "tolPx": 5
+    },
+    {
+      "id": "hud_chase_title_19_3528",
+      "wave": "hud",
+      "viewport": "desktop",
+      "state": "hud_police_siren",
+      "figmaFrameId": "19:3528",
+      "figmaNodeId": "19:3601",
+      "selector": "#toast.is-chase .banner-title",
+      "check": [
+        "x",
+        "y",
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textColor"
+      ],
+      "tolPx": 5
+    },
+    {
+      "id": "hud_chase_sub_19_3528",
+      "wave": "hud",
+      "viewport": "desktop",
+      "state": "hud_police_siren",
+      "figmaFrameId": "19:3528",
+      "figmaNodeId": "19:3600",
+      "selector": "#toast.is-chase .banner-sub",
+      "check": [
+        "x",
+        "y",
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textColor"
+      ],
+      "tolPx": 5
+    },
+    {
+      "id": "hud_damage_icon_19_2682",
+      "wave": "hud",
+      "viewport": "desktop",
+      "state": "hud_damage",
+      "figmaFrameId": "19:2682",
+      "figmaNodeId": "19:2763",
+      "selector": "#toast .banner-ic",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "hud_damage_title_19_2682",
+      "wave": "hud",
+      "viewport": "desktop",
+      "state": "hud_damage",
+      "figmaFrameId": "19:2682",
+      "figmaNodeId": "19:2755",
+      "selector": "#toast .banner-title",
+      "check": [
+        "x",
+        "y",
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textColor"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "hud_damage_sub_19_2682",
+      "wave": "hud",
+      "viewport": "desktop",
+      "state": "hud_damage",
+      "figmaFrameId": "19:2682",
+      "figmaNodeId": "19:2754",
+      "selector": "#toast .banner-sub",
+      "check": [
+        "x",
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textColor"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "hud_damage_pill_19_2682",
+      "wave": "hud",
+      "viewport": "desktop",
+      "state": "hud_damage",
+      "figmaFrameId": "19:2682",
+      "figmaNodeId": "19:2752",
+      "selector": "#toast .white-pill",
+      "check": [
+        "y",
+        "h",
+        "fill",
+        "radius",
+        "figmaPad"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "hud_damage_gold_19_2682",
+      "wave": "hud",
+      "viewport": "desktop",
+      "state": "hud_damage",
+      "figmaFrameId": "19:2682",
+      "figmaNodeId": "19:2756",
+      "selector": "#toast .gold-pill",
+      "check": [
+        "h",
+        "fill",
+        "radius",
+        "figmaPad",
+        "figmaGap"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "hud_streak_icon_19_3603",
+      "wave": "hud",
+      "viewport": "desktop",
+      "state": "hud_streak",
+      "figmaFrameId": "19:3603",
+      "figmaNodeId": "19:3676",
+      "selector": "#toast .banner-ic",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "hud_streak_title_19_3603",
+      "wave": "hud",
+      "viewport": "desktop",
+      "state": "hud_streak",
+      "figmaFrameId": "19:3603",
+      "figmaNodeId": "19:3671",
+      "selector": "#toast .banner-title",
+      "check": [
+        "x",
+        "y",
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textColor"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "hud_streak_sub_19_3603",
+      "wave": "hud",
+      "viewport": "desktop",
+      "state": "hud_streak",
+      "figmaFrameId": "19:3603",
+      "figmaNodeId": "19:3670",
+      "selector": "#toast .banner-sub",
+      "check": [
+        "x",
+        "y",
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textColor"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "hud_service_open_icon_19_3679",
+      "wave": "hud",
+      "viewport": "desktop",
+      "state": "hud_service_open",
+      "figmaFrameId": "19:3679",
+      "figmaNodeId": "19:3740",
+      "selector": "#banner .banner-ic",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "hud_service_open_title_19_3679",
+      "wave": "hud",
+      "viewport": "desktop",
+      "state": "hud_service_open",
+      "figmaFrameId": "19:3679",
+      "figmaNodeId": "19:3743",
+      "selector": "#banner .banner-title",
+      "check": [
+        "x",
+        "y",
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textColor"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "hud_service_open_sub_19_3679",
+      "wave": "hud",
+      "viewport": "desktop",
+      "state": "hud_service_open",
+      "figmaFrameId": "19:3679",
+      "figmaNodeId": "19:3742",
+      "selector": "#banner .banner-sub",
+      "check": [
+        "x",
+        "y",
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textColor"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "hud_service_enter_icon_19_2871",
+      "wave": "hud",
+      "viewport": "desktop",
+      "state": "hud_service_enter",
+      "figmaFrameId": "19:2871",
+      "figmaNodeId": "19:2932",
+      "selector": "#banner .banner-ic",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "hud_service_enter_title_19_2871",
+      "wave": "hud",
+      "viewport": "desktop",
+      "state": "hud_service_enter",
+      "figmaFrameId": "19:2871",
+      "figmaNodeId": "19:2935",
+      "selector": "#banner .banner-title",
+      "check": [
+        "x",
+        "y",
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textColor"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "hud_service_enter_sub_19_2871",
+      "wave": "hud",
+      "viewport": "desktop",
+      "state": "hud_service_enter",
+      "figmaFrameId": "19:2871",
+      "figmaNodeId": "19:2934",
+      "selector": "#banner .banner-sub",
+      "check": [
+        "x",
+        "y",
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textColor"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "hud_charge_icon_19_3856",
+      "wave": "hud",
+      "viewport": "desktop",
+      "state": "hud_toasts",
+      "figmaFrameId": "19:3856",
+      "figmaNodeId": "22:4343",
+      "selector": "#comboBadge .combo-ic",
+      "check": [
+        "y",
+        "w",
+        "h"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "hud_charge_txt_19_3856",
+      "wave": "hud",
+      "viewport": "desktop",
+      "state": "hud_toasts",
+      "figmaFrameId": "19:3856",
+      "figmaNodeId": "22:4345",
+      "selector": "#comboBadge .combo-txt",
+      "check": [
+        "y",
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textColor"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "hud_multi_charge_txt_19_3924",
+      "wave": "hud",
+      "viewport": "desktop",
+      "state": "hud_toasts",
+      "figmaFrameId": "19:3924",
+      "figmaNodeId": "19:3987",
+      "selector": "#comboBadge .combo-txt",
+      "check": [
+        "y",
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textColor"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "v7_home_d_logo",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:49",
+      "figmaNodeId": "12:926",
+      "selector": "#garage .brand-logo",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_home_d_header_right",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:49",
+      "figmaNodeId": "12:919",
+      "selector": "#garage .top-right",
+      "check": [
+        "y",
+        "h",
+        "rightEdge",
+        "figmaGap"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_home_d_wallet_pad",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:49",
+      "figmaNodeId": "3:120",
+      "selector": "#garage .wallet-top",
+      "check": [
+        "y",
+        "h",
+        "radius",
+        "figmaPad",
+        "fill",
+        "stroke"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_home_d_sound_btn",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:49",
+      "figmaNodeId": "2:78",
+      "selector": "#muteBtn",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radius",
+        "fill",
+        "stroke"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_home_d_title_txt",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:49",
+      "figmaNodeId": "1:98",
+      "selector": "#homeTitle",
+      "check": [
+        "x",
+        "y",
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "letterSpacing",
+        "textColor",
+        "textExact"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_home_d_subtitle_txt",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:49",
+      "figmaNodeId": "1:99",
+      "selector": "#homeSubtitle",
+      "check": [
+        "x",
+        "y",
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textColor",
+        "textExact"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_home_d_tab0_txt",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:49",
+      "figmaNodeId": "I12:1076;2:17",
+      "selector": "#home-tab-0",
+      "check": [
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textExact"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_home_d_tab1_txt",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:49",
+      "figmaNodeId": "I12:1077;3:119",
+      "selector": "#home-tab-1",
+      "check": [
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textColor",
+        "textExact"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_home_d_card_pad",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:49",
+      "figmaNodeId": "2:16",
+      "selector": "#garage .insurance-slide",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "figmaPad"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_home_d_items_gap",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:49",
+      "figmaNodeId": "2:55",
+      "selector": "#garage .ins",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "figmaGap"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_home_d_osago_group",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:49",
+      "figmaNodeId": "2:46",
+      "selector": "#osagoOption",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "figmaGap"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_home_d_osago_chk_row",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:49",
+      "figmaNodeId": "2:48",
+      "selector": "#insOsago",
+      "check": [
+        "x",
+        "y",
+        "figmaGap"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_home_d_osago_chk_box",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:49",
+      "figmaNodeId": "12:1012",
+      "selector": "#insOsago .chk",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radius"
+      ],
+      "tolPx": 2
+    },
+    {
+      "id": "v7_home_d_osago_lbl",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:49",
+      "figmaNodeId": "2:50",
+      "selector": "#insOsago > span:last-child",
+      "check": [
+        "x",
+        "y",
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textColor",
+        "textExact"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_home_d_osago_price_half",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:49",
+      "figmaNodeId": "I12:1054;12:1020",
+      "selector": ".osago-price-half",
+      "check": [
+        "y",
+        "h",
+        "figmaPad",
+        "figmaGap",
+        "bgAlphaMax"
+      ],
+      "expectBgAlphaMax": 0.05,
+      "tolPx": 3
+    },
+    {
+      "id": "v7_home_d_osago_help_btn",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:49",
+      "figmaNodeId": "I12:1054;12:1023",
+      "selector": "#kbmLink",
+      "check": [
+        "y",
+        "h",
+        "rightEdge",
+        "figmaPad",
+        "fill"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_home_d_osago_help_txt",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:49",
+      "figmaNodeId": "I12:1054;12:1024",
+      "selector": "#kbmLink",
+      "check": [
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textColor",
+        "textExact"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_home_d_osago_desc",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:49",
+      "figmaNodeId": "2:54",
+      "selector": "#osagoOption .ins-desc",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textColor",
+        "textExact"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "v7_home_d_kbm_pills_row",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:49",
+      "figmaNodeId": "2:62",
+      "selector": "#osagoOption .kbm-pills-row",
+      "check": [
+        "x",
+        "y",
+        "h",
+        "figmaGap"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "v7_home_d_kbm_pill_val",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:49",
+      "figmaNodeId": "2:56",
+      "selector": "#kbmPillVal",
+      "check": [
+        "x",
+        "y",
+        "h",
+        "radius",
+        "figmaPad",
+        "fill"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "v7_home_d_kbm_pill_val_txt",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:49",
+      "figmaNodeId": "2:58",
+      "selector": "#kbmPillVal",
+      "check": [
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textColor",
+        "textExact"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_home_d_kbm_pill_cls",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:49",
+      "figmaNodeId": "2:60",
+      "selector": "#kbmPillCls",
+      "check": [
+        "y",
+        "h",
+        "radius",
+        "figmaPad",
+        "fill"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "v7_home_d_kasko_group",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:49",
+      "figmaNodeId": "2:45",
+      "selector": "#kaskoOption",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "figmaGap"
+      ],
+      "tolPx": 5
+    },
+    {
+      "id": "v7_home_d_kasko_chk",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:49",
+      "figmaNodeId": "12:1017",
+      "selector": "#insKasko .chk",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radius"
+      ],
+      "tolPx": 5
+    },
+    {
+      "id": "v7_home_d_kasko_lbl",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:49",
+      "figmaNodeId": "12:1015",
+      "selector": "#insKasko > span:last-child",
+      "check": [
+        "x",
+        "y",
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textColor",
+        "textExact"
+      ],
+      "tolPx": 5
+    },
+    {
+      "id": "v7_home_d_kasko_pill",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:49",
+      "figmaNodeId": "12:1069",
+      "selector": ".kasko-price-pill",
+      "check": [
+        "y",
+        "h",
+        "rightEdge",
+        "radius",
+        "figmaPad",
+        "figmaGap",
+        "bgAlphaMax"
+      ],
+      "expectBgAlphaMax": 0.05,
+      "tolPx": 5
+    },
+    {
+      "id": "v7_home_d_kasko_desc",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:49",
+      "figmaNodeId": "2:21",
+      "selector": "#kaskoOption .ins-desc",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textColor",
+        "textExact"
+      ],
+      "tolPx": 5
+    },
+    {
+      "id": "v7_home_d_go_pad",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:49",
+      "figmaNodeId": "12:984",
+      "selector": "#go",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radius",
+        "figmaPad"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_home_d_go_lbl",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:49",
+      "figmaNodeId": "I12:984;12:955",
+      "selector": "#goLabel",
+      "check": [
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textColor",
+        "textExact"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_home_d_go_wheel",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:49",
+      "figmaNodeId": "I12:984;12:956",
+      "selector": "#go .ico-wheel",
+      "check": [
+        "w",
+        "h"
+      ],
+      "tolPx": 2
+    },
+    {
+      "id": "v7_home_m_logo",
+      "wave": "home",
+      "viewport": "mobile",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:51",
+      "figmaNodeId": "I12:1082;12:926",
+      "selector": "#garage .brand-logo",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_home_m_header_right",
+      "wave": "home",
+      "viewport": "mobile",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:51",
+      "figmaNodeId": "I12:1082;12:919",
+      "selector": "#garage .top-right",
+      "check": [
+        "y",
+        "h",
+        "rightEdge",
+        "figmaGap"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_home_m_sound_btn",
+      "wave": "home",
+      "viewport": "mobile",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:51",
+      "figmaNodeId": "I12:1082;2:78",
+      "selector": "#muteBtn",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radius",
+        "fill",
+        "stroke"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_home_m_title",
+      "wave": "home",
+      "viewport": "mobile",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:51",
+      "figmaNodeId": "I12:1119;1:98",
+      "selector": "#homeTitle",
+      "check": [
+        "x",
+        "y",
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "letterSpacing",
+        "textExact"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_home_m_subtitle",
+      "wave": "home",
+      "viewport": "mobile",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:51",
+      "figmaNodeId": "I12:1119;1:99",
+      "selector": "#homeSubtitle",
+      "check": [
+        "x",
+        "y",
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textExact"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_home_m_card_pad",
+      "wave": "home",
+      "viewport": "mobile",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:51",
+      "figmaNodeId": "3:194",
+      "selector": "#garage .insurance-slide",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "figmaPad"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_home_m_items_gap",
+      "wave": "home",
+      "viewport": "mobile",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:51",
+      "figmaNodeId": "3:196",
+      "selector": "#garage .ins",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "figmaGap"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_home_m_osago_group",
+      "wave": "home",
+      "viewport": "mobile",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:51",
+      "figmaNodeId": "3:197",
+      "selector": "#osagoOption",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "figmaGap"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_home_m_osago_chk_row",
+      "wave": "home",
+      "viewport": "mobile",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:51",
+      "figmaNodeId": "3:199",
+      "selector": "#insOsago",
+      "check": [
+        "x",
+        "figmaGap"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_home_m_osago_chk_box",
+      "wave": "home",
+      "viewport": "mobile",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:51",
+      "figmaNodeId": "3:200",
+      "selector": "#insOsago .chk",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radius"
+      ],
+      "tolPx": 2
+    },
+    {
+      "id": "v7_home_m_osago_lbl",
+      "wave": "home",
+      "viewport": "mobile",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:51",
+      "figmaNodeId": "3:201",
+      "selector": "#insOsago > span:last-child",
+      "check": [
+        "x",
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textColor",
+        "textExact"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_home_m_osago_price",
+      "wave": "home",
+      "viewport": "mobile",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:51",
+      "figmaNodeId": "3:203",
+      "selector": ".osago-price-half",
+      "check": [
+        "y",
+        "h",
+        "figmaPad",
+        "figmaGap"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_home_m_osago_help",
+      "wave": "home",
+      "viewport": "mobile",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:51",
+      "figmaNodeId": "3:206",
+      "selector": "#kbmLink",
+      "check": [
+        "y",
+        "h",
+        "rightEdge",
+        "figmaPad",
+        "fill"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_home_m_osago_help_txt",
+      "wave": "home",
+      "viewport": "mobile",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:51",
+      "figmaNodeId": "3:207",
+      "selector": "#kbmLink",
+      "check": [
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textColor",
+        "textExact"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_home_m_osago_desc",
+      "wave": "home",
+      "viewport": "mobile",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:51",
+      "figmaNodeId": "3:208",
+      "selector": "#osagoOption .ins-desc",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textColor",
+        "textExact"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "v7_home_m_kbm_pills_row",
+      "wave": "home",
+      "viewport": "mobile",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:51",
+      "figmaNodeId": "3:209",
+      "selector": "#osagoOption .kbm-pills-row",
+      "check": [
+        "x",
+        "y",
+        "h",
+        "figmaGap"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "v7_home_m_kbm_pill_val",
+      "wave": "home",
+      "viewport": "mobile",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:51",
+      "figmaNodeId": "3:210",
+      "selector": "#kbmPillVal",
+      "check": [
+        "x",
+        "y",
+        "h",
+        "radius",
+        "figmaPad",
+        "fill"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "v7_home_m_kbm_pill_val_txt",
+      "wave": "home",
+      "viewport": "mobile",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:51",
+      "figmaNodeId": "3:211",
+      "selector": "#kbmPillVal",
+      "check": [
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textExact"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_home_m_kasko_group",
+      "wave": "home",
+      "viewport": "mobile",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:51",
+      "figmaNodeId": "3:214",
+      "selector": "#kaskoOption",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "figmaGap"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "v7_home_m_kasko_chk",
+      "wave": "home",
+      "viewport": "mobile",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:51",
+      "figmaNodeId": "3:217",
+      "selector": "#insKasko .chk",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radius"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "v7_home_m_kasko_lbl",
+      "wave": "home",
+      "viewport": "mobile",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:51",
+      "figmaNodeId": "3:218",
+      "selector": "#insKasko > span:last-child",
+      "check": [
+        "x",
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textColor",
+        "textExact"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "v7_home_m_kasko_pill",
+      "wave": "home",
+      "viewport": "mobile",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:51",
+      "figmaNodeId": "3:219",
+      "selector": ".kasko-price-pill",
+      "check": [
+        "y",
+        "h",
+        "rightEdge",
+        "radius",
+        "figmaPad",
+        "figmaGap"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "v7_home_m_kasko_desc",
+      "wave": "home",
+      "viewport": "mobile",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:51",
+      "figmaNodeId": "3:222",
+      "selector": "#kaskoOption .ins-desc",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textColor",
+        "textExact"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "v7_home_m_go_pad",
+      "wave": "home",
+      "viewport": "mobile",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:51",
+      "figmaNodeId": "12:1126",
+      "selector": "#go",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radius",
+        "figmaPad"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_rec_d_rank1_box",
+      "wave": "records",
+      "viewport": "desktop",
+      "state": "garage_records_full",
+      "figmaFrameId": "17:5559",
+      "figmaNodeId": "17:5705",
+      "selector": ".podium-card.rank-1",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radius",
+        "fill"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_rec_d_rank1_name",
+      "wave": "records",
+      "viewport": "desktop",
+      "state": "garage_records_full",
+      "figmaFrameId": "17:5559",
+      "figmaNodeId": "17:5706",
+      "selector": ".podium-card.rank-1 .podium-nick",
+      "check": [
+        "x",
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textColor"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "v7_rec_d_rank1_days",
+      "wave": "records",
+      "viewport": "desktop",
+      "state": "garage_records_full",
+      "figmaFrameId": "17:5559",
+      "figmaNodeId": "17:5710",
+      "selector": ".podium-card.rank-1 .podium-days",
+      "check": [
+        "rightEdge",
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textColor"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "v7_rec_d_rank2_box",
+      "wave": "records",
+      "viewport": "desktop",
+      "state": "garage_records_full",
+      "figmaFrameId": "17:5559",
+      "figmaNodeId": "18:589",
+      "selector": ".podium-card.rank-2",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radius",
+        "fill"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_rec_d_rank2_name",
+      "wave": "records",
+      "viewport": "desktop",
+      "state": "garage_records_full",
+      "figmaFrameId": "17:5559",
+      "figmaNodeId": "18:590",
+      "selector": ".podium-card.rank-2 .podium-nick",
+      "check": [
+        "x",
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textColor"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "v7_rec_d_rank3_box",
+      "wave": "records",
+      "viewport": "desktop",
+      "state": "garage_records_full",
+      "figmaFrameId": "17:5559",
+      "figmaNodeId": "18:594",
+      "selector": ".podium-card.rank-3",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radius",
+        "fill"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_rec_d_rank3_name",
+      "wave": "records",
+      "viewport": "desktop",
+      "state": "garage_records_full",
+      "figmaFrameId": "17:5559",
+      "figmaNodeId": "18:595",
+      "selector": ".podium-card.rank-3 .podium-nick",
+      "check": [
+        "x",
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textColor"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "v7_rec_d_row4",
+      "wave": "records",
+      "viewport": "desktop",
+      "state": "garage_records_full",
+      "figmaFrameId": "17:5559",
+      "figmaNodeId": "18:609",
+      "selector": ".record-row:nth-of-type(4)",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "v7_rec_d_row4_name",
+      "wave": "records",
+      "viewport": "desktop",
+      "state": "garage_records_full",
+      "figmaFrameId": "17:5559",
+      "figmaNodeId": "18:606",
+      "selector": ".record-row:nth-of-type(4) .record-nick",
+      "check": [
+        "x",
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textColor"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "v7_rec_m_rank1_box",
+      "wave": "records",
+      "viewport": "mobile",
+      "state": "garage_records_full",
+      "figmaFrameId": "18:624",
+      "figmaNodeId": "18:761",
+      "selector": ".podium-card.rank-1",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radius",
+        "fill"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_rec_m_rank1_name",
+      "wave": "records",
+      "viewport": "mobile",
+      "state": "garage_records_full",
+      "figmaFrameId": "18:624",
+      "figmaNodeId": "18:762",
+      "selector": ".podium-card.rank-1 .podium-nick",
+      "check": [
+        "x",
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textColor"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "v7_rec_m_rank1_days",
+      "wave": "records",
+      "viewport": "mobile",
+      "state": "garage_records_full",
+      "figmaFrameId": "18:624",
+      "figmaNodeId": "18:763",
+      "selector": ".podium-card.rank-1 .podium-days",
+      "check": [
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textColor"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "v7_rec_m_rank2_box",
+      "wave": "records",
+      "viewport": "mobile",
+      "state": "garage_records_full",
+      "figmaFrameId": "18:624",
+      "figmaNodeId": "18:765",
+      "selector": ".podium-card.rank-2",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radius"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_rec_m_rank3_box",
+      "wave": "records",
+      "viewport": "mobile",
+      "state": "garage_records_full",
+      "figmaFrameId": "18:624",
+      "figmaNodeId": "18:769",
+      "selector": ".podium-card.rank-3",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radius"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_rec_m_row4",
+      "wave": "records",
+      "viewport": "mobile",
+      "state": "garage_records_full",
+      "figmaFrameId": "18:624",
+      "figmaNodeId": "18:775",
+      "selector": ".record-row:nth-of-type(4)",
+      "check": [
+        "x",
+        "y",
+        "h"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "v7_rec_m_row7_unclipped",
+      "wave": "records",
+      "viewport": "mobile",
+      "state": "garage_records_full",
+      "figmaFrameId": "18:624",
+      "figmaNodeId": "18:787",
+      "selector": ".record-row:nth-of-type(7)",
+      "check": [
+        "x",
+        "h",
+        "bottomEdge"
+      ],
+      "tolPx": 8
+    },
+    {
+      "id": "v7_load_d_wheel",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "loading",
+      "figmaFrameId": "3:710",
+      "figmaNodeId": "3:789",
+      "selector": "#loading .loading-wheel",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "v7_load_d_word",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "loading",
+      "figmaFrameId": "3:710",
+      "figmaNodeId": "3:787",
+      "selector": "#loading .loading-word",
+      "check": [
+        "x",
+        "y",
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textColor",
+        "textExact"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "v7_load_m_wheel",
+      "wave": "home",
+      "viewport": "mobile",
+      "state": "loading",
+      "figmaFrameId": "3:795",
+      "figmaNodeId": "3:874",
+      "selector": "#loading .loading-wheel",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "v7_load_m_word",
+      "wave": "home",
+      "viewport": "mobile",
+      "state": "loading",
+      "figmaFrameId": "3:795",
+      "figmaNodeId": "3:873",
+      "selector": "#loading .loading-word",
+      "check": [
+        "x",
+        "y",
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textColor",
+        "textExact"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "v7_hud_d_right_bar",
+      "wave": "hud",
+      "viewport": "desktop",
+      "state": "hud_summer",
+      "figmaFrameId": "18:807",
+      "figmaNodeId": "18:819",
+      "selector": ".hud-right-bar",
+      "check": [
+        "y",
+        "h",
+        "rightEdge",
+        "figmaGap"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_hud_d_coins",
+      "wave": "hud",
+      "viewport": "desktop",
+      "state": "hud_summer",
+      "figmaFrameId": "18:807",
+      "figmaNodeId": "18:820",
+      "selector": "#coinsBox",
+      "check": [
+        "y",
+        "h",
+        "radius",
+        "figmaPad",
+        "figmaGap",
+        "fill",
+        "stroke"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_hud_d_sound",
+      "wave": "hud",
+      "viewport": "desktop",
+      "state": "hud_summer",
+      "figmaFrameId": "18:807",
+      "figmaNodeId": "18:823",
+      "selector": "#muteHud",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radius",
+        "fill",
+        "stroke"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_hud_d_pause",
+      "wave": "hud",
+      "viewport": "desktop",
+      "state": "hud_summer",
+      "figmaFrameId": "18:807",
+      "figmaNodeId": "18:829",
+      "selector": "#pauseBtn",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radius",
+        "fill",
+        "stroke"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_hud_d_fuel_half",
+      "wave": "hud",
+      "viewport": "desktop",
+      "state": "hud_summer",
+      "figmaFrameId": "18:807",
+      "figmaNodeId": "18:837",
+      "selector": "#fuelBox",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_hud_d_hp_half",
+      "wave": "hud",
+      "viewport": "desktop",
+      "state": "hud_summer",
+      "figmaFrameId": "18:807",
+      "figmaNodeId": "18:881",
+      "selector": "#hpBox",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_hud_d_fuel_pct",
+      "wave": "hud",
+      "viewport": "desktop",
+      "state": "hud_summer",
+      "figmaFrameId": "18:807",
+      "figmaNodeId": "18:876",
+      "selector": "#fuelBox .fuel-pct",
+      "check": [
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "opacity"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_hud_d_speedo",
+      "wave": "hud",
+      "viewport": "desktop",
+      "state": "hud_summer",
+      "figmaFrameId": "18:807",
+      "figmaNodeId": "18:977",
+      "selector": ".speedo",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "v7_hud_d_calendar",
+      "wave": "hud",
+      "viewport": "desktop",
+      "state": "hud_summer",
+      "figmaFrameId": "18:807",
+      "figmaNodeId": "18:893",
+      "selector": "#calendarPill",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radius",
+        "fill",
+        "backdropBlur",
+        "shadow"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "v7_hud_m_telemetry",
+      "wave": "hud",
+      "viewport": "mobile",
+      "state": "hud_summer",
+      "figmaFrameId": "18:809",
+      "figmaNodeId": "18:1032",
+      "selector": ".telemetry-capsule",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_hud_m_right_bar_y22",
+      "wave": "hud",
+      "viewport": "mobile",
+      "state": "hud_summer",
+      "figmaFrameId": "18:809",
+      "figmaNodeId": "18:1001",
+      "selector": ".hud-right-bar",
+      "check": [
+        "y",
+        "h",
+        "rightEdge",
+        "figmaGap"
+      ],
+      "tolPx": 2
+    },
+    {
+      "id": "v7_hud_m_coins_y22",
+      "wave": "hud",
+      "viewport": "mobile",
+      "state": "hud_summer",
+      "figmaFrameId": "18:809",
+      "figmaNodeId": "18:1002",
+      "selector": "#coinsBox",
+      "check": [
+        "y",
+        "h",
+        "radius",
+        "figmaPad",
+        "figmaGap",
+        "fill",
+        "stroke"
+      ],
+      "tolPx": 2
+    },
+    {
+      "id": "v7_hud_m_sound_y22",
+      "wave": "hud",
+      "viewport": "mobile",
+      "state": "hud_summer",
+      "figmaFrameId": "18:809",
+      "figmaNodeId": "18:1005",
+      "selector": "#muteHud",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radius",
+        "fill",
+        "stroke"
+      ],
+      "tolPx": 2
+    },
+    {
+      "id": "v7_hud_m_pause_y22",
+      "wave": "hud",
+      "viewport": "mobile",
+      "state": "hud_summer",
+      "figmaFrameId": "18:809",
+      "figmaNodeId": "18:1010",
+      "selector": "#pauseBtn",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radius",
+        "fill",
+        "stroke"
+      ],
+      "tolPx": 2
+    },
+    {
+      "id": "v7_hud_m_speedo",
+      "wave": "hud",
+      "viewport": "mobile",
+      "state": "hud_summer",
+      "figmaFrameId": "18:809",
+      "figmaNodeId": "18:1036",
+      "selector": ".speedo",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "v7_hud_m_calendar",
+      "wave": "hud",
+      "viewport": "mobile",
+      "state": "hud_summer",
+      "figmaFrameId": "18:809",
+      "figmaNodeId": "18:1053",
+      "selector": "#calendarPill",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radius"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "v7_hud_m_pedal_brake",
+      "wave": "hud",
+      "viewport": "mobile",
+      "state": "hud_summer",
+      "figmaFrameId": "18:809",
+      "figmaNodeId": "18:1062",
+      "selector": "#pedBrake",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_hud_m_pedal_gas",
+      "wave": "hud",
+      "viewport": "mobile",
+      "state": "hud_summer",
+      "figmaFrameId": "18:809",
+      "figmaNodeId": "18:1076",
+      "selector": "#pedGas",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_hud_m_brake_txt",
+      "wave": "hud",
+      "viewport": "mobile",
+      "state": "hud_summer",
+      "figmaFrameId": "18:809",
+      "figmaNodeId": "18:1078",
+      "selector": "#pedBrake .brake-txt",
+      "check": [
+        "x",
+        "y",
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textColor",
+        "textExact"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_hud_m_gas_txt",
+      "wave": "hud",
+      "viewport": "mobile",
+      "state": "hud_summer",
+      "figmaFrameId": "18:809",
+      "figmaNodeId": "18:1077",
+      "selector": "#pedGas .gas-val > span",
+      "check": [
+        "x",
+        "y",
+        "rightEdge",
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textColor",
+        "textExact"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "v7_hud_m_gas_cue",
+      "wave": "hud",
+      "viewport": "mobile",
+      "state": "hud_gas_mobile",
+      "figmaFrameId": "19:1378",
+      "figmaNodeId": "19:1449",
+      "selector": "#pedGas .gas-cue",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "v7_hud_m_gas_active_txt",
+      "wave": "hud",
+      "viewport": "mobile",
+      "state": "hud_gas_mobile",
+      "figmaFrameId": "19:1378",
+      "figmaNodeId": "19:1448",
+      "selector": "#pedGas .gas-val > span",
+      "check": [
+        "x",
+        "y",
+        "rightEdge",
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textExact"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "v7_hud_d_dps_title_txt",
+      "wave": "hud",
+      "viewport": "desktop",
+      "state": "hud_police_siren",
+      "figmaFrameId": "19:2517",
+      "figmaNodeId": "19:2646",
+      "selector": "#banner .banner-title",
+      "check": [
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textExact"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_hud_d_dps_sub_txt",
+      "wave": "hud",
+      "viewport": "desktop",
+      "state": "hud_police_siren",
+      "figmaFrameId": "19:2517",
+      "figmaNodeId": "19:2648",
+      "selector": "#banner .banner-sub",
+      "check": [
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textExact"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_hud_d_svc_soon_txt",
+      "wave": "hud",
+      "viewport": "desktop",
+      "state": "hud_service_soon",
+      "figmaFrameId": "19:2798",
+      "figmaNodeId": "19:3749",
+      "selector": "#banner .banner-title",
+      "check": [
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textExact"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_hud_d_svc_soon_sub",
+      "wave": "hud",
+      "viewport": "desktop",
+      "state": "hud_service_soon",
+      "figmaFrameId": "19:2798",
+      "figmaNodeId": "19:3748",
+      "selector": "#banner .banner-sub",
+      "check": [
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textExact"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_hud_d_svc_open_txt",
+      "wave": "hud",
+      "viewport": "desktop",
+      "state": "hud_service_open",
+      "figmaFrameId": "19:3679",
+      "figmaNodeId": "19:3743",
+      "selector": "#banner .banner-title",
+      "check": [
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textExact"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_hud_d_svc_open_sub",
+      "wave": "hud",
+      "viewport": "desktop",
+      "state": "hud_service_open",
+      "figmaFrameId": "19:3679",
+      "figmaNodeId": "19:3742",
+      "selector": "#banner .banner-sub",
+      "check": [
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textExact"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_hud_d_svc_enter_txt",
+      "wave": "hud",
+      "viewport": "desktop",
+      "state": "hud_service_enter",
+      "figmaFrameId": "19:2871",
+      "figmaNodeId": "19:2935",
+      "selector": "#banner .banner-title",
+      "check": [
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textExact"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_hud_d_streak_txt",
+      "wave": "hud",
+      "viewport": "desktop",
+      "state": "hud_streak",
+      "figmaFrameId": "19:3603",
+      "figmaNodeId": "19:3671",
+      "selector": "#toast.ok .banner-title",
+      "check": [
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textExact"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_hud_d_chase_txt",
+      "wave": "hud",
+      "viewport": "desktop",
+      "state": "hud_police_siren",
+      "figmaFrameId": "19:3528",
+      "figmaNodeId": "19:3601",
+      "selector": "#toast.is-chase .banner-title",
+      "check": [
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textExact"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_hud_d_chase_sub",
+      "wave": "hud",
+      "viewport": "desktop",
+      "state": "hud_police_siren",
+      "figmaFrameId": "19:3528",
+      "figmaNodeId": "19:3600",
+      "selector": "#toast.is-chase .banner-sub",
+      "check": [
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textExact"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_kbm_d_title",
+      "wave": "kbm_nocoins",
+      "viewport": "desktop",
+      "state": "kbm_lesson",
+      "figmaFrameId": "3:1600",
+      "figmaNodeId": "3:1688",
+      "selector": "#kbmTitle",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "letterSpacing",
+        "textColor",
+        "textExact"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_kbm_d_lead",
+      "wave": "kbm_nocoins",
+      "viewport": "desktop",
+      "state": "kbm_lesson",
+      "figmaFrameId": "3:1600",
+      "figmaNodeId": "3:1701",
+      "selector": "#osagoLesson .drawer-lead",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textColor",
+        "textExact"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "v7_kbm_d_formula_bar",
+      "wave": "kbm_nocoins",
+      "viewport": "desktop",
+      "state": "kbm_lesson",
+      "figmaFrameId": "3:1600",
+      "figmaNodeId": "12:90",
+      "selector": ".osago-formula-shell",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "fill"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "v7_kbm_d_pill_active",
+      "wave": "kbm_nocoins",
+      "viewport": "desktop",
+      "state": "kbm_lesson",
+      "figmaFrameId": "3:1600",
+      "figmaNodeId": "12:3",
+      "selector": "#osagoFactors .osago-factor.current",
+      "check": [
+        "y",
+        "h",
+        "radius",
+        "figmaPad",
+        "fill"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "v7_kbm_d_card_box",
+      "wave": "kbm_nocoins",
+      "viewport": "desktop",
+      "state": "kbm_lesson",
+      "figmaFrameId": "3:1600",
+      "figmaNodeId": "12:26",
+      "selector": "#osagoCardBox",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radius",
+        "stroke",
+        "shadow"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "v7_kbm_d_card_title",
+      "wave": "kbm_nocoins",
+      "viewport": "desktop",
+      "state": "kbm_lesson",
+      "figmaFrameId": "3:1600",
+      "figmaNodeId": "12:59",
+      "selector": "#osagoCardTitle",
+      "check": [
+        "x",
+        "y",
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textColor",
+        "textExact"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "v7_kbm_d_card_badge",
+      "wave": "kbm_nocoins",
+      "viewport": "desktop",
+      "state": "kbm_lesson",
+      "figmaFrameId": "3:1600",
+      "figmaNodeId": "17:1777",
+      "selector": "#osagoGameValue",
+      "check": [
+        "y",
+        "h",
+        "rightEdge",
+        "radius",
+        "figmaPad",
+        "figmaGap",
+        "fill"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "v7_kbm_d_card_body",
+      "wave": "kbm_nocoins",
+      "viewport": "desktop",
+      "state": "kbm_lesson",
+      "figmaFrameId": "3:1600",
+      "figmaNodeId": "12:66",
+      "selector": "#osagoExplanation",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textColor"
+      ],
+      "tolPx": 5
+    },
+    {
+      "id": "v7_kbm_d_next_btn",
+      "wave": "kbm_nocoins",
+      "viewport": "desktop",
+      "state": "kbm_lesson",
+      "figmaFrameId": "3:1600",
+      "figmaNodeId": "17:1787",
+      "selector": "#osagoNext",
+      "check": [
+        "x",
+        "y",
+        "h",
+        "radius",
+        "figmaPad"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "v7_kbm_d_skip",
+      "wave": "kbm_nocoins",
+      "viewport": "desktop",
+      "state": "kbm_lesson",
+      "figmaFrameId": "3:1600",
+      "figmaNodeId": "12:88",
+      "selector": "#osagoSkip",
+      "check": [
+        "x",
+        "y",
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textExact"
+      ],
+      "tolPx": 5
+    },
+    {
+      "id": "v7_kbm_d_close",
+      "wave": "kbm_nocoins",
+      "viewport": "desktop",
+      "state": "kbm_lesson",
+      "figmaFrameId": "3:1600",
+      "figmaNodeId": "17:1762",
+      "selector": "#kbmClose",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_kbm_m_title",
+      "wave": "kbm_nocoins",
+      "viewport": "mobile",
+      "state": "kbm_lesson",
+      "figmaFrameId": "17:2098",
+      "figmaNodeId": "17:2187",
+      "selector": "#kbmTitle",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "letterSpacing",
+        "textColor",
+        "textExact"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_kbm_m_lead",
+      "wave": "kbm_nocoins",
+      "viewport": "mobile",
+      "state": "kbm_lesson",
+      "figmaFrameId": "17:2098",
+      "figmaNodeId": "17:2188",
+      "selector": "#osagoLesson .drawer-lead",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textColor",
+        "textExact"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "v7_kbm_m_formula",
+      "wave": "kbm_nocoins",
+      "viewport": "mobile",
+      "state": "kbm_lesson",
+      "figmaFrameId": "17:2098",
+      "figmaNodeId": "17:2209",
+      "selector": ".osago-formula-shell",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "fill"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "v7_kbm_m_card",
+      "wave": "kbm_nocoins",
+      "viewport": "mobile",
+      "state": "kbm_lesson",
+      "figmaFrameId": "17:2098",
+      "figmaNodeId": "17:2231",
+      "selector": "#osagoCardBox",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radius"
+      ],
+      "tolPx": 5
+    },
+    {
+      "id": "v7_kbm_m_card_title",
+      "wave": "kbm_nocoins",
+      "viewport": "mobile",
+      "state": "kbm_lesson",
+      "figmaFrameId": "17:2098",
+      "figmaNodeId": "17:2235",
+      "selector": "#osagoCardTitle",
+      "check": [
+        "x",
+        "y",
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textColor"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "v7_kbm_m_card_badge",
+      "wave": "kbm_nocoins",
+      "viewport": "mobile",
+      "state": "kbm_lesson",
+      "figmaFrameId": "17:2098",
+      "figmaNodeId": "17:2237",
+      "selector": "#osagoGameValue",
+      "check": [
+        "x",
+        "y",
+        "h",
+        "radius",
+        "figmaPad"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "v7_kbm_m_next",
+      "wave": "kbm_nocoins",
+      "viewport": "mobile",
+      "state": "kbm_lesson",
+      "figmaFrameId": "17:2098",
+      "figmaNodeId": "17:2240",
+      "selector": "#osagoNext",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radius",
+        "figmaPad"
+      ],
+      "tolPx": 5
+    },
+    {
+      "id": "v7_kbm_m_skip",
+      "wave": "kbm_nocoins",
+      "viewport": "mobile",
+      "state": "kbm_lesson",
+      "figmaFrameId": "17:2098",
+      "figmaNodeId": "17:2245",
+      "selector": "#osagoSkip",
+      "check": [
+        "bottomEdge",
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textExact"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "v7_nocoins_d_title",
+      "wave": "kbm_nocoins",
+      "viewport": "desktop",
+      "state": "no_coins_modal",
+      "figmaFrameId": "17:1599",
+      "figmaNodeId": "17:1692",
+      "selector": "#noCoinsTitle",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "letterSpacing",
+        "textColor",
+        "textExact"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_nocoins_d_lead",
+      "wave": "kbm_nocoins",
+      "viewport": "desktop",
+      "state": "no_coins_modal",
+      "figmaFrameId": "17:1599",
+      "figmaNodeId": "17:1693",
+      "selector": "#noCoinsBody",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textColor"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "v7_nocoins_d_go",
+      "wave": "kbm_nocoins",
+      "viewport": "desktop",
+      "state": "no_coins_modal",
+      "figmaFrameId": "17:1599",
+      "figmaNodeId": "17:1706",
+      "selector": "#noCoinsGo",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radius",
+        "figmaPad"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_nocoins_m_title",
+      "wave": "kbm_nocoins",
+      "viewport": "mobile",
+      "state": "no_coins_modal",
+      "figmaFrameId": "3:1492",
+      "figmaNodeId": "3:1581",
+      "selector": "#noCoinsTitle",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "letterSpacing",
+        "textColor",
+        "textExact"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_nocoins_m_lead",
+      "wave": "kbm_nocoins",
+      "viewport": "mobile",
+      "state": "no_coins_modal",
+      "figmaFrameId": "3:1492",
+      "figmaNodeId": "3:1582",
+      "selector": "#noCoinsBody",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textColor"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "v7_nocoins_m_go",
+      "wave": "kbm_nocoins",
+      "viewport": "mobile",
+      "state": "no_coins_modal",
+      "figmaFrameId": "3:1492",
+      "figmaNodeId": "17:1745",
+      "selector": "#noCoinsGo",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radius",
+        "figmaPad"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_pause_d_title",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "pause",
+      "figmaFrameId": "18:1088",
+      "figmaNodeId": "18:1150",
+      "selector": "#pause .drawer-title",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "letterSpacing",
+        "textColor",
+        "textExact"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_pause_d_audio_card",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "pause",
+      "figmaFrameId": "18:1088",
+      "figmaNodeId": "18:1201",
+      "selector": "#pauseAudioCard",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radius",
+        "stroke",
+        "shadow"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_pause_d_mute_circle",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "pause",
+      "figmaFrameId": "18:1088",
+      "figmaNodeId": "18:1222",
+      "selector": "#pauseMute",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radius",
+        "fill"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_pause_d_audio_lbl",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "pause",
+      "figmaFrameId": "18:1088",
+      "figmaNodeId": "18:1205",
+      "selector": "#pauseAudioTitle",
+      "check": [
+        "x",
+        "y",
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textColor",
+        "textExact"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_pause_d_scale_0",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "pause",
+      "figmaFrameId": "18:1088",
+      "figmaNodeId": "18:1218",
+      "selector": "#pauseVolScale > span:first-child",
+      "check": [
+        "x",
+        "y",
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textColor",
+        "textExact"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "v7_pause_d_scale_100",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "pause",
+      "figmaFrameId": "18:1088",
+      "figmaNodeId": "18:1220",
+      "selector": "#pauseVolScale > span:last-child",
+      "check": [
+        "rightEdge",
+        "y",
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textColor",
+        "textExact"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "v7_pause_d_gfx_card",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "pause",
+      "figmaFrameId": "18:1088",
+      "figmaNodeId": "18:1228",
+      "selector": ".pause-grid > .inner-card:first-child",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radius"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_pause_d_gfx_title",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "pause",
+      "figmaFrameId": "18:1088",
+      "figmaNodeId": "18:1229",
+      "selector": ".pause-grid > .inner-card:first-child .inner-card-title",
+      "check": [
+        "x",
+        "y",
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textColor",
+        "textExact"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_pause_d_gfx_seg",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "pause",
+      "figmaFrameId": "18:1088",
+      "figmaNodeId": "18:1247",
+      "selector": "#qualitySeg",
+      "check": [
+        "x",
+        "y",
+        "figmaGap"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "v7_pause_d_shake_card",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "pause",
+      "figmaFrameId": "18:1088",
+      "figmaNodeId": "19:1248",
+      "selector": ".pause-grid > .inner-card:last-child",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radius"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_pause_d_resume",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "pause",
+      "figmaFrameId": "18:1088",
+      "figmaNodeId": "18:1192",
+      "selector": "#resume",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radius",
+        "figmaPad"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_pause_d_end_link",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "pause",
+      "figmaFrameId": "18:1088",
+      "figmaNodeId": "18:1185",
+      "selector": "#toGarage",
+      "check": [
+        "y",
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textExact"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "v7_pause_muted_d_audio_card",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "pause_muted",
+      "figmaFrameId": "19:1265",
+      "figmaNodeId": "19:1333",
+      "selector": "#pauseAudioCard",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_pause_muted_d_lbl",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "pause_muted",
+      "figmaFrameId": "19:1265",
+      "figmaNodeId": "19:1334",
+      "selector": "#pauseAudioTitle",
+      "check": [
+        "x",
+        "y",
+        "textExact"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_pause_muted_d_gfx_card",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "pause_muted",
+      "figmaFrameId": "19:1265",
+      "figmaNodeId": "19:1345",
+      "selector": ".pause-grid > .inner-card:first-child",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "v7_pause_m_title",
+      "wave": "drawers",
+      "viewport": "mobile",
+      "state": "pause",
+      "figmaFrameId": "19:1453",
+      "figmaNodeId": "19:1542",
+      "selector": "#pause .drawer-title",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "letterSpacing",
+        "textExact"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_pause_m_audio_card",
+      "wave": "drawers",
+      "viewport": "mobile",
+      "state": "pause",
+      "figmaFrameId": "19:1453",
+      "figmaNodeId": "19:1566",
+      "selector": "#pauseAudioCard",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radius"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "v7_pause_m_gfx_card",
+      "wave": "drawers",
+      "viewport": "mobile",
+      "state": "pause",
+      "figmaFrameId": "19:1453",
+      "figmaNodeId": "19:1597",
+      "selector": ".pause-grid > .inner-card:first-child",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radius"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "v7_pause_m_gfx_seg",
+      "wave": "drawers",
+      "viewport": "mobile",
+      "state": "pause",
+      "figmaFrameId": "19:1453",
+      "figmaNodeId": "19:1612",
+      "selector": "#qualitySeg",
+      "check": [
+        "x",
+        "y",
+        "figmaGap"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "v7_pause_m_shake_card",
+      "wave": "drawers",
+      "viewport": "mobile",
+      "state": "pause",
+      "figmaFrameId": "19:1453",
+      "figmaNodeId": "19:1620",
+      "selector": ".pause-grid > .inner-card:last-child",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radius"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "v7_pause_m_resume",
+      "wave": "drawers",
+      "viewport": "mobile",
+      "state": "pause",
+      "figmaFrameId": "19:1453",
+      "figmaNodeId": "19:1632",
+      "selector": "#resume",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radius",
+        "figmaPad"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "v7_pause_m_end_link",
+      "wave": "drawers",
+      "viewport": "mobile",
+      "state": "pause",
+      "figmaFrameId": "19:1453",
+      "figmaNodeId": "19:1580",
+      "selector": "#toGarage",
+      "check": [
+        "bottomEdge",
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textExact"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "v7_station_d_title",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "station_default",
+      "figmaFrameId": "19:2938",
+      "figmaNodeId": "19:3006",
+      "selector": "#stTitle",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "letterSpacing",
+        "textColor",
+        "textExact"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_station_d_charge_card",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "station_default",
+      "figmaFrameId": "19:2938",
+      "figmaNodeId": "19:3055",
+      "selector": "#stChargeCard",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radius"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "v7_station_d_charge_btn",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "station_default",
+      "figmaFrameId": "19:2938",
+      "figmaNodeId": "22:4318",
+      "selector": "#stChargeBtn",
+      "check": [
+        "y",
+        "h",
+        "rightEdge",
+        "radius",
+        "figmaPad",
+        "textExact"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "v7_station_d_repair_card",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "station_default",
+      "figmaFrameId": "19:2938",
+      "figmaNodeId": "19:3038",
+      "selector": "#stRepairCard",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radius"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "v7_station_d_repair_btn",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "station_default",
+      "figmaFrameId": "19:2938",
+      "figmaNodeId": "22:4321",
+      "selector": "#stRepairBtn",
+      "check": [
+        "y",
+        "h",
+        "rightEdge",
+        "radius",
+        "figmaPad",
+        "textExact"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "v7_station_d_leave",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "station_default",
+      "figmaFrameId": "19:2938",
+      "figmaNodeId": "19:3011",
+      "selector": "#stLeave",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radius",
+        "figmaPad"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_station_m_title",
+      "wave": "drawers",
+      "viewport": "mobile",
+      "state": "station_default",
+      "figmaFrameId": "22:4394",
+      "figmaNodeId": "22:4483",
+      "selector": "#stTitle",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "letterSpacing",
+        "textExact"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_station_m_charge_card",
+      "wave": "drawers",
+      "viewport": "mobile",
+      "state": "station_default",
+      "figmaFrameId": "22:4394",
+      "figmaNodeId": "22:4484",
+      "selector": "#stChargeCard",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radius"
+      ],
+      "tolPx": 5
+    },
+    {
+      "id": "v7_station_m_charge_lbl",
+      "wave": "drawers",
+      "viewport": "mobile",
+      "state": "station_default",
+      "figmaFrameId": "22:4394",
+      "figmaNodeId": "22:4488",
+      "selector": "#stChargeCard .station-card-label",
+      "check": [
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textColor"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "v7_station_m_charge_btn",
+      "wave": "drawers",
+      "viewport": "mobile",
+      "state": "station_default",
+      "figmaFrameId": "22:4394",
+      "figmaNodeId": "22:4546",
+      "selector": "#stChargeBtn",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radius",
+        "figmaPad"
+      ],
+      "tolPx": 5
+    },
+    {
+      "id": "v7_station_m_repair_card",
+      "wave": "drawers",
+      "viewport": "mobile",
+      "state": "station_default",
+      "figmaFrameId": "22:4394",
+      "figmaNodeId": "22:4549",
+      "selector": "#stRepairCard",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radius"
+      ],
+      "tolPx": 6
+    },
+    {
+      "id": "v7_station_m_repair_btn",
+      "wave": "drawers",
+      "viewport": "mobile",
+      "state": "station_default",
+      "figmaFrameId": "22:4394",
+      "figmaNodeId": "22:4567",
+      "selector": "#stRepairBtn",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radius",
+        "figmaPad"
+      ],
+      "tolPx": 6
+    },
+    {
+      "id": "v7_station_m_leave",
+      "wave": "drawers",
+      "viewport": "mobile",
+      "state": "station_default",
+      "figmaFrameId": "22:4394",
+      "figmaNodeId": "22:4525",
+      "selector": "#stLeave",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radius",
+        "figmaPad"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "v7_over_d_title",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "over_default",
+      "figmaFrameId": "19:2190",
+      "figmaNodeId": "19:2252",
+      "selector": "#ovTitle",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "letterSpacing",
+        "textColor",
+        "textExact"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_over_d_days_card",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "over_default",
+      "figmaFrameId": "19:2190",
+      "figmaNodeId": "19:2293",
+      "selector": "#ovDaysRow",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radius"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_over_d_days_txt",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "over_default",
+      "figmaFrameId": "19:2190",
+      "figmaNodeId": "19:2294",
+      "selector": "#ovDaysRow > span",
+      "check": [
+        "x",
+        "y",
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textColor"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "v7_over_d_crashes_lbl",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "over_default",
+      "figmaFrameId": "19:2190",
+      "figmaNodeId": "19:2303",
+      "selector": "#over .over-metrics .metric-row:nth-child(2) > span",
+      "check": [
+        "x",
+        "y",
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textColor",
+        "textExact"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "v7_over_d_victims_row",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "over_default",
+      "figmaFrameId": "19:2190",
+      "figmaNodeId": "19:2312",
+      "selector": "#over .over-metrics .metric-row:nth-child(5)",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "tolPx": 5
+    },
+    {
+      "id": "v7_over_d_service_row",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "over_default",
+      "figmaFrameId": "19:2190",
+      "figmaNodeId": "19:2313",
+      "selector": "#over .over-metrics .metric-row:nth-child(6)",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "tolPx": 5
+    },
+    {
+      "id": "v7_over_d_nick_wrap",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "over_default",
+      "figmaFrameId": "19:2190",
+      "figmaNodeId": "21:4306",
+      "selector": "#nickFieldWrap",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "tolPx": 6
+    },
+    {
+      "id": "v7_over_d_email_wrap",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "over_default",
+      "figmaFrameId": "19:2190",
+      "figmaNodeId": "21:4307",
+      "selector": "#emailFieldWrap",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "tolPx": 6
+    },
+    {
+      "id": "v7_over_d_again",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "over_default",
+      "figmaFrameId": "19:2190",
+      "figmaNodeId": "19:2257",
+      "selector": "#ovAgain",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radius",
+        "figmaPad"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_over_d_garage_link",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "over_default",
+      "figmaFrameId": "19:2190",
+      "figmaNodeId": "19:2253",
+      "selector": "#ovGarage",
+      "check": [
+        "y",
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textExact"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "v7_over_d_err_text",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "over_nick_err",
+      "figmaFrameId": "19:2417",
+      "figmaNodeId": "19:2510",
+      "selector": "#recordStatus",
+      "check": [
+        "x",
+        "y",
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textColor",
+        "textExact"
+      ],
+      "tolPx": 6
+    },
+    {
+      "id": "v7_police_d_title",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "police_check",
+      "figmaFrameId": "19:3317",
+      "figmaNodeId": "19:3379",
+      "selector": "#policeCheck .drawer-title",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "letterSpacing",
+        "textColor",
+        "textExact"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_police_d_lead",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "police_check",
+      "figmaFrameId": "19:3317",
+      "figmaNodeId": "19:3523",
+      "selector": "#policeNote",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textColor",
+        "textExact"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "v7_police_d_stop_btn",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "police_check",
+      "figmaFrameId": "19:3317",
+      "figmaNodeId": "19:3384",
+      "selector": "#policeStop",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radius",
+        "figmaPad"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_police_d_flee_link",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "police_check",
+      "figmaFrameId": "19:3317",
+      "figmaNodeId": "19:3380",
+      "selector": "#policeFlee",
+      "check": [
+        "y",
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textExact"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "v7_caught_d_title",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "caught_fine",
+      "figmaFrameId": "19:3757",
+      "figmaNodeId": "19:3819",
+      "selector": "#caughtTitle",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "letterSpacing",
+        "textColor",
+        "textExact"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_caught_d_lead",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "caught_fine",
+      "figmaFrameId": "19:3757",
+      "figmaNodeId": "19:3825",
+      "selector": "#caughtLead",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textColor",
+        "textExact"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "v7_caught_d_fine1",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "caught_fine",
+      "figmaFrameId": "19:3757",
+      "figmaNodeId": "19:3843",
+      "selector": "#caughtFines > li:nth-child(1)",
+      "check": [
+        "x",
+        "y",
+        "w"
+      ],
+      "tolPx": 5
+    },
+    {
+      "id": "v7_caught_d_fine2",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "caught_fine",
+      "figmaFrameId": "19:3757",
+      "figmaNodeId": "19:3844",
+      "selector": "#caughtFines > li:nth-child(2)",
+      "check": [
+        "x",
+        "y",
+        "w"
+      ],
+      "tolPx": 6
+    },
+    {
+      "id": "v7_caught_d_footnote",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "caught_fine",
+      "figmaFrameId": "19:3757",
+      "figmaNodeId": "19:3852",
+      "selector": "#caughtArticle",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textColor"
+      ],
+      "tolPx": 6
+    },
+    {
+      "id": "v7_caught_d_cta",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "caught_fine",
+      "figmaFrameId": "19:3757",
+      "figmaNodeId": "19:3824",
+      "selector": "#caughtAction",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radius",
+        "figmaPad"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_arrest_d_title",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "caught_arrest",
+      "figmaFrameId": "19:3996",
+      "figmaNodeId": "19:4058",
+      "selector": "#caughtTitle",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "letterSpacing",
+        "textColor",
+        "textExact"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v7_arrest_d_lead",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "caught_arrest",
+      "figmaFrameId": "19:3996",
+      "figmaNodeId": "19:4063",
+      "selector": "#caughtLead",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textColor",
+        "textExact"
+      ],
+      "tolPx": 4
+    },
+    {
+      "id": "v7_arrest_d_footnote",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "caught_arrest",
+      "figmaFrameId": "19:3996",
+      "figmaNodeId": "19:4076",
+      "selector": "#caughtArticle",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textColor"
+      ],
+      "tolPx": 5
+    },
+    {
+      "id": "v7_arrest_d_cta",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "caught_arrest",
+      "figmaFrameId": "19:3996",
+      "figmaNodeId": "19:4062",
+      "selector": "#caughtRestart",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radius",
+        "figmaPad"
+      ],
+      "tolPx": 3
+    },
+    {
+      "id": "v8_hud_d_speed_box",
+      "wave": "hud",
+      "viewport": "desktop",
+      "state": "hud_summer",
+      "figmaFrameId": "18:807",
+      "figmaNodeId": "18:936",
+      "selector": "#speed",
+      "check": ["y", "h", "fontSize", "lineHeight"],
+      "tolPx": 2
+    },
+    {
+      "id": "v8_hud_m_speed_box",
+      "wave": "hud",
+      "viewport": "mobile",
+      "state": "hud_summer",
+      "figmaFrameId": "18:809",
+      "figmaNodeId": "18:1051",
+      "selector": "#speed",
+      "check": ["y", "h", "fontSize", "lineHeight"],
+      "tolPx": 2
+    },
+    {
+      "id": "v8_hud_d_fuel_bar",
+      "wave": "hud",
+      "viewport": "desktop",
+      "state": "hud_summer",
+      "figmaFrameId": "18:807",
+      "figmaNodeId": "18:874",
+      "selector": "#fuelBox .fbar",
+      "check": ["x", "y", "w", "h"],
+      "tolPx": 3
+    },
+    {
+      "id": "v8_hud_d_hp_bar",
+      "wave": "hud",
+      "viewport": "desktop",
+      "state": "hud_summer",
+      "figmaFrameId": "18:807",
+      "figmaNodeId": "18:883",
+      "selector": "#hpBox .fbar",
+      "check": ["x", "y", "w", "h"],
+      "tolPx": 3
+    },
+    {
+      "id": "v8_hud_d_toast_coins_coin",
+      "wave": "hud",
+      "viewport": "desktop",
+      "state": "hud_toasts",
+      "figmaFrameId": "19:3856",
+      "figmaNodeId": "22:4375",
+      "selector": "#comboBadgeCoins .coin",
+      "check": ["w", "h"],
+      "tolPx": 2
+    },
+    {
+      "id": "v8_hud_m_gas_tick_100",
+      "wave": "hud",
+      "viewport": "mobile",
+      "state": "hud_gas_mobile",
+      "figmaFrameId": "19:1378",
+      "figmaNodeId": "22:4380",
+      "selector": ".gas-ticks span:first-child",
+      "check": ["y", "fontSize", "lineHeight"],
+      "tolPx": 3
+    },
+    {
+      "id": "v8_hud_m_gas_tick_0",
+      "wave": "hud",
+      "viewport": "mobile",
+      "state": "hud_gas_mobile",
+      "figmaFrameId": "19:1378",
+      "figmaNodeId": "22:4378",
+      "selector": ".gas-ticks span:last-child",
+      "check": ["y", "fontSize", "lineHeight"],
+      "tolPx": 3
+    },
+    {
+      "id": "v8_rec_d_podium1_days",
+      "wave": "records",
+      "viewport": "desktop",
+      "state": "garage_records_full",
+      "figmaFrameId": "17:5559",
+      "figmaNodeId": "17:5710",
+      "selector": ".podium-card.rank-1 .podium-days",
+      "check": ["rightEdge", "y", "fontSize", "lineHeight"],
+      "tolPx": 3
+    },
+    {
+      "id": "v8_rec_m_podium1_days",
+      "wave": "records",
+      "viewport": "mobile",
+      "state": "garage_records_full",
+      "figmaFrameId": "18:624",
+      "figmaNodeId": "18:763",
+      "selector": ".podium-card.rank-1 .podium-days",
+      "check": ["rightEdge", "y", "fontSize", "lineHeight"],
+      "tolPx": 3
+    },
+    {
+      "id": "v8_rec_m_row4_nick",
+      "wave": "records",
+      "viewport": "mobile",
+      "state": "garage_records_full",
+      "figmaFrameId": "18:624",
+      "figmaNodeId": "18:777",
+      "selector": ".record-row .record-nick",
+      "check": ["x", "y"],
+      "tolPx": 3
+    },
+    {
+      "id": "v8_station_d_charge_pill",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "station_default",
+      "figmaFrameId": "19:2938",
+      "figmaNodeId": "19:3057",
+      "selector": "#station .station-card:first-of-type .gold-pill",
+      "check": ["h", "figmaPad", "figmaGap", "fontSize", "lineHeight"],
+      "tolPx": 2
+    },
+    {
+      "id": "v8_station_d_nocoins_ic",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "station_nocoins",
+      "figmaFrameId": "19:3075",
+      "figmaNodeId": "19:3155",
+      "selector": "#station .station-card:first-of-type .station-card-label .ico",
+      "check": ["y", "w", "h"],
+      "tolPx": 3
+    },
+    {
+      "id": "v8_over_d_victims_pill",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "over_default",
+      "figmaFrameId": "19:2190",
+      "figmaNodeId": "19:2308",
+      "selector": "#ovOwnVictims .gold-pill",
+      "check": ["h", "figmaPad", "figmaGap", "fontSize", "lineHeight"],
+      "tolPx": 2
+    },
+    {
+      "id": "v8_caught_d_fine1_pill",
+      "wave": "drawers",
+      "viewport": "desktop",
+      "state": "caught_fine",
+      "figmaFrameId": "19:3757",
+      "figmaNodeId": "19:3837",
+      "selector": "#caught .caught-fine-item:first-child .gold-pill",
+      "check": ["h", "figmaPad", "figmaGap", "fontSize", "lineHeight"],
+      "tolPx": 2
+    },
+    {
+      "id": "v8_kbm_d_badge_pill",
+      "wave": "kbm_nocoins",
+      "viewport": "desktop",
+      "state": "kbm_lesson",
+      "figmaFrameId": "3:1600",
+      "figmaNodeId": "17:1777",
+      "selector": "#osagoGameValue",
+      "check": ["h", "figmaPad", "figmaGap", "fontSize", "lineHeight"],
+      "tolPx": 2
+    }
+  ]
+}

@@ -1,133 +1,85 @@
 /* ==========================================================================
-   Figma Design Tokens & Bundled Cyrillic Webfonts (docs/ui/figma-spec.json)
+   Figma Design Tokens, Real Brand Fonts & 12-Column Grid System (v3.0)
+   Source of truth: docs/ui/figma-nodes-full.json & docs/ui/figma-grid.json
    ========================================================================== */
 
 @font-face {
-  font-family: 'Rubik';
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url('/fonts/display-rubik-700-cyr.woff2') format('woff2');
-  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
-}
-@font-face {
-  font-family: 'Rubik';
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url('/fonts/display-rubik-700-lat.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: 'Rubik';
-  font-style: normal;
-  font-weight: 800;
-  font-display: swap;
-  src: url('/fonts/display-rubik-800-cyr.woff2') format('woff2');
-  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
-}
-@font-face {
-  font-family: 'Rubik';
-  font-style: normal;
-  font-weight: 800;
-  font-display: swap;
-  src: url('/fonts/display-rubik-800-lat.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: 'Rubik';
+  font-family: 'Normalidad';
   font-style: normal;
   font-weight: 900;
   font-display: swap;
-  src: url('/fonts/display-rubik-900-cyr.woff2') format('woff2');
-  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
-}
-@font-face {
-  font-family: 'Rubik';
-  font-style: normal;
-  font-weight: 900;
-  font-display: swap;
-  src: url('/fonts/display-rubik-900-lat.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  src: url('/fonts/Normalidad-Black.ttf') format('truetype');
+  ascent-override: 100%;
+  descent-override: 32%;
+  line-gap-override: 0%;
 }
 
 @font-face {
-  font-family: 'Golos Text';
+  font-family: 'Suisse Intl';
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url('/fonts/body-golos-400-1.woff2') format('woff2');
-  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+  src: url('/fonts/SuisseIntl-Regular.ttf') format('truetype');
+  ascent-override: 98.6%;
+  descent-override: 31.1%;
+  line-gap-override: 0%;
 }
+
 @font-face {
-  font-family: 'Golos Text';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url('/fonts/body-golos-400-3.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: 'Golos Text';
+  font-family: 'Suisse Intl';
   font-style: normal;
   font-weight: 500;
   font-display: swap;
-  src: url('/fonts/body-golos-500-5.woff2') format('woff2');
-  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+  src: url('/fonts/SuisseIntl-Medium.ttf') format('truetype');
+  ascent-override: 98.6%;
+  descent-override: 31.1%;
+  line-gap-override: 0%;
 }
+
 @font-face {
-  font-family: 'Golos Text';
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-  src: url('/fonts/body-golos-500-7.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: 'Golos Text';
+  font-family: 'Suisse Intl';
   font-style: normal;
   font-weight: 600;
   font-display: swap;
-  src: url('/fonts/body-golos-600-9.woff2') format('woff2');
-  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+  src: url('/fonts/SuisseIntl-SemiBold.otf') format('opentype');
+  ascent-override: 98.6%;
+  descent-override: 31.1%;
+  line-gap-override: 0%;
 }
+
 @font-face {
-  font-family: 'Golos Text';
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url('/fonts/body-golos-600-11.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: 'Golos Text';
+  font-family: 'Suisse Intl';
   font-style: normal;
   font-weight: 700;
   font-display: swap;
-  src: url('/fonts/body-golos-700-13.woff2') format('woff2');
-  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
-}
-@font-face {
-  font-family: 'Golos Text';
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url('/fonts/body-golos-700-15.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  src: url('/fonts/SuisseIntl-Bold.ttf') format('truetype');
+  ascent-override: 98.6%;
+  descent-override: 31.1%;
+  line-gap-override: 0%;
 }
 
 :root {
-  /* Typography */
-  --font-display: 'Rubik', system-ui, sans-serif;
-  --font-body: 'Golos Text', system-ui, -apple-system, sans-serif;
+  /* Typography — exact Figma fonts */
+  --font-display: 'Normalidad', system-ui, sans-serif;
+  --font-body: 'Suisse Intl', system-ui, -apple-system, sans-serif;
+
+  /* Proportional Figma Unit (--u = 1px at 1280x714 artboard; scales cleanly on wide 1440p/1080p/4K) */
+  --u: 1px;
+
+  /* Figma Desktop 12-Column Stretch Grid (offset=64, gutter=20, 12 cols @ 1280x714) */
+  --grid-margin: calc(64 * var(--u));
+  --grid-gutter: calc(20 * var(--u));
+  --grid-col: calc((100vw - 2 * var(--grid-margin) - 11 * var(--grid-gutter)) / 12);
+  --grid-4col: calc(4 * var(--grid-col) + 3 * var(--grid-gutter));
+  --grid-6col: calc(6 * var(--grid-col) + 5 * var(--grid-gutter));
 
   /* Core Figma Color Tokens */
   --fg-surface: #ffffff;
   --fg-surface-muted: #f2f4f7;
-  --fg-glass-dark: rgba(9, 33, 53, 0.72);
-  --fg-glass-dark-solid: rgba(9, 33, 53, 0.88);
-  --fg-glass-inactive: rgba(9, 33, 53, 0.28);
-  --fg-scrim: rgba(27, 39, 54, 0.74);
+  --fg-glass-dark: rgba(9, 33, 53, 0.60);
+  --fg-glass-dark-solid: rgba(9, 33, 53, 0.90);
+  --fg-glass-inactive: rgba(9, 33, 53, 0.10);
+  --fg-scrim: rgba(32, 48, 74, 0.80);
 
   --fg-ink-dark: #20304a;
   --fg-ink-slate: #2e3d57;
@@ -137,13 +89,16 @@
   --fg-ink-white: #ffffff;
 
   --fg-primary: #3cb3e7;
-  --fg-primary-deep: #1676c8;
+  --fg-primary-deep: #156ac0;
   --fg-link: #2282cb;
   --fg-sky-line: #55bdec;
 
   --fg-gold-light: #fbf9e2;
   --fg-gold-top: #fae263;
   --fg-gold-default: #de8a07;
+  --fg-gold-solid: #dd8907;
+  --fg-gold-hover: #e59d2f;
+  --fg-gold-pressed-shadow: #bd7910;
 
   --fg-battery-a: #08f776;
   --fg-battery-b: #60fabd;
@@ -152,26 +107,27 @@
   --fg-body-b: #57eafd;
   --fg-body-c: #c7edff;
   --fg-danger: #e6513d;
-  --fg-danger-deep: #c93322;
+  --fg-danger-deep: #d71626;
 
   --fg-glow-info: #afe6ff;
   --fg-glow-danger: #ffc6af;
 
   --fg-border-light: #e4e9ee;
   --fg-border-pill: #c8d0da;
-  --fg-border-glass: rgba(136, 162, 185, 0.56);
-  --fg-border-glass-soft: rgba(76, 97, 116, 0.44);
+  --fg-border-glass: rgba(76, 97, 116, 1);
+  --fg-border-glass-soft: rgba(76, 97, 116, 0.40);
 
   /* Radii */
-  --r-sm: 16px;
-  --r-md: 24px;
+  --r-sm: calc(16 * var(--u));
+  --r-md: calc(24 * var(--u));
   --r-pill: 999px;
 
   /* Shadows */
-  --sh-drawer: 0 0 24px rgba(0, 0, 0, 0.25);
-  --sh-card: 0 4px 12px rgba(223, 214, 214, 0.25);
-  --sh-glass: 0 -8px 16px rgba(4, 38, 50, 0.20);
+  --sh-drawer: 0 0 calc(24 * var(--u)) rgba(0, 0, 0, 0.25);
+  --sh-card: 0 calc(4 * var(--u)) calc(12 * var(--u)) rgba(223, 214, 214, 0.25);
+  --sh-glass: 0 calc(-8 * var(--u)) calc(16 * var(--u)) rgba(4, 38, 50, 0.20);
   --sh-cta-text: 0 1px 2px rgba(13, 110, 156, 0.25);
+  --sh-cta-pressed: inset 0 calc(12 * var(--u)) calc(24 * var(--u)) #1672c2;
   --sh-bar-glow: 0 0 6px rgba(72, 219, 147, 0.50);
 
   /* Motion */
@@ -185,12 +141,34 @@
   --safe-b: env(safe-area-inset-bottom, 0px);
   --safe-l: env(safe-area-inset-left, 0px);
 
-  /* Shared gradients */
-  --grad-cta: radial-gradient(64% 96% at 28% 8%, #b6f1ff 0%, #58cbf6 38%, #2492db 74%, #1168bd 100%);
-  --grad-cta-hover: radial-gradient(64% 96% at 28% 8%, #c8f5ff 0%, #68d4fa 40%, #2a9ee8 76%, #1574cc 100%);
-  --grad-gold: linear-gradient(135deg, var(--fg-gold-top) 0%, var(--fg-gold-default) 100%);
+  /* Exact Figma 4x4 Mesh Gradients (12:963 Default, 12:965 Hover, 12:973 Pressed, 17:1787 Далее) */
+  --grad-cta:
+    radial-gradient(62% 112% at 6% 0%, #e6f7ff 0%, rgba(114, 207, 248, 0.88) 38%, rgba(60, 179, 231, 0) 76%),
+    radial-gradient(50% 85% at 96% 4%, rgba(121, 188, 255, 0.92) 0%, rgba(62, 145, 229, 0.45) 48%, rgba(21, 106, 192, 0) 80%),
+    radial-gradient(60% 96% at 60% 34%, rgba(91, 193, 237, 0.72) 0%, rgba(60, 179, 231, 0) 74%),
+    linear-gradient(180deg, #5bc1ed 0%, #3cb3e7 52%, #1d75c5 84%, #156ac0 100%);
+  --grad-cta-hover:
+    radial-gradient(66% 118% at 14% 0%, #e6f7ff 0%, #b6e9ff 34%, rgba(129, 207, 240, 0.75) 56%, rgba(60, 179, 231, 0) 82%),
+    radial-gradient(50% 85% at 96% 4%, rgba(121, 188, 255, 0.95) 0%, rgba(62, 145, 229, 0.48) 48%, rgba(21, 106, 192, 0) 80%),
+    radial-gradient(60% 96% at 60% 34%, rgba(129, 207, 240, 0.78) 0%, rgba(60, 179, 231, 0) 74%),
+    linear-gradient(180deg, #72cff8 0%, #3cb3e7 52%, #1d75c5 84%, #156ac0 100%);
+  --grad-gold: linear-gradient(164deg, #fae263 0%, #eca922 52%, #de8a07 100%);
   --grad-silver: linear-gradient(135deg, #fffef6 0%, #d6cfc4 100%);
   --grad-bronze: linear-gradient(135deg, #ad8161 0%, #8c5028 100%);
   --grad-battery: linear-gradient(90deg, var(--fg-battery-a) 0%, var(--fg-battery-b) 86%, var(--fg-battery-c) 100%);
   --grad-body: linear-gradient(90deg, var(--fg-body-a) 0%, var(--fg-body-b) 86%, var(--fg-body-c) 100%);
+}
+
+/* Proportional desktop scaling above Figma's 1280x714 artboard (L-046) */
+@media (min-width: 1281px) and (orientation: landscape) {
+  :root {
+    --u: clamp(1px, min(calc(100vw / 1280), calc(100vh / 714)), 1.65px);
+  }
+}
+
+/* Mobile & compact screens keep 1px base unit */
+@media (orientation: portrait), (max-width: 1024px) {
+  :root {
+    --u: 1px;
+  }
 }

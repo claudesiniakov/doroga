@@ -103,6 +103,9 @@ async function main() {
     volSlider.style.setProperty('--vol-pct', `${pct}%`);
     volVal.textContent = `${pct}%`;
     $('pauseAudioTitle').textContent = off ? 'Звук выключен' : 'Звук включён';
+    $('pauseAudioCard').classList.toggle('is-muted', off);
+    $('pauseVolWrap').hidden = off;
+    $('pauseVolScale').hidden = off;
     for (const btn of muteBtns) {
       btn.innerHTML = off ? ICON.soundOff : ICON.soundOn;
       if (btn.id === 'pauseMute') btn.querySelector('img')?.classList.add('ico-muted');
@@ -195,7 +198,7 @@ async function main() {
     notify('Графика восстановлена');
   };
   let pmrem: THREE.PMREMGenerator | undefined = new THREE.PMREMGenerator(renderer.gl);
-  if (!SHOT) {
+  if (params.has('debug')) {
     const built = new Date(__BUILD_TIME__);
     const stamp = new Intl.DateTimeFormat('ru-RU', {
       day: '2-digit', month: '2-digit', year: 'numeric',
@@ -526,7 +529,7 @@ async function main() {
     const slides = [...slidesEl.querySelectorAll<HTMLElement>('.slide')];
     const tabsEl = $('tabs');
     tabsEl.innerHTML = slides.map((slide, i) =>
-      `<button type="button" id="home-tab-${i}" data-i="${i}" role="tab" aria-controls="home-slide-${i}">${slide.dataset.name}</button>`).join('');
+      `<button type="button" id="home-tab-${i}" data-i="${i}" role="tab" aria-controls="home-slide-${i}"><span class="tab-label">${slide.dataset.name}</span></button>`).join('');
     const tabs = [...tabsEl.querySelectorAll('button')];
     slides.forEach((slide, i) => {
       slide.id = `home-slide-${i}`;
@@ -847,9 +850,12 @@ async function main() {
 
   const openNoCoinsModal = (policyName: string, price: number) => {
     const remain = Math.max(0, wallet - insCost());
+    const havePair = document.createElement('span');
+    havePair.className = 'nowrap-price';
+    havePair.append('У\u00A0вас', coinPill(remain, true));
     $('noCoinsBody').replaceChildren(
-      `На ${policyName} вам не хватает монет. У вас `,
-      coinPill(remain, true),
+      `На ${policyName} вам не хватает монет. `,
+      havePair,
       ' монет, а полис стоит ',
       coinPill(price, true),
     );
@@ -912,6 +918,8 @@ async function main() {
     $('insKasko').setAttribute('aria-pressed', String(ins.kasko));
     $('insOsago').setAttribute('aria-pressed', String(ins.osago));
     $('slides').classList.toggle('has-selection', ins.osago || ins.kasko);
+    $('slides').classList.toggle('has-osago', ins.osago);
+    $('slides').classList.toggle('has-kasko', ins.kasko);
     $('osagoPrice').textContent = String(oPrice);
     $('osagoOption').classList.toggle('locked', osagoLocked);
     const needBadge = $('osagoNeedBadge');
@@ -934,9 +942,6 @@ async function main() {
   let kbmTrigger: HTMLElement | null = null;
   const lesson = $('osagoLesson');
   const kbmReference = $('osagoKbmTable');
-  const referenceTable = $('osagoLessonTable');
-  const lessonDetails = $<HTMLDetailsElement>('osagoDetails');
-  const lessonBack = $<HTMLButtonElement>('osagoBack');
   const lessonNext = $<HTMLButtonElement>('osagoNext');
   const formatFactor = (factor: number) => String(factor).replace('.', ',');
 
@@ -948,6 +953,7 @@ async function main() {
 
   const renderOsagoCard = () => {
     const card = OSAGO_LESSON[lessonIndex];
+    const isFinal = lessonIndex === OSAGO_LESSON.length - 1;
     lesson.hidden = false;
     $('kbmTitle').textContent = 'КАК СЧИТАЕТСЯ СТОИМОСТЬ?';
     $('osagoCount').textContent = `${lessonIndex + 1} / ${OSAGO_LESSON.length}`;
@@ -955,7 +961,8 @@ async function main() {
     OSAGO_LESSON.forEach(({ factor }, index) => {
       const chip = document.createElement('button');
       chip.type = 'button';
-      chip.className = `osago-factor${index === lessonIndex ? ' current' : ''}`;
+      const stateCls = index === lessonIndex ? ' current' : (index < lessonIndex ? ' passed' : '');
+      chip.className = `osago-factor${stateCls}`;
       chip.textContent = factor;
       chip.setAttribute('aria-current', String(index === lessonIndex));
       chip.addEventListener('click', () => {
@@ -978,41 +985,25 @@ async function main() {
     $('osagoExplanation').textContent = card.explanation;
     const example = formatFactor(osagoFactors(kbm)[lessonIndex]);
     const gv = $('osagoGameValue');
-    if (lessonIndex === 0) {
-      gv.replaceChildren(Object.assign(document.createElement('span'), { className: 'coin' }), `В ИГРЕ ВСЕГДА ${example}`);
+    const coinEl = Object.assign(document.createElement('span'), { className: 'coin' });
+    coinEl.setAttribute('aria-hidden', 'true');
+    if (card.factor === 'КБМ') {
+      const kbmLabel = kbm === KBM_START ? `В игре на старте ${example}` : `В игре сейчас ${example}`;
+      gv.replaceChildren(coinEl, kbmLabel);
     } else {
-      gv.replaceChildren(`В ИГРЕ: ${card.factor} = ${example}`);
+      gv.replaceChildren(coinEl, `В игре всегда ${example}`);
     }
-    lessonBack.disabled = lessonIndex === 0;
-    lessonBack.hidden = lessonIndex === 0;
-    lessonNext.textContent = lessonIndex === OSAGO_LESSON.length - 1 ? 'Понятно' : 'Далее';
-    referenceTable.replaceChildren();
-    lessonDetails.open = false;
-    const isKbm = card.factor === 'КБМ';
-    kbmReference.hidden = !isKbm;
-    referenceTable.hidden = !card.table;
-    lessonDetails.hidden = !isKbm && !card.table;
-    if (isKbm) {
-      $('osagoTableTitle').textContent = 'Таблица КБМ';
-    } else if (card.table) {
-      $('osagoTableTitle').textContent = card.table.title;
-      const table = document.createElement('table');
-      table.className = 'kbm-table';
-      table.setAttribute('aria-label', card.table.title);
-      const head = table.createTHead().insertRow();
-      for (const label of card.table.headers) {
-        const column = document.createElement('th');
-        column.scope = 'col';
-        column.textContent = label;
-        head.append(column);
-      }
-      const body = table.createTBody();
-      for (const values of card.table.rows) {
-        const row = body.insertRow();
-        for (const value of values) row.insertCell().textContent = value;
-      }
-      referenceTable.append(table);
-    }
+    const cardBox = document.querySelector<HTMLElement>('#kbm .osago-card-box');
+    cardBox?.classList.toggle('is-final', isFinal);
+    const actionsRow = document.querySelector<HTMLElement>('#kbm .osago-actions');
+    if (actionsRow) actionsRow.hidden = isFinal;
+    lessonNext.hidden = isFinal;
+    lessonNext.textContent = 'Далее';
+    const skipRow = document.querySelector<HTMLElement>('#kbm .osago-skip-row');
+    if (skipRow) skipRow.hidden = isFinal;
+    $('osagoSkip').hidden = isFinal;
+    $('osagoFinalFooter').hidden = !isFinal;
+    kbmReference.hidden = true;
   };
 
   const startOsagoLesson = () => {
@@ -1098,11 +1089,7 @@ async function main() {
   $('kbmWhy').addEventListener('click', () => openKbmWhy($('kbmWhy')));
   $('kbmWhyOk').addEventListener('click', closeKbm);
   $('osagoSkip').addEventListener('click', closeKbm);
-  lessonBack.addEventListener('click', () => {
-    lessonIndex--;
-    renderOsagoCard();
-    if (lessonBack.disabled) lessonNext.focus();
-  });
+  $('osagoDoneGo').addEventListener('click', closeKbm);
   lessonNext.addEventListener('click', () => {
     if (lessonIndex + 1 === OSAGO_LESSON.length) closeKbm();
     else { lessonIndex++; renderOsagoCard(); }
@@ -1153,12 +1140,15 @@ async function main() {
     repairBtn.disabled = !canRepair;
     repairBtn.textContent = kasko ? 'Починить' : 'Отремонтировать';
 
-    $('stPvuRow').hidden = pvuPct <= 0 || kasko || repairNeed <= 0;
+    const hasPvu = !(pvuPct <= 0 || kasko || repairNeed <= 0);
+    $('stPvuRow').hidden = !hasPvu;
     if (pvuPct > 0) $('stPvuVal').textContent = `+${pvuPct}% бесплатно`;
 
     // Coral danger glow when player needs service but cannot afford anything (Figma 19:3075)
     const blockedNoCoins = (chargeNeed > 0 && !canCharge) && (repairNeed > 0 ? !canRepair : true);
     $('stationDrawer').classList.toggle('glow-danger', blockedNoCoins);
+    $('stationDrawer').classList.toggle('has-pvu', hasPvu);
+    $('stWalletLine').hidden = blockedNoCoins && spendable <= 0;
   };
   const onStation: NonNullable<DriveScene['onStation']> = () => {
     stationService = drive.health <= 0 ? 'repair' : drive.fuel <= 0 ? 'charge' : 'repair';
@@ -1394,8 +1384,12 @@ async function main() {
   const showCombo = (nodes: (string | Node)[], gold = false, ms = 1650) => {
     const el = gold ? comboBadgeCoins : comboBadge;
     const wrapped = nodes.map((n) => {
-      if (typeof n !== 'string') return n;
+      if (typeof n !== 'string') {
+        if (n instanceof HTMLElement && !n.classList.contains('coin')) n.classList.add('combo-ic');
+        return n;
+      }
       const sp = document.createElement('span');
+      sp.className = 'combo-txt';
       sp.textContent = n;
       return sp;
     });
@@ -1576,6 +1570,8 @@ async function main() {
     $('ovAgainLabel').textContent = 'Новый заезд';
     const ch = lastKbmChange;
     $('ovKbmRow').hidden = !ch;
+    const hasExtraRows = !$('ovOsagoRow').hidden || !$('ovKaskoRow').hidden || !$('ovKbmRow').hidden;
+    $('over').classList.toggle('is-compact', hasExtraRows);
     if (ch) $('ovKbm').replaceChildren(...(ch.from === ch.to ? [`класс ${KBM[ch.to].cls} (без изменений)`]
       : [`класс ${KBM[ch.from].cls} → ${KBM[ch.to].cls}`]));
     show('hud', 'over');
@@ -2288,18 +2284,28 @@ if (!SHOT) {
         show('loading');
         return;
       }
-      if (id === 'garage_insurance' || id === 'garage_osago_selected' || id === 'garage_black' || id === 'garage_records_empty' || id === 'garage_records_full' || id === 'kbm_lesson' || id === 'kbm_why') {
+      if (
+        id === 'garage_insurance' || id === 'garage_osago_selected' || id === 'menu_kasko' || id === 'menu_both' || id === 'menu_muted'
+        || id === 'garage_black' || id === 'garage_records_empty' || id === 'garage_records_full'
+        || id === 'kbm_lesson' || id === 'kbm_kt' || id === 'kbm_kbm' || id === 'kbm_kvs' || id === 'kbm_km' || id === 'kbm_ko' || id === 'kbm_ks'
+        || id === 'kbm_why' || id === 'no_coins_modal'
+      ) {
         uiDriveMode = '';
-        wallet = 40;
+        wallet = id === 'no_coins_modal' ? 2 : (id === 'menu_both' ? 100 : 40);
         kbm = KBM_START;
-        ins.osago = id === 'garage_osago_selected';
-        ins.kasko = false;
+        ins.osago = id === 'garage_osago_selected' || id === 'menu_both';
+        ins.kasko = id === 'menu_kasko' || id === 'menu_both';
+        audio.setMuted(id === 'menu_muted');
+        syncAudioUI();
         applyCarColor(id === 'garage_black' ? 'black' : 'white');
         enterGarage();
         applyLivery();
         renderIns();
-        if (id === 'garage_insurance' || id === 'garage_osago_selected' || id === 'garage_black') {
+        if (id === 'garage_insurance' || id === 'garage_osago_selected' || id === 'menu_kasko' || id === 'menu_both' || id === 'menu_muted' || id === 'garage_black') {
           openInsuranceTab();
+        } else if (id === 'no_coins_modal') {
+          openInsuranceTab();
+          openNoCoinsModal('Каско', kaskoPrice);
         } else if (id === 'garage_records_empty') {
           openRecordsTab();
           $('recordsEmpty').hidden = false;
@@ -2317,8 +2323,11 @@ if (!SHOT) {
             { id: 6, nickname: 'Любитель чёрной машины', daysText: '530 дней' },
             { id: 7, nickname: 'ШоссеМастер', daysText: '511 дней' },
           ]);
-        } else if (id === 'kbm_lesson') {
+        } else if (id === 'kbm_lesson' || id === 'kbm_kt' || id === 'kbm_kbm' || id === 'kbm_kvs' || id === 'kbm_km' || id === 'kbm_ko' || id === 'kbm_ks') {
           openKbm(null);
+          const stepMap: Record<string, number> = { kbm_lesson: 0, kbm_kt: 1, kbm_kbm: 2, kbm_kvs: 3, kbm_km: 4, kbm_ko: 5, kbm_ks: 6 };
+          lessonIndex = stepMap[id] ?? 0;
+          renderOsagoCard();
         } else if (id === 'kbm_why') {
           lastKbmChange = { from: 3, to: 1 };
           openKbmWhy($('kbmWhy'));
@@ -2328,16 +2337,20 @@ if (!SHOT) {
       }
       if (id === 'garage_renewal_damaged') {
         uiDriveMode = '';
+        audio.setMuted(false);
+        syncAudioUI();
         await ensureUiDrive(false);
         openTestRenewal(2, 55, 62, false);
         frame(1 / 60);
         return;
       }
       if (
-        id === 'hud_summer' || id === 'hud_winter' || id === 'hud_police_siren'
-        || id === 'hud_service_soon' || id === 'hud_service_open'
+        id === 'hud_summer' || id === 'hud_winter' || id === 'hud_gas_mobile' || id === 'hud_police_siren'
+        || id === 'hud_service_soon' || id === 'hud_service_enter' || id === 'hud_service_open'
         || id === 'hud_damage' || id === 'hud_streak' || id === 'hud_toasts'
       ) {
+        audio.setMuted(false);
+        syncAudioUI();
         await ensureUiDrive(id === 'hud_winter');
         $('ctrlHint').classList.add('hide');
         $('touchHint').classList.add('hide');
@@ -2350,6 +2363,14 @@ if (!SHOT) {
         $('toast').classList.remove('on', 'ok', 'is-chase');
         $('comboBadge').classList.remove('on');
         $('comboBadgeCoins').classList.remove('on');
+        const pedGas = $('pedGas');
+        pedGas.classList.toggle('collapsed', id !== 'hud_gas_mobile');
+        pedGas.classList.toggle('on', id === 'hud_gas_mobile');
+        pedGas.style.setProperty('--g', id === 'hud_gas_mobile' ? '0.9' : '0');
+        const gasFill = pedGas.querySelector<HTMLElement>('.gas-fill');
+        if (gasFill) gasFill.style.height = id === 'hud_gas_mobile' ? '85%' : '0%';
+        const gasNum = pedGas.querySelector<HTMLElement>('.gas-val b');
+        if (gasNum) gasNum.textContent = id === 'hud_gas_mobile' ? '90' : '0';
         setBanner('');
         if (id === 'hud_police_siren') {
           $('policeFlash').hidden = false;
@@ -2357,6 +2378,8 @@ if (!SHOT) {
           showChaseBanner('За вами погоня!', 'Если сбавите скорость, вас остановят');
         } else if (id === 'hud_service_soon') {
           setBanner(neonBanner(ICON.zap, 'Скоро автосервис', 'Держитесь около обочины, если хотите заехать', 'ЧЕРЕЗ 14 ДНЕЙ'), false);
+        } else if (id === 'hud_service_enter') {
+          setBanner(neonBanner(ICON.zap, 'Заезжаем в автосервис', 'Нажмите ←, чтобы вернуться на обочину'), false);
         } else if (id === 'hud_service_open') {
           setBanner(neonBanner(ICON.zapWarn, 'Нужно в автосервис', 'Сверните на обочину, чтобы заехать в автосервис'), true);
         } else if (id === 'hud_damage') {
@@ -2386,9 +2409,13 @@ if (!SHOT) {
         }
         return;
       }
+      audio.setMuted(id === 'pause_muted');
+      syncAudioUI();
       await ensureUiDrive(false);
-      if (id === 'pause') {
+      if (id === 'pause' || id === 'pause_muted') {
         pause();
+        audio.setMuted(id === 'pause_muted');
+        syncAudioUI();
       } else if (id === 'police_check') {
         scene.insurance.osago = false;
         onPoliceCheck();
@@ -2401,16 +2428,16 @@ if (!SHOT) {
         scene.policePaid = id === 'protocol_debt' ? 3 : POLICE_FINE;
         onPolice();
       } else if (id === 'caught_fine') {
-        onCaught({ arrested: false, catchNo: 1, chaseFine: 10, noOsagoFine: 8, totalFine: 18, debtAfter: 6, chaseCrashes: 0, reason: 'first_fine' });
+        onCaught({ arrested: false, catchNo: 1, chaseFine: 10, noOsagoFine: 8, totalFine: 18, debtAfter: 0, chaseCrashes: 0, reason: 'first_fine' });
       } else if (id === 'caught_arrest') {
         onCaught({ arrested: true, catchNo: 3, chaseFine: 0, noOsagoFine: 0, totalFine: 0, debtAfter: 0, chaseCrashes: 1, reason: 'crash' });
-      } else if (id === 'station_repair_pvu' || id === 'station_charge') {
-        scene.health = id === 'station_charge' ? 29 : 54;
-        scene.fuel = id === 'station_charge' ? 29 : 38;
-        scene.coins = id === 'station_charge' ? 0 : 26;
+      } else if (id === 'station_default' || id === 'station_nocoins' || id === 'station_repair_pvu' || id === 'station_charge') {
+        scene.health = id === 'station_repair_pvu' ? 54 : 29;
+        scene.fuel = id === 'station_repair_pvu' ? 38 : 29;
+        scene.coins = (id === 'station_nocoins' || id === 'station_charge') ? 0 : 26;
         scene.insurance.kasko = false;
-        scene.insurance.osago = true;
-        (scene as unknown as { osagoRepairCredit: number }).osagoRepairCredit = id === 'station_charge' ? 0 : 20;
+        scene.insurance.osago = id === 'station_repair_pvu';
+        (scene as unknown as { osagoRepairCredit: number }).osagoRepairCredit = id === 'station_repair_pvu' ? 20 : 0;
         onStation('repair');
         stationService = id === 'station_charge' ? 'charge' : 'repair';
         updateStation();
@@ -2421,25 +2448,36 @@ if (!SHOT) {
         scene.insurance.kasko = id === 'breakdown_kasko';
         scene.coins = id === 'breakdown_kasko' ? 12 : 4;
         onEmpty();
-      } else if (id === 'over_total' || id === 'over_record') {
+      } else if (id === 'over_default' || id === 'over_nick_ok' || id === 'over_nick_err' || id === 'over_total' || id === 'over_record') {
+        const isFigmaOver = id === 'over_default' || id === 'over_nick_ok' || id === 'over_nick_err';
         scene.endReason = id === 'over_total' ? 'wreck' : 'charge';
         (scene as unknown as { headOnWreck: boolean }).headOnWreck = id === 'over_total';
-        scene.payouts.hadOsago = true;
+        scene.payouts.hadOsago = !isFigmaOver;
         scene.payouts.hadKasko = id === 'over_total';
-        scene.payouts.osago = 36;
+        scene.payouts.osago = isFigmaOver ? 0 : 36;
         scene.payouts.kasko = id === 'over_total' ? 24 : 0;
-        scene.payouts.ownVictims = 12;
-        scene.payouts.ownService = 8;
+        scene.payouts.ownVictims = isFigmaOver ? 30 : 12;
+        scene.payouts.ownService = isFigmaOver ? 50 : 8;
         runCrashes = id === 'over_total' ? 2 : 0;
-        activeRunSeconds = id === 'over_record' ? 142 : 0;
-        lastKbmChange = { from: 3, to: 2 };
+        activeRunSeconds = isFigmaOver ? 16 : (id === 'over_record' ? 142 : 0);
+        lastKbmChange = isFigmaOver ? null : { from: 3, to: 2 };
         showRunSummary();
-        if (id === 'over_record') {
+        if (isFigmaOver || id === 'over_record') {
+          rankedSummary = undefined;
+          if (isFigmaOver) $('ovTitle').textContent = 'ЗАЕЗД ЗАВЕРШЁН';
           recordForm.hidden = false;
           recordNickname.disabled = false;
           recordEmail.disabled = false;
-          recordNickname.value = 'Осагонатор';
-          recordStatus.hidden = true;
+          recordNickname.value = id === 'over_default' ? '' : (id === 'over_nick_err' ? 'Хрен' : 'Осагонатор');
+          $('nickFieldWrap').classList.toggle('is-error', id === 'over_nick_err');
+          if (id === 'over_nick_err') {
+            recordStatus.textContent = 'Такой ник не подойдёт, выбери другой';
+            recordStatus.classList.add('is-error');
+            recordStatus.hidden = false;
+          } else {
+            recordStatus.classList.remove('is-error');
+            recordStatus.hidden = true;
+          }
         }
       } else if (id === 'year_report_debt') {
         state = 'yearReport';

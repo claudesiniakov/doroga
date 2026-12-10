@@ -387,7 +387,7 @@ export class DriveScene {
   health = 100;
   insurance = { kasko: false, osago: false, osagoPrice: 10 };
   /** Причина конца заезда. */
-  endReason: 'charge' | 'wreck' | 'year' | null = null;
+  endReason: 'charge' | 'wreck' | 'year' | 'arrest' | null = null;
   onStation?: (kind: ExitKind) => void;
   onEmpty?: () => void;
   onYearEnd?: () => void;
@@ -1968,7 +1968,10 @@ export class DriveScene {
       debtAfter: this.coins < 0 ? -this.coins : 0,
     };
     // При аресте (конец заезда) немедленно гасим флаг активной погони, чтобы таймеры HUD не возвращали баннер погони.
-    if (arrested) this.chase.active = false;
+    if (arrested) {
+      this.chase.active = false;
+      this.endReason = 'arrest';
+    }
     this.lastCaughtOutcome = outcome;
     return outcome;
   }

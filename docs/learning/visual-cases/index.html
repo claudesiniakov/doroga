@@ -21,7 +21,7 @@
 </head>
 <body>
   <h1>Wall of Shame vs Gold Standard — Выученные уроки (doroga)</h1>
-  <p>Всего уроков: 45. Обновлено: 2026-12-09T10:23:15.138Z</p>
+  <p>Всего уроков: 57. Обновлено: 2026-12-10T11:18:02.874Z</p>
   
       <section class="card status-proven">
         <header>
@@ -533,30 +533,30 @@
         </div>
       </section>
 
-      <section class="card status-proven">
+      <section class="card status-recurred">
         <header>
           <span class="id">L-038</span>
           <span class="domain">ui / blocker-defect</span>
-          <span class="badge">PROVEN (x3)</span>
+          <span class="badge">RECURRED (x7)</span>
         </header>
         <p><strong>Симптом:</strong> :</p>
         <p><strong>Правило:</strong> Tighten vertical spacing/row heights in #over and ensure title + 5 stat rows + 2-column Nickname/Email inputs + footer fit cleanly inside 720px height without clipping, matching docs/ui/figma-bench/over_nick_ok.png.</p>
-        <p><strong>Гейт:</strong> <code>ui-qa.mjs DRAWER_CONTENT_CLIPPED + HUD_OVERLAP (#insChips/#toast/#comboBadge) 72/72 PASS + Blind Figma UI Critic R2 SHIP (9.4/10, 0 blockers, 0 majors)</code></p>
+        <p><strong>Гейт:</strong> <code>ui-qa.mjs capture (127/127 PASS, 0 warnings, KASKO_REPAIR_CLIPPED=0, OSAGO_BADGE_CLIPPED=0) + Blind UI Critic v3 R3 SHIP (9.6/10, 0 blockers, 0 majors)</code></p>
         <div class="pair">
           <div class="col bad"><h4>BAD (Забраковано)</h4><div class="empty">Нет кадра</div></div>
           <div class="col good"><h4>GOOD (Эталон)</h4><img src="L-038_good.png" alt="GOOD"></div>
         </div>
       </section>
 
-      <section class="card status-proven">
+      <section class="card status-recurred">
         <header>
           <span class="id">L-039</span>
           <span class="domain">ui / major-defect</span>
-          <span class="badge">PROVEN (x8)</span>
+          <span class="badge">RECURRED (x21)</span>
         </header>
         <p><strong>Симптом:</strong> :</p>
         <p><strong>Правило:</strong> Keep the header to 2 lines like Figma caught_fine_desktop.png and tighten vertical gaps (plus safe scrollable body clearance above the footer) so all footnote lines remain fully visible.</p>
-        <p><strong>Гейт:</strong> <code>ui-qa.mjs DRAWER_CONTENT_CLIPPED + kbd-nav focus-visible + Rubik 700/800 + 72/72 PASS + Blind Figma UI Critic R4 SHIP (9.5/10, 0 blockers, 0 majors)</code></p>
+        <p><strong>Гейт:</strong> <code>ui-qa.mjs node-diff (14/14 PASS incl. STATION_PVU_NO_CLIP_714, HEADING_LINE_WRAPS_FIGMA, KBM_BADGE_NO_TNUM) + Blind UI Critic v3 R3 SHIP (9.6/10, 0 blockers, 0 majors)</code></p>
         <div class="pair">
           <div class="col bad"><h4>BAD (Забраковано)</h4><div class="empty">Нет кадра</div></div>
           <div class="col good"><h4>GOOD (Эталон)</h4><img src="L-039_good.png" alt="GOOD"></div>
@@ -650,6 +650,186 @@
         <div class="pair">
           <div class="col bad"><h4>BAD (Забраковано)</h4><img src="L-045_bad.png" alt="BAD"></div>
           <div class="col good"><h4>GOOD (Эталон)</h4><img src="L-045_good.png" alt="GOOD"></div>
+        </div>
+      </section>
+
+      <section class="card status-proven">
+        <header>
+          <span class="id">L-046</span>
+          <span class="domain">ui / column-grid-and-wide-desktop-scale</span>
+          <span class="badge">PROVEN (x1)</span>
+        </header>
+        <p><strong>Симптом:</strong> Menu card, drawer, and fonts look microscopic on wide desktop monitors (1920x1080) because widths were hardcoded to 371px/606px instead of Figma column grid</p>
+        <p><strong>Правило:</strong> Bind menu card, launch dock, and drawer widths to Figma column grid with proportional desktop scaling (--ui-scale) from 1280x714 to 1920x1080+; gate 1920x1080 column ratios in ui-qa.mjs node-diff</p>
+        <p><strong>Гейт:</strong> <code>ui-qa.mjs node-diff COLUMN_GRID_WIDE_1920_MENU (556px=29.0%) + DRAWER (909px=47.3%) + Blind UI Critic v3 R3 SHIP (9.6/10)</code></p>
+        <div class="pair">
+          <div class="col bad"><h4>BAD (Забраковано)</h4><img src="L-046_bad.jpg" alt="BAD"></div>
+          <div class="col good"><h4>GOOD (Эталон)</h4><img src="L-046_good.png" alt="GOOD"></div>
+        </div>
+      </section>
+
+      <section class="card status-proven">
+        <header>
+          <span class="id">L-047</span>
+          <span class="domain">ui / glass-tab-double-compositing-artifact</span>
+          <span class="badge">PROVEN (x1)</span>
+        </header>
+        <p><strong>Симптом:</strong> Visible dark overlap seam and double-blur artifact between folder tabs and card body, plus menu height jumps when clicking Rating tab</p>
+        <p><strong>Правило:</strong> NEVER overlap two semi-transparent glass/backdrop-filter layers; render folder tabs and car tabs with single-pass non-overlapping geometry and lock menu card height from title-gap down to 64px bottom so Insurance and Rating tabs have 0px height jump</p>
+        <p><strong>Гейт:</strong> <code>ui-qa.mjs node-diff OVERLAPPING_TRANSLUCENT_SIBLINGS (per-button mask + real blur(24px)) + TAB_HEIGHT_JUMP (delta=0px) + MENU_BOTTOM_MARGIN_64PX (64px) + Blind UI Critic v3 R3 SHIP (9.6/10)</code></p>
+        <div class="pair">
+          <div class="col bad"><h4>BAD (Забраковано)</h4><img src="L-047_bad.jpg" alt="BAD"></div>
+          <div class="col good"><h4>GOOD (Эталон)</h4><img src="L-047_good.png" alt="GOOD"></div>
+        </div>
+      </section>
+
+      <section class="card status-proven">
+        <header>
+          <span class="id">L-048</span>
+          <span class="domain">ui / component-states-from-figma-kit</span>
+          <span class="badge">PROVEN (x1)</span>
+        </header>
+        <p><strong>Симптом:</strong> Missing Figma hover/active/pressed states and unwanted circular hover effect on drawer close X button</p>
+        <p><strong>Правило:</strong> Extract exact hover/active/pressed/disabled states from Figma canonical pages/components; remove hover background from .drawer-close; verify interactive states via Playwright hover/down in ui-qa.mjs node-diff</p>
+        <p><strong>Гейт:</strong> <code>ui-qa.mjs node-diff DRAWER_CLOSE_NO_HOVER (bgAlpha=0) + exact Figma 4x4 mesh/checkbox/badge states + Blind UI Critic v3 R3 SHIP (9.6/10)</code></p>
+        <div class="pair">
+          <div class="col bad"><h4>BAD (Забраковано)</h4><img src="L-048_bad.jpg" alt="BAD"></div>
+          <div class="col good"><h4>GOOD (Эталон)</h4><img src="L-048_good.png" alt="GOOD"></div>
+        </div>
+      </section>
+
+      <section class="card status-proven">
+        <header>
+          <span class="id">L-049</span>
+          <span class="domain">ui / rating-podium-trophy-and-price-pill-transparency</span>
+          <span class="badge">PROVEN (x1)</span>
+        </header>
+        <p><strong>Симптом:</strong> Rating podium trophies are misaligned/clipped left and OSAGO price pill left half has opaque dark fill instead of transparent glass</p>
+        <p><strong>Правило:</strong> Match 17:5559 exact trophy boxes and podium spacing 1:1 from Figma API, and keep .osago-price-half and .kasko-price-pill backgrounds transparent per Figma</p>
+        <p><strong>Гейт:</strong> <code>ui-qa.mjs node-diff PRICE_PILL_TRANSPARENT (alpha=0) + PODIUM_TROPHY_FIGMA_EXACT_17_5559 (-47px, 118x108) + Blind UI Critic v3 R3 SHIP (9.6/10)</code></p>
+        <div class="pair">
+          <div class="col bad"><h4>BAD (Забраковано)</h4><img src="L-049_bad.png" alt="BAD"></div>
+          <div class="col good"><h4>GOOD (Эталон)</h4><img src="L-049_good.png" alt="GOOD"></div>
+        </div>
+      </section>
+
+      <section class="card status-proven">
+        <header>
+          <span class="id">L-050</span>
+          <span class="domain">ui / kbm-wizard-figma-exact-copy-and-fixed-height</span>
+          <span class="badge">PROVEN (x1)</span>
+        </header>
+        <p><strong>Симптом:</strong> KBM drawer shows unwanted Back button and collapsible tariff tables, wrong badge text (В ИГРЕ: КТ = 1), wrong Next button gradient, missing step-7 Поехали CTA, and jumping card height</p>
+        <p><strong>Правило:</strong> Remove Back button and collapsible details tables from #kbm (keep concise ranges in card body text); match all 7 Figma frames (3 pill states, exact coin badges, fixed card height, Next gradient, step-7 primary Поехали CTA)</p>
+        <p><strong>Гейт:</strong> <code>ui-qa.mjs node-diff KBM_WIZARD_FIDELITY (cardH=[209x6], delta=0px, back=false, details=false, step7Go=true) + KBM_BADGE_NO_TNUM (186px vs 184px Figma) + Blind UI Critic v3 R3 SHIP (9.6/10)</code></p>
+        <div class="pair">
+          <div class="col bad"><h4>BAD (Забраковано)</h4><img src="L-050_bad.jpg" alt="BAD"></div>
+          <div class="col good"><h4>GOOD (Эталон)</h4><img src="L-050_good.png" alt="GOOD"></div>
+        </div>
+      </section>
+
+      <section class="card status-proven">
+        <header>
+          <span class="id">L-051</span>
+          <span class="domain">ui / speedometer-calendar-overlap-and-assets</span>
+          <span class="badge">PROVEN (x1)</span>
+        </header>
+        <p><strong>Симптом:</strong> Speedometer dial bleeds through/below calendar pill and speedometer rings/assets look washed out compared to Figma</p>
+        <p><strong>Правило:</strong> Extract full-depth Figma speedometer assets without depth=6 truncation and cleanly mask/overlap speedometer behind calendar pill at exact Figma coordinates so dial never bleeds through or below</p>
+        <p><strong>Гейт:</strong> <code>ui-qa.mjs node-diff SPEEDO_CALENDAR_MASK (calZ=3&gt;spZ=1, overlap=61px, bottomClip=56px, visualLeak=-49px, staticGlow=false) + Blind UI Critic v3 R3 SHIP (9.6/10)</code></p>
+        <div class="pair">
+          <div class="col bad"><h4>BAD (Забраковано)</h4><img src="L-051_bad.jpg" alt="BAD"></div>
+          <div class="col good"><h4>GOOD (Эталон)</h4><img src="L-051_good.png" alt="GOOD"></div>
+        </div>
+      </section>
+
+      <section class="card status-proven">
+        <header>
+          <span class="id">L-052</span>
+          <span class="domain">ui / figma-100pct-frame-coverage-and-node-tree-diff</span>
+          <span class="badge">PROVEN (x1)</span>
+        </header>
+        <p><strong>Симптом:</strong> Pause muted (19:1265), station_nocoins (19:3075), menu_kasko bottom glow (12:1318), universal 40u/24u drawer rhythm, and 1px gradient component borders were missed because 13 Figma frames were absent from QA and node-diff lacked mandatory figma-node-map.json</p>
+        <p><strong>Правило:</strong> Always enforce mandatory docs/ui/figma-node-map.json with 100% canonical frame-coverage (54/54), automated desktop+mobile per-node DOM-vs-Figma diff, and live Playwright hover/pressed/active/disabled checks for all referenced COMPONENT_SET variants</p>
+        <p><strong>Гейт:</strong> <code>frame-coverage 54/54 + 3/3 COMPONENT_SET + node-diff v4.0 PASS (188 rules + 14 invariants + 10 Playwright interactive states, 0 FAIL) + capture 169/169 PASS (0 warnings) + Blind UI Critic v4.0 R3 SHIP (9.7/10, 0 blockers, 0 majors)</code></p>
+        <div class="pair">
+          <div class="col bad"><h4>BAD (Забраковано)</h4><img src="L-052_bad.jpg" alt="BAD"></div>
+          <div class="col good"><h4>GOOD (Эталон)</h4><img src="L-052_good.png" alt="GOOD"></div>
+        </div>
+      </section>
+
+      <section class="card status-proven">
+        <header>
+          <span class="id">L-053</span>
+          <span class="domain">ui / figma-full-computed-style-parity</span>
+          <span class="badge">PROVEN (x1)</span>
+        </header>
+        <p><strong>Симптом:</strong> Critic rejected output</p>
+        <p><strong>Правило:</strong> ALWAYS verify fills (exact RGBA/opacity/gradient), strokes (including absence when Figma strokes=[]), effects (including absence of backdrop-filter when Figma has no BACKGROUND_BLUR), shadow, textColor, opacity, padding, and gap programmatically via node-diff v5.0 directly against docs/ui/figma-nodes-full.json across Desktop and Mobile</p>
+        <p><strong>Гейт:</strong> <code>frame-coverage 54/54 + 3/3 COMPONENT_SET + node-diff v5.0 256/256 PASS (geometry + typography + fills + strokes + backdropBlur + shadow + textColor + opacity + figmaPad + figmaGap + 10 Playwright interactive states, 0 FAIL) + menu_header_pills MAE=4.72 + capture 169/169 PASS (0 warnings) + Blind UI Critic v5.0 R2 SHIP (9.7/10, figma_fidelity=9.8, 0 blockers, 0 majors)</code></p>
+        <div class="pair">
+          <div class="col bad"><h4>BAD (Забраковано)</h4><img src="L-053_bad.png" alt="BAD"></div>
+          <div class="col good"><h4>GOOD (Эталон)</h4><img src="L-053_good.png" alt="GOOD"></div>
+        </div>
+      </section>
+
+      <section class="card status-proven">
+        <header>
+          <span class="id">L-054</span>
+          <span class="domain">ui / figma-wide-1920-scaling-and-real-hud-banner-rules</span>
+          <span class="badge">PROVEN (x1)</span>
+        </header>
+        <p><strong>Симптом:</strong> HUD banner overlapped telemetry capsule by 19px on 1920x1080 because banner/toast/combo/loading used fixed px instead of var(--u), 8 HUD banner rules were classPresent-only placeholders, Normalidad used tabular-nums on HUD counters, and --grad-gold used #f6cc44 instead of #fae263</p>
+        <p><strong>Правило:</strong> ALWAYS run EVERY desktop Figma node-diff rule at BOTH 1280x714 and 1920x1080 (@1.5x), ban classPresent-only and inheritsRulesFrom frames in frame-coverage, enforce HUD_NO_OVERLAP across 8 HUD states at 1280/1920/390 and NO_TNUM_ON_DISPLAY, and scale all desktop HUD banners/toasts/combos/loading/drawers with var(--u)</p>
+        <p><strong>Гейт:</strong> <code>frame-coverage v6.0 54/54 (0 placeholder-only frames) + node-diff v6.0 515/515 PASS (1280x714 + FULL 1920x1080 @1.5x + 390x844 + HUD_NO_OVERLAP at 1280/1920/390 + NO_TNUM_ON_DISPLAY + 10 interactive states) + capture 169/169 PASS (0 warnings) + web-qa PASS + Blind UI Critic v6.0 SHIP (9.7/10, figma_fidelity=9.8, 0 blockers, 0 majors)</code></p>
+        <div class="pair">
+          <div class="col bad"><h4>BAD (Забраковано)</h4><img src="L-054_bad.jpg" alt="BAD"></div>
+          <div class="col good"><h4>GOOD (Эталон)</h4><img src="L-054_good.png" alt="GOOD"></div>
+        </div>
+      </section>
+
+      <section class="card status-proven">
+        <header>
+          <span class="id">L-055</span>
+          <span class="domain">ui / figma-v7-exhaustive-inner-node-numerical-and-text-parity</span>
+          <span class="badge">PROVEN (x1)</span>
+        </header>
+        <p><strong>Симптом:</strong> Critic rejected output</p>
+        <p><strong>Правило:</strong> ALWAYS audit and lock EVERY inner visible node (x, y, rightEdge, bottomEdge, w, h, figmaPad, figmaGap, fontSize, lineHeight, letterSpacing, textColor, fill, stroke, textExact) in docs/ui/figma-node-map.json v7.0 across Desktop 1280x714, Wide 1920x1080 @1.5x, and Mobile 390x844 (0 FAIL)</p>
+        <p><strong>Гейт:</strong> <code>frame-coverage v7.0 54/54 (467 rules: 350 xy, 48 pad, 35 gap, 67 text) + node-diff v7.0 826/826 PASS (1280x714 + 1920x1080 @1.5x + 390x844 + HUD_NO_OVERLAP + NO_TNUM_ON_DISPLAY + 10 interactive states) + capture 169/169 PASS (0 warnings) + web-qa PASS + Blind UI Critic v7 R2 SHIP (9.7/10, figma_fidelity=9.8, 0 blockers, 0 majors)</code></p>
+        <div class="pair">
+          <div class="col bad"><h4>BAD (Забраковано)</h4><img src="L-055_bad.png" alt="BAD"></div>
+          <div class="col good"><h4>GOOD (Эталон)</h4><img src="L-055_good.png" alt="GOOD"></div>
+        </div>
+      </section>
+
+      <section class="card status-proven">
+        <header>
+          <span class="id">L-056</span>
+          <span class="domain">ui / optical-font-metrics-and-54-frame-tree-diff</span>
+          <span class="badge">PROVEN (x1)</span>
+        </header>
+        <p><strong>Симптом:</strong> Critic rejected output</p>
+        <p><strong>Правило:</strong> ALWAYS declare hhea-matched ascent-override/descent-override/line-gap-override on Normalidad (100%/32%/0%) and Suisse Intl (98.6%/31.1%/0%) so Chromium glyph ink centers match Figma optical centers, enforce OPTICAL_INK_PARITY + 54-frame recursive tree-diff + TRANSITIONS_CHECK (0 FAIL), and use ::after hit-box extenders instead of inflating compact mobile Figma boxes</p>
+        <p><strong>Гейт:</strong> <code>frame-coverage v8.0 54/54 (482 rules) + tree-diff v8.0 54/54 (1273 nodes, 0 FAIL) + node-diff v8.0 877/877 PASS (16/16 OPTICAL_INK_PARITY + TRANSITIONS_CHECK + 1280/1920/390 + 10 interactive states) + capture 169/169 PASS (0 warnings) + web-qa PASS + Blind UI Critic v8.0 R2 SHIP (9.7/10, figma_fidelity=9.8, 0 blockers, 0 majors)</code></p>
+        <div class="pair">
+          <div class="col bad"><h4>BAD (Забраковано)</h4><img src="L-056_bad.jpg" alt="BAD"></div>
+          <div class="col good"><h4>GOOD (Эталон)</h4><img src="L-056_good.png" alt="GOOD"></div>
+        </div>
+      </section>
+
+      <section class="card status-proven">
+        <header>
+          <span class="id">L-057</span>
+          <span class="domain">ui / station-pvu-card-overflow-and-nocoins-void</span>
+          <span class="badge">PROVEN (x1)</span>
+        </header>
+        <p><strong>Симптом:</strong> Critic rejected output</p>
+        <p><strong>Правило:</strong> NEVER clamp expandable or conditional-button cards (.station-card) with rigid height; use min-height + height:auto (and collapse min-height:0 when action buttons are hidden) and enforce STATION_PVU_CONTAINED_MOBILE + STATION_CHARGE_NO_EMPTY_VOID_MOB + MOB_NOCOINS_2LINES in node-diff</p>
+        <p><strong>Гейт:</strong> <code>node-diff v8.0 STATION_PVU_NO_CLIP_714 (pvuOverflow=-24px cardVsWallet=-16px gapAboveLeave=25px) + STATION_PVU_CONTAINED_MOBILE + STATION_CHARGE_NO_EMPTY_VOID_MOB + MOB_NOCOINS_2LINES (45px) + Blind UI Critic v8.0 R2 SHIP (9.7/10, 0 blockers, 0 majors)</code></p>
+        <div class="pair">
+          <div class="col bad"><h4>BAD (Забраковано)</h4><img src="L-057_bad.png" alt="BAD"></div>
+          <div class="col good"><h4>GOOD (Эталон)</h4><img src="L-057_good.png" alt="GOOD"></div>
         </div>
       </section>
 </body>

@@ -18,11 +18,21 @@ import fs from 'node:fs';
 import { homedir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {
+  loadEnvLocal,
+  cmdFigmaDump,
+  cmdFigmaAssets,
+  cmdFrameCoverage,
+  cmdNodeDiff,
+  cmdPixelDiff,
+  cmdTreeDiff,
+} from './figma-fidelity-engine.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const SKILL_DIR = path.resolve(__dirname, '..');
 const ROOT = process.cwd();
+loadEnvLocal(ROOT);
 
 const args = process.argv.slice(2);
 const cmd = args[0] || 'help';
@@ -39,34 +49,52 @@ const CANONICAL_STATES = [
   { id: 'loading', screen: 'loading', group: 'boot', label: 'Загрузка / Splash' },
   { id: 'garage_insurance', screen: 'garage', group: 'home', label: 'Главная — Страховка (Год 1, белая GT)' },
   { id: 'garage_osago_selected', screen: 'garage', group: 'home', label: 'Главная — Выбран ОСАГО (зачёркнутый баланс)' },
+  { id: 'menu_kasko', screen: 'garage', group: 'home', label: 'Главная — Выбрано Каско (нижнее свечение)' },
+  { id: 'menu_both', screen: 'garage', group: 'home', label: 'Главная — Выбраны ОСАГО и Каско' },
+  { id: 'menu_muted', screen: 'garage', group: 'home', label: 'Главная — Звук выключен' },
   { id: 'garage_black', screen: 'garage', group: 'home', label: 'Главная — Страховка (Год 1, чёрная GT)' },
   { id: 'garage_renewal_damaged', screen: 'garage', group: 'home', label: 'Главная — Продление (Год 2, ремонт под КАСКО)' },
   { id: 'garage_records_empty', screen: 'garage', group: 'home', label: 'Главная — Рекорды (пусто)' },
   { id: 'garage_records_full', screen: 'garage', group: 'home', label: 'Главная — Рекорды (Топ-100)' },
   { id: 'hud_summer', screen: 'hud', group: 'hud', label: 'HUD — Летняя трасса' },
   { id: 'hud_winter', screen: 'hud', group: 'hud', label: 'HUD — Зимняя трасса (снег)' },
+  { id: 'hud_gas_mobile', screen: 'hud', group: 'hud', label: 'HUD — Тянем газ (мобилка 390×844)' },
   { id: 'hud_police_siren', screen: 'hud', group: 'hud', label: 'HUD — Пост ДПС и погоня' },
   { id: 'hud_service_soon', screen: 'hud', group: 'hud', label: 'HUD — Баннер «Скоро автосервис» (синий)' },
+  { id: 'hud_service_enter', screen: 'hud', group: 'hud', label: 'HUD — Баннер «Автосервис — заезжаем»' },
   { id: 'hud_service_open', screen: 'hud', group: 'hud', label: 'HUD — Баннер «Нужно в автосервис» (красный)' },
   { id: 'hud_damage', screen: 'hud', group: 'hud', label: 'HUD — Баннер «Ущерб кузову» с монетами' },
   { id: 'hud_streak', screen: 'hud', group: 'hud', label: 'HUD — Баннер «Отличное вождение» (золото)' },
   { id: 'hud_toasts', screen: 'hud', group: 'hud', label: 'HUD — Стек микро-тостов (+6% заряда / +3 монеты)' },
-  { id: 'pause', screen: 'pause', group: 'modal', label: 'Пауза и настройки' },
+  { id: 'pause', screen: 'pause', group: 'modal', label: 'Пауза и настройки (звук включён)' },
+  { id: 'pause_muted', screen: 'pause', group: 'modal', label: 'Пауза — звук выключен (без слайдера)' },
   { id: 'police_check', screen: 'policeCheck', group: 'modal', label: 'Проверка ДПС — выбор' },
   { id: 'police_ok', screen: 'policeOk', group: 'modal', label: 'Проверка ДПС — документы в порядке' },
   { id: 'protocol_normal', screen: 'protocol', group: 'modal', label: 'Протокол ДПС — обычный штраф' },
   { id: 'protocol_debt', screen: 'protocol', group: 'modal', label: 'Протокол ДПС — уход в долг' },
   { id: 'caught_fine', screen: 'caught', group: 'modal', label: 'Погоня — остановка со штрафами КоАП' },
   { id: 'caught_arrest', screen: 'caught', group: 'modal', label: 'Погоня — арест 15 суток (ст. 19.3)' },
+  { id: 'station_default', screen: 'station', group: 'modal', label: 'Автосервис — базовый (Figma 19:2938)' },
+  { id: 'station_nocoins', screen: 'station', group: 'modal', label: 'Автосервис — нет монет (Figma 19:3075)' },
   { id: 'station_repair_pvu', screen: 'station', group: 'modal', label: 'Автосервис — Ремонт + ПВУ' },
   { id: 'station_charge', screen: 'station', group: 'modal', label: 'Автосервис — Заряд' },
   { id: 'breakdown_paid', screen: 'breakdown', group: 'modal', label: 'Поломка — Платный эвакуатор' },
   { id: 'breakdown_kasko', screen: 'breakdown', group: 'modal', label: 'Поломка — Эвакуатор по КАСКО' },
+  { id: 'over_default', screen: 'over', group: 'modal', label: 'Итоги заезда — базовый (Figma 19:2190)' },
+  { id: 'over_nick_ok', screen: 'over', group: 'modal', label: 'Итоги заезда — корректный ник (Figma 19:2324)' },
+  { id: 'over_nick_err', screen: 'over', group: 'modal', label: 'Итоги заезда — ошибка ника (Figma 19:2417)' },
   { id: 'over_total', screen: 'over', group: 'modal', label: 'Итоги заезда — Тотал и выплаты' },
   { id: 'over_record', screen: 'over', group: 'modal', label: 'Итоги заезда — Ввод ника в рекорды' },
   { id: 'year_report_debt', screen: 'yearReport', group: 'modal', label: 'Итоги года (365 дн.) + % по долгу ЦБ' },
-  { id: 'kbm_lesson', screen: 'kbm', group: 'modal', label: 'Урок ОСАГО — Формула и таблица КБМ' },
+  { id: 'kbm_lesson', screen: 'kbm', group: 'modal', label: 'Урок ОСАГО — Шаг 1 (Базовый тариф)' },
+  { id: 'kbm_kt', screen: 'kbm', group: 'modal', label: 'Урок ОСАГО — Шаг 2 (КТ)' },
+  { id: 'kbm_kbm', screen: 'kbm', group: 'modal', label: 'Урок ОСАГО — Шаг 3 (КБМ)' },
+  { id: 'kbm_kvs', screen: 'kbm', group: 'modal', label: 'Урок ОСАГО — Шаг 4 (КВС)' },
+  { id: 'kbm_km', screen: 'kbm', group: 'modal', label: 'Урок ОСАГО — Шаг 5 (КМ)' },
+  { id: 'kbm_ko', screen: 'kbm', group: 'modal', label: 'Урок ОСАГО — Шаг 6 (КО)' },
+  { id: 'kbm_ks', screen: 'kbm', group: 'modal', label: 'Урок ОСАГО — Шаг 7 (КС, финал)' },
   { id: 'kbm_why', screen: 'kbm', group: 'modal', label: 'Почему изменился КБМ' },
+  { id: 'no_coins_modal', screen: 'noCoinsModal', group: 'modal', label: 'Не хватает денег на полис' },
 ];
 
 const VIEWPORTS = {
@@ -679,8 +707,18 @@ async function runDomAuditOnPage(page, { stateId, viewportName, isMobile, requir
       });
       for (const b of btns) {
         const r = b.getBoundingClientRect();
-        if (r.width > 0 && r.height > 0 && Math.min(r.width, r.height) < 30 && !b.classList.contains('car-swatch') && !b.classList.contains('kbm-why') && !b.classList.contains('osago-help') && !b.classList.contains('osago-skip') && !b.classList.contains('osago-factor')) {
-          warnings.push(`SMALL_TOUCH_TARGET (#${b.id || b.className}: ${Math.round(r.width)}x${Math.round(r.height)})`);
+        // Account for zero-layout-shift ::after touch hit-box extenders (v8.0)
+        const aft = getComputedStyle(b, '::after');
+        let effW = r.width;
+        let effH = r.height;
+        if (aft && aft.content && aft.content !== 'none' && aft.position === 'absolute') {
+          const aw = parseFloat(aft.width);
+          const ah = parseFloat(aft.height);
+          if (Number.isFinite(aw) && aw > effW) effW = aw;
+          if (Number.isFinite(ah) && ah > effH) effH = ah;
+        }
+        if (r.width > 0 && r.height > 0 && Math.min(effW, effH) < 30 && !b.classList.contains('car-swatch') && !b.classList.contains('kbm-why') && !b.classList.contains('osago-help') && !b.classList.contains('osago-skip') && !b.classList.contains('osago-factor')) {
+          warnings.push(`SMALL_TOUCH_TARGET (#${b.id || b.className}: ${Math.round(effW)}x${Math.round(effH)})`);
         }
       }
 
@@ -881,6 +919,23 @@ async function runDomAuditOnPage(page, { stateId, viewportName, isMobile, requir
       const goR = document.getElementById('go')?.getBoundingClientRect();
       if (goR && (goR.bottom > vh + 2 || goR.right > vw + 2)) {
         issues.push(`GO_CTA_CLIPPED (go=${Math.round(goR.right)}x${Math.round(goR.bottom)} > ${vw}x${vh})`);
+      }
+      // Blocker guards: never clip #kaskoRepairBtn or .osago-help inside #slides!
+      if (slidesR) {
+        const repBtn = document.getElementById('kaskoRepairBtn');
+        if (repBtn && !repBtn.closest('[hidden]') && getComputedStyle(repBtn).display !== 'none') {
+          const rr = repBtn.getBoundingClientRect();
+          if (rr.height > 2 && (rr.bottom > slidesR.bottom + 2 || rr.right > slidesR.right + 2)) {
+            issues.push(`KASKO_REPAIR_CLIPPED (btn.bottom=${Math.round(rr.bottom)} > slides.bottom=${Math.round(slidesR.bottom)})`);
+          }
+        }
+        const helpEl = document.getElementById('kbmLink');
+        if (helpEl && helpEl.offsetParent !== null) {
+          const hr = helpEl.getBoundingClientRect();
+          if (hr.width > 2 && hr.right > slidesR.right - 2) {
+            issues.push(`OSAGO_BADGE_CLIPPED (help.right=${Math.round(hr.right)} > slides.right=${Math.round(slidesR.right)})`);
+          }
+        }
       }
     }
 
@@ -1219,6 +1274,7 @@ async function cmdCapture() {
         { tag: 'land_wide_1024x471', w: 1024, h: 471, touch: true, mobile: true, states: ['garage_osago_selected', 'hud_damage', 'pause'] },
         { tag: 'ipad_land_1024x768', w: 1024, h: 768, touch: true, mobile: true, states: ['garage_osago_selected', 'hud_damage'] },
         { tag: 'desk_1440x900', w: 1440, h: 900, touch: false, mobile: false, states: ['garage_osago_selected'] },
+        { tag: 'wide_1920x1080', w: 1920, h: 1080, touch: false, mobile: false, states: ['garage_insurance', 'garage_records_full', 'no_coins_modal', 'kbm_lesson', 'hud_summer'] },
       ];
       for (const mp of MF_PROFILES) {
         const mctx = await browser.newContext({ viewport: { width: mp.w, height: mp.h }, hasTouch: mp.touch, isMobile: mp.mobile });
@@ -1488,8 +1544,14 @@ async function cmdSheets() {
       { title: 'HUD — Телеметрия (заряд + кузов)', vp: 'desktop', state: 'hud_summer', figma: 'hud_desktop.png', box: { x: 0, y: 0, w: 470, h: 86 } },
       { title: 'HUD — Спидометр и календарь', vp: 'desktop', state: 'hud_summer', figma: 'hud_desktop.png', box: { x: 1000, y: 460, w: 280, h: 254 } },
       { title: 'Mobile Portrait — Баннер ДПС (390×844)', vp: 'portrait', state: 'hud_police_siren', figma: 'hud_dps_banner_mobile.png', box: { x: 0, y: 45, w: 390, h: 145 } },
+      { title: 'Главное меню — Табы + карточка ОСАГО/Каско 1:1 (Desktop)', vp: 'desktop', state: 'garage_insurance', figma: 'menu_white_desktop.png', box: { x: 48, y: 226, w: 404, h: 440 } },
+      { title: 'Главное меню — Лейбл цены ОСАГО 1:1 (Desktop)', vp: 'desktop', state: 'garage_insurance', figma: 'menu_white_desktop.png', box: { x: 80, y: 336, w: 340, h: 64 } },
+      { title: 'Главное меню — Рейтинг и кубки 1:1 (Desktop)', vp: 'desktop', state: 'garage_records_full', figma: 'records_desktop.png', box: { x: 48, y: 226, w: 404, h: 440 } },
       { title: 'Главное меню — Шапка баланса (зачёркнуто) при выборе ОСАГО (Desktop)', vp: 'desktop', state: 'garage_osago_selected', figma: 'menu_osago_desktop.png', box: { x: 960, y: 0, w: 320, h: 80 } },
       { title: 'Главное меню — Табы GT + кнопка «Поехали» (Desktop)', vp: 'desktop', state: 'garage_insurance', figma: 'menu_white_desktop.png', box: { x: 820, y: 480, w: 440, h: 210 } },
+      { title: 'Дровер — Не хватает денег на полис (Desktop)', vp: 'desktop', state: 'no_coins_modal', figma: 'menu_nocoins_desktop.png', box: { x: 636, y: 12, w: 634, h: 692 } },
+      { title: 'Дровер — Как считается стоимость: Базовый тариф (Desktop)', vp: 'desktop', state: 'kbm_lesson', figma: 'kbm_bt_desktop.png', box: { x: 636, y: 12, w: 634, h: 692 } },
+      { title: 'Дровер — Как считается стоимость: КС финал (Desktop)', vp: 'desktop', state: 'kbm_ks', figma: 'kbm_ks_desktop.png', box: { x: 636, y: 12, w: 634, h: 692 } },
       { title: 'Mobile Portrait 1:1 — Главная Белая (полный экран 390×844)', vp: 'portrait', state: 'garage_insurance', figma: 'menu_white_mobile.png', box: { x: 0, y: 0, w: 390, h: 844 } },
       { title: 'Mobile Portrait 1:1 — Главная Чёрная (полный экран 390×844)', vp: 'portrait', state: 'garage_black', figma: 'menu_black_mobile.png', box: { x: 0, y: 0, w: 390, h: 844 } },
     ];
@@ -1582,24 +1644,40 @@ async function cmdCriticInit() {
     ? fs.readdirSync(visCasesDir).filter((f) => /_bad\.(png|jpg|jpeg)$/i.test(f)).sort().slice(-6).map((f) => path.join(visCasesDir, f))
     : [];
 
+  const diffDir = path.join(dir, 'diff');
+  const diffFiles = fs.existsSync(diffDir)
+    ? fs.readdirSync(diffDir).filter((f) => /^diff_.*\.png$/i.test(f)).sort().map((f) => path.join(diffDir, f))
+    : [];
+  const nodeDiffPath = path.join(dir, 'node-diff-report.json');
+  const nodeDiffSummary = fs.existsSync(nodeDiffPath) ? relPath(nodeDiffPath) : null;
+  const treeDiffPath = path.join(dir, 'tree-diff-report.json');
+  const treeDiffSummary = fs.existsSync(treeDiffPath) ? relPath(treeDiffPath) : null;
+  const covPath = path.join(dir, 'frame-coverage-report.json');
+  const covSummary = fs.existsSync(covPath) ? relPath(covPath) : null;
+
   const prompt = [
-    '# Задание для Независимого Слепого UI-Критика (Unprimed Blind Figma-Fidelity & UI Critic)',
+    '# Задание для Независимого Слепого UI-Критика (Unprimed Blind Figma-Fidelity & UI Critic v8.0)',
     '',
     `1. Сначала ОБЯЗАТЕЛЬНО прочитай рубрику через \`read_file\`: \`${rubricPath}\``,
     '2. НЕ читай исходный код (`src/`, `index.html`), CSS, планы реализации или комментарии автора.',
-    '3. Посмотри через `read_file` эталонные макеты Figma (Master Visual Bench):',
+    ...(covSummary ? [`2a. Проверь 100% покрытие всех 54 фреймов Figma и 3 COMPONENT_SET (\`read_file\`): \`${covPath}\` — если там не 54/54 или есть FAIL, вердикт НЕ МОЖЕТ быть SHIP!`] : []),
+    ...(nodeDiffSummary ? [`2b. Проверь сводку численного гейта DOM↔Figma v8.0 (\`read_file\`): \`${nodeDiffPath}\` (Desktop 1280×714 + Mobile 390×844 + Wide 1920×1080 @1.5x + OPTICAL_INK_PARITY + TRANSITIONS_CHECK + Playwright hover/pressed/disabled) — если там есть FAIL, вердикт НЕ МОЖЕТ быть SHIP!`] : []),
+    ...(treeDiffSummary ? [`2c. Проверь 100% рекурсивный Tree-Diff по ВСЕМ 54 фреймам обеих страниц (\`read_file\`): \`${treeDiffPath}\` — если там есть FAIL (fontFail/padFail/wipeFail > 0), вердикт НЕ МОЖЕТ быть SHIP!`] : []),
+    '3. Посмотри 3-панельные тепловые карты 1:1 попиксельного diff (`FIGMA 1:1 | LIVE 1:1 | HEATMAP`) через `read_file`:',
+    ...(diffFiles.length ? diffFiles.map((f) => `   - \`${f}\``) : ['   - (diff-карты отсутствуют — запусти ui-qa.mjs pixel-diff)']),
+    '4. Посмотри через `read_file` эталонные макеты Figma (Master Visual Bench):',
     ...(figmaFiles.length ? figmaFiles.map((f) => `   - \`${f}\``) : ['   - (макеты Figma не приложены — оценивай цельность дизайн-системы, читаемость, адаптивность и отсутствие legacy-швов)']),
-    '4. Посмотри ВСЕ сводные контакт-листы (Figma vs Build, Extrapolation Cohesion, Responsive Matrix) через `read_file`:',
+    '5. Посмотри ВСЕ сводные контакт-листы (включая `sheet_component_crops.png` и `sheet_multiformat_matrix.png` с `wide_1920x1080`) через `read_file`:',
     ...(sheetFiles.length ? sheetFiles.map((f) => `   - \`${f}\``) : ['   - (контакт-листы отсутствуют — запусти ui-qa.mjs sheets)']),
-    '5. Посмотри живое видео переходов и HUD через `read_file`:',
+    '6. Посмотри живое видео переходов и HUD через `read_file`:',
     ...(videoFiles.length ? videoFiles.map((f) => `   - \`${f}\``) : ['   - (видео не приложено)']),
-    '6. При необходимости приблизь любой подозрительный экран в полном разрешении из папок `desktop/`, `portrait/`, `landscape/` внутри:',
+    '7. При необходимости приблизь любой подозрительный экран в полном разрешении из папок `desktop/`, `portrait/`, `landscape/`, `multiformat/` внутри:',
     `   - \`${dir}\``,
-    '7. Учитывай прошлые забракованные анти-референсы (`read_file`):',
+    '8. Учитывай прошлые забракованные анти-референсы (`read_file`):',
     ...(antiRefs.length ? antiRefs.map((f) => `   - \`${f}\``) : ['   - (нет)']),
     '',
-    `8. Запиши подробный отчёт в \`${path.join(dir, 'critic-report.md')}\` и строгий JSON-вердикт в \`${path.join(dir, 'critic-verdict.json')}\`.`,
-    '9. Вердикт `SHIP` разрешён ТОЛЬКО при `0` Blockers, `0` Majors и `score_10 >= 8.5`. Любой протёкший элемент старого дизайна или чужеродно выглядящий экстраполированный экран — это Major или Blocker!',
+    `9. Запиши подробный отчёт в \`${path.join(dir, 'critic-report.md')}\` и строгий JSON-вердикт в \`${path.join(dir, 'critic-verdict.json')}\`.`,
+    '10. Вердикт `SHIP` разрешён ТОЛЬКО при `0` Blockers, `0` Majors и `score_10 >= 8.5`. Любое расхождение с макетом (двойной блюр в табах, съехавший кубок, непрозрачный бейдж цены, скачок высоты, не-колоночный мелкий масштаб на 1920×1080, просвечивание спидометра под календарём, ховер на крестике) = немедленный Major или Blocker!',
   ].join('\n');
 
   const promptPath = path.join(dir, 'critic-prompt.md');
@@ -1633,6 +1711,12 @@ async function main() {
     case 'inventory': return cmdInventory();
     case 'figma-fetch': return cmdFigmaFetch();
     case 'figma-specs': return cmdFigmaSpecs();
+    case 'figma-dump': return cmdFigmaDump({ ROOT, opt, hasFlag, relPath });
+    case 'figma-assets': return cmdFigmaAssets({ ROOT, opt, relPath });
+    case 'frame-coverage': return cmdFrameCoverage({ ROOT, opt, relPath, readJsonSafe, canonicalStateIds: CANONICAL_STATES.map((s) => s.id) });
+    case 'node-diff': return cmdNodeDiff({ ROOT, opt, relPath, readJsonSafe, loadPlaywright, findBrowser, startPreviewServer, SUMMER_DATE_INIT });
+    case 'tree-diff': return cmdTreeDiff({ ROOT, opt, relPath, readJsonSafe, loadPlaywright, findBrowser, startPreviewServer, SUMMER_DATE_INIT });
+    case 'pixel-diff': return cmdPixelDiff({ ROOT, opt, relPath, loadPlaywright, findBrowser, startPreviewServer, SUMMER_DATE_INIT, fileToDataUrl, renderSheetHtml, sheetShell });
     case 'legacy-check': return cmdLegacyCheck();
     case 'capture': return cmdCapture();
     case 'sheets': return cmdSheets();

@@ -170,6 +170,41 @@ if [[ -d "$build/backend-java" && -d "$build/admin-orchid" && -f "$build/deploy/
   fi
   curl --noproxy '*' --insecure --fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 1 --max-time 10 \
     https://127.0.0.1:8093/admin/login >/dev/null
+
+  # 5b. Проверка входа в Orchid и всех 4 экранов (секреты не выводятся)
+  adm_email=$(grep '^ORCHID_ADMIN_EMAIL=' "$env_file" | head -n 1 | cut -d= -f2- | tr -d '\r' | sed 's/^["'\'']//;s/["'\'']$//' || true)
+  adm_pw=$(grep '^ORCHID_ADMIN_PASSWORD=' "$env_file" | head -n 1 | cut -d= -f2- | tr -d '\r' | sed 's/^["'\'']//;s/["'\'']$//' || true)
+  if [[ -n "$adm_email" && -n "$adm_pw" ]]; then
+    cj=$(mktemp)
+    lp=$(mktemp)
+    ph=$(mktemp)
+    curl --noproxy '*' --insecure --silent -c "$cj" https://127.0.0.1:8093/admin/login -o "$lp" || true
+    tok=$(grep -oE 'name="_token"[^>]*value="[^"]+"' "$lp" | head -n 1 | sed 's/.*value="//;s/"//' || true)
+    curl --noproxy '*' --insecure --silent -b "$cj" -c "$cj" -D "$ph" -o /dev/null \
+      -X POST -H 'Host: 72.56.126.248:8093' \
+      -H 'Origin: https://72.56.126.248:8093' \
+      -H 'Referer: https://72.56.126.248:8093/admin/login' \
+      --data-urlencode "_token=$tok" \
+      --data-urlencode "email=$adm_email" \
+      --data-urlencode "password=$adm_pw" \
+      https://127.0.0.1:8093/admin/login || true
+    adm_fail=0
+    for u in /admin/main /admin/settings /admin/runs /admin/leaderboard; do
+      code=$(curl --noproxy '*' --insecure --silent -b "$cj" -H 'Host: 72.56.126.248:8093' \
+        -o /dev/null -w '%{http_code}' "https://127.0.0.1:8093${u}" || echo '000')
+      printf 'Admin smoke %s -> HTTP %s\n' "$u" "$code"
+      if [[ "$code" != "200" ]]; then
+        adm_fail=1
+      fi
+    done
+    rm -f "$cj" "$lp" "$ph"
+    if [[ "$adm_fail" != "0" ]]; then
+      echo "=== doroga-admin smoke test FAILED; recent logs ===" >&2
+      dc logs --tail 100 doroga-admin >&2 || true
+      dc exec -T doroga-admin sh -c 'tail -n 60 /var/www/html/storage/logs/laravel.log 2>/dev/null || true' >&2 || true
+      exit 1
+    fi
+  fi
 fi
 
 # 6. Проверка опубликованной статики

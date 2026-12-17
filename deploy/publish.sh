@@ -14,24 +14,18 @@ log_file="$state/last.log"
 
 mkdir -p "$state"
 exec 9>"$state/deploy.lock"
-flock 9
+flock -w 120 9
 
 revision=$(git --git-dir="$repository" rev-parse --verify 'refs/heads/main^{commit}')
 if [[ -f "$state/revision" && $(cat "$state/revision") == "$revision" && "${DOROGA_FORCE:-0}" != "1" ]]; then
   exit 0
 fi
 
-# Дублируем лог последнего деплоя в читаемый файл (секреты не печатаются)
-: > "$log_file"
-chmod 644 "$log_file"
-exec > >(tee -a "$log_file") 2>&1
-printf '[%s] Starting deploy of %s\n' "$(date -u +%H:%M:%SZ)" "$revision"
-
 build=$(mktemp -d "$state/build.XXXXXXXX")
 trap 'rm -rf -- "$build"' EXIT
 git --git-dir="$repository" archive "$revision" | tar -xf - -C "$build"
 
-# 1. Самообновление publish.sh из репозитория (один re-exec на релиз)
+# 1. Самообновление publish.sh из репозитория (ДО запуска tee, чтобы tee не наследовал fd 9 / flock)
 if [[ "${DOROGA_REEXEC:-0}" != "1" && -f "$build/deploy/publish.sh" && -f "$self_bin" ]]; then
   sed -i 's/\r$//' "$build/deploy/publish.sh"
   if ! cmp -s "$build/deploy/publish.sh" "$self_bin"; then
@@ -40,10 +34,17 @@ if [[ "${DOROGA_REEXEC:-0}" != "1" && -f "$build/deploy/publish.sh" && -f "$self
     printf 'doroga-publish self-updated from %s, re-executing...\n' "${revision:0:7}"
     rm -rf -- "$build"
     trap - EXIT
+    flock -u 9 || true
     exec 9>&-
     exec env DOROGA_REEXEC=1 "$self_bin" "$@"
   fi
 fi
+
+# Дублируем лог последнего деплоя в читаемый файл (секреты не печатаются; закрываем fd 9 внутри tee)
+: > "$log_file"
+chmod 644 "$log_file"
+exec > >(exec 9>&-; exec tee -a "$log_file") 2>&1
+printf '[%s] Starting deploy of %s\n' "$(date -u +%H:%M:%SZ)" "$revision"
 
 # 1b. Самообновление systemd unit (если изменился)
 if [[ -f "$build/deploy/systemd/doroga-deploy.service" ]]; then

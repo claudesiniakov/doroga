@@ -6,8 +6,26 @@ export const CHASE_FINE_FIRST = 10;
 export const CHASE_FINE_SECOND = 18;
 export const START_COINS = 40;
 export const YEAR_BONUS = 20;
-export const DAYS_PER_SECOND = 2; // во сколько раз быстрее идут игровые дни
-export const CHARGE_PER_KM = 10; // % заряда батареи на км
+export const DAYS_PER_SECOND = 2; // максимальный темп игровых дней (на скорости 100: 0,5 с = 1 день)
+export const CHARGE_PER_KM = 7; // базовый % заряда батареи на км (при темпе 20)
+export const CHARGE_PER_KM_AERO = 13; // доп. % заряда на км при темпе 100 (квадратичный рост)
+
+/** Сколько реальных секунд длится 1 игровой день при условном темпе 0–100 (20→2,5с, 40→2с, 60→1,5с, 80→1с, 100→0,5с; год на 100 = 3 мин). */
+export function secondsPerDayForPace(pace: number): number {
+  const clamped = Math.min(100, Math.max(20, pace));
+  return (6 - clamped / 20) * 0.5;
+}
+
+/** Скорость хода игровых дней (дней в секунду) при условном темпе 0–100. */
+export function daysPerSecondForPace(pace: number): number {
+  return 1 / secondsPerDayForPace(pace);
+}
+
+/** Расход заряда (% на км) с квадратичным ростом сопротивления на высокой скорости. */
+export function chargePerKmForPace(pace: number): number {
+  const t = Math.min(1, Math.max(0, (pace - 20) / 80));
+  return CHARGE_PER_KM + CHARGE_PER_KM_AERO * t * t;
+}
 export const CHARGE_PRICE = 1; // монет за 10 % заряда в автосервисе
 export const KASKO = 40;
 export const REPAIR_PRICE = 2; // монет за 10 %

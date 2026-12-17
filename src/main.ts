@@ -17,7 +17,7 @@ import type { GarageScene } from './garage';
 import type { DriveScene, SafeStreakEvent, CaughtOutcome } from './drive';
 import type { PassByEvent } from './traffic';
 import {
-  START_COINS, YEAR_BONUS, DAYS_PER_SECOND,
+  START_COINS, YEAR_BONUS,
   calcDebtInterest, formatCbrRatePct, setCbrRatePct,
   loadRuntimeConfig, getKaskoStartPrice, getPoliceFine, getChargePrice, getRepairPriceBase,
   calcNextKaskoPrice, calcKaskoAggregateLimit,
@@ -172,7 +172,16 @@ async function main() {
   let toastTimer = 0;
   let comboTimer = 0;
   let comboCoinsTimer = 0;
+  const SERVICE_SOON_DAYS = 9;
   let dismissedBannerKey = '';
+  let activeBannerTag: '' | 'service-soon' = '';
+  let activeBannerExitIndex: number | null = null;
+  let dismissedServiceSoonExit: number | null = null;
+  const hideDamagePill = () => {
+    const pill = $('hudDmgPill');
+    pill.hidden = true;
+    pill.textContent = '';
+  };
   const dismissToast = () => {
     clearTimeout(toastTimer);
     clearTimeout(noticeTimer);
@@ -180,7 +189,7 @@ async function main() {
     toastEl.classList.remove('on', 'ok', 'is-chase', 'swiping');
     toastEl.style.removeProperty('--swipe-x');
     toastEl.style.removeProperty('--swipe-y');
-    $('hudDmgPill').hidden = true;
+    hideDamagePill();
   };
   const makeToastCloseBtn = (onClose: () => void) => {
     const btn = document.createElement('button');
@@ -240,6 +249,9 @@ async function main() {
   bindSwipeDismiss($('toast'), dismissToast);
   bindSwipeDismiss($('banner'), () => {
     dismissedBannerKey = bannerKey;
+    if (activeBannerTag === 'service-soon' && activeBannerExitIndex !== null) {
+      dismissedServiceSoonExit = activeBannerExitIndex;
+    }
     $('banner').classList.remove('on');
   });
   const clearTransientHud = () => {
@@ -248,6 +260,11 @@ async function main() {
     clearTimeout(comboTimer);
     clearTimeout(comboCoinsTimer);
     dismissedBannerKey = '';
+    activeBannerTag = '';
+    activeBannerExitIndex = null;
+    dismissedServiceSoonExit = null;
+    hideDamagePill();
+    $('hit').classList.remove('on');
     $('policeFlash').hidden = true;
     const toastEl = $('toast');
     toastEl.classList.remove('on', 'ok', 'is-chase', 'swiping');
@@ -259,6 +276,7 @@ async function main() {
     setBanner('');
   };
   const notify = (text: string) => {
+    hideDamagePill();
     const toast = $('toast');
     toast.classList.remove('is-chase', 'ok', 'swiping');
     toast.style.removeProperty('--swipe-x');
@@ -795,6 +813,7 @@ async function main() {
       currentYearKbmStart = kbm;
       rankingRun = startRecordRun().catch(() => undefined);
       state = 'drive';
+      updateHud();
       show('hud');
       layoutHud();
       if (hintSeen) {
@@ -901,6 +920,8 @@ async function main() {
       // Заезд закончен: погоня, кошелёк, КБМ и КАСКО возвращаются к стартовым.
       drive?.stopChase();
       clearTransientHud();
+      ins.kasko = false;
+      ins.osago = false;
       wallet = START_COINS;
       kbm = KBM_START;
       kaskoPrice = getKaskoStartPrice();
@@ -1447,6 +1468,7 @@ async function main() {
     if (!$('caughtAction').hidden) $('caughtAction').click();
   });
   const showChaseBanner = (title = 'Вас преследует ДПС!', sub = 'Если замедлитесь, патруль вас догонит') => {
+    hideDamagePill();
     const toast = $('toast');
     toast.classList.remove('ok', 'swiping');
     toast.style.removeProperty('--swipe-x');
@@ -1539,6 +1561,7 @@ async function main() {
     audio.playSafeStreak();
     pulseEl(coinsBox, true);
     showCombo([coinAmount(`+${e.bonus}`)], true, 2200);
+    hideDamagePill();
     const t = $('toast');
     t.classList.remove('is-chase', 'swiping');
     t.style.removeProperty('--swipe-x');
@@ -1642,6 +1665,7 @@ async function main() {
     toastTimer = window.setTimeout(() => {
       if (state === 'drive' && drive?.chase.active) showChaseBanner();
       else t.classList.remove('on');
+      hideDamagePill();
     }, 4200);
   };
   $('stLeave').addEventListener('click', () => {
@@ -2116,10 +2140,18 @@ if (!SHOT) {
   let lastHudNote = '';
   let lastYearPct = -1;
   let lastSeasonAccent = '';
-  const setBanner = (html: string, warn = false, ok = false) => {
+  const setBanner = (
+    html: string,
+    warn = false,
+    ok = false,
+    tag: '' | 'service-soon' = '',
+    exitIndex: number | null = null,
+  ) => {
     const key = `${html}|${warn}|${ok}`;
-    if (key === bannerKey) return;
+    if (key === bannerKey && tag === activeBannerTag && exitIndex === activeBannerExitIndex) return;
     bannerKey = key;
+    activeBannerTag = tag;
+    activeBannerExitIndex = exitIndex;
     if (key !== dismissedBannerKey) dismissedBannerKey = '';
     const visible = !!html && key !== dismissedBannerKey;
     banner.classList.toggle('on', visible);
@@ -2193,7 +2225,7 @@ if (!SHOT) {
       $('insChips').innerHTML = (drive.insurance.kasko ? '<i>КАСКО</i>' : '') + (drive.insurance.osago ? '<i>ОСАГО</i>' : '');
     }
     const ph = drive.phase;
-    const daysFor = (meters: number) => Math.max(1, Math.round((meters / Math.max(10, drive.v)) * DAYS_PER_SECOND));
+    const daysFor = (meters: number) => Math.max(1, Math.round((meters / Math.max(10, drive.v)) * drive.daysPerSecond));
     const inDaysBadge = (days: number) => {
       const mod100 = days % 100;
       const mod10 = days % 10;
@@ -2231,20 +2263,12 @@ if (!SHOT) {
       if (tr.to === 'twoway4' && tr.from === 'oneway3') setBanner(neonBanner(ICON.siren, 'Впереди встречное движение', 'Держитесь правой стороны'), true);
       else if (tr.to === 'twoway2') setBanner(neonBanner(ICON.siren, 'Дорога сужается', 'Правая полоса заканчивается'), true);
       else setBanner(neonBanner(ICON.zap, 'Дорога расширяется', 'Впереди по\u00A0две полосы в\u00A0каждую сторону'), false);
-    } else if (ph === 'drive' && toExit < 700 && toStation > 30) {
-      const pvuPct = Math.round(drive.availablePvuRepair);
-      const urgent = hp < 0.35 || f < 0.25;
-      if (!drive.exitOpen) {
-        const soonSub = pvuPct > 0
-          ? `Держитесь правее. Ремонт по\u00A0ОСАГО +${pvuPct}\u00A0%`
-          : 'Чтобы заехать, держитесь правее';
-        setBanner(neonBanner(
-          urgent ? ICON.zapWarn : ICON.zap,
-          'Скоро автосервис',
-          soonSub,
-          inDaysBadge(daysFor(toExit)),
-        ), urgent);
-      } else {
+    } else if (ph === 'drive' && toStation > 30) {
+      const toExitDays = daysFor(Math.max(0, toExit));
+      if (drive.exitOpen) {
+        if (dismissedServiceSoonExit === nextEx.index) dismissedServiceSoonExit = null;
+        const pvuPct = Math.round(drive.availablePvuRepair);
+        const urgent = hp < 0.35 || f < 0.25;
         const onRightShoulder = drive.lane === 4;
         const enterSub = pvuPct > 0
           ? (onRightShoulder
@@ -2260,6 +2284,20 @@ if (!SHOT) {
             ? (pvuPct > 0 ? `Сверните вправо. Ремонт по\u00A0ОСАГО +${pvuPct}\u00A0%` : 'Сверните на\u00A0правую обочину')
             : enterSub,
         ), urgent);
+      } else if (toExit > -40 && toExitDays <= SERVICE_SOON_DAYS && dismissedServiceSoonExit !== nextEx.index) {
+        const pvuPct = Math.round(drive.availablePvuRepair);
+        const urgent = hp < 0.35 || f < 0.25;
+        const soonSub = pvuPct > 0
+          ? `Держитесь правее. Ремонт по\u00A0ОСАГО +${pvuPct}\u00A0%`
+          : 'Чтобы заехать, держитесь правее';
+        setBanner(neonBanner(
+          urgent ? ICON.zapWarn : ICON.zap,
+          'Скоро автосервис',
+          soonSub,
+          inDaysBadge(toExitDays),
+        ), urgent, false, 'service-soon', nextEx.index);
+      } else {
+        setBanner('');
       }
     } else {
       setBanner('');
@@ -2316,7 +2354,7 @@ if (!SHOT) {
     }
     if (state === 'drive') {
       // Тот же предел шага, что и у физики (50 мс), иначе просадка FPS разгоняет дни.
-      if (drive.countingProgress && !drive.waitingToMerge) activeRunSeconds += Math.min(dt, 1 / 20) * DAYS_PER_SECOND;
+      if (drive.countingProgress && !drive.waitingToMerge) activeRunSeconds += Math.min(dt, 1 / 20) * drive.daysPerSecond;
       input.poll();
       drive.update(dt, { throttle: input.throttle, brake: input.brake, hardBrake: input.hardBrake, laneShift: input.take() }, time);
       // Перепроверяем state и phase ПОСЛЕ drive.update(): внутри могли сработать onYearEnd / onPoliceCheck / onStation!
@@ -2670,6 +2708,13 @@ if (!SHOT) {
   // Главное меню открывается мгновенно со статичной ключевой иллюстрацией из Figma;
   // тяжёлая 3D-сцена загружается по нажатию «Поехали» через голубую шторку «ЗАГРУЗКА…».
   enterGarage();
+  window.addEventListener('pageshow', (e) => {
+    if (e.persisted && state === 'garage') {
+      ins.kasko = false;
+      ins.osago = false;
+      renderIns();
+    }
+  });
   // Подгружаем настройки цен/штрафов из админки (при недоступности бэкенда остаются дефолты).
   if (!SHOT) {
     void loadRuntimeConfig().then(() => {

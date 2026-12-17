@@ -320,10 +320,12 @@ export class Traffic {
   }
 
   /** Для тестов и спавна: поставить сломанную машину на аварийке на обочину со знаком аварийной остановки. */
-  debugPlaceHazard(kind: TrafficKind, s: number, side: -1 | 1, shoulderOffset?: number) {
-    const off = shoulderOffset ?? (this.path.halfWidthAt(s) - 0.85);
+  debugPlaceHazard(kind: TrafficKind, s: number, side: -1 | 1, shoulderOffset?: number, dir?: 1 | -1) {
+    const layout = this.path.layoutAt(s);
+    const off = shoulderOffset ?? layout.shoulderOffset;
     const v = new Vehicle(kind, this.acquire(kind));
     v.id = this.nextVehicleId++;
+    v.dir = dir ?? (side < 0 && layout.mode !== 'oneway3' ? -1 : 1);
     v.s = s;
     v.lane = side > 0 ? 4 : -2;
     v.targetLane = v.lane;
@@ -639,7 +641,7 @@ export class Traffic {
     if (!spec.oncomingLanes.length) return false;
     const maxOncoming = layout.mode === 'twoway4' ? 6 : 4;
     let curOncoming = 0;
-    for (const o of this.list) if (o.dir < 0) curOncoming++;
+    for (const o of this.list) if (o.dir < 0 && !o.hazard) curOncoming++;
     if (curOncoming >= maxOncoming) return false;
 
     const laneIdx = Math.floor(this.rnd() * spec.oncomingLanes.length);
@@ -647,7 +649,7 @@ export class Traffic {
     // В 1+1 гарантируем честные окна обгона (минимум 255 м между встречными машинами)
     const minGap = layout.mode === 'twoway2' ? 255 : 95;
     for (const o of this.list) {
-      if (o.dir >= 0) continue;
+      if (o.dir >= 0 || o.hazard) continue;
       if (layout.mode === 'twoway2' && Math.abs(o.s - s) < minGap) return false;
       if (o.occupiesX(laneX) && Math.abs(o.s - s) < minGap) return false;
     }
@@ -676,9 +678,9 @@ export class Traffic {
       if (v.wreckedHeadOn) continue;
       const seasonalVehicle = v.kind === 'moto' ? !this.motoSeason : v.kind === 'tiller' && !this.summer;
       const outOfSeason = seasonalVehicle && (v.s < p.s - 40 || v.s > p.s + 270);
-      const rampHere = v.dir < 0 ? this.path.leftRampAt(v.s) : null;
+      const rampHere = !v.hazard && v.dir < 0 ? this.path.leftRampAt(v.s) : null;
       const onExitRamp = Boolean(rampHere && rampHere.active && rampHere.width > 0.15);
-      const oncomingExited = v.dir < 0 && !onExitRamp && this.path.layoutAt(Math.max(0, v.s - 18)).mode === 'oneway3';
+      const oncomingExited = !v.hazard && v.dir < 0 && !onExitRamp && this.path.layoutAt(Math.max(0, v.s - 18)).mode === 'oneway3';
       if (outOfSeason || oncomingExited || v.s < p.s - DESPAWN_BEHIND || v.s > p.s + DESPAWN_AHEAD) {
         this.release(v);
         this.list.splice(i, 1);
@@ -708,10 +710,16 @@ export class Traffic {
         const hLayout = this.path.layoutAt(hs);
         const nearExit = this.path.exitNear(hs, 160) !== null || this.path.extraAt(hs) > 0.05;
         const nearPolice = p.policeS != null && Math.abs(hs - p.policeS) < 170;
-        if (!hLayout.inTransition && !nearExit && !nearPolice && !this.list.some((o) => o.hazard && Math.abs(o.s - hs) < 300)) {
-          const kinds: TrafficKind[] = ['sedan', 'classic', 'van', 'truck'];
+        const side: -1 | 1 = hLayout.mode === 'oneway3'
+          ? (this.rnd() < 0.72 ? 1 : -1)
+          : (this.rnd() < 0.58 ? 1 : -1);
+        const leftRamp = side < 0 ? this.path.leftRampAt(hs) : null;
+        const nearLeftRamp = Boolean(leftRamp && leftRamp.active && leftRamp.width > 0.15);
+        if (!hLayout.inTransition && !nearExit && !nearPolice && !nearLeftRamp && !this.list.some((o) => o.hazard && Math.abs(o.s - hs) < 300)) {
+          const kinds: TrafficKind[] = hLayout.mode === 'twoway2'
+            ? ['sedan', 'classic', 'van']
+            : ['sedan', 'classic', 'van', 'truck'];
           const kind = kinds[Math.floor(this.rnd() * kinds.length)];
-          const side: -1 | 1 = hLayout.mode === 'oneway3' ? (this.rnd() < 0.72 ? 1 : -1) : 1;
           this.debugPlaceHazard(kind, hs, side);
         }
       }
@@ -1182,7 +1190,7 @@ export class Traffic {
         const flicker = v.wreckT < 0.7 && Math.floor(time * 24) % 3 === 0;
         if (v.vis.head) v.vis.head.material = flicker ? assets.headOncoming : assets.mats.head;
         assets.setHeadGlow(v.vis.headGlow, flicker, false);
-      } else if (v.dir < 0) {
+      } else if (v.dir < 0 && !v.hazard) {
         const flashOn = v.headFlashing && Math.floor(time * 8) % 2 === 0;
         if (v.vis.head) v.vis.head.material = flashOn ? assets.headFlash : assets.headOncoming;
         assets.setHeadGlow(v.vis.headGlow, true, flashOn);
@@ -1196,11 +1204,13 @@ export class Traffic {
       v.vis.blinkL.material = hazOn ? assets.blinkOn : assets.blinkOff;
       v.vis.blinkR.material = hazOn ? assets.blinkOn : assets.blinkOff;
       if (v.hazardTriangle) {
-        const tf = this.path.frame(Math.max(0, v.s - 14), this.auxFrame);
+        const tf = this.path.frame(Math.max(0, v.s - 14 * v.dir), this.auxFrame);
         const tCrown = 0.07 * (1 - Math.min(1, (v.d / half) ** 2));
         v.hazardTriangle.position.copy(tf.pos).addScaledVector(tf.right, v.d).addScaledVector(tf.up, tCrown);
-        this._x.crossVectors(tf.up, tf.fwd).normalize();
-        this._m.makeBasis(this._x, tf.up, tf.fwd);
+        this._f.copy(tf.fwd);
+        if (v.dir < 0) this._f.negate();
+        this._x.crossVectors(tf.up, this._f).normalize();
+        this._m.makeBasis(this._x, tf.up, this._f);
         v.hazardTriangle.quaternion.setFromRotationMatrix(this._m);
       }
     } else {

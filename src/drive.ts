@@ -15,7 +15,7 @@ import { clamp, damp, lerp, smoothstep } from './noise';
 import { RoadCoins, type RoadPickup, type RoadPickupKind } from './road-coins';
 import { DriveVfx, type VfxQuality } from './vfx';
 import {
-  START_COINS, DAYS_PER_SECOND, CHARGE_PER_KM, MOTO_HEALTH_COMPENSATION,
+  START_COINS, MOTO_HEALTH_COMPENSATION, daysPerSecondForPace, chargePerKmForPace,
   getChargePrice, getRepairPriceBase, getPoliceFine, getChaseFineFirst, getChaseFineSecond, getTowPrice,
 } from './drive-rules';
 
@@ -207,7 +207,7 @@ export class DriveScene {
   }
 
   private advanceCalendar(elapsed: number) {
-    const deltaDays = elapsed * DAYS_PER_SECOND;
+    const deltaDays = elapsed * this.daysPerSecond;
     this.insuranceDays = Math.min(INSURANCE_YEAR_DAYS, this.insuranceDays + deltaDays);
     if (this.seasonSpeed !== 1) {
       this.seasonOffsetDays += deltaDays * (this.seasonSpeed - 1);
@@ -1003,6 +1003,10 @@ export class DriveScene {
   get waitingToMerge() { return this.leavingStop && !this.mergeStarted; }
 
   get speedKmh() { return this.v * 3.6; }
+  /** Условная шкала темпа 0–100 (синхронна со спидометром HUD). */
+  get pace() { return clamp((this.speedKmh / Math.max(1, this.cfg?.maxSpeedKmh ?? 220)) * 100, 0, 100); }
+  /** Текущая скорость хода игровых дней (дн/с) в зависимости от темпа. */
+  get daysPerSecond() { return daysPerSecondForPace(this.pace); }
   get braking() { return this.lastBrake; }
   get hardBraking() { return this.lastHardBrake; }
   get lateralIntensity() { return clamp(Math.abs(this.latAcc) / 10, 0, 1); }
@@ -2210,9 +2214,9 @@ export class DriveScene {
     return Math.max(0, rawValue - this.kaskoLimitRemaining);
   }
 
-  /** Расход заряда на км с учётом скорости: выше 90 км/ч — дороже. */
+  /** Расход заряда на км с учётом скорости (квадратичный рост с темпом). */
   get chargePerKm() {
-    return CHARGE_PER_KM + Math.max(0, this.v * 3.6 - 90) * 0.02;
+    return chargePerKmForPace(this.pace);
   }
 
   /** Цена ремонта за 10 % с учётом года: с каждым годом дороже. */

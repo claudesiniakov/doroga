@@ -1,6 +1,9 @@
 import { KBM, loadKbm } from './kbm';
 import { maskEmail } from './email-mask';
-import { calcNextKaskoPrice, calcKaskoAggregateLimit, getTowPrice } from './drive-rules';
+import {
+  calcNextKaskoPrice, calcKaskoAggregateLimit, getTowPrice,
+  secondsPerDayForPace, daysPerSecondForPace, chargePerKmForPace,
+} from './drive-rules';
 import * as THREE from 'three';
 import type { DriveScene } from './drive';
 import type { GarageScene } from './garage';
@@ -1256,7 +1259,7 @@ export async function runShot(kind: string, ctx: {
       && overElAfterArrest.classList.contains('show')
       && !recordFormAfterArrest.hidden
       && d.endReason === 'arrest'
-      && daysAfterArrest >= 5
+      && daysAfterArrest >= 2
       && !d.chase.active && !d.chaseCarPose.visible;
     log.push(`ARREST_SUMMARY_RECORD: pass=${arrestSummaryOk} caughtShown=${caughtShownOnArrest} overShown=${overElAfterArrest.classList.contains('show')} formVis=${!recordFormAfterArrest.hidden} reason=${d.endReason} days="${ovDaysAfterArrest}"`);
     ctx.enterGarage();
@@ -1348,6 +1351,77 @@ export async function runShot(kind: string, ctx: {
     ctx.enterGarage();
     const selAfterReset = document.getElementById('insOsago')!.classList.contains('on') || document.getElementById('insKasko')!.classList.contains('on');
     log.push(`PRE_SELECT_RESET: pass=${selBeforeReset && !selAfterReset} before=${selBeforeReset} after=${selAfterReset}`);
+
+    // 19b. Баланс дней и расхода заряда по темпу HUD (20→2.5с, 40→2с, 60→1.5с, 80→1с, 100→0.5с)
+    const pacesToCheck = [20, 40, 60, 80, 100];
+    const expectedSec = [2.5, 2.0, 1.5, 1.0, 0.5];
+    const gotSec = pacesToCheck.map((pc) => secondsPerDayForPace(pc));
+    const gotDps = pacesToCheck.map((pc) => daysPerSecondForPace(pc));
+    const gotCh = pacesToCheck.map((pc) => chargePerKmForPace(pc));
+    const secOk = gotSec.every((v, i) => Math.abs(v - expectedSec[i]) < 1e-6);
+    const dpsOk = gotDps.every((v, i) => Math.abs(v - 1 / expectedSec[i]) < 1e-6);
+    const chMono = gotCh.every((v, i) => i === 0 || v > gotCh[i - 1]);
+    log.push(`DAY_CHARGE_PACE: pass=${secOk && dpsOk && chMono} sec=${gotSec.join('/')} ch=${gotCh.map((v) => v.toFixed(1)).join('/')}`);
+
+    // 19c. Сломанные машины на левой обочине при встречке (twoway4 и twoway2)
+    await ctx.startDrive(true, 400);
+    d.renewInsurance({ kasko: true, osago: true, osagoPrice: 10 }, 50); // Год 2
+    d.renewInsurance({ kasko: true, osago: true, osagoPrice: 10 }, 50); // Год 3 (twoway4)
+    const tr4 = d.world.path.transitions[d.world.path.transitions.length - 1];
+    d.s = tr4.sEnd + 160;
+    d.world.prime(d.s, d.world.path.frame(d.s).pos);
+    d.traffic.clear();
+    d.traffic.debugPlaceHazard('sedan', d.s + 40, -1);
+    const hz4 = (d.traffic as any).list.find((v: any) => v.hazard && v.d < 0);
+    const hz4Ok = Boolean(hz4 && hz4.dir === -1 && Math.abs(hz4.d + 7.65) < 0.05 && !hz4.vis.headGlow?.visible);
+    d.renewInsurance({ kasko: true, osago: true, osagoPrice: 10 }, 50); // Год 4 (twoway2)
+    const tr2 = d.world.path.transitions[d.world.path.transitions.length - 1];
+    d.s = tr2.sEnd + 160;
+    d.world.prime(d.s, d.world.path.frame(d.s).pos);
+    d.traffic.clear();
+    d.traffic.debugPlaceHazard('sedan', d.s + 40, -1);
+    const hz2 = (d.traffic as any).list.find((v: any) => v.hazard && v.d < 0);
+    const hz2Ok = Boolean(hz2 && hz2.dir === -1 && Math.abs(hz2.d + 4.02) < 0.05 && !hz2.vis.headGlow?.visible);
+    log.push(`LEFT_HAZARD_TWOWAY: pass=${hz4Ok && hz2Ok} tw4=${hz4Ok}(d=${hz4?.d?.toFixed(2)},dir=${hz4?.dir}) tw2=${hz2Ok}(d=${hz2?.d?.toFixed(2)},dir=${hz2?.dir})`);
+
+    // 19d. Оповещение об автосервисе за 9 дней и подавление после смахивания до открытия съезда
+    await ctx.startDrive(true, 100);
+    d.traffic.clear();
+    d.policeS = null;
+    d.v = 24.444; // pace ≈ 40 → 0.5 дн/с → 48.9 м/день
+    const exTest = d.world.path.nextExit(d.s + 200);
+    d.s = exTest.s0 - 650; // ~13 дней > 9
+    ctx.frame(1 / 60);
+    const hiddenAt13 = !bannerEl.classList.contains('on');
+    d.s = exTest.s0 - 400; // ~8 дней <= 9
+    ctx.frame(1 / 60);
+    const shownAt8 = bannerEl.classList.contains('on') && (bannerEl.textContent ?? '').includes('Скоро автосервис');
+    // Смахиваем баннер вверх
+    bannerEl.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 7, clientX: 200, clientY: 120, bubbles: true }));
+    bannerEl.dispatchEvent(new PointerEvent('pointermove', { pointerId: 7, clientX: 200, clientY: 40, bubbles: true }));
+    bannerEl.dispatchEvent(new PointerEvent('pointerup', { pointerId: 7, clientX: 200, clientY: 40, bubbles: true }));
+    const hiddenAfterSwipe = !bannerEl.classList.contains('on');
+    // Дни тикают (8 → 5) — баннер не должен всплывать снова
+    d.s = exTest.s0 - 250; // ~5 дней
+    ctx.frame(1 / 60);
+    const staysHiddenAt5 = !bannerEl.classList.contains('on');
+    // Открывается съезд — баннер «Съезд в сервис открыт» / «Пора на сервис!» должен появиться
+    d.s = exTest.s0 + 35;
+    ctx.frame(1 / 60);
+    const shownAtOpen = bannerEl.classList.contains('on') && d.exitOpen && !(bannerEl.textContent ?? '').includes('Скоро автосервис');
+    const svcBannerOk = hiddenAt13 && shownAt8 && hiddenAfterSwipe && staysHiddenAt5 && shownAtOpen;
+    log.push(`SERVICE_BANNER_9D_SWIPE: pass=${svcBannerOk} h13=${hiddenAt13} s8=${shownAt8} sw=${hiddenAfterSwipe} h5=${staysHiddenAt5} open=${shownAtOpen}`);
+
+    // 19e. Индикатор урона #hudDmgPill скрывается при новом заезде и в гараже
+    const dmgPill = document.getElementById('hudDmgPill')!;
+    d.onDamage?.({
+      ownDamage: 16, thirdPartyDamage: 10, healthDamage: 0, paidToVictim: 10,
+      covered: false, fault: 'player', pvuCredit: 0, knockedMoto: false, headOn: false, debtAfter: 0,
+    });
+    const pillShown = !dmgPill.hidden && dmgPill.textContent === '−16%';
+    await ctx.startDrive(true, 560);
+    const pillClearedOnStart = dmgPill.hidden && dmgPill.textContent === '';
+    log.push(`DMG_PILL_RESET: pass=${pillShown && pillClearedOnStart} shown=${pillShown} cleared=${pillClearedOnStart}`);
     await ctx.startDrive(true, 560);
     hudEl.classList.add('show');
     pfEl.hidden = false;

@@ -192,7 +192,7 @@ if [[ -d "$build/backend-java" && -d "$build/admin-orchid" && -f "$build/deploy/
       https://72.56.126.248:8093/admin/login || true
     printf 'Admin login POST -> %s\n' "$(grep -i '^location:' "$ph" | tr -d '\r' | head -n 1 || echo 'no-location')"
     adm_fail=0
-    for u in /admin/main /admin/settings /admin/runs /admin/leaderboard; do
+    for u in /admin/main /admin/settings /admin/runs /admin/leaderboard /admin/profile; do
       code=$(curl --noproxy '*' --insecure --silent --resolve 72.56.126.248:8093:127.0.0.1 \
         -b "$cj" -o /dev/null -w '%{http_code}' "https://72.56.126.248:8093${u}" || echo '000')
       printf 'Admin smoke %s -> HTTP %s\n' "$u" "$code"

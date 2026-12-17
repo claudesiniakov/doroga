@@ -178,20 +178,23 @@ if [[ -d "$build/backend-java" && -d "$build/admin-orchid" && -f "$build/deploy/
     cj=$(mktemp)
     lp=$(mktemp)
     ph=$(mktemp)
-    curl --noproxy '*' --insecure --silent -c "$cj" https://127.0.0.1:8093/admin/login -o "$lp" || true
+    curl --noproxy '*' --insecure --silent --resolve 72.56.126.248:8093:127.0.0.1 \
+      -c "$cj" https://72.56.126.248:8093/admin/login -o "$lp" || true
     tok=$(grep -oE 'name="_token"[^>]*value="[^"]+"' "$lp" | head -n 1 | sed 's/.*value="//;s/"//' || true)
-    curl --noproxy '*' --insecure --silent -b "$cj" -c "$cj" -D "$ph" -o /dev/null \
-      -X POST -H 'Host: 72.56.126.248:8093' \
+    curl --noproxy '*' --insecure --silent --resolve 72.56.126.248:8093:127.0.0.1 \
+      -b "$cj" -c "$cj" -D "$ph" -o /dev/null \
+      -X POST \
       -H 'Origin: https://72.56.126.248:8093' \
       -H 'Referer: https://72.56.126.248:8093/admin/login' \
       --data-urlencode "_token=$tok" \
       --data-urlencode "email=$adm_email" \
       --data-urlencode "password=$adm_pw" \
-      https://127.0.0.1:8093/admin/login || true
+      https://72.56.126.248:8093/admin/login || true
+    printf 'Admin login POST -> %s\n' "$(grep -i '^location:' "$ph" | tr -d '\r' | head -n 1 || echo 'no-location')"
     adm_fail=0
     for u in /admin/main /admin/settings /admin/runs /admin/leaderboard; do
-      code=$(curl --noproxy '*' --insecure --silent -b "$cj" -H 'Host: 72.56.126.248:8093' \
-        -o /dev/null -w '%{http_code}' "https://127.0.0.1:8093${u}" || echo '000')
+      code=$(curl --noproxy '*' --insecure --silent --resolve 72.56.126.248:8093:127.0.0.1 \
+        -b "$cj" -o /dev/null -w '%{http_code}' "https://72.56.126.248:8093${u}" || echo '000')
       printf 'Admin smoke %s -> HTTP %s\n' "$u" "$code"
       if [[ "$code" != "200" ]]; then
         adm_fail=1
@@ -199,9 +202,10 @@ if [[ -d "$build/backend-java" && -d "$build/admin-orchid" && -f "$build/deploy/
     done
     rm -f "$cj" "$lp" "$ph"
     if [[ "$adm_fail" != "0" ]]; then
-      echo "=== doroga-admin smoke test FAILED; recent logs ===" >&2
-      dc logs --tail 100 doroga-admin >&2 || true
-      dc exec -T doroga-admin sh -c 'tail -n 60 /var/www/html/storage/logs/laravel.log 2>/dev/null || true' >&2 || true
+      echo "=== doroga-admin smoke test FAILED; error excerpts ===" >&2
+      dc logs doroga-admin 2>&1 | grep -E 'production\.ERROR|#0 |#1 |#2 |#3 |#4 |Exception' | tail -n 30 >&2 || true
+      echo "=== doroga-admin app/Orchid files ===" >&2
+      dc exec -T doroga-admin sh -c 'find /var/www/html/app/Orchid -maxdepth 3 -type f 2>/dev/null | sort' >&2 || true
       exit 1
     fi
   fi

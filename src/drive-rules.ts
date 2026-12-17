@@ -1,3 +1,4 @@
+/** Базовые константы по умолчанию (используются до ответа /api/config и при автономной игре). */
 export const POLICE_FINE = 8;
 /** Штраф при 1-м задержании за неостановку (ч. 2 ст. 12.25 КоАП РФ — 7 000–10 000 ₽). */
 export const CHASE_FINE_FIRST = 10;
@@ -16,6 +17,80 @@ export const MOTO_HEALTH_COMPENSATION = 18; // возмещение за вре�
 export const DEFAULT_CBR_RATE_PCT = 21;
 /** Совместимость со старым экспортом константы. */
 export const CBR_RATE_PCT = DEFAULT_CBR_RATE_PCT;
+
+/** Динамическая конфигурация из админки (GET /api/config). */
+export interface RuntimeGameConfig {
+  osagoStartPrice: number;
+  kaskoStartPrice: number;
+  fineNoOsago: number;
+  fineChaseFirst: number;
+  fineChaseSecond: number;
+  repairPriceBase: number;
+  chargePrice: number;
+  towPrice: number;
+}
+
+const runtimeConfig: RuntimeGameConfig = {
+  osagoStartPrice: 10,
+  kaskoStartPrice: KASKO,
+  fineNoOsago: POLICE_FINE,
+  fineChaseFirst: CHASE_FINE_FIRST,
+  fineChaseSecond: CHASE_FINE_SECOND,
+  repairPriceBase: REPAIR_PRICE,
+  chargePrice: CHARGE_PRICE,
+  towPrice: ROADSIDE_ASSISTANCE_PRICE,
+};
+
+const posInt = (v: unknown, fallback: number, min = 1, max = 1000) => {
+  const n = Number(v);
+  return Number.isFinite(n) && n >= min && n <= max ? Math.round(n) : fallback;
+};
+
+export function getRuntimeConfig(): Readonly<RuntimeGameConfig> {
+  return runtimeConfig;
+}
+
+export function applyRuntimeConfig(partial: Partial<RuntimeGameConfig>): void {
+  runtimeConfig.osagoStartPrice = posInt(partial.osagoStartPrice, runtimeConfig.osagoStartPrice);
+  runtimeConfig.kaskoStartPrice = posInt(partial.kaskoStartPrice, runtimeConfig.kaskoStartPrice);
+  runtimeConfig.fineNoOsago = posInt(partial.fineNoOsago, runtimeConfig.fineNoOsago);
+  runtimeConfig.fineChaseFirst = posInt(partial.fineChaseFirst, runtimeConfig.fineChaseFirst);
+  runtimeConfig.fineChaseSecond = posInt(partial.fineChaseSecond, runtimeConfig.fineChaseSecond);
+  runtimeConfig.repairPriceBase = posInt(partial.repairPriceBase, runtimeConfig.repairPriceBase);
+  runtimeConfig.chargePrice = posInt(partial.chargePrice, runtimeConfig.chargePrice);
+  runtimeConfig.towPrice = posInt(partial.towPrice, runtimeConfig.towPrice);
+}
+
+export async function loadRuntimeConfig(): Promise<Readonly<RuntimeGameConfig>> {
+  try {
+    const res = await fetch('./api/config', { cache: 'no-store', signal: AbortSignal.timeout(4000) });
+    if (res.ok) {
+      const data = await res.json();
+      if (data && typeof data === 'object') applyRuntimeConfig(data as Partial<RuntimeGameConfig>);
+    }
+  } catch { /* автономный режим — остаются дефолтные значения */ }
+  return runtimeConfig;
+}
+
+export const getPoliceFine = () => runtimeConfig.fineNoOsago;
+export const getChaseFineFirst = () => runtimeConfig.fineChaseFirst;
+export const getChaseFineSecond = () => runtimeConfig.fineChaseSecond;
+export const getKaskoStartPrice = () => runtimeConfig.kaskoStartPrice;
+export const getRepairPriceBase = () => runtimeConfig.repairPriceBase;
+export const getChargePrice = () => runtimeConfig.chargePrice;
+export const getTowPrice = () => runtimeConfig.towPrice;
+export const getOsagoStartPrice = () => runtimeConfig.osagoStartPrice;
+
+/** Рост цены каско на +50 % (×1,5) за каждый страховой год, в котором было хотя бы одно ДТП. */
+export function calcNextKaskoPrice(currentPrice: number, yearCrashes: number): number {
+  if (yearCrashes <= 0) return currentPrice;
+  return Math.max(1, Math.round(currentPrice * 1.5));
+}
+
+/** Агрегатный лимит каско на 3-й год с ДТП: 1 полный ремонт (100 % кузова) + 1 эвакуация. */
+export function calcKaskoAggregateLimit(repairPriceForYear: number): number {
+  return 10 * repairPriceForYear + getTowPrice();
+}
 
 let liveCbrRatePct = DEFAULT_CBR_RATE_PCT;
 

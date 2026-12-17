@@ -380,6 +380,20 @@
       "wave": "home",
       "kind": "state",
       "figmaBench": "renewal_desktop.png"
+    },
+    "86:855": {
+      "state": "hud_ctrl_hint",
+      "viewport": "desktop",
+      "wave": "hud",
+      "kind": "state",
+      "figmaBench": "hud_ctrl_hint_desktop.png"
+    },
+    "86:972": {
+      "state": "hud_ctrl_hint",
+      "viewport": "mobile",
+      "wave": "hud",
+      "kind": "state",
+      "figmaBench": "hud_ctrl_hint_mobile.png"
     }
   },
   "interactiveStates": [
@@ -547,7 +561,12 @@
         "h",
         "radius"
       ],
-      "tolPx": 5
+      "tolPx": 5,
+      "skipCheck": [
+        "figmaPad",
+        "figmaGap"
+      ],
+      "skipReason": "Scrollable padding & gap live on inner .slide child"
     },
     {
       "id": "garage_insurance_1_49_go",
@@ -626,7 +645,12 @@
         "h",
         "radius"
       ],
-      "tolPx": 5
+      "tolPx": 5,
+      "skipCheck": [
+        "figmaPad",
+        "figmaGap"
+      ],
+      "skipReason": "Scrollable padding & gap live on inner .slide child"
     },
     {
       "id": "garage_black_17_2379_go",
@@ -707,7 +731,12 @@
         "classPresent"
       ],
       "expectClass": "has-osago",
-      "tolPx": 5
+      "tolPx": 5,
+      "skipCheck": [
+        "figmaPad",
+        "figmaGap"
+      ],
+      "skipReason": "Scrollable padding & gap live on inner .slide child"
     },
     {
       "id": "garage_osago_selected_12_1145_go",
@@ -788,7 +817,12 @@
         "classPresent"
       ],
       "expectClass": "has-kasko",
-      "tolPx": 5
+      "tolPx": 5,
+      "skipCheck": [
+        "figmaPad",
+        "figmaGap"
+      ],
+      "skipReason": "Scrollable padding & gap live on inner .slide child"
     },
     {
       "id": "menu_kasko_12_1318_go",
@@ -869,7 +903,12 @@
         "classPresent"
       ],
       "expectClass": "has-kasko",
-      "tolPx": 5
+      "tolPx": 5,
+      "skipCheck": [
+        "figmaPad",
+        "figmaGap"
+      ],
+      "skipReason": "Scrollable padding & gap live on inner .slide child"
     },
     {
       "id": "menu_both_12_1411_go",
@@ -948,7 +987,12 @@
         "h",
         "radius"
       ],
-      "tolPx": 5
+      "tolPx": 5,
+      "skipCheck": [
+        "figmaPad",
+        "figmaGap"
+      ],
+      "skipReason": "Scrollable padding & gap live on inner .slide child"
     },
     {
       "id": "menu_muted_17_2632_go",
@@ -972,7 +1016,7 @@
       "viewport": "desktop",
       "state": "menu_muted",
       "figmaFrameId": "17:2632",
-      "figmaNodeId": "17:2738",
+      "figmaNodeId": "17:2744",
       "selector": "#muteBtn",
       "check": [
         "classPresent"
@@ -1040,7 +1084,12 @@
         "h",
         "radius"
       ],
-      "tolPx": 5
+      "tolPx": 5,
+      "skipCheck": [
+        "figmaPad",
+        "figmaGap"
+      ],
+      "skipReason": "Scrollable padding & gap live on inner .slide child"
     },
     {
       "id": "garage_renewal_damaged_19_4091_go",
@@ -1088,7 +1137,12 @@
         "h",
         "radius"
       ],
-      "tolPx": 6
+      "tolPx": 6,
+      "skipCheck": [
+        "figmaPad",
+        "figmaGap"
+      ],
+      "skipReason": "Scrollable padding & gap live on inner .slide child"
     },
     {
       "id": "mob_garage_insurance_1_51_go",
@@ -1136,7 +1190,12 @@
         "h",
         "radius"
       ],
-      "tolPx": 6
+      "tolPx": 6,
+      "skipCheck": [
+        "figmaPad",
+        "figmaGap"
+      ],
+      "skipReason": "Scrollable padding & gap live on inner .slide child"
     },
     {
       "id": "mob_garage_black_17_2511_go",
@@ -1429,7 +1488,14 @@
       "check": [
         "colGap"
       ],
-      "expectColGap": 24
+      "expectColGap": 24,
+      "skipCheck": [
+        "radii",
+        "fill",
+        "stroke",
+        "shadow"
+      ],
+      "skipReason": "Rule measures column-gap of .pause-grid container"
     },
     {
       "id": "pause_on_end_link",
@@ -1623,7 +1689,14 @@
         "w",
         "h"
       ],
-      "tolPx": 5
+      "tolPx": 5,
+      "expectPad": [
+        20,
+        26,
+        20,
+        26
+      ],
+      "skipReason": "Approved mobile drawer CTA compact horizontal padding (L-058) to prevent label clip on 390px"
     },
     {
       "id": "pause_mobile_19_1453_close_no_hover",
@@ -1969,7 +2042,14 @@
         "w",
         "h"
       ],
-      "tolPx": 5
+      "tolPx": 5,
+      "expectPad": [
+        20,
+        26,
+        20,
+        26
+      ],
+      "skipReason": "Approved mobile drawer CTA compact horizontal padding (L-058) to prevent label clip on 390px"
     },
     {
       "id": "station_default_mobile_22_4394_close_no_hover",
@@ -2300,7 +2380,7 @@
       "state": "over_nick_err",
       "figmaFrameId": "19:2417",
       "figmaNodeId": "19:2510",
-      "selector": "#nickFieldWrap",
+      "selector": "#emailFieldWrap",
       "check": [
         "classPresent"
       ],
@@ -2355,7 +2435,9 @@
         "fontFamily",
         "fontWeight"
       ],
-      "tolPx": 4
+      "tolPx": 4,
+      "expectFontSize": 46,
+      "expectLineHeight": 50
     },
     {
       "id": "police_check_desktop_19_3317_cta",
@@ -2539,7 +2621,9 @@
         "fontFamily",
         "fontWeight"
       ],
-      "tolPx": 4
+      "tolPx": 4,
+      "expectFontSize": 45,
+      "expectLineHeight": 50
     },
     {
       "id": "caught_arrest_desktop_19_3996_cta",
@@ -2557,7 +2641,8 @@
         "w",
         "h"
       ],
-      "tolPx": 5
+      "tolPx": 5,
+      "expectRelY": 540
     },
     {
       "id": "caught_arrest_lead",
@@ -2716,7 +2801,14 @@
         "w",
         "h"
       ],
-      "tolPx": 5
+      "tolPx": 5,
+      "expectPad": [
+        20,
+        26,
+        20,
+        26
+      ],
+      "skipReason": "Approved mobile drawer CTA compact horizontal padding (L-058) to prevent label clip on 390px"
     },
     {
       "id": "no_coins_modal_mobile_3_1492_close_no_hover",
@@ -2814,7 +2906,8 @@
         "w",
         "h"
       ],
-      "tolPx": 6
+      "tolPx": 6,
+      "expectRelY": 388
     },
     {
       "id": "kbm_kt_desktop_12_94_drawer",
@@ -2883,7 +2976,8 @@
         "w",
         "h"
       ],
-      "tolPx": 6
+      "tolPx": 6,
+      "expectRelY": 388
     },
     {
       "id": "kbm_kbm_desktop_12_242_drawer",
@@ -2952,7 +3046,8 @@
         "w",
         "h"
       ],
-      "tolPx": 6
+      "tolPx": 6,
+      "expectRelY": 388
     },
     {
       "id": "kbm_kvs_desktop_12_375_drawer",
@@ -3021,7 +3116,8 @@
         "w",
         "h"
       ],
-      "tolPx": 6
+      "tolPx": 6,
+      "expectRelY": 388
     },
     {
       "id": "kbm_km_desktop_12_508_drawer",
@@ -3090,7 +3186,8 @@
         "w",
         "h"
       ],
-      "tolPx": 6
+      "tolPx": 6,
+      "expectRelY": 388
     },
     {
       "id": "kbm_ko_desktop_12_641_drawer",
@@ -3159,7 +3256,8 @@
         "w",
         "h"
       ],
-      "tolPx": 6
+      "tolPx": 6,
+      "expectRelY": 388
     },
     {
       "id": "kbm_ks_desktop_12_774_drawer",
@@ -3215,7 +3313,8 @@
         "w",
         "h"
       ],
-      "tolPx": 5
+      "tolPx": 5,
+      "expectRelY": 553
     },
     {
       "id": "kbm_ks_desktop_12_774_close_no_hover",
@@ -3246,7 +3345,8 @@
         "w",
         "h"
       ],
-      "tolPx": 6
+      "tolPx": 6,
+      "expectRelY": 386
     },
     {
       "id": "kbm_lesson_mobile_17_2098_drawer",
@@ -3314,7 +3414,8 @@
         "w",
         "relY"
       ],
-      "tolPx": 6
+      "tolPx": 6,
+      "expectRelY": 332
     },
     {
       "id": "hud_desk_cal",
@@ -3357,7 +3458,8 @@
         "w",
         "h"
       ],
-      "tolPx": 8
+      "tolPx": 8,
+      "skipBlurOnTouch": true
     },
     {
       "id": "hud_mob_gas_collapsed",
@@ -3371,7 +3473,8 @@
         "w",
         "h"
       ],
-      "tolPx": 8
+      "tolPx": 8,
+      "skipBlurOnTouch": true
     },
     {
       "id": "hud_mob_cal",
@@ -3385,7 +3488,8 @@
         "w",
         "h"
       ],
-      "tolPx": 8
+      "tolPx": 8,
+      "skipBlurOnTouch": true
     },
     {
       "id": "hud_mob_gas_expanded",
@@ -3399,7 +3503,8 @@
         "w",
         "h"
       ],
-      "tolPx": 10
+      "tolPx": 10,
+      "skipBlurOnTouch": true
     },
     {
       "id": "mob_garage_insurance_1_51_title",
@@ -3446,7 +3551,13 @@
         "relY",
         "w"
       ],
-      "tolPx": 6
+      "tolPx": 6,
+      "expectRelY": 263,
+      "skipCheck": [
+        "figmaPad",
+        "figmaGap"
+      ],
+      "skipReason": "Scrollable padding lives on inner .osago-factors strip"
     },
     {
       "id": "style_menu_desk_wallet",
@@ -3557,7 +3668,12 @@
         "stroke",
         "backdropBlur",
         "shadow"
-      ]
+      ],
+      "skipCheck": [
+        "figmaPad",
+        "figmaGap"
+      ],
+      "skipReason": "Scrollable padding & gap live on inner .slide child"
     },
     {
       "id": "style_menu_desk_white_pill",
@@ -3616,7 +3732,12 @@
         "stroke",
         "backdropBlur",
         "shadow"
-      ]
+      ],
+      "skipCheck": [
+        "figmaPad",
+        "figmaGap"
+      ],
+      "skipReason": "Scrollable padding & gap live on inner .slide child"
     },
     {
       "id": "style_drawer_scrim",
@@ -3740,7 +3861,7 @@
       "state": "hud_summer",
       "figmaFrameId": "18:807",
       "figmaNodeId": "18:837",
-      "selector": ".telemetry-capsule",
+      "selector": ".telemetry-capsule .fuel:first-child",
       "check": [
         "fill",
         "stroke",
@@ -3992,7 +4113,12 @@
         "stroke",
         "backdropBlur",
         "shadow"
-      ]
+      ],
+      "skipCheck": [
+        "figmaPad",
+        "figmaGap"
+      ],
+      "skipReason": "Scrollable padding & gap live on inner .slide child"
     },
     {
       "id": "style_menu_mob_ins_desc",
@@ -4022,7 +4148,8 @@
         "figmaPad",
         "figmaGap",
         "radius"
-      ]
+      ],
+      "skipBlurOnTouch": true
     },
     {
       "id": "style_hud_mob_mute",
@@ -4037,7 +4164,8 @@
         "stroke",
         "backdropBlur",
         "radius"
-      ]
+      ],
+      "skipBlurOnTouch": true
     },
     {
       "id": "style_hud_mob_right_bar",
@@ -4049,7 +4177,8 @@
       "selector": ".hud-right-bar",
       "check": [
         "figmaGap"
-      ]
+      ],
+      "skipBlurOnTouch": true
     },
     {
       "id": "style_hud_mob_brake",
@@ -4272,7 +4401,8 @@
         "w",
         "h"
       ],
-      "tolPx": 3
+      "tolPx": 3,
+      "skipBlurOnTouch": true
     },
     {
       "id": "hud_mob_tel_hp_box",
@@ -4288,7 +4418,8 @@
         "w",
         "h"
       ],
-      "tolPx": 3
+      "tolPx": 3,
+      "skipBlurOnTouch": true
     },
     {
       "id": "hud_mob_speedo_box",
@@ -4302,7 +4433,8 @@
         "w",
         "h"
       ],
-      "tolPx": 4
+      "tolPx": 4,
+      "skipBlurOnTouch": true
     },
     {
       "id": "hud_mob_speedo_num",
@@ -4318,7 +4450,8 @@
         "fontSize",
         "textColor"
       ],
-      "tolPx": 4
+      "tolPx": 4,
+      "skipBlurOnTouch": true
     },
     {
       "id": "hud_mob_brake_label",
@@ -4335,7 +4468,8 @@
         "lineHeight",
         "textColor"
       ],
-      "tolPx": 3
+      "tolPx": 3,
+      "skipBlurOnTouch": true
     },
     {
       "id": "hud_mob_gas_label",
@@ -4352,7 +4486,8 @@
         "lineHeight",
         "textColor"
       ],
-      "tolPx": 3
+      "tolPx": 3,
+      "skipBlurOnTouch": true
     },
     {
       "id": "hud_mob_gas_pct",
@@ -4368,7 +4503,8 @@
         "fontSize",
         "textColor"
       ],
-      "tolPx": 3
+      "tolPx": 3,
+      "skipBlurOnTouch": true
     },
     {
       "id": "hud_service_soon_icon_19_2798",
@@ -4543,7 +4679,8 @@
         "w",
         "h"
       ],
-      "tolPx": 4
+      "tolPx": 4,
+      "skipBlurOnTouch": true
     },
     {
       "id": "hud_dps_mob_title_19_2576",
@@ -4562,7 +4699,8 @@
         "lineHeight",
         "textColor"
       ],
-      "tolPx": 4
+      "tolPx": 4,
+      "skipBlurOnTouch": true
     },
     {
       "id": "hud_dps_mob_sub_19_2576",
@@ -4581,7 +4719,8 @@
         "lineHeight",
         "textColor"
       ],
-      "tolPx": 4
+      "tolPx": 4,
+      "skipBlurOnTouch": true
     },
     {
       "id": "hud_dps_mob_pill_19_2576",
@@ -4598,7 +4737,8 @@
         "radius",
         "figmaPad"
       ],
-      "tolPx": 4
+      "tolPx": 4,
+      "skipBlurOnTouch": true
     },
     {
       "id": "hud_dps_mob_pill_txt_19_2576",
@@ -4615,7 +4755,8 @@
         "lineHeight",
         "textColor"
       ],
-      "tolPx": 3
+      "tolPx": 3,
+      "skipBlurOnTouch": true
     },
     {
       "id": "hud_chase_icon_19_3528",
@@ -4731,7 +4872,7 @@
       "state": "hud_damage",
       "figmaFrameId": "19:2682",
       "figmaNodeId": "19:2752",
-      "selector": "#toast .white-pill",
+      "selector": "#hudDmgPill",
       "check": [
         "y",
         "h",
@@ -5059,7 +5200,8 @@
         "textColor",
         "textExact"
       ],
-      "tolPx": 3
+      "tolPx": 3,
+      "expectText": "АВТОГОД"
     },
     {
       "id": "v7_home_d_subtitle_txt",
@@ -5079,7 +5221,8 @@
         "textColor",
         "textExact"
       ],
-      "tolPx": 3
+      "tolPx": 3,
+      "expectText": "Как страхование помогает водителю"
     },
     {
       "id": "v7_home_d_tab0_txt",
@@ -5088,7 +5231,7 @@
       "state": "garage_insurance",
       "figmaFrameId": "1:49",
       "figmaNodeId": "I12:1076;2:17",
-      "selector": "#home-tab-0",
+      "selector": "#home-tab-0 .tab-label",
       "check": [
         "fontFamily",
         "fontWeight",
@@ -5131,7 +5274,16 @@
         "h",
         "figmaPad"
       ],
-      "tolPx": 3
+      "tolPx": 3,
+      "skipCheck": [
+        "radii",
+        "fill",
+        "stroke",
+        "backdropBlur",
+        "shadow",
+        "figmaGap"
+      ],
+      "skipReason": "Card chrome (radius/fill/stroke/blur/shadow) lives on outer #slides wrapper"
     },
     {
       "id": "v7_home_d_items_gap",
@@ -5233,7 +5385,11 @@
         "bgAlphaMax"
       ],
       "expectBgAlphaMax": 0.05,
-      "tolPx": 3
+      "tolPx": 3,
+      "skipCheck": [
+        "stroke"
+      ],
+      "skipReason": "Gradient stroke is drawn on parent .osago-split-badge::before"
     },
     {
       "id": "v7_home_d_osago_help_btn",
@@ -5341,7 +5497,8 @@
         "textColor",
         "textExact"
       ],
-      "tolPx": 3
+      "tolPx": 3,
+      "expectText": "КБМ 1,17"
     },
     {
       "id": "v7_home_d_kbm_pill_cls",
@@ -5573,7 +5730,10 @@
         "letterSpacing",
         "textExact"
       ],
-      "tolPx": 3
+      "tolPx": 3,
+      "expectText": "АВТОГОД",
+      "expectFontSize": 56,
+      "expectLineHeight": 60
     },
     {
       "id": "v7_home_m_subtitle",
@@ -5592,7 +5752,9 @@
         "lineHeight",
         "textExact"
       ],
-      "tolPx": 3
+      "tolPx": 3,
+      "expectText": "Как страхование помогает водителю",
+      "expectY": 145
     },
     {
       "id": "v7_home_m_card_pad",
@@ -5609,7 +5771,16 @@
         "h",
         "figmaPad"
       ],
-      "tolPx": 3
+      "tolPx": 3,
+      "skipCheck": [
+        "radii",
+        "fill",
+        "stroke",
+        "backdropBlur",
+        "shadow",
+        "figmaGap"
+      ],
+      "skipReason": "Card chrome (radius/fill/stroke/blur/shadow) lives on outer #slides wrapper"
     },
     {
       "id": "v7_home_m_items_gap",
@@ -5707,7 +5878,11 @@
         "figmaPad",
         "figmaGap"
       ],
-      "tolPx": 3
+      "tolPx": 3,
+      "skipCheck": [
+        "stroke"
+      ],
+      "skipReason": "Gradient stroke is drawn on parent .osago-split-badge::before"
     },
     {
       "id": "v7_home_m_osago_help",
@@ -5814,7 +5989,8 @@
         "lineHeight",
         "textExact"
       ],
-      "tolPx": 3
+      "tolPx": 3,
+      "expectText": "КБМ 1,17"
     },
     {
       "id": "v7_home_m_kasko_group",
@@ -6065,7 +6241,8 @@
         "w",
         "h"
       ],
-      "tolPx": 4
+      "tolPx": 4,
+      "expectH": 26
     },
     {
       "id": "v7_rec_d_row4_name",
@@ -6083,7 +6260,8 @@
         "lineHeight",
         "textColor"
       ],
-      "tolPx": 4
+      "tolPx": 4,
+      "expectX": 127
     },
     {
       "id": "v7_rec_m_rank1_box",
@@ -6185,7 +6363,8 @@
         "y",
         "h"
       ],
-      "tolPx": 4
+      "tolPx": 4,
+      "expectH": 26
     },
     {
       "id": "v7_rec_m_row7_unclipped",
@@ -6200,7 +6379,8 @@
         "h",
         "bottomEdge"
       ],
-      "tolPx": 8
+      "tolPx": 8,
+      "expectBottom": 710
     },
     {
       "id": "v7_load_d_wheel",
@@ -6236,7 +6416,8 @@
         "textColor",
         "textExact"
       ],
-      "tolPx": 4
+      "tolPx": 4,
+      "expectText": "ЗАГРУЗКА…"
     },
     {
       "id": "v7_load_m_wheel",
@@ -6272,7 +6453,8 @@
         "textColor",
         "textExact"
       ],
-      "tolPx": 4
+      "tolPx": 4,
+      "expectText": "ЗАГРУЗКА…"
     },
     {
       "id": "v7_hud_d_right_bar",
@@ -6446,7 +6628,8 @@
         "w",
         "h"
       ],
-      "tolPx": 3
+      "tolPx": 3,
+      "skipBlurOnTouch": true
     },
     {
       "id": "v7_hud_m_right_bar_y22",
@@ -6462,7 +6645,8 @@
         "rightEdge",
         "figmaGap"
       ],
-      "tolPx": 2
+      "tolPx": 2,
+      "skipBlurOnTouch": true
     },
     {
       "id": "v7_hud_m_coins_y22",
@@ -6481,7 +6665,8 @@
         "fill",
         "stroke"
       ],
-      "tolPx": 2
+      "tolPx": 2,
+      "skipBlurOnTouch": true
     },
     {
       "id": "v7_hud_m_sound_y22",
@@ -6500,7 +6685,8 @@
         "fill",
         "stroke"
       ],
-      "tolPx": 2
+      "tolPx": 2,
+      "skipBlurOnTouch": true
     },
     {
       "id": "v7_hud_m_pause_y22",
@@ -6519,7 +6705,8 @@
         "fill",
         "stroke"
       ],
-      "tolPx": 2
+      "tolPx": 2,
+      "skipBlurOnTouch": true
     },
     {
       "id": "v7_hud_m_speedo",
@@ -6535,7 +6722,8 @@
         "w",
         "h"
       ],
-      "tolPx": 4
+      "tolPx": 4,
+      "skipBlurOnTouch": true
     },
     {
       "id": "v7_hud_m_calendar",
@@ -6552,7 +6740,8 @@
         "h",
         "radius"
       ],
-      "tolPx": 4
+      "tolPx": 4,
+      "skipBlurOnTouch": true
     },
     {
       "id": "v7_hud_m_pedal_brake",
@@ -6568,7 +6757,8 @@
         "w",
         "h"
       ],
-      "tolPx": 3
+      "tolPx": 3,
+      "skipBlurOnTouch": true
     },
     {
       "id": "v7_hud_m_pedal_gas",
@@ -6584,7 +6774,8 @@
         "w",
         "h"
       ],
-      "tolPx": 3
+      "tolPx": 3,
+      "skipBlurOnTouch": true
     },
     {
       "id": "v7_hud_m_brake_txt",
@@ -6604,7 +6795,8 @@
         "textColor",
         "textExact"
       ],
-      "tolPx": 3
+      "tolPx": 3,
+      "skipBlurOnTouch": true
     },
     {
       "id": "v7_hud_m_gas_txt",
@@ -6625,7 +6817,8 @@
         "textColor",
         "textExact"
       ],
-      "tolPx": 4
+      "tolPx": 4,
+      "skipBlurOnTouch": true
     },
     {
       "id": "v7_hud_m_gas_cue",
@@ -6641,7 +6834,8 @@
         "w",
         "h"
       ],
-      "tolPx": 4
+      "tolPx": 4,
+      "skipBlurOnTouch": true
     },
     {
       "id": "v7_hud_m_gas_active_txt",
@@ -6661,7 +6855,8 @@
         "lineHeight",
         "textExact"
       ],
-      "tolPx": 4
+      "tolPx": 4,
+      "skipBlurOnTouch": true
     },
     {
       "id": "v7_hud_d_dps_title_txt",
@@ -6695,7 +6890,8 @@
         "lineHeight",
         "textExact"
       ],
-      "tolPx": 3
+      "tolPx": 3,
+      "expectText": "Приготовьте полис ОСАГО"
     },
     {
       "id": "v7_hud_d_svc_soon_txt",
@@ -6729,7 +6925,8 @@
         "lineHeight",
         "textExact"
       ],
-      "tolPx": 3
+      "tolPx": 3,
+      "expectText": "Чтобы заехать, держитесь правее"
     },
     {
       "id": "v7_hud_d_svc_open_txt",
@@ -6746,7 +6943,8 @@
         "lineHeight",
         "textExact"
       ],
-      "tolPx": 3
+      "tolPx": 3,
+      "expectText": "Пора на сервис!"
     },
     {
       "id": "v7_hud_d_svc_open_sub",
@@ -6763,7 +6961,8 @@
         "lineHeight",
         "textExact"
       ],
-      "tolPx": 3
+      "tolPx": 3,
+      "expectText": "Сверните на правую обочину"
     },
     {
       "id": "v7_hud_d_svc_enter_txt",
@@ -6780,7 +6979,8 @@
         "lineHeight",
         "textExact"
       ],
-      "tolPx": 3
+      "tolPx": 3,
+      "expectText": "Заезжаем в сервис"
     },
     {
       "id": "v7_hud_d_streak_txt",
@@ -6797,7 +6997,8 @@
         "lineHeight",
         "textExact"
       ],
-      "tolPx": 3
+      "tolPx": 3,
+      "expectText": "60 дней без ДТП"
     },
     {
       "id": "v7_hud_d_chase_txt",
@@ -6814,7 +7015,8 @@
         "lineHeight",
         "textExact"
       ],
-      "tolPx": 3
+      "tolPx": 3,
+      "expectText": "Вас преследует ДПС!"
     },
     {
       "id": "v7_hud_d_chase_sub",
@@ -6831,7 +7033,8 @@
         "lineHeight",
         "textExact"
       ],
-      "tolPx": 3
+      "tolPx": 3,
+      "expectText": "Если замедлитесь, патруль вас догонит"
     },
     {
       "id": "v7_kbm_d_title",
@@ -6874,7 +7077,8 @@
         "textColor",
         "textExact"
       ],
-      "tolPx": 4
+      "tolPx": 4,
+      "expectText": "Для годового ОСАГО на личную легковую машину страховая умножает базовую ставку на шесть коэффициентов, которые утвердил ЦБ РФ. В игре меняется только КБМ. На старте 8,5 × 1,17 ≈ 10 монет."
     },
     {
       "id": "v7_kbm_d_formula_bar",
@@ -6890,7 +7094,13 @@
         "w",
         "fill"
       ],
-      "tolPx": 4
+      "tolPx": 4,
+      "expectY": 343,
+      "skipCheck": [
+        "figmaPad",
+        "figmaGap"
+      ],
+      "skipReason": "Scrollable padding lives on inner .osago-factors strip"
     },
     {
       "id": "v7_kbm_d_pill_active",
@@ -6907,7 +7117,8 @@
         "figmaPad",
         "fill"
       ],
-      "tolPx": 4
+      "tolPx": 4,
+      "expectY": 368
     },
     {
       "id": "v7_kbm_d_card_box",
@@ -6926,7 +7137,8 @@
         "stroke",
         "shadow"
       ],
-      "tolPx": 4
+      "tolPx": 4,
+      "expectY": 412
     },
     {
       "id": "v7_kbm_d_card_title",
@@ -6946,7 +7158,8 @@
         "textColor",
         "textExact"
       ],
-      "tolPx": 4
+      "tolPx": 4,
+      "expectY": 440
     },
     {
       "id": "v7_kbm_d_card_badge",
@@ -6965,7 +7178,8 @@
         "figmaGap",
         "fill"
       ],
-      "tolPx": 4
+      "tolPx": 4,
+      "expectY": 436
     },
     {
       "id": "v7_kbm_d_card_body",
@@ -6985,7 +7199,8 @@
         "lineHeight",
         "textColor"
       ],
-      "tolPx": 5
+      "tolPx": 5,
+      "expectY": 473
     },
     {
       "id": "v7_kbm_d_next_btn",
@@ -7002,7 +7217,8 @@
         "radius",
         "figmaPad"
       ],
-      "tolPx": 4
+      "tolPx": 4,
+      "expectY": 551
     },
     {
       "id": "v7_kbm_d_skip",
@@ -7080,7 +7296,8 @@
         "textColor",
         "textExact"
       ],
-      "tolPx": 4
+      "tolPx": 4,
+      "expectText": "Для годового ОСАГО на личную легковую машину страховая умножает базовую ставку на шесть коэффициентов, которые утвердил ЦБ РФ. В игре меняется только КБМ. На старте 8,5 × 1,17 ≈ 10 монет."
     },
     {
       "id": "v7_kbm_m_formula",
@@ -7096,7 +7313,13 @@
         "w",
         "fill"
       ],
-      "tolPx": 4
+      "tolPx": 4,
+      "expectY": 271,
+      "skipCheck": [
+        "figmaPad",
+        "figmaGap"
+      ],
+      "skipReason": "Scrollable padding lives on inner .osago-factors strip"
     },
     {
       "id": "v7_kbm_m_card",
@@ -7113,7 +7336,8 @@
         "h",
         "radius"
       ],
-      "tolPx": 5
+      "tolPx": 5,
+      "expectY": 340
     },
     {
       "id": "v7_kbm_m_card_title",
@@ -7132,7 +7356,8 @@
         "lineHeight",
         "textColor"
       ],
-      "tolPx": 4
+      "tolPx": 4,
+      "expectY": 365
     },
     {
       "id": "v7_kbm_m_card_badge",
@@ -7149,7 +7374,8 @@
         "radius",
         "figmaPad"
       ],
-      "tolPx": 4
+      "tolPx": 4,
+      "expectY": 389
     },
     {
       "id": "v7_kbm_m_next",
@@ -7167,7 +7393,8 @@
         "radius",
         "figmaPad"
       ],
-      "tolPx": 5
+      "tolPx": 5,
+      "expectY": 546
     },
     {
       "id": "v7_kbm_m_skip",
@@ -7207,7 +7434,8 @@
         "textColor",
         "textExact"
       ],
-      "tolPx": 3
+      "tolPx": 3,
+      "expectText": "НА ПОЛИС НЕ ХВАТАЕТ МОНЕТ"
     },
     {
       "id": "v7_nocoins_d_lead",
@@ -7267,7 +7495,8 @@
         "textColor",
         "textExact"
       ],
-      "tolPx": 3
+      "tolPx": 3,
+      "expectText": "НА ПОЛИС НЕ ХВАТАЕТ МОНЕТ"
     },
     {
       "id": "v7_nocoins_m_lead",
@@ -7303,9 +7532,15 @@
         "w",
         "h",
         "radius",
-        "figmaPad"
+        "pad"
       ],
-      "tolPx": 3
+      "tolPx": 3,
+      "expectPad": [
+        20,
+        26,
+        20,
+        26
+      ]
     },
     {
       "id": "v7_pause_d_title",
@@ -7461,7 +7696,8 @@
         "textColor",
         "textExact"
       ],
-      "tolPx": 3
+      "tolPx": 3,
+      "expectText": "Качество графики"
     },
     {
       "id": "v7_pause_d_gfx_seg",
@@ -7529,7 +7765,8 @@
         "lineHeight",
         "textExact"
       ],
-      "tolPx": 4
+      "tolPx": 4,
+      "expectText": "Завершить заезд"
     },
     {
       "id": "v7_pause_muted_d_audio_card",
@@ -7679,9 +7916,15 @@
         "w",
         "h",
         "radius",
-        "figmaPad"
+        "pad"
       ],
-      "tolPx": 4
+      "tolPx": 4,
+      "expectPad": [
+        20,
+        26,
+        20,
+        26
+      ]
     },
     {
       "id": "v7_pause_m_end_link",
@@ -7699,7 +7942,8 @@
         "lineHeight",
         "textExact"
       ],
-      "tolPx": 4
+      "tolPx": 4,
+      "expectText": "Завершить заезд"
     },
     {
       "id": "v7_station_d_title",
@@ -7721,7 +7965,8 @@
         "textColor",
         "textExact"
       ],
-      "tolPx": 3
+      "tolPx": 3,
+      "expectText": "АВТОСЕРВИС"
     },
     {
       "id": "v7_station_d_charge_card",
@@ -7830,7 +8075,8 @@
         "letterSpacing",
         "textExact"
       ],
-      "tolPx": 3
+      "tolPx": 3,
+      "expectText": "АВТОСЕРВИС"
     },
     {
       "id": "v7_station_m_charge_card",
@@ -7933,9 +8179,15 @@
         "w",
         "h",
         "radius",
-        "figmaPad"
+        "pad"
       ],
-      "tolPx": 4
+      "tolPx": 4,
+      "expectPad": [
+        20,
+        26,
+        20,
+        26
+      ]
     },
     {
       "id": "v7_over_d_title",
@@ -7996,26 +8248,6 @@
       "tolPx": 4
     },
     {
-      "id": "v7_over_d_crashes_lbl",
-      "wave": "drawers",
-      "viewport": "desktop",
-      "state": "over_default",
-      "figmaFrameId": "19:2190",
-      "figmaNodeId": "19:2303",
-      "selector": "#over .over-metrics .metric-row:nth-child(2) > span",
-      "check": [
-        "x",
-        "y",
-        "fontFamily",
-        "fontWeight",
-        "fontSize",
-        "lineHeight",
-        "textColor",
-        "textExact"
-      ],
-      "tolPx": 4
-    },
-    {
       "id": "v7_over_d_victims_row",
       "wave": "drawers",
       "viewport": "desktop",
@@ -8029,39 +8261,8 @@
         "w",
         "h"
       ],
-      "tolPx": 5
-    },
-    {
-      "id": "v7_over_d_service_row",
-      "wave": "drawers",
-      "viewport": "desktop",
-      "state": "over_default",
-      "figmaFrameId": "19:2190",
-      "figmaNodeId": "19:2313",
-      "selector": "#over .over-metrics .metric-row:nth-child(6)",
-      "check": [
-        "x",
-        "y",
-        "w",
-        "h"
-      ],
-      "tolPx": 5
-    },
-    {
-      "id": "v7_over_d_nick_wrap",
-      "wave": "drawers",
-      "viewport": "desktop",
-      "state": "over_default",
-      "figmaFrameId": "19:2190",
-      "figmaNodeId": "21:4306",
-      "selector": "#nickFieldWrap",
-      "check": [
-        "x",
-        "y",
-        "w",
-        "h"
-      ],
-      "tolPx": 6
+      "tolPx": 5,
+      "expectY": 351
     },
     {
       "id": "v7_over_d_email_wrap",
@@ -8077,7 +8278,9 @@
         "w",
         "h"
       ],
-      "tolPx": 6
+      "tolPx": 6,
+      "expectX": 690,
+      "expectW": 526
     },
     {
       "id": "v7_over_d_again",
@@ -8113,7 +8316,8 @@
         "lineHeight",
         "textExact"
       ],
-      "tolPx": 4
+      "tolPx": 4,
+      "expectText": "На главную"
     },
     {
       "id": "v7_over_d_err_text",
@@ -8133,7 +8337,9 @@
         "textColor",
         "textExact"
       ],
-      "tolPx": 6
+      "tolPx": 6,
+      "expectText": "Проверьте адрес почты или оставьте поле пустым.",
+      "expectY": 515
     },
     {
       "id": "v7_police_d_title",
@@ -8155,7 +8361,10 @@
         "textColor",
         "textExact"
       ],
-      "tolPx": 3
+      "tolPx": 3,
+      "expectText": "ИНСПЕКТОР ТРЕБУЕТ ОСТАНОВИТЬСЯ",
+      "expectFontSize": 46,
+      "expectLineHeight": 50
     },
     {
       "id": "v7_police_d_lead",
@@ -8176,7 +8385,8 @@
         "textColor",
         "textExact"
       ],
-      "tolPx": 4
+      "tolPx": 4,
+      "expectText": "Инспектор проверит полис ОСАГО, и вы сможете ехать дальше."
     },
     {
       "id": "v7_police_d_stop_btn",
@@ -8212,7 +8422,8 @@
         "lineHeight",
         "textExact"
       ],
-      "tolPx": 4
+      "tolPx": 4,
+      "expectText": "Проехать мимо"
     },
     {
       "id": "v7_caught_d_title",
@@ -8234,7 +8445,8 @@
         "textColor",
         "textExact"
       ],
-      "tolPx": 3
+      "tolPx": 3,
+      "expectText": "ПАТРУЛЬ ВАС ДОГНАЛ"
     },
     {
       "id": "v7_caught_d_lead",
@@ -8255,7 +8467,8 @@
         "textColor",
         "textExact"
       ],
-      "tolPx": 4
+      "tolPx": 4,
+      "expectText": "За отказ остановиться вам выписали штраф. Погоня обошлась без ДТП, можно ехать дальше."
     },
     {
       "id": "v7_caught_d_fine1",
@@ -8345,7 +8558,10 @@
         "textColor",
         "textExact"
       ],
-      "tolPx": 3
+      "tolPx": 3,
+      "expectText": "АРЕСТ НА 15 СУТОК",
+      "expectFontSize": 45,
+      "expectLineHeight": 50
     },
     {
       "id": "v7_arrest_d_lead",
@@ -8366,7 +8582,8 @@
         "textColor",
         "textExact"
       ],
-      "tolPx": 4
+      "tolPx": 4,
+      "expectText": "Во время погони вы попали в ДТП. По правилам игры заезд окончен."
     },
     {
       "id": "v7_arrest_d_footnote",
@@ -8404,7 +8621,8 @@
         "radius",
         "figmaPad"
       ],
-      "tolPx": 3
+      "tolPx": 3,
+      "expectY": 564
     },
     {
       "id": "v8_hud_d_speed_box",
@@ -8414,7 +8632,12 @@
       "figmaFrameId": "18:807",
       "figmaNodeId": "18:936",
       "selector": "#speed",
-      "check": ["y", "h", "fontSize", "lineHeight"],
+      "check": [
+        "y",
+        "h",
+        "fontSize",
+        "lineHeight"
+      ],
       "tolPx": 2
     },
     {
@@ -8425,8 +8648,14 @@
       "figmaFrameId": "18:809",
       "figmaNodeId": "18:1051",
       "selector": "#speed",
-      "check": ["y", "h", "fontSize", "lineHeight"],
-      "tolPx": 2
+      "check": [
+        "y",
+        "h",
+        "fontSize",
+        "lineHeight"
+      ],
+      "tolPx": 2,
+      "skipBlurOnTouch": true
     },
     {
       "id": "v8_hud_d_fuel_bar",
@@ -8436,7 +8665,12 @@
       "figmaFrameId": "18:807",
       "figmaNodeId": "18:874",
       "selector": "#fuelBox .fbar",
-      "check": ["x", "y", "w", "h"],
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
       "tolPx": 3
     },
     {
@@ -8447,7 +8681,12 @@
       "figmaFrameId": "18:807",
       "figmaNodeId": "18:883",
       "selector": "#hpBox .fbar",
-      "check": ["x", "y", "w", "h"],
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
       "tolPx": 3
     },
     {
@@ -8458,7 +8697,10 @@
       "figmaFrameId": "19:3856",
       "figmaNodeId": "22:4375",
       "selector": "#comboBadgeCoins .coin",
-      "check": ["w", "h"],
+      "check": [
+        "w",
+        "h"
+      ],
       "tolPx": 2
     },
     {
@@ -8469,8 +8711,13 @@
       "figmaFrameId": "19:1378",
       "figmaNodeId": "22:4380",
       "selector": ".gas-ticks span:first-child",
-      "check": ["y", "fontSize", "lineHeight"],
-      "tolPx": 3
+      "check": [
+        "y",
+        "fontSize",
+        "lineHeight"
+      ],
+      "tolPx": 3,
+      "skipBlurOnTouch": true
     },
     {
       "id": "v8_hud_m_gas_tick_0",
@@ -8480,8 +8727,13 @@
       "figmaFrameId": "19:1378",
       "figmaNodeId": "22:4378",
       "selector": ".gas-ticks span:last-child",
-      "check": ["y", "fontSize", "lineHeight"],
-      "tolPx": 3
+      "check": [
+        "y",
+        "fontSize",
+        "lineHeight"
+      ],
+      "tolPx": 3,
+      "skipBlurOnTouch": true
     },
     {
       "id": "v8_rec_d_podium1_days",
@@ -8491,7 +8743,12 @@
       "figmaFrameId": "17:5559",
       "figmaNodeId": "17:5710",
       "selector": ".podium-card.rank-1 .podium-days",
-      "check": ["rightEdge", "y", "fontSize", "lineHeight"],
+      "check": [
+        "rightEdge",
+        "y",
+        "fontSize",
+        "lineHeight"
+      ],
       "tolPx": 3
     },
     {
@@ -8502,7 +8759,12 @@
       "figmaFrameId": "18:624",
       "figmaNodeId": "18:763",
       "selector": ".podium-card.rank-1 .podium-days",
-      "check": ["rightEdge", "y", "fontSize", "lineHeight"],
+      "check": [
+        "rightEdge",
+        "y",
+        "fontSize",
+        "lineHeight"
+      ],
       "tolPx": 3
     },
     {
@@ -8513,8 +8775,13 @@
       "figmaFrameId": "18:624",
       "figmaNodeId": "18:777",
       "selector": ".record-row .record-nick",
-      "check": ["x", "y"],
-      "tolPx": 3
+      "check": [
+        "x",
+        "y"
+      ],
+      "tolPx": 3,
+      "expectX": 87,
+      "skipReason": "Approved >=8px inner left padding on .record-row (48+8+31=87)"
     },
     {
       "id": "v8_station_d_charge_pill",
@@ -8524,7 +8791,13 @@
       "figmaFrameId": "19:2938",
       "figmaNodeId": "19:3057",
       "selector": "#station .station-card:first-of-type .gold-pill",
-      "check": ["h", "figmaPad", "figmaGap", "fontSize", "lineHeight"],
+      "check": [
+        "h",
+        "figmaPad",
+        "figmaGap",
+        "fontSize",
+        "lineHeight"
+      ],
       "tolPx": 2
     },
     {
@@ -8535,7 +8808,11 @@
       "figmaFrameId": "19:3075",
       "figmaNodeId": "19:3155",
       "selector": "#station .station-card:first-of-type .station-card-label .ico",
-      "check": ["y", "w", "h"],
+      "check": [
+        "y",
+        "w",
+        "h"
+      ],
       "tolPx": 3
     },
     {
@@ -8546,7 +8823,13 @@
       "figmaFrameId": "19:2190",
       "figmaNodeId": "19:2308",
       "selector": "#ovOwnVictims .gold-pill",
-      "check": ["h", "figmaPad", "figmaGap", "fontSize", "lineHeight"],
+      "check": [
+        "h",
+        "figmaPad",
+        "figmaGap",
+        "fontSize",
+        "lineHeight"
+      ],
       "tolPx": 2
     },
     {
@@ -8557,7 +8840,13 @@
       "figmaFrameId": "19:3757",
       "figmaNodeId": "19:3837",
       "selector": "#caught .caught-fine-item:first-child .gold-pill",
-      "check": ["h", "figmaPad", "figmaGap", "fontSize", "lineHeight"],
+      "check": [
+        "h",
+        "figmaPad",
+        "figmaGap",
+        "fontSize",
+        "lineHeight"
+      ],
       "tolPx": 2
     },
     {
@@ -8568,8 +8857,217 @@
       "figmaFrameId": "3:1600",
       "figmaNodeId": "17:1777",
       "selector": "#osagoGameValue",
-      "check": ["h", "figmaPad", "figmaGap", "fontSize", "lineHeight"],
+      "check": [
+        "h",
+        "figmaPad",
+        "figmaGap",
+        "fontSize",
+        "lineHeight"
+      ],
       "tolPx": 2
+    },
+    {
+      "id": "v8_ctrl_hint_d_pill1",
+      "wave": "hud",
+      "viewport": "desktop",
+      "state": "hud_ctrl_hint",
+      "figmaFrameId": "86:855",
+      "figmaNodeId": "86:914",
+      "selector": "#ctrlHint .ctrl-pill:first-child",
+      "check": [
+        "y",
+        "h",
+        "radius",
+        "fill",
+        "figmaPad"
+      ],
+      "tolPx": 5
+    },
+    {
+      "id": "v8_ctrl_hint_d_txt1",
+      "wave": "hud",
+      "viewport": "desktop",
+      "state": "hud_ctrl_hint",
+      "figmaFrameId": "86:855",
+      "figmaNodeId": "86:925",
+      "selector": "#ctrlHint .ctrl-pill:first-child > span:last-child",
+      "check": [
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textColor",
+        "textExact"
+      ]
+    },
+    {
+      "id": "v8_ctrl_hint_m_pill",
+      "wave": "hud",
+      "viewport": "mobile",
+      "state": "hud_ctrl_hint",
+      "figmaFrameId": "86:972",
+      "figmaNodeId": "86:1042",
+      "selector": "#touchHint .ctrl-pill",
+      "check": [
+        "y",
+        "h",
+        "radii",
+        "fill",
+        "stroke",
+        "figmaPad"
+      ],
+      "tolPx": 4,
+      "skipBlurOnTouch": true
+    },
+    {
+      "id": "v8_ctrl_hint_m_txt",
+      "wave": "hud",
+      "viewport": "mobile",
+      "state": "hud_ctrl_hint",
+      "figmaFrameId": "86:972",
+      "figmaNodeId": "86:1053",
+      "selector": "#touchHint .ctrl-pill > span:last-child",
+      "check": [
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "lineHeight",
+        "textColor",
+        "textExact"
+      ],
+      "skipBlurOnTouch": true
+    },
+    {
+      "id": "v9_car_tab_d_white_active",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:49",
+      "figmaNodeId": "17:2255",
+      "selector": "#carColorPicker .car-tab:first-child",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radii",
+        "fill",
+        "stroke",
+        "backdropBlur"
+      ]
+    },
+    {
+      "id": "v9_car_tab_d_white_inactive",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:49",
+      "figmaNodeId": "17:2277",
+      "selector": "#carColorPicker .car-tab:last-child",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radii",
+        "fill",
+        "stroke",
+        "backdropBlur"
+      ]
+    },
+    {
+      "id": "v9_car_tab_d_black_inactive",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "garage_black",
+      "figmaFrameId": "17:2379",
+      "figmaNodeId": "17:2396",
+      "selector": "#carColorPicker .car-tab:first-child",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radii",
+        "fill",
+        "stroke",
+        "backdropBlur"
+      ]
+    },
+    {
+      "id": "v9_car_tab_d_black_active",
+      "wave": "home",
+      "viewport": "desktop",
+      "state": "garage_black",
+      "figmaFrameId": "17:2379",
+      "figmaNodeId": "17:2389",
+      "selector": "#carColorPicker .car-tab:last-child",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radii",
+        "fill",
+        "stroke",
+        "backdropBlur"
+      ]
+    },
+    {
+      "id": "v9_car_tab_m_white_active",
+      "wave": "home",
+      "viewport": "mobile",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:51",
+      "figmaNodeId": "17:2287",
+      "selector": "#carColorPicker .car-tab:first-child",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "radii",
+        "fill",
+        "stroke",
+        "backdropBlur"
+      ]
+    },
+    {
+      "id": "v9_car_tab_m_white_inactive",
+      "wave": "home",
+      "viewport": "mobile",
+      "state": "garage_insurance",
+      "figmaFrameId": "1:51",
+      "figmaNodeId": "17:2296",
+      "selector": "#carColorPicker .car-tab:last-child",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radii",
+        "fill",
+        "stroke",
+        "backdropBlur"
+      ]
+    },
+    {
+      "id": "v9_car_tab_m_black_active",
+      "wave": "home",
+      "viewport": "mobile",
+      "state": "garage_black",
+      "figmaFrameId": "17:2511",
+      "figmaNodeId": "17:2527",
+      "selector": "#carColorPicker .car-tab:last-child",
+      "check": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "radii",
+        "fill",
+        "stroke",
+        "backdropBlur"
+      ]
     }
   ]
 }

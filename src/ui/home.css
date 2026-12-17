@@ -116,7 +116,7 @@
 .menu-hero-layer {
   position: absolute;
   inset: 0;
-  background-position: 36% 100%;
+  background-position: 50% 50%;
   background-size: cover;
   background-repeat: no-repeat;
   opacity: 0;
@@ -236,7 +236,9 @@
 .wallet-top-orig {
   font-size: calc(16 * var(--u));
   font-weight: 900;
-  color: rgba(205, 230, 255, 0.25);
+  color: var(--fg-ink-ice);
+  opacity: 0.25;
+  text-transform: uppercase;
   text-decoration: line-through;
   text-decoration-thickness: 1.8px;
   text-decoration-color: rgba(205, 230, 255, 0.55);
@@ -306,6 +308,12 @@
   #garage {
     padding-left: calc(32px + var(--safe-l));
     padding-right: calc(32px + var(--safe-r));
+  }
+  .hero-wordmark {
+    line-height: 1.1;
+  }
+  .hero-subtitle {
+    margin-top: 6px;
   }
 }
 
@@ -381,17 +389,18 @@
   grid-template-columns: 1fr 1fr;
   position: relative;
   z-index: 1;
-  height: calc(90 * var(--u));
-  margin-bottom: calc(-24 * var(--u));
+  --tab-vis-h: calc(66 * var(--u));
+  height: calc(105 * var(--u));
+  margin-bottom: calc(-39 * var(--u));
 }
 .home-tabs button {
+  position: relative;
   height: 100%;
-  padding: calc(24 * var(--u)) calc(10 * var(--u)) calc(48 * var(--u));
-  border-radius: var(--r-md) var(--r-md) 0 0;
-  border: 1px solid rgba(76, 97, 116, 0.40);
-  border-bottom: 0;
+  padding: calc(24 * var(--u)) calc(10 * var(--u)) calc(63 * var(--u));
+  border-radius: var(--r-md);
+  border: 0;
   background: rgba(9, 33, 53, 0.10);
-  color: var(--fg-ink-muted);
+  color: #c1c9d9;
   font-family: var(--font-display);
   font-weight: 900;
   font-size: calc(14 * var(--u));
@@ -400,48 +409,63 @@
   letter-spacing: 0;
   text-align: center;
   white-space: nowrap;
-  transition: background var(--dur-fast) var(--ease-ui), color var(--dur-fast) var(--ease-ui), border-color var(--dur-fast) var(--ease-ui);
+  transition: background var(--dur-fast) var(--ease-ui), color var(--dur-fast) var(--ease-ui);
+}
+.home-tabs button::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: var(--grad-stroke-glass-soft);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
 }
 .home-tabs button:first-child {
   --tab-btn-mask:
-    linear-gradient(#fff, #fff) 0 0 / 100% calc(100% - var(--r-md)) no-repeat,
-    radial-gradient(circle at 100% 100%, transparent calc(var(--r-md) - 0.5px), #fff var(--r-md)) 0 100% / var(--r-md) var(--r-md) no-repeat;
+    linear-gradient(#fff, #fff) 0 0 / 100% var(--tab-vis-h) no-repeat,
+    radial-gradient(circle at 100% 100%, transparent calc(var(--r-md) - 0.5px), #fff var(--r-md)) 0 var(--tab-vis-h) / var(--r-md) var(--r-md) no-repeat;
   -webkit-mask: var(--tab-btn-mask);
   mask: var(--tab-btn-mask);
 }
 .home-tabs button:last-child {
   --tab-btn-mask:
-    linear-gradient(#fff, #fff) 0 0 / 100% calc(100% - var(--r-md)) no-repeat,
-    radial-gradient(circle at 0% 100%, transparent calc(var(--r-md) - 0.5px), #fff var(--r-md)) 100% 100% / var(--r-md) var(--r-md) no-repeat;
+    linear-gradient(#fff, #fff) 0 0 / 100% var(--tab-vis-h) no-repeat,
+    radial-gradient(circle at 0% 100%, transparent calc(var(--r-md) - 0.5px), #fff var(--r-md)) 100% var(--tab-vis-h) / var(--r-md) var(--r-md) no-repeat;
   -webkit-mask: var(--tab-btn-mask);
   mask: var(--tab-btn-mask);
 }
 .home-tabs button:not(.on):hover {
   background: rgba(9, 33, 53, 0.24);
-  color: #a6bbd8;
+  color: #e4edf8;
 }
 .home-tabs button.on {
   position: relative;
   z-index: 2;
   background: rgba(9, 33, 53, 0.60);
-  border-color: rgba(76, 97, 116, 1);
   color: var(--fg-ink-white);
+}
+.home-tabs button.on::before {
+  background: var(--grad-stroke-glass);
 }
 .home-tabs button.on .tab-label,
 .car-tab.on > span {
-  background: linear-gradient(180deg, #ffffff 0%, #cae4f9 100%);
+  background: var(--grad-text-active);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
-/* Desktop glass blur ONLY on Figma BACKGROUND_BLUR(24) surfaces (tabs, #slides, car-tabs — NEVER header pills!) */
+/* Desktop glass blur ONLY on Figma BACKGROUND_BLUR(24) surfaces (= blur(12px) CSS sigma, verified MAE 7.9 vs 14.44) */
 @media (pointer: fine) {
   .home-tabs button,
   .slides,
   .car-tab {
-    -webkit-backdrop-filter: blur(24px);
-    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
   }
 }
 
@@ -453,34 +477,45 @@
   display: flex;
   flex-direction: column;
   border-radius: var(--r-md);
-  border: 1px solid rgba(76, 97, 116, 1);
+  border: 1px solid transparent;
   background: rgba(9, 33, 53, 0.60);
   box-shadow: var(--sh-glass);
   overflow: hidden;
 }
-
-/* Soft blue inner glow inside card matching Figma 12:1145 (OSAGO top), 12:1318 (KASKO bottom), 12:1411 (both) — border stays Figma #4C6174! */
-.slides.has-osago::before {
+.slides::before {
   content: '';
   position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: calc(145 * var(--u));
+  inset: -1px;
+  padding: 1px;
+  border-radius: inherit;
+  background: var(--grad-stroke-glass);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
   pointer-events: none;
-  z-index: 0;
-  background: radial-gradient(92% 115% at 45% 0%, rgba(16, 152, 236, 0.62) 0%, rgba(18, 102, 168, 0.22) 56%, rgba(9, 33, 53, 0) 100%);
+  z-index: 2;
 }
+
+/* Soft blue inner glow inside card matching Figma 12:1145 (OSAGO top), 12:1318 (KASKO bottom), 12:1411 (both) — zero hard cutoff edge! */
+.slides.has-osago::after,
 .slides.has-kasko::after {
   content: '';
   position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: calc(145 * var(--u));
+  inset: 0;
   pointer-events: none;
   z-index: 0;
-  background: radial-gradient(92% 115% at 45% 100%, rgba(16, 152, 236, 0.62) 0%, rgba(18, 102, 168, 0.22) 56%, rgba(9, 33, 53, 0) 100%);
+}
+.slides.has-osago::after {
+  background: radial-gradient(92% 58% at 45% 0%, rgba(16, 152, 236, 0.56) 0%, rgba(18, 102, 168, 0.20) 48%, rgba(9, 33, 53, 0) 92%);
+}
+.slides.has-kasko::after {
+  background: radial-gradient(92% 58% at 45% 100%, rgba(16, 152, 236, 0.56) 0%, rgba(18, 102, 168, 0.20) 48%, rgba(9, 33, 53, 0) 92%);
+}
+.slides.has-osago.has-kasko::after {
+  background:
+    radial-gradient(92% 58% at 45% 0%, rgba(16, 152, 236, 0.56) 0%, rgba(18, 102, 168, 0.20) 48%, rgba(9, 33, 53, 0) 92%),
+    radial-gradient(92% 58% at 45% 100%, rgba(16, 152, 236, 0.56) 0%, rgba(18, 102, 168, 0.20) 48%, rgba(9, 33, 53, 0) 92%);
 }
 
 .slide {
@@ -600,7 +635,7 @@
   inset: 0;
   padding: 1px;
   border-radius: inherit;
-  background: linear-gradient(180deg, #fae263 0%, #de8a07 100%);
+  background: linear-gradient(151deg, #fae263 0%, #de8a07 100%);
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
@@ -613,6 +648,7 @@
   align-items: center;
   gap: calc(3 * var(--u));
   padding: calc(4 * var(--u)) calc(8 * var(--u));
+  border-radius: var(--r-pill) 0 0 var(--r-pill);
   background: transparent;
   color: var(--fg-gold-light);
   font-family: var(--font-display);
@@ -629,7 +665,9 @@
 .osago-help {
   display: inline-flex;
   align-items: center;
+  gap: calc(2 * var(--u));
   padding: calc(4 * var(--u)) calc(8 * var(--u));
+  border-radius: 0 var(--r-pill) var(--r-pill) 0;
   background: var(--fg-gold-solid);
   color: var(--fg-ink-white);
   font-family: var(--font-body);
@@ -673,7 +711,7 @@
   inset: 0;
   padding: 1px;
   border-radius: inherit;
-  background: linear-gradient(180deg, #fae263 0%, #de8a07 100%);
+  background: linear-gradient(151deg, #fae263 0%, #de8a07 100%);
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
@@ -686,7 +724,7 @@
 }
 .ins-group.locked .kasko-price-pill::before,
 .ins-group.locked .osago-split-badge::before {
-  background: rgba(140, 145, 149, 0.65);
+  background: rgba(71, 86, 111, 1);
 }
 .ins-group.locked .kasko-price-pill .coin,
 .ins-group.locked .osago-price-half .coin {
@@ -699,7 +737,7 @@
 .ins-desc {
   font-size: calc(14 * var(--u));
   line-height: calc(18.2 * var(--u));
-  color: var(--fg-ink-muted);
+  color: var(--fg-ink-desc);
 }
 
 .kbm-pills-row {
@@ -720,22 +758,31 @@
   font-weight: 600;
 }
 
-/* Renewal damaged body KASKO gate inside dark glass card — compact vertical rhythm so #kaskoRepairBar NEVER clips */
-#garage.is-renewal .insurance-slide {
+/* Renewal damaged body or aggregate KASKO limit: compact vertical rhythm ONLY when extra bar is shown (normal renewal keeps Figma 19:4091 spacing!) */
+#garage.is-renewal.has-repair-bar .insurance-slide {
   padding: calc(20 * var(--u)) calc(22 * var(--u)) calc(18 * var(--u));
 }
-#garage.is-renewal .ins {
+#garage.is-renewal.has-repair-bar .ins {
   gap: calc(16 * var(--u));
 }
-#garage.is-renewal .ins-group {
+#garage.is-renewal.has-repair-bar .ins-group {
   gap: calc(8 * var(--u));
 }
-#garage.is-renewal .ins-desc {
+#garage.is-renewal.has-repair-bar .ins-desc {
   font-size: calc(12.5 * var(--u));
   line-height: calc(15.5 * var(--u));
 }
-#garage.is-renewal .kbm-pills-row {
+#garage.is-renewal.has-repair-bar .kbm-pills-row {
   margin-top: calc(2 * var(--u));
+}
+.kasko-limit-badge {
+  padding: calc(7 * var(--u)) calc(11 * var(--u));
+  border-radius: var(--r-sm);
+  background: rgba(250, 226, 99, 0.14);
+  border: 1px solid rgba(250, 226, 99, 0.42);
+  font-size: calc(12 * var(--u));
+  line-height: 1.3;
+  color: var(--fg-gold-light);
 }
 .kasko-repair-bar {
   display: flex;
@@ -767,12 +814,27 @@
   cursor: not-allowed;
 }
 
-/* ---------- 3. Ratings Tab (Figma 17:5559 — EXACT 342u container height, ZERO tab jump, EXACT 118x108 trophies) ---------- */
+/* ---------- 3. Ratings Tab (Figma 17:5559 — EXACT 342u container height, ZERO tab jump, >=8px inner padding, no 0px left clip) ---------- */
 .records-slide {
-  padding: calc(23 * var(--u)) calc(8 * var(--u)) calc(2 * var(--u)) calc(23 * var(--u));
+  padding: calc(24 * var(--u)) calc(12 * var(--u)) calc(10 * var(--u)) calc(24 * var(--u));
   flex: 1 1 auto;
   min-height: 0;
   overflow: hidden;
+  gap: calc(8 * var(--u));
+}
+.records-footer-link {
+  flex: none;
+  padding: calc(4 * var(--u)) calc(8 * var(--u)) 0;
+  text-align: center;
+}
+.records-footer-link a {
+  font-size: calc(12.5 * var(--u));
+  font-weight: 500;
+  color: #84d3f9;
+  text-decoration: none;
+}
+.records-footer-link a:hover {
+  text-decoration: underline;
 }
 .records-empty {
   margin: auto;
@@ -785,7 +847,7 @@
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
-  padding-right: calc(15 * var(--u));
+  padding: 0 calc(12 * var(--u)) calc(8 * var(--u)) 0;
 }
 .records-scroll::-webkit-scrollbar {
   width: calc(8 * var(--u));
@@ -857,16 +919,15 @@
   flex: none;
 }
 
-/* Rank 4+ clean rows (Figma 18:609..18:618: rank 34u col, exact 18u height + 8u gap = 26u pitch) */
+/* Rank 4+ clean rows (at least 8px inner padding, zero left edge clipping!) */
 .record-row {
   display: grid;
   grid-template-columns: calc(34 * var(--u)) 1fr auto;
   align-items: center;
   gap: 0;
-  height: calc(18 * var(--u));
-  min-height: calc(18 * var(--u));
-  padding: 0;
-  border-radius: calc(6 * var(--u));
+  min-height: calc(26 * var(--u));
+  padding: calc(4 * var(--u)) calc(8 * var(--u));
+  border-radius: calc(8 * var(--u));
   font-family: var(--font-body);
   font-size: calc(14 * var(--u));
   line-height: calc(18 * var(--u));
@@ -877,9 +938,7 @@
 }
 .record-row.own-record,
 .record-row.me {
-  background: rgba(60, 179, 231, 0.18);
-  padding: calc(2 * var(--u)) calc(6 * var(--u));
-  margin-inline: calc(-6 * var(--u));
+  background: rgba(60, 179, 231, 0.22);
   color: var(--fg-ink-white);
 }
 .record-rank {
@@ -901,7 +960,7 @@
   font-feature-settings: "tnum" 0;
 }
 
-/* ---------- 4. Bottom-Right Launch Dock (Figma 17:2305 + 12:984: 4 cols wide, masked zero-seam car tabs) ---------- */
+/* ---------- 4. Bottom-Right Launch Dock (Figma 17:2305 + 12:984: h=105, overlap=44, r=24 all corners, 180deg gradient inside stroke) ---------- */
 .home-launch {
   grid-column: 3;
   grid-row: 2;
@@ -916,19 +975,18 @@
   grid-template-columns: 1fr 1fr;
   position: relative;
   z-index: 1;
-  height: calc(104 * var(--u));
-  margin-bottom: calc(-43 * var(--u));
-  --car-r: calc(43 * var(--u));
+  height: calc(105 * var(--u));
+  margin-bottom: calc(-44 * var(--u));
 }
 
 .car-tab {
+  position: relative;
   height: 100%;
-  padding: calc(23 * var(--u)) calc(10 * var(--u)) calc(62 * var(--u));
-  border-radius: var(--r-md) var(--r-md) 0 0;
-  border: 1px solid rgba(76, 97, 116, 0.40);
-  border-bottom: 0;
+  padding: calc(24 * var(--u)) calc(10 * var(--u)) calc(63 * var(--u));
+  border-radius: var(--r-md);
+  border: 0;
   background: rgba(9, 33, 53, 0.10);
-  color: var(--fg-ink-dark);
+  color: #c1c9d9;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -939,37 +997,39 @@
   line-height: calc(18.5 * var(--u));
   text-transform: uppercase;
   white-space: nowrap;
-  transition: background var(--dur-fast) var(--ease-ui), color var(--dur-fast) var(--ease-ui), border-color var(--dur-fast) var(--ease-ui);
+  transition: background var(--dur-fast) var(--ease-ui), color var(--dur-fast) var(--ease-ui);
 }
-.car-tab:first-child {
-  --car-btn-mask:
-    linear-gradient(#fff, #fff) 0 0 / 100% calc(100% - var(--car-r)) no-repeat,
-    radial-gradient(circle at 100% 100%, transparent calc(var(--car-r) - 0.5px), #fff var(--car-r)) 0 100% / var(--car-r) var(--car-r) no-repeat;
-  -webkit-mask: var(--car-btn-mask);
-  mask: var(--car-btn-mask);
-}
-.car-tab:last-child {
-  --car-btn-mask:
-    linear-gradient(#fff, #fff) 0 0 / 100% calc(100% - var(--car-r)) no-repeat,
-    radial-gradient(circle at 0% 100%, transparent calc(var(--car-r) - 0.5px), #fff var(--car-r)) 100% 100% / var(--car-r) var(--car-r) no-repeat;
-  -webkit-mask: var(--car-btn-mask);
-  mask: var(--car-btn-mask);
+.car-tab::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: var(--grad-stroke-glass-soft);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
 }
 .car-tab:not(.on):hover {
-  background: rgba(9, 33, 53, 0.28);
+  background: rgba(9, 33, 53, 0.24);
+  color: #e4edf8;
 }
-#garage[data-car-color="black"] .car-tab:not(.on),
+#garage[data-car-color="black"] .car-tab:not(.on) {
+  color: var(--fg-ink-tab-muted-dark);
+}
 #garage.is-renewal .car-tab:not(.on) {
-  background: rgba(9, 33, 53, 0.34);
-  border-color: var(--fg-border-glass-soft);
-  color: rgba(255, 255, 255, 0.78);
+  background: rgba(9, 33, 53, 0.10);
+  color: #c1c9d9;
 }
 .car-tab.on {
-  position: relative;
   z-index: 2;
   background: rgba(9, 33, 53, 0.60);
-  border-color: rgba(76, 97, 116, 1);
   color: var(--fg-ink-white);
+}
+.car-tab.on::before {
+  background: var(--grad-stroke-glass);
 }
 .car-tab .ico-swatch {
   width: calc(16 * var(--u));
@@ -1058,8 +1118,8 @@
     margin-bottom: auto;
   }
   .hero-wordmark {
-    font-size: clamp(64px, 20.5vw, 80px);
-    line-height: 84px;
+    font-size: clamp(46px, 14.3vw, 56px);
+    line-height: 60px;
     letter-spacing: -1px;
   }
   .hero-dot {
@@ -1090,17 +1150,17 @@
     height: auto;
   }
   .home-tabs {
-    height: 68px;
-    margin-bottom: -24px;
+    --tab-vis-h: 44px;
+    height: 84px;
+    margin-bottom: -40px;
   }
   .home-tabs button {
     height: 100%;
-    padding: 15px 8px 36px;
+    padding: 15px 8px 52px;
     font-size: clamp(11px, 3.1vw, 12px);
     line-height: 15.8px;
     background: rgba(9, 33, 53, 0.10);
-    border-color: rgba(76, 97, 116, 0.40);
-    color: #60798d;
+    color: #c1c9d9;
   }
   .home-tabs button .tab-label {
     line-height: 15.8px;
@@ -1120,13 +1180,13 @@
     height: auto;
     min-height: 272px;
   }
-  #garage.is-renewal .insurance-slide {
+  #garage.is-renewal.has-repair-bar .insurance-slide {
     padding: 14px 16px 14px;
   }
-  #garage.is-renewal .ins {
+  #garage.is-renewal.has-repair-bar .ins {
     gap: 10px;
   }
-  #garage.is-renewal .ins-desc {
+  #garage.is-renewal.has-repair-bar .ins-desc {
     font-size: 11px;
     line-height: 1.25;
   }
@@ -1182,7 +1242,7 @@
   .ins-desc {
     font-size: 12px;
     line-height: 16px;
-    color: var(--fg-ink-muted);
+    color: var(--fg-ink-desc);
   }
   .kbm-pills-row {
     margin-top: 0;
@@ -1196,10 +1256,10 @@
     color: #0d1b27;
   }
   .records-slide {
-    padding: 23px 8px 4px 23px;
+    padding: 24px 12px 8px 24px;
   }
   .records-scroll {
-    padding-right: 15px;
+    padding: 0 12px 6px 0;
   }
   .records-list {
     gap: 8px;
@@ -1210,8 +1270,12 @@
   }
   .record-row {
     grid-template-columns: 31px 1fr auto;
-    height: 18px;
+    min-height: 26px;
+    padding: 4px 8px;
     line-height: 18px;
+  }
+  .podium-card.rank-3 + .record-row {
+    margin-top: 0;
   }
   .podium-trophy {
     width: 77px;
@@ -1224,28 +1288,23 @@
     line-height: 15.6px;
   }
   .car-color-tabs {
-    height: 70px;
-    margin-bottom: -25px;
-    --car-r: 25px;
+    height: 84px;
+    margin-bottom: -39px;
   }
   .car-tab {
     height: 100%;
-    padding: 13px 8px 36px;
+    padding: 16px 8px 52px;
+    border-radius: 24px;
     font-size: clamp(11px, 3.1vw, 12px);
     line-height: 15.8px;
     background: rgba(9, 33, 53, 0.10);
-    border-color: rgba(76, 97, 116, 0.40);
-    color: #60798d;
+    color: #c1c9d9;
   }
-  #garage[data-car-color="black"] .car-tab:not(.on),
-  #garage.is-renewal .car-tab:not(.on) {
-    background: rgba(9, 33, 53, 0.10);
-    border-color: rgba(76, 97, 116, 0.40);
-    color: #60798d;
+  #garage[data-car-color="black"] .car-tab:not(.on) {
+    color: var(--fg-ink-tab-muted-dark);
   }
   .car-tab.on {
     background: rgba(9, 33, 53, 0.60);
-    border-color: rgba(76, 97, 116, 1);
     color: var(--fg-ink-white);
   }
   .home-launch .btn-primary {
@@ -1253,9 +1312,18 @@
     padding: 24px 40px;
     font-size: 24px;
   }
+  #garage.is-renewal .home-launch .btn-primary {
+    padding: 20px 26px;
+    gap: 12px;
+    font-size: clamp(17px, 4.9vw, 20px);
+  }
   .home-launch .btn-primary .ico-wheel {
     width: 36px;
     height: 36px;
+  }
+  #garage.is-renewal .home-launch .btn-primary .ico-wheel {
+    width: 30px;
+    height: 30px;
   }
 }
 
@@ -1268,9 +1336,12 @@
   }
   .hero-wordmark {
     font-size: clamp(68px, 11vw, 88px);
+    line-height: 1.08;
   }
   .hero-subtitle {
     font-size: clamp(22px, 3.4vw, 28px);
+    line-height: 1.18;
+    margin-top: 8px;
   }
 }
 
@@ -1349,6 +1420,7 @@
     font-size: 18px;
   }
   .home-tabs {
+    --tab-vis-h: 32px;
     height: 56px;
     margin-bottom: -24px;
   }
@@ -1366,13 +1438,12 @@
     gap: 10px;
   }
   .car-color-tabs {
-    height: 56px;
-    margin-bottom: -24px;
-    --car-r: 24px;
+    height: 68px;
+    margin-bottom: -32px;
   }
   .car-tab {
     height: 100%;
-    padding: 9px 8px 30px;
+    padding: 10px 8px 38px;
   }
   .home-launch .btn-primary {
     height: 64px;
@@ -1412,6 +1483,7 @@
     line-height: 1.22;
   }
   .home-tabs {
+    --tab-vis-h: 36px;
     height: 60px;
     margin-bottom: -24px;
   }
@@ -1458,16 +1530,15 @@
     top: -6px;
   }
   .car-color-tabs {
-    height: 64px;
-    margin-bottom: -24px;
-    --car-r: 24px;
+    height: 72px;
+    margin-bottom: -32px;
   }
   .car-tab {
     height: 100%;
-    padding: 11px 8px 30px;
+    padding: 11px 8px 38px;
     font-size: 11.5px;
-    color: var(--fg-ink-ice);
-    background: rgba(9, 33, 53, 0.52);
+    color: #c1c9d9;
+    background: rgba(9, 33, 53, 0.46);
   }
   .home-launch .btn-primary {
     height: 64px;
@@ -1512,16 +1583,21 @@
     font-size: 14px;
     margin-top: 2px;
   }
+  #garage.is-renewal .home-layout {
+    row-gap: 4px;
+  }
   #garage.is-renewal .hero-subtitle {
     max-width: 100%;
     font-size: 12.5px;
     line-height: 1.15;
   }
   #garage.is-renewal .home-tabs {
-    height: 48px;
-    margin-bottom: -20px;
+    --tab-vis-h: 26px;
+    height: 44px;
+    margin-bottom: -18px;
   }
   .home-tabs {
+    --tab-vis-h: 32px;
     height: 56px;
     margin-bottom: -24px;
   }
@@ -1539,15 +1615,18 @@
     padding: 8px 12px 8px;
   }
   #garage.is-renewal .ins {
-    gap: 6px;
+    gap: 5px;
+  }
+  #garage.is-renewal .ins-group {
+    gap: 4px;
   }
   #garage.is-renewal .kasko-repair-bar {
     padding: 5px 8px;
     font-size: 11px;
   }
   #garage.is-renewal .kasko-repair-btn {
-    min-height: 30px;
-    padding: 5px 10px;
+    min-height: 28px;
+    padding: 4px 10px;
     font-size: 11px;
   }
   .ins {
@@ -1581,16 +1660,15 @@
     top: -6px;
   }
   .car-color-tabs {
-    height: 58px;
-    margin-bottom: -24px;
-    --car-r: 24px;
+    height: 64px;
+    margin-bottom: -29px;
   }
   .car-tab {
     height: 100%;
-    padding: 9px 6px 28px;
+    padding: 9px 6px 34px;
     font-size: 10.5px;
-    color: var(--fg-ink-ice);
-    background: rgba(9, 33, 53, 0.56);
+    color: #c1c9d9;
+    background: rgba(9, 33, 53, 0.50);
   }
   .home-launch .btn-primary {
     height: 58px;
@@ -1609,8 +1687,8 @@
 #garage:not(.is-renewal) .home-tabs button,
 #garage:not(.is-renewal) .slides,
 #garage:not(.is-renewal) .car-tab {
-  -webkit-backdrop-filter: blur(24px);
-  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
 }
 @media (pointer: coarse) {
   #garage.is-renewal .home-tabs button,

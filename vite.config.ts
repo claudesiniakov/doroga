@@ -3,7 +3,12 @@ import { execSync } from 'node:child_process';
 import { defineConfig, type Plugin } from 'vite';
 import { createCbrRateService } from './server/cbr-rate.mjs';
 
-const proxy = { '/api/records': 'http://127.0.0.1:8094' };
+const proxy = {
+  '/api/records': 'http://127.0.0.1:8094',
+  '/api/leaderboard': 'http://127.0.0.1:8094',
+  '/api/config': 'http://127.0.0.1:8094',
+  '/api/runs': 'http://127.0.0.1:8094',
+};
 
 function cbrRateMiddlewarePlugin(): Plugin {
   const cbr = createCbrRateService();
@@ -20,16 +25,22 @@ function cbrRateMiddlewarePlugin(): Plugin {
         res.end(JSON.stringify({ error: 'cbr_error' }));
       });
     });
+    // Rewrite /leaderboard -> /leaderboard.html in Vite dev & preview
+    middlewares.use((req, _res, next) => {
+      const url = req.url || '';
+      if (url === '/leaderboard' || url === '/leaderboard/' || url.startsWith('/leaderboard?')) {
+        req.url = url.replace(/^\/leaderboard\/?/, '/leaderboard.html');
+      }
+      next();
+    });
   };
   return {
-    name: 'cbr-rate-api',
+    name: 'doroga-dev-middleware',
     configureServer(server) { attach(server.middlewares); },
     configurePreviewServer(server) { attach(server.middlewares); },
   };
 }
 
-// Ревизия попадает в сборку: git archive подставляет её в revision.txt (см. .gitattributes),
-// локально в репозитории её берём из git, в остальных случаях — 'dev'.
 function revision() {
   try {
     const stamped = readFileSync(new URL('./revision.txt', import.meta.url), 'utf8').trim();
@@ -62,7 +73,13 @@ export default defineConfig({
   server: { port: 5188, proxy },
   preview: { port: 4188, proxy },
   build: {
-    target: 'es2022', chunkSizeWarningLimit: 1500,
-    rollupOptions: { input: { main: 'index.html', proto: 'proto.html' } },
+    target: 'es2022',
+    chunkSizeWarningLimit: 1500,
+    rollupOptions: {
+      input: {
+        main: 'index.html',
+        leaderboard: 'leaderboard.html',
+      },
+    },
   },
 });

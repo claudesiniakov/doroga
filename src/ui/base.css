@@ -12,6 +12,7 @@
 html, body {
   width: 100%;
   height: 100%;
+  height: 100dvh;
   overflow: hidden;
   background: var(--fg-ink-dark);
   color: var(--fg-ink-white);
@@ -103,7 +104,10 @@ html.shot .btn-primary,
 html.shot .btn-pill-sm,
 html.shot .osago-help,
 html.shot .chk,
-html.shot .chk::before {
+html.shot .chk::before,
+html.shot .pedal,
+html.shot .car-tab,
+html.shot .home-tabs button {
   transition: none !important;
   animation: none !important;
 }
@@ -233,7 +237,9 @@ html.shot .chk::before {
   padding: calc(24 * var(--u)) calc(40 * var(--u));
   border-radius: var(--r-pill);
   border: 1px solid transparent;
-  background: var(--grad-cta) padding-box, linear-gradient(180deg, #5ec2ee 0%, #abe3fb 100%) border-box;
+  background-image: var(--grad-cta), var(--grad-stroke-cta);
+  background-origin: padding-box, padding-box, padding-box, padding-box, border-box;
+  background-clip: padding-box, padding-box, padding-box, padding-box, border-box;
   color: var(--fg-ink-white);
   font-family: var(--font-body);
   font-weight: 600;
@@ -244,10 +250,14 @@ html.shot .chk::before {
   transition: border-color var(--dur-fast) var(--ease-ui), box-shadow var(--dur-fast) var(--ease-ui), background var(--dur-fast) var(--ease-ui);
 }
 .btn-primary:hover:not(:disabled) {
-  background: var(--grad-cta-hover) padding-box, linear-gradient(180deg, #5ec2ee 0%, #f9f9f9 100%) border-box;
+  background-image: var(--grad-cta-hover), var(--grad-stroke-cta-hover);
+  background-origin: padding-box, padding-box, padding-box, padding-box, border-box;
+  background-clip: padding-box, padding-box, padding-box, padding-box, border-box;
 }
 .btn-primary:active:not(:disabled) {
-  background: var(--grad-cta-hover) padding-box, linear-gradient(180deg, #5ec2ee 0%, #f9f9f9 100%) border-box;
+  background-image: var(--grad-cta-hover), var(--grad-stroke-cta-hover);
+  background-origin: padding-box, padding-box, padding-box, padding-box, border-box;
+  background-clip: padding-box, padding-box, padding-box, padding-box, border-box;
   box-shadow: var(--sh-cta-pressed);
 }
 .btn-primary:disabled {
@@ -259,8 +269,16 @@ html.shot .chk::before {
   display: inline-flex;
   align-items: center;
   gap: calc(8 * var(--u));
+  min-width: 0;
   text-align: left;
   white-space: nowrap;
+}
+#towCall {
+  padding: calc(20 * var(--u)) calc(32 * var(--u));
+}
+#towCall .btn-primary-label {
+  font-size: calc(19 * var(--u));
+  line-height: calc(23 * var(--u));
 }
 .btn-primary .ico-wheel {
   width: calc(36 * var(--u));
@@ -273,7 +291,7 @@ html.shot .chk::before {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: calc(6 * var(--u));
+  gap: calc(10 * var(--u));
   height: calc(42 * var(--u));
   min-height: calc(42 * var(--u));
   padding: calc(12 * var(--u)) calc(24 * var(--u));
@@ -301,7 +319,7 @@ html.shot .chk::before {
   cursor: not-allowed;
 }
 
-/* Secondary Blue Text Link (Figma 12:88: Suisse Intl 500 14/18, gradient #2282cb -> #74b0dd) */
+/* Secondary Blue Text Link (Figma 12:88: Suisse Intl 500 14/18, gradient 330deg #2282cb -> #74b0dd) */
 .btn-link {
   display: inline-flex;
   align-items: center;
@@ -309,7 +327,7 @@ html.shot .chk::before {
   min-height: calc(18 * var(--u));
   padding: 0 calc(8 * var(--u));
   border-radius: var(--r-pill);
-  background: linear-gradient(180deg, #2282cb 0%, #74b0dd 100%);
+  background: var(--grad-link);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -467,11 +485,25 @@ html.shot .chk::before {
 
 /* Inner White Bordered Card inside Drawers (Figma 18:1201 / 19:3055 / 19:2293: rgba(255,255,255,0.60), stroke #E4E9EE->#DCE1E4) */
 .inner-card {
+  position: relative;
   border-radius: var(--r-md);
   background: rgba(255, 255, 255, 0.60);
-  border: 1px solid var(--fg-border-light);
+  border: 0;
   box-shadow: var(--sh-card);
   padding: calc(24 * var(--u));
+}
+.inner-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: var(--grad-stroke-card);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
 }
 .inner-card-title {
   font-weight: 500;
@@ -523,6 +555,7 @@ html.shot .chk::before {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: calc(10 * var(--u));
   height: calc(27 * var(--u));
   padding: calc(8 * var(--u)) calc(8 * var(--u)) calc(7 * var(--u));
   border-radius: var(--r-pill);
@@ -580,6 +613,7 @@ html.shot .chk::before {
   font-weight: 900;
   font-size: calc(14 * var(--u));
   line-height: calc(18.5 * var(--u));
+  text-transform: uppercase;
   color: var(--fg-ink-soft);
 }
 .drawer-scale .cur-val {
@@ -669,9 +703,29 @@ html.shot .chk::before {
     padding: 24px 40px;
     font-size: 24px;
   }
+  .drawer .btn-primary {
+    height: 86px;
+    padding: 20px 26px;
+    gap: 12px;
+    font-size: clamp(15px, 4.4vw, 18px);
+    line-height: 1.2;
+  }
+  .drawer .btn-primary-label {
+    white-space: normal;
+    flex-wrap: wrap;
+    line-height: 1.18;
+  }
+  .drawer .btn-primary .ico-wheel {
+    width: 30px;
+    height: 30px;
+  }
+  #towCall {
+    padding: 14px 22px;
+  }
   #towCall .btn-primary-label {
-    font-size: 18px;
-    gap: 6px;
+    font-size: clamp(14px, 3.8vw, 16px);
+    line-height: 1.2;
+    gap: 5px;
   }
   .btn-primary .ico-wheel {
     width: 36px;

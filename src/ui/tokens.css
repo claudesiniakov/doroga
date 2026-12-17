@@ -84,6 +84,8 @@
   --fg-ink-dark: #20304a;
   --fg-ink-slate: #2e3d57;
   --fg-ink-muted: #7688ac;
+  --fg-ink-desc: #8a99b5;
+  --fg-ink-tab-muted-dark: #a6b2c8;
   --fg-ink-soft: #c1c9d9;
   --fg-ink-ice: #cde6ff;
   --fg-ink-white: #ffffff;
@@ -152,7 +154,16 @@
     radial-gradient(50% 85% at 96% 4%, rgba(121, 188, 255, 0.95) 0%, rgba(62, 145, 229, 0.48) 48%, rgba(21, 106, 192, 0) 80%),
     radial-gradient(60% 96% at 60% 34%, rgba(129, 207, 240, 0.78) 0%, rgba(60, 179, 231, 0) 74%),
     linear-gradient(180deg, #72cff8 0%, #3cb3e7 52%, #1d75c5 84%, #156ac0 100%);
-  --grad-gold: linear-gradient(164deg, #fae263 0%, #eca922 52%, #de8a07 100%);
+  --grad-gold: linear-gradient(151deg, #fae263 0%, #de8a07 100%);
+  --grad-text-active: linear-gradient(324deg, #ffffff 0%, #cae4f9 100%);
+  --grad-link: linear-gradient(330deg, #2282cb 0%, #74b0dd 100%);
+  --grad-stroke-glass: linear-gradient(180deg, rgba(76, 97, 116, 1) 0%, rgba(69, 76, 82, 1) 100%);
+  --grad-stroke-glass-soft: linear-gradient(180deg, rgba(76, 97, 116, 0.40) 0%, rgba(69, 76, 82, 0.40) 100%);
+  --grad-stroke-card: linear-gradient(180deg, rgba(228, 233, 238, 1) 0%, rgba(220, 225, 228, 1) 100%);
+  --grad-stroke-hud: linear-gradient(180deg, rgba(136, 162, 185, 1) 0%, rgba(87, 117, 141, 1) 100%);
+  --grad-stroke-pedal: linear-gradient(180deg, rgba(51, 79, 105, 1) 0%, rgba(42, 67, 87, 1) 100%);
+  --grad-stroke-cta: linear-gradient(347deg, rgba(94, 194, 238, 1) 0%, rgba(171, 227, 251, 1) 100%);
+  --grad-stroke-cta-hover: linear-gradient(347deg, rgba(94, 194, 238, 1) 0%, rgba(249, 249, 249, 1) 100%);
   --grad-silver: linear-gradient(135deg, #fffef6 0%, #d6cfc4 100%);
   --grad-bronze: linear-gradient(135deg, #ad8161 0%, #8c5028 100%);
   --grad-battery: linear-gradient(90deg, var(--fg-battery-a) 0%, var(--fg-battery-b) 86%, var(--fg-battery-c) 100%);

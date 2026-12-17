@@ -192,14 +192,14 @@ export function buildVette(cfg: CarConfig & { sponsor?: string }, envIntensity =
     roughness: 0.16,
   });
   const tailMat = new THREE.MeshStandardMaterial({
-    color: 0x7a0002,
-    emissive: 0xd40004,
-    emissiveIntensity: 1.35,
+    color: 0x6b000a,
+    emissive: 0xd4001c,
+    emissiveIntensity: 1.15,
     roughness: 0.15,
   });
   const brakeLedMat = new THREE.MeshStandardMaterial({
-    color: 0x1c0002,
-    emissive: 0xe60004,
+    color: 0x1a0004,
+    emissive: 0xd4001c,
     emissiveIntensity: 0.0,
     roughness: 0.14,
   });
@@ -404,11 +404,11 @@ export function buildVette(cfg: CarConfig & { sponsor?: string }, envIntensity =
     width: 2.00,
     wheelR: R,
     setBrake(on: number) {
-      // Чистый глубокий рубиновый красный (G=0, умеренная яркость под ACES без ухода в оранжевый!): 3x площадь при торможении!
-      tailMat.color.setHex(on > 0.15 ? 0xd40004 : 0x720002);
-      tailMat.emissiveIntensity = 1.2 + on * 1.6;
-      brakeLedMat.color.setHex(on > 0.15 ? 0xd80004 : 0x1c0002);
-      brakeLedMat.emissiveIntensity = on * 3.1;
+      // Чёткие рубиновые LED-кольца без оранжевого сдвига ACES и без раздувания bloom (L-004).
+      tailMat.color.setHex(on > 0.15 ? 0xb80018 : 0x6b000a);
+      tailMat.emissiveIntensity = 1.05 + on * 0.80;
+      brakeLedMat.color.setHex(on > 0.15 ? 0x5c000c : 0x160003);
+      brakeLedMat.emissiveIntensity = on * 0.58;
     },
     setHeadlights(on: number) { headMat.emissiveIntensity = 2.4 + on * 2.4; },
     setBlinker(mode: -1 | 0 | 1 | 2, on: boolean) {
@@ -434,11 +434,11 @@ export function buildVette(cfg: CarConfig & { sponsor?: string }, envIntensity =
     },
     setEmergencyBrake(on: boolean, flashOn = true) {
       if (!on) return;
-      const pulse = flashOn ? 1.0 : 0.35;
-      tailMat.color.setHex(0xe60006);
-      tailMat.emissiveIntensity = 1.8 + pulse * 2.8;
-      brakeLedMat.color.setHex(0xff0008);
-      brakeLedMat.emissiveIntensity = 1.6 + pulse * 4.4;
+      const pulse = flashOn ? 1.0 : 0.28;
+      tailMat.color.setHex(0xc4001a);
+      tailMat.emissiveIntensity = 1.15 + pulse * 0.85;
+      brakeLedMat.color.setHex(flashOn ? 0x700010 : 0x260005);
+      brakeLedMat.emissiveIntensity = 0.15 + pulse * 0.65;
     },
   };
 }

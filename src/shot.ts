@@ -1,4 +1,6 @@
 import { KBM, loadKbm } from './kbm';
+import { maskEmail } from './email-mask';
+import { calcNextKaskoPrice, calcKaskoAggregateLimit, getTowPrice } from './drive-rules';
 import * as THREE from 'three';
 import type { DriveScene } from './drive';
 import type { GarageScene } from './garage';
@@ -12,7 +14,7 @@ export async function runShot(kind: string, ctx: {
   renderer: Renderer; garage: GarageScene; drive: DriveScene; audio?: GameAudio; input?: Input; frame: (dt: number) => void;
   startDrive: (skip?: boolean, s?: number) => Promise<void>; enterGarage: () => void;
   setTestWallet?: (coins: number) => void;
-  openTestRenewal?: (nextYear: number, coins?: number, health?: number, prevHadKasko?: boolean) => void;
+  openTestRenewal?: (nextYear: number, coins?: number, health?: number, prevHadKasko?: boolean, crashYears?: number) => void;
   showUiState?: (id: string) => Promise<void>;
 }) {
   const p = new URLSearchParams(location.search);
@@ -305,7 +307,7 @@ export async function runShot(kind: string, ctx: {
       step(1);
       step(1);
       while (d.phase !== 'refuel' && t < 600) step();
-      log.push(`у бокса: phase=${d.phase} kind=${d.stationKind} панель=${document.querySelector('#station')!.classList.contains('show')} текст="${document.querySelector('#stFull')!.textContent}"`);
+      log.push(`у бокса: phase=${d.phase} kind=${d.stationKind} панель=${document.querySelector('#station')!.classList.contains('show')} текст="${document.querySelector('#stRepairLabel')!.textContent}"`);
       const got = d.repair(100);
       log.push(`ремонт +${got}%: здоровье ${d.health}, списано ${c0 - d.coins}`);
       ctx.drive.leaveStation();
@@ -659,8 +661,7 @@ export async function runShot(kind: string, ctx: {
     ctx.enterGarage();
     const kaskoDisabled = (document.getElementById('insKasko') as HTMLButtonElement).disabled;
     const osagoLocked = document.getElementById('osagoOption')!.classList.contains('locked');
-    const goalText = document.getElementById('yearGoalVal')!.textContent;
-    log.push(`старт: kaskoDisabled=${kaskoDisabled}, osagoLocked=${osagoLocked}, goal=${goalText}`);
+    log.push(`старт: kaskoDisabled=${kaskoDisabled}, osagoLocked=${osagoLocked}`);
 
     // 2. Проверка ПВУ во 2-м году с ОСАГО (без КАСКО): подрезание НПС → КБМ цел, направление = точно урон, ремонт бесплатный
     ctx.setTestWallet?.(60);
@@ -828,14 +829,12 @@ export async function runShot(kind: string, ctx: {
     const initKaskoDis = kaskoBtn.disabled;
     const initOsagoLock = document.getElementById('osagoOption')!.classList.contains('locked');
     osagoBtn.click();
-    const afterOsagoKaskoDis = kaskoBtn.disabled;
-    const afterOsagoKaskoBadge = document.getElementById('kaskoNeedBadge')!.textContent;
+    const afterOsagoKaskoLock = document.getElementById('kaskoOption')!.classList.contains('locked');
     osagoBtn.click(); // снять ОСАГО
     kaskoBtn.click(); // выбрать КАСКО
     const afterKaskoOsagoLock = document.getElementById('osagoOption')!.classList.contains('locked');
-    const afterKaskoOsagoBadge = document.getElementById('osagoNeedBadge')!.textContent;
     kaskoBtn.click(); // снять КАСКО
-    log.push(`START_ECON: initDis=${initKaskoDis}/${initOsagoLock} afterOsago=${afterOsagoKaskoDis}("${afterOsagoKaskoBadge}") afterKasko=${afterKaskoOsagoLock}("${afterKaskoOsagoBadge}")`);
+    log.push(`START_ECON: initDis=${initKaskoDis}/${initOsagoLock} afterOsagoLock=${afterOsagoKaskoLock} afterKaskoLock=${afterKaskoOsagoLock}`);
 
     // 8. ДПС и ДТП без ОСАГО списывают в минус + перенос долга со ставкой ЦБ 21 % + защита трат в долгу
     await ctx.startDrive(true, 400);
@@ -1288,16 +1287,73 @@ export async function runShot(kind: string, ctx: {
     comboEl.classList.add('on');
     const pfStyle = getComputedStyle(pfEl).pointerEvents;
     const pfChildStyle = getComputedStyle(pfEl.querySelector('i')!).pointerEvents;
-    const nonInteractiveSelectors = ['#policeFlash', '#policeFlash i', '#banner', '#toast', '#comboBadge', '.speedo', '.hud-top', '#ctrlHint', '#touchHint'];
+    const nonInteractiveSelectors = ['#policeFlash', '#policeFlash i', '#comboBadge', '.speedo', '.hud-top', '#ctrlHint', '#touchHint'];
     const nonInteractiveOk = nonInteractiveSelectors.every((sel) => {
       const el = document.querySelector(sel);
       return !el || getComputedStyle(el).pointerEvents === 'none';
     });
-    const interactiveSelectors = ['#pedBrake', '#pedGas', '#muteHud', '#pauseBtn'];
-    const controlsOk = interactiveSelectors.every((sel) => {
+    const interactiveSelectors = ['#pedBrake', '#pedGas', '#muteHud', '#pauseBtn', '#toast.on', '#banner.on'];
+    const controlsOk = ['#pedBrake', '#pedGas', '#muteHud', '#pauseBtn'].every((sel) => {
       const el = document.querySelector(sel);
       return !!el && getComputedStyle(el).pointerEvents === 'auto';
     });
+    // 20. Проверка новых механик: КАСКО ×1.5, агрегатный лимит, сброс предвыбора, маска email, .brake-txt, закрытие тоста
+    const k1 = calcNextKaskoPrice(40, 1);
+    const k2 = calcNextKaskoPrice(k1, 2);
+    const k0 = calcNextKaskoPrice(k2, 0);
+    d.renewInsurance({ kasko: true, osago: true, osagoPrice: 10, kaskoPrice: k1 }, 50); // год 2
+    const aggLim = calcKaskoAggregateLimit(4); // год 3: repairPrice=4 => 40 + 25 = 65
+    d.renewInsurance({ kasko: true, osago: true, osagoPrice: 10, kaskoPrice: k2, kaskoAggregateLimit: true, kaskoLimitTotal: aggLim, kaskoLimitLeft: aggLim }, 50); // год 3
+    d.health = 0;
+    d.endReason = 'wreck';
+    d.phase = 'stopped';
+    const towPaidBefore = d.coins;
+    const aggTowed = d.towToService();
+    const limAfterTow = d.kaskoLimitRemaining; // 65 - 25 = 40
+    const repGot = d.repair(100); // 100% * 4 = 40 -> ровно исчерпает лимит 40, coins не тронуты!
+    const limAfterFull = d.kaskoLimitRemaining;
+    d.health = 80;
+    const coinsBeforeExtra = d.coins;
+    d.repair(20); // 20% = 8 монет уже из кармана игрока!
+    const extraPaid = coinsBeforeExtra - d.coins;
+    const kaskoAggOk = k1 === 60 && k2 === 90 && k0 === 90 && aggLim === 40 + getTowPrice()
+      && aggTowed && limAfterTow === 40 && repGot === 100 && limAfterFull === 0 && d.coins === towPaidBefore - extraPaid && extraPaid > 0;
+    log.push(`KASKO_CRASH_SCALING: pass=${kaskoAggOk} prices=40->${k1}->${k2}(noCrash=${k0}) aggLim=${aggLim} afterTow=${limAfterTow} afterFull=${limAfterFull} extraPaid=${extraPaid}`);
+
+    const maskOk = maskEmail('98541527@KIASREPabsolutins.ru') === '98∙∙∙∙27@kiasrepabsolutins.ru'
+      && maskEmail('abcd@TEST.RU') === 'ab∙∙∙∙@test.ru'
+      && maskEmail('abc@test.ru') === 'ab∙∙∙∙@test.ru'
+      && maskEmail('ab@test.ru') === 'a∙∙∙∙@test.ru'
+      && maskEmail('a@test.ru') === 'a∙∙∙∙@test.ru';
+    log.push(`EMAIL_MASK_RULES: pass=${maskOk}`);
+
+    ctx.input?.poll();
+    const brakeSpan = document.querySelector('#pedBrake .brake-txt');
+    const brakeOk = Boolean(brakeSpan && brakeSpan.textContent === 'СТОП');
+    log.push(`BRAKE_TXT_PRESERVED: pass=${brakeOk} text="${brakeSpan?.textContent ?? ''}"`);
+
+    toastEl.classList.add('on');
+    toastEl.innerHTML = '<div class="toast-row"><div class="banner-content"><div class="banner-title">Тест</div></div></div>';
+    const closeBtn = document.createElement('button');
+    closeBtn.className = 'toast-close';
+    closeBtn.onclick = () => toastEl.classList.remove('on');
+    toastEl.querySelector('.toast-row')?.append(closeBtn);
+    closeBtn.click();
+    const toastClosedOk = !toastEl.classList.contains('on') && getComputedStyle(toastEl).pointerEvents === 'none';
+    log.push(`TOAST_SWIPE_CLOSE: pass=${toastClosedOk}`);
+
+    ctx.enterGarage();
+    (document.getElementById('insOsago') as HTMLButtonElement).click();
+    const selBeforeReset = document.getElementById('insOsago')!.classList.contains('on');
+    ctx.enterGarage();
+    const selAfterReset = document.getElementById('insOsago')!.classList.contains('on') || document.getElementById('insKasko')!.classList.contains('on');
+    log.push(`PRE_SELECT_RESET: pass=${selBeforeReset && !selAfterReset} before=${selBeforeReset} after=${selAfterReset}`);
+    await ctx.startDrive(true, 560);
+    hudEl.classList.add('show');
+    pfEl.hidden = false;
+    bannerEl.classList.remove('on');
+    toastEl.classList.remove('on');
+    comboEl.classList.add('on');
     const interactiveRects = interactiveSelectors
       .map((sel) => document.querySelector(sel))
       .filter((el): el is Element => !!el && getComputedStyle(el).display !== 'none' && !el.hasAttribute('hidden'))
@@ -1680,6 +1736,89 @@ export async function runShot(kind: string, ctx: {
       return;
     }
     (window as any).__ready = true;
+    return;
+  } else if (kind === 'turntable' || kind === 'vehstill') {
+    // 3D vehicle inspection & 360° turntable harness for vehicle-qa (replaces deleted /proto.html)
+    const d = ctx.drive;
+    const isWinter = p.get('snow') === '1';
+    await ctx.startDrive(true, 460);
+    d.setSnow(isWinter);
+    d.traffic.clear();
+    (d as any).policeDays = [];
+    d.policeS = null;
+    d.lane = 0;
+    d.d = 0;
+    d.v = 0;
+    const car = (d as any).car;
+    car.setLivery?.(p.get('livery') !== '0');
+    const colorReq = p.get('color');
+    if (colorReq === 'black' || colorReq === 'white') car.setPaintColor?.(colorReq);
+    d.world.prime(d.s, d.world.path.frame(d.s).pos);
+    ctx.frame(1 / 60);
+    // Hide all HUD & overlays so 3D car is 100% unobstructed from every angle
+    for (const id of ['hud', 'garage', 'loading', 'ctrlHint', 'touchHint']) {
+      document.getElementById(id)?.classList.remove('show');
+      document.getElementById(id)?.classList.add('hide');
+    }
+    const carRoot = car.root as THREE.Object3D;
+    const cam = d.camera;
+    const placeOrbit = (angleDeg: number, dist = 5.4, elev = 1.65, targetY = 0.68) => {
+      const a = (angleDeg * Math.PI) / 180;
+      const forward = new THREE.Vector3(0, 0, 1).applyQuaternion(carRoot.quaternion);
+      const left = new THREE.Vector3(1, 0, 0).applyQuaternion(carRoot.quaternion);
+      const center = carRoot.position.clone().add(new THREE.Vector3(0, targetY, 0));
+      const offset = forward.clone().multiplyScalar(Math.cos(a) * dist).add(left.clone().multiplyScalar(Math.sin(a) * dist));
+      cam.position.copy(center).add(offset).add(new THREE.Vector3(0, elev - targetY, 0));
+      cam.lookAt(center);
+    };
+    if (kind === 'vehstill') {
+      const pose = p.get('pose') || 'rear_brake';
+      car.setHeadlights?.(1);
+      car.setBrake?.(0);
+      car.setBlinker?.(0, false);
+      if (pose === 'front_34') {
+        placeOrbit(36, 5.2, 1.48);
+      } else if (pose === 'right_34') {
+        placeOrbit(248, 5.3, 1.50);
+      } else if (pose === 'rear_cruise') {
+        placeOrbit(180, 4.35, 1.38, 0.72);
+      } else if (pose === 'rear_brake') {
+        car.setBrake?.(1);
+        placeOrbit(180, 4.35, 1.38, 0.72);
+      } else if (pose === 'rear_hardbrake') {
+        car.setEmergencyBrake?.(true, true);
+        car.setBlinker?.(1, true);
+        placeOrbit(186, 4.4, 1.40, 0.72);
+      } else if (pose === 'winter_brake') {
+        car.setBrake?.(1);
+        placeOrbit(176, 4.4, 1.42, 0.72);
+      } else {
+        placeOrbit(180, 4.4, 1.4);
+      }
+      ctx.renderer.render(d.scene, cam, 0);
+      ctx.renderer.render(d.scene, cam, 0);
+      (window as any).__ready = true;
+      return;
+    }
+    // Live 360° turntable + brake/blinker showcase (9 seconds: front -> left -> rear brake/blinker -> right -> front)
+    car.setHeadlights?.(1);
+    const startTs = performance.now();
+    const loop = (now: number) => {
+      const elapsed = (now - startTs) / 1000;
+      const deg = 35 + Math.min(elapsed / 8.5, 1) * 360;
+      const nearRear = deg >= 145 && deg <= 225;
+      const brakeOn = nearRear && deg >= 162 && deg <= 215 ? 1 : 0;
+      const essOn = nearRear && deg >= 192 && deg <= 215;
+      const blinkOn = nearRear && Math.floor(elapsed * 4) % 2 === 0;
+      car.setBrake?.(brakeOn);
+      if (essOn) car.setEmergencyBrake?.(true, Math.floor(elapsed * 8) % 2 === 0);
+      car.setBlinker?.(nearRear ? 1 : 0, blinkOn);
+      placeOrbit(deg, 5.15, 1.50, 0.70);
+      ctx.renderer.render(d.scene, cam, 1 / 60);
+      requestAnimationFrame(loop);
+    };
+    (window as any).__ready = true;
+    requestAnimationFrame(loop);
     return;
   } else {
     const intro = kind === 'intro';

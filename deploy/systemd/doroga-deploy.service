@@ -1,11 +1,13 @@
 [Unit]
-Description=Build and publish Doroga
-After=network-online.target nginx.service
+Description=Build and publish Doroga (frontend, Java API, Orchid admin)
+After=network-online.target nginx.service docker.service
 Wants=network-online.target
+Requires=docker.service
 
 [Service]
 Type=oneshot
 StateDirectory=doroga-deploy
 Environment=PATH=/usr/local/bin:/usr/bin:/bin
+Environment=HOME=/root
 ExecStart=/usr/local/libexec/doroga-publish
-TimeoutStartSec=10min
+TimeoutStartSec=20min

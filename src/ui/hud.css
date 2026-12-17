@@ -14,12 +14,14 @@
   pointer-events: none;
 }
 
-/* Explicit allow-list of interactive HUD controls ONLY */
+/* Explicit allow-list of interactive HUD controls ONLY (plus visible dismissible toasts/banners per #таска 4) */
 #hud.show #pedBrake,
 #hud.show #pedGas,
 #hud.show #muteHud,
 #hud.show #fsHud,
-#hud.show #pauseBtn {
+#hud.show #pauseBtn,
+#hud.show #toast.on,
+#hud.show #banner.on {
   pointer-events: auto;
 }
 
@@ -81,20 +83,16 @@
   gap: calc(8 * var(--u));
 }
 
-/* Unified Split Capsule: Battery (left) + Body HP (right) — Figma 18:807 (18:837 [16,16 216x52] + 18:881 [231,16 216x52] = 431x52, r=24, rgba(9,33,53,0.6), stroke #88A2B9->#57758D) */
+/* Unified Split Capsule: Battery (left) + Body HP (right) — Figma 18:807 (18:837 [16,16 216x52] r=[24,0,0,24] + 18:881 [231,16 216x52] r=[0,24,24,0], stroke #88A2B9->#57758D) */
 .telemetry-capsule {
   display: inline-flex;
   align-items: stretch;
   width: calc(431 * var(--u));
   height: calc(52 * var(--u));
-  border-radius: var(--r-md);
-  border: 1px solid #88a2b9;
-  background: rgba(9, 33, 53, 0.60);
-  box-shadow: var(--sh-glass);
-  overflow: hidden;
 }
 
 .fuel {
+  position: relative;
   display: flex;
   align-items: center;
   flex: 1 1 50%;
@@ -102,9 +100,26 @@
   gap: calc(8 * var(--u));
   height: 100%;
   padding: 0 calc(15 * var(--u));
+  border-radius: var(--r-md) 0 0 var(--r-md);
+  background: rgba(9, 33, 53, 0.60);
+  box-shadow: var(--sh-glass);
+}
+.fuel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: var(--grad-stroke-hud);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
 }
 .fuel.hp {
-  border-left: 1px solid rgba(136, 162, 185, 0.42);
+  margin-left: -1px;
+  border-radius: 0 var(--r-md) var(--r-md) 0;
 }
 .fuel .ic {
   width: calc(20 * var(--u));
@@ -152,6 +167,7 @@
   font-weight: 900;
   font-size: calc(14 * var(--u));
   line-height: calc(18.5 * var(--u));
+  text-transform: uppercase;
   color: #ffffff;
   opacity: 0.5;
   font-variant-numeric: proportional-nums;
@@ -218,6 +234,7 @@
   font-weight: 900;
   font-size: calc(16 * var(--u));
   line-height: calc(21.1 * var(--u));
+  text-transform: uppercase;
   color: var(--fg-ink-ice);
   font-variant-numeric: proportional-nums;
   font-feature-settings: "tnum" 0;
@@ -243,6 +260,48 @@
 }
 
 .chips {
+  display: none;
+}
+
+/* Red Damage Delta Pill over Telemetry Capsule (Figma 19:2682 -> 19:2752: [391,4 49x26], r=999, red gradient + red border) */
+.hud-dmg-pill {
+  position: fixed;
+  top: calc(4 * var(--u) + var(--safe-t));
+  left: calc(391 * var(--u) + var(--safe-l));
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(2 * var(--u));
+  height: calc(26 * var(--u));
+  padding: calc(4 * var(--u)) calc(8 * var(--u));
+  border-radius: var(--r-pill);
+  border: 0;
+  background: linear-gradient(180deg, rgba(166, 41, 53, 1) 0%, rgba(136, 15, 26, 1) 100%);
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: calc(12 * var(--u));
+  line-height: calc(15.8 * var(--u));
+  text-transform: uppercase;
+  color: #ffffff;
+  font-variant-numeric: proportional-nums;
+  font-feature-settings: "tnum" 0;
+  pointer-events: none;
+}
+.hud-dmg-pill::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(180deg, rgba(255, 50, 50, 1) 0%, rgba(171, 0, 0, 1) 100%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+.hud-dmg-pill[hidden] {
   display: none;
 }
 
@@ -287,7 +346,13 @@
 }
 .banner.on {
   opacity: 1;
-  transform: translateY(0);
+  transform: translate(var(--swipe-x, 0px), var(--swipe-y, 0px));
+  touch-action: none;
+  cursor: grab;
+}
+.banner.swiping {
+  transition: none;
+  cursor: grabbing;
 }
 .banner.warn::before {
   background-image: url('/ui/banner-warn.webp');
@@ -331,21 +396,21 @@
   font-weight: 500;
   font-size: calc(18 * var(--u));
   line-height: calc(19.8 * var(--u));
-  background: linear-gradient(180deg, #ffffff 0%, #cae4f9 100%);
+  background: linear-gradient(324deg, #ffffff 0%, #cae4f9 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 .banner.warn .banner-title,
 .toast:not(.ok) .banner-title {
-  background: linear-gradient(180deg, #ffffff 0%, #f9daca 100%);
+  background: linear-gradient(324deg, #ffffff 0%, #f9daca 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 .banner.ok .banner-title,
 .toast.ok .banner-title {
-  background: linear-gradient(180deg, #ffffff 0%, #f9f3ca 100%);
+  background: linear-gradient(324deg, #ffffff 0%, #f9f3ca 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -365,7 +430,8 @@
   font-weight: 400;
   font-size: calc(14 * var(--u));
   line-height: calc(18.2 * var(--u));
-  color: rgba(255, 255, 255, 0.90);
+  color: #ffffff;
+  opacity: 0.90;
   display: flex;
   flex-wrap: nowrap;
   align-items: center;
@@ -456,7 +522,7 @@
   height: 100%;
 }
 .combo-badge .combo-txt {
-  background: linear-gradient(180deg, #ffffff 0%, #cae4f9 100%);
+  background: linear-gradient(324deg, #ffffff 0%, #cae4f9 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -465,7 +531,7 @@
   color: #fefbe8;
 }
 .combo-badge.gold .combo-txt {
-  background: linear-gradient(180deg, #ffffff 0%, #f9f3ca 100%);
+  background: linear-gradient(324deg, #ffffff 0%, #f9f3ca 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -531,13 +597,48 @@
 }
 .toast.on {
   opacity: 1;
-  transform: translateY(0);
+  transform: translate(var(--swipe-x, 0px), var(--swipe-y, 0px));
+  touch-action: none;
+  cursor: grab;
+}
+.toast.swiping {
+  transition: none;
+  cursor: grabbing;
 }
 .toast-row {
   display: flex;
   align-items: flex-start;
   gap: calc(8 * var(--u));
   width: 100%;
+}
+.toast-close {
+  position: absolute;
+  top: calc(8 * var(--u));
+  right: calc(10 * var(--u));
+  z-index: 3;
+  width: calc(24 * var(--u));
+  height: calc(24 * var(--u));
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: calc(18 * var(--u));
+  line-height: 1;
+  transition: color var(--dur-fast) var(--ease-ui), background var(--dur-fast) var(--ease-ui);
+}
+.toast-close:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.14);
+}
+@media (pointer: coarse) {
+  .toast-close {
+    top: 2px;
+    right: 2px;
+    width: 36px;
+    height: 36px;
+    font-size: 18px;
+  }
 }
 .toast.is-chase {
   top: auto;
@@ -548,7 +649,7 @@
   height: calc(88 * var(--u));
 }
 .toast.is-chase.on {
-  transform: translate(-50%, 0);
+  transform: translate(calc(-50% + var(--swipe-x, 0px)), var(--swipe-y, 0px));
 }
 
 /* ---------- 3. Circular Glass Speedometer & Calendar Capsule (Figma 18:807: 18:977 [1049,494 200x200] + 18:893 [1032,633 227x54]) ----------
@@ -632,6 +733,7 @@
   font-size: calc(50 * var(--u));
   line-height: calc(66 * var(--u));
   letter-spacing: 0;
+  text-transform: uppercase;
   font-variant-numeric: proportional-nums;
   font-feature-settings: "tnum" 0;
   background: linear-gradient(180deg, #ffffff 0%, #a7c3e2 100%);
@@ -652,7 +754,7 @@
   height: calc(54 * var(--u));
   padding: 0 calc(16 * var(--u));
   border-radius: var(--r-md);
-  border: 1px solid #88a2b9;
+  border: 0;
   background: rgba(9, 33, 53, 0.60);
   box-shadow: var(--sh-glass);
   display: flex;
@@ -660,6 +762,19 @@
   justify-content: space-between;
   gap: calc(10 * var(--u));
   overflow: hidden;
+}
+.calendar-pill::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: var(--grad-stroke-hud);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
 }
 .calendar-left {
   display: inline-flex;
@@ -677,7 +792,7 @@
   font-size: calc(14 * var(--u));
   line-height: calc(18 * var(--u));
   text-transform: uppercase;
-  background: linear-gradient(180deg, #ffffff 0%, #cae4f9 100%);
+  background: var(--grad-text-active);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -689,7 +804,9 @@
   font-size: calc(14 * var(--u));
   line-height: calc(18.5 * var(--u));
   word-spacing: -0.14em;
-  color: rgba(255, 255, 255, 0.50);
+  text-transform: uppercase;
+  color: #ffffff;
+  opacity: 0.50;
   white-space: nowrap;
   font-variant-numeric: proportional-nums;
   font-feature-settings: "tnum" 0;
@@ -711,55 +828,88 @@
   display: none;
 }
 
-/* Desktop & Touch Control Hints */
+/* Desktop & Touch Control Hints (Figma 86:855 Desktop [337,633 606x54] & 86:972 Mobile [44,85 292x52]) */
 .controls-hint {
   position: fixed;
   left: 50%;
-  bottom: calc(20 * var(--u) + var(--safe-b));
+  bottom: calc(27 * var(--u) + var(--safe-b));
   transform: translateX(-50%);
   z-index: 3;
   display: inline-flex;
   align-items: center;
-  gap: calc(14 * var(--u));
-  padding: calc(8 * var(--u)) calc(16 * var(--u));
-  border-radius: var(--r-pill);
-  background: rgba(9, 33, 53, 0.66);
-  border: 1px solid rgba(136, 162, 185, 0.35);
-  font-size: calc(12.5 * var(--u));
-  color: var(--fg-ink-ice);
+  gap: calc(8 * var(--u));
   transition: opacity 320ms var(--ease-ui);
 }
 .controls-hint.hide {
   opacity: 0;
   visibility: hidden;
 }
-html.shot .touch-hint {
+html.shot .touch-hint:not(.force-show) {
   display: none !important;
+}
+.ctrl-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: calc(10 * var(--u));
+  height: calc(54 * var(--u));
+  padding: calc(17 * var(--u)) calc(20 * var(--u));
+  border-radius: var(--r-md);
+  background: rgba(9, 33, 53, 0.60);
+  border: 0;
+  box-shadow: 0 calc(-8 * var(--u)) calc(16 * var(--u)) rgba(4, 38, 50, 0.20);
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: calc(14 * var(--u));
+  line-height: calc(18.2 * var(--u));
+  color: #ffffff;
+  white-space: nowrap;
+}
+.ctrl-pill::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: var(--grad-stroke-hud);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+.ctrl-keys {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(4 * var(--u));
+  flex: none;
 }
 .controls-hint kbd {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: calc(20 * var(--u));
-  padding: calc(1 * var(--u)) calc(5 * var(--u));
-  margin-right: calc(3 * var(--u));
-  border-radius: calc(5 * var(--u));
-  background: rgba(255, 255, 255, 0.16);
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: calc(10 * var(--u));
-  color: var(--fg-ink-white);
+  width: calc(16 * var(--u));
+  height: calc(16 * var(--u));
+  border-radius: calc(4 * var(--u));
+  border: 1px solid #61738a;
+  background: transparent;
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: calc(11 * var(--u));
+  line-height: 1;
+  color: #61738a;
 }
 .touch-hint {
   display: none;
 }
 
-/* Desktop backdrop blur ONLY on pointer:fine (Figma 18:807 BACKGROUND_BLUR r=24) */
+/* Desktop backdrop blur ONLY on pointer:fine (Figma 18:807 / 86:855 BACKGROUND_BLUR r=24 -> CSS sigma blur(12px)) */
 @media (pointer: fine) {
-  .telemetry-capsule,
-  .calendar-pill {
-    -webkit-backdrop-filter: blur(24px);
-    backdrop-filter: blur(24px);
+  .fuel,
+  .calendar-pill,
+  .ctrl-pill {
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
   }
 }
 
@@ -774,15 +924,35 @@ html.shot .touch-hint {
   }
   .touch-hint {
     display: inline-flex;
-    flex-direction: column;
-    gap: 2px;
-    top: calc(168px + var(--safe-t));
+    top: calc(84px + var(--safe-t));
     bottom: auto;
     text-align: center;
   }
-  .telemetry-capsule,
+  .touch-hint .ctrl-pill {
+    height: 54px;
+    padding: 17px 20px;
+    border-radius: 24px;
+    font-size: 14px;
+    line-height: 18.2px;
+  }
+  .touch-hint kbd {
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    font-size: 10px;
+  }
+  .hud-dmg-pill {
+    top: calc(8px + var(--safe-t));
+    left: calc(124px + var(--safe-l));
+    height: 24px;
+    padding: 4px 8px;
+    font-size: 12px;
+    line-height: 15.8px;
+  }
+  .fuel,
   .calendar-pill,
-  .pedal {
+  .pedal,
+  .ctrl-pill {
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
     background-color: rgba(9, 33, 53, 0.60);
@@ -794,11 +964,25 @@ html.shot .touch-hint {
     position: fixed;
     bottom: calc(8px + var(--safe-b));
     z-index: 3;
-    border: 1px solid #334f69;
+    border: 0;
     background: rgba(9, 33, 53, 0.60);
     box-shadow: var(--sh-glass);
     touch-action: none;
     user-select: none;
+  }
+  .pedal::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    border-radius: inherit;
+    background: var(--grad-stroke-pedal);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    z-index: 2;
   }
 
   .pedal.brake {
@@ -806,7 +990,6 @@ html.shot .touch-hint {
     width: calc(50% - 8px - var(--safe-l));
     height: 162px;
     border-radius: 20px 20px 0 20px;
-    border-right: 0;
     align-items: flex-start;
     justify-content: flex-start;
     padding-top: 40px;
@@ -819,7 +1002,7 @@ html.shot .touch-hint {
     font-size: 24px;
     line-height: 31.7px;
     text-transform: uppercase;
-    background: linear-gradient(180deg, #f8d1b9 0%, #ff965e 100%);
+    background: linear-gradient(324deg, #f8d1b9 0%, #ff965e 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -845,7 +1028,6 @@ html.shot .touch-hint {
   .pedal.gas.collapsed {
     height: 162px;
     border-radius: 20px 20px 20px 0;
-    border-left: 0;
   }
   .pedal.gas.dragging {
     transition: none;
@@ -857,10 +1039,17 @@ html.shot .touch-hint {
     right: 0;
     bottom: 0;
     height: 0%;
+    border-radius: 0 0 20px 0;
     z-index: 0;
     background: linear-gradient(180deg, #98e6ff 0%, #3cb3e7 55%, #1676c8 100%);
     opacity: 0.92;
     pointer-events: none;
+    transition: opacity 140ms var(--ease-ui);
+  }
+  /* #таска 3: в свёрнутом состоянии убираем визуальный индикатор полного газа — остаётся только % на тёмном стекле по Figma hud_mobile.png */
+  .pedal.gas.collapsed .gas-fill {
+    opacity: 0;
+    visibility: hidden;
   }
 
   .gas-ticks {
@@ -879,6 +1068,15 @@ html.shot .touch-hint {
     line-height: 13.2px;
     color: rgba(255, 255, 255, 0.45);
     pointer-events: none;
+  }
+  .gas-ticks > span,
+  .gas-ticks > * {
+    text-transform: uppercase;
+    opacity: 0.2;
+    background: var(--grad-text-active);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
   }
   .pedal.gas.collapsed .gas-ticks {
     opacity: 0;
@@ -907,7 +1105,7 @@ html.shot .touch-hint {
     font-size: 24px;
     line-height: 31.7px;
     text-transform: uppercase;
-    background: linear-gradient(180deg, #b9f8b9 0%, #9cff5e 100%);
+    background: linear-gradient(324deg, #b9f8b9 0%, #9cff5e 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -920,6 +1118,7 @@ html.shot .touch-hint {
     font-weight: 900;
     font-size: 10px;
     line-height: 13.2px;
+    text-transform: uppercase;
     color: #b7f9b2;
   }
   .gas-val div b {
@@ -1040,15 +1239,18 @@ html.shot .touch-hint {
     inset: -30px -17.5px;
   }
   .toast.is-chase {
-    top: calc(218px + var(--safe-t));
+    top: calc(79px + var(--safe-t));
     bottom: auto;
     left: calc(12px + var(--safe-l));
     width: min(363px, calc(100vw - 24px));
     height: 73px;
     transform: translateY(-6px);
   }
+  .banner.on ~ .toast.is-chase {
+    top: calc(162px + var(--safe-t));
+  }
   .toast.is-chase.on {
-    transform: translateY(0);
+    transform: translate(var(--swipe-x, 0px), var(--swipe-y, 0px));
   }
   .combo-stack {
     top: calc(168px + var(--safe-t));
@@ -1085,6 +1287,36 @@ html.shot .touch-hint {
   .calendar-pill {
     width: 227px;
     height: 54px;
+  }
+}
+
+/* Short mobile portrait screens (e.g. Android Chrome with address bar + bottom nav bar <= 700px height): keep 3D car & road clear */
+@media (max-width: 700px) and (max-height: 700px) and (orientation: portrait) {
+  .pedal.brake,
+  .pedal.gas.collapsed {
+    height: 132px;
+  }
+  .pedal.brake {
+    padding-top: 28px;
+  }
+  .pedal.gas {
+    padding-bottom: 52px;
+  }
+  .hud-cluster {
+    bottom: calc(18px + var(--safe-b));
+  }
+  .speedo {
+    width: 172px;
+    height: 172px;
+    margin-bottom: -52px;
+    clip-path: inset(0 0 48px 0);
+  }
+  .speedo .num b {
+    font-size: 42px;
+  }
+  .calendar-pill {
+    width: 214px;
+    height: 48px;
   }
 }
 
@@ -1203,9 +1435,9 @@ html.shot .touch-hint {
     left: auto;
     right: calc(14px + var(--safe-r));
     transform: translateY(-6px);
-    width: 280px;
-    height: 56px;
-    padding: 10px 14px;
+    width: 316px;
+    height: 58px;
+    padding: 10px 28px 10px 14px;
   }
   .toast.is-chase::before {
     inset: -23px -13px;
@@ -1252,6 +1484,7 @@ html.shot .touch-hint {
     height: 90px;
     border-radius: 20px;
     border: 1px solid rgba(51, 79, 105, 0.85);
+    align-items: center;
     justify-content: center;
     padding: 0;
   }
@@ -1312,5 +1545,13 @@ html.shot .touch-hint {
   }
   .toast.is-chase {
     width: 248px;
+  }
+  .hud-dmg-pill {
+    top: calc(2px + var(--safe-t));
+    left: calc(114px + var(--safe-l));
+    height: 20px;
+    padding: 2px 6px;
+    font-size: 10px;
+    line-height: 13px;
   }
 }

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#20304a" />
+  <title>Автогод — Рейтинг игроков</title>
+  <link rel="preload" href="./fonts/Normalidad-Black.ttf" as="font" type="font/ttf" crossorigin />
+  <link rel="preload" href="./fonts/SuisseIntl-Medium.ttf" as="font" type="font/ttf" crossorigin />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%2320304a%22/%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%229%22 fill=%22%23ffffff%22/%3E%3Ccircle cx=%2223%22 cy=%2223%22 r=%223.5%22 fill=%22%233cb3e7%22/%3E%3C/svg%3E" />
+</head>
+<body class="lb-page">
+  <div class="lb-bg" aria-hidden="true"></div>
+  <div class="lb-shell">
+    <header class="lb-header">
+      <a class="brand-logo" href="./" aria-label="Абсолют Страхование — на главную">
+        <img src="./ui/logo-as-white.svg" width="143" height="39" alt="Абсолют Страхование" draggable="false" />
+      </a>
+      <a class="btn-pill-sm lb-play-link" href="./">Играть</a>
+    </header>
+
+    <main class="lb-main">
+      <div class="lb-hero">
+        <h1 class="hero-wordmark"><span>РЕЙТИНГ</span><span class="hero-dot" aria-hidden="true"></span></h1>
+        <p class="lb-subtitle">Топ-50 лучших заездов в&nbsp;«Автогод». Обновляется ежедневно в&nbsp;12:00&nbsp;МСК с&nbsp;отсрочкой 1&nbsp;день.</p>
+        <p class="lb-meta" id="lbMeta" hidden></p>
+      </div>
+
+      <section class="lb-card" aria-label="Таблица лидеров">
+        <p class="lb-status" id="lbStatus">Загружаем рейтинг…</p>
+        <div class="lb-list" id="lbList" role="list" hidden></div>
+      </section>
+    </main>
+  </div>
+  <script type="module" src="./src/leaderboard.ts"></script>
+</body>
+</html>

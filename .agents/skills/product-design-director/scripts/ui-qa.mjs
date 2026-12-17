@@ -66,6 +66,7 @@ const CANONICAL_STATES = [
   { id: 'hud_damage', screen: 'hud', group: 'hud', label: 'HUD — Баннер «Ущерб кузову» с монетами' },
   { id: 'hud_streak', screen: 'hud', group: 'hud', label: 'HUD — Баннер «Отличное вождение» (золото)' },
   { id: 'hud_toasts', screen: 'hud', group: 'hud', label: 'HUD — Стек микро-тостов (+6% заряда / +3 монеты)' },
+  { id: 'hud_ctrl_hint', screen: 'hud', group: 'hud', label: 'HUD — Уведомление об управлении (86:855 / 86:972)' },
   { id: 'pause', screen: 'pause', group: 'modal', label: 'Пауза и настройки (звук включён)' },
   { id: 'pause_muted', screen: 'pause', group: 'modal', label: 'Пауза — звук выключен (без слайдера)' },
   { id: 'police_check', screen: 'policeCheck', group: 'modal', label: 'Проверка ДПС — выбор' },
@@ -961,6 +962,49 @@ async function runDomAuditOnPage(page, { stateId, viewportName, isMobile, requir
           }
         }
       }
+      // L-058 & L-059 Code Gates: verify EVERY visible .btn-primary (drawer + renewal #go) keeps label & wheel strictly inside with >=8px clearance, AND every .drawer-title stays unclipped!
+      const ctaVis = (e) => {
+        if (!e) return false;
+        if (e.closest('[hidden], .screen:not(.show)')) return false;
+        const st = getComputedStyle(e);
+        return st.display !== 'none' && st.visibility !== 'hidden' && parseFloat(st.opacity || '1') > 0.05;
+      };
+      for (const btn of document.querySelectorAll('.btn-primary')) {
+        if (!ctaVis(btn)) continue;
+        const br = btn.getBoundingClientRect();
+        if (br.width < 20 || br.height < 20) continue;
+        const lbl = btn.querySelector('.btn-primary-label');
+        const whl = btn.querySelector('.ico-wheel');
+        const lr = lbl && ctaVis(lbl) ? lbl.getBoundingClientRect() : null;
+        const wr = whl && ctaVis(whl) ? whl.getBoundingClientRect() : null;
+        if (lr) {
+          if (lr.right > br.right - 6 || lbl.scrollWidth > lbl.clientWidth + 3) {
+            issues.push(`DRAWER_CTA_NO_CLIP (#${btn.id || 'cta'} label right=${Math.round(lr.right)} btnRight=${Math.round(br.right)} sw=${lbl.scrollWidth}/${lbl.clientWidth})`);
+          }
+          if (wr && lr.right > wr.left - 6) {
+            issues.push(`DRAWER_CTA_NO_CLIP (#${btn.id || 'cta'} label overlaps wheel: lblRight=${Math.round(lr.right)} > wheelLeft-6=${Math.round(wr.left - 6)})`);
+          }
+          for (const ch of lbl.querySelectorAll('.coin, .gold-pill')) {
+            const cr = ch.getBoundingClientRect();
+            if (cr.right > br.right - 6) {
+              issues.push(`DRAWER_CTA_NO_CLIP (#${btn.id || 'cta'} coin/pill right=${Math.round(cr.right)} > btnRight=${Math.round(br.right)})`);
+            }
+          }
+        }
+        if (wr) {
+          if (wr.right > br.right - 8 || wr.left < br.left) {
+            issues.push(`DRAWER_CTA_NO_CLIP (#${btn.id || 'cta'} wheel right=${Math.round(wr.right)} > btnRight-8=${Math.round(br.right - 8)})`);
+          }
+        }
+      }
+      for (const dt of document.querySelectorAll('.drawer .drawer-title')) {
+        if (!ctaVis(dt)) continue;
+        const dr = dt.closest('.drawer')?.getBoundingClientRect();
+        const tr = dt.getBoundingClientRect();
+        if (dt.scrollWidth > dt.clientWidth + 3 || (dr && tr.right > dr.right - 10)) {
+          issues.push(`DRAWER_TITLE_NO_CLIP (${dt.id || dt.textContent?.trim().slice(0, 18)} sw=${dt.scrollWidth}/${dt.clientWidth} right=${Math.round(tr.right)}/${Math.round(dr?.right || 0)})`);
+        }
+      }
       if (isMobile && vw > vh) {
         for (const pSel of ['#pedBrake', '#pedGas']) {
           const pEl = document.querySelector(pSel);
@@ -1127,8 +1171,10 @@ async function cmdCapture() {
           }
         }
         if (vpName === 'portrait' && (st.id === 'garage_insurance' || st.id === 'garage_black')) {
-          const refName = st.id === 'garage_black' ? 'menu_black_mobile.png' : 'menu_white_mobile.png';
-          const figmaMobPath = path.resolve(ROOT, 'docs/ui/figma-bench', refName);
+          const refName = st.id === 'garage_black' ? 'menu-bg-black-mobile.webp' : 'menu_white_mobile.png';
+          const figmaMobPath = st.id === 'garage_black'
+            ? path.resolve(ROOT, 'public/ui/menu-bg-black-mobile.webp')
+            : path.resolve(ROOT, 'docs/ui/figma-bench', refName);
           // Also ensure no non-Figma extra header controls (e.g. #fsBtn) appear in .home-nav .top-right
           const extraHeaderBtns = await page.evaluate(() => {
             const fsBtn = document.getElementById('fsBtn');

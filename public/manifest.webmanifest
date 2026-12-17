@@ -1,6 +1,6 @@
 {
-  "name": "ОСАГО — Научись водить с полисом",
-  "short_name": "ОСАГО",
+  "name": "Автогод — Как страхование помогает водителю",
+  "short_name": "Автогод",
   "start_url": "./",
   "display": "fullscreen",
   "orientation": "landscape",

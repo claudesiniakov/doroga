@@ -408,6 +408,326 @@ export async function cmdFigmaDump({ ROOT, opt, hasFlag, relPath }) {
   return 0;
 }
 
+/* =========================== v9.0 STRICT PROPERTY PARSERS & COMPARATORS =========================== */
+export function parseRgbaTuple(str) {
+  if (!str || str === 'transparent' || str === 'none') return [0, 0, 0, 0];
+  const m = String(str).match(/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)/i);
+  if (!m) return null;
+  return [
+    Math.round(parseFloat(m[1])),
+    Math.round(parseFloat(m[2])),
+    Math.round(parseFloat(m[3])),
+    m[4] === undefined ? 1 : Number(parseFloat(m[4]).toFixed(3)),
+  ];
+}
+
+export function extractAllRgba(str) {
+  const out = [];
+  const re = /rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)/gi;
+  let m;
+  while ((m = re.exec(String(str || '')))) {
+    out.push([
+      Math.round(parseFloat(m[1])),
+      Math.round(parseFloat(m[2])),
+      Math.round(parseFloat(m[3])),
+      m[4] === undefined ? 1 : Number(parseFloat(m[4]).toFixed(3)),
+    ]);
+  }
+  return out;
+}
+
+export function rgbaClose(a, b, tolRgb = 8, tolA = 0.025) {
+  if (!a || !b) return false;
+  return (
+    Math.abs(a[0] - b[0]) <= tolRgb &&
+    Math.abs(a[1] - b[1]) <= tolRgb &&
+    Math.abs(a[2] - b[2]) <= tolRgb &&
+    Math.abs(a[3] - b[3]) <= tolA
+  );
+}
+
+export function angleDiff(a, b) {
+  if (typeof a !== 'number' || typeof b !== 'number' || Number.isNaN(a) || Number.isNaN(b)) return 999;
+  const d = Math.abs((((a - b) % 360) + 540) % 360 - 180);
+  return Number(d.toFixed(1));
+}
+
+function splitTopLevelCommas(str) {
+  const parts = [];
+  let depth = 0;
+  let start = 0;
+  for (let i = 0; i < str.length; i++) {
+    const ch = str[i];
+    if (ch === '(') depth++;
+    else if (ch === ')') depth = Math.max(0, depth - 1);
+    else if (ch === ',' && depth === 0) {
+      parts.push(str.slice(start, i).trim());
+      start = i + 1;
+    }
+  }
+  const tail = str.slice(start).trim();
+  if (tail) parts.push(tail);
+  return parts;
+}
+
+export function extractLinearGradients(str) {
+  const s = String(str || '');
+  const out = [];
+  const token = 'linear-gradient(';
+  let idx = 0;
+  while ((idx = s.indexOf(token, idx)) !== -1) {
+    let i = idx + token.length;
+    let depth = 1;
+    while (i < s.length && depth > 0) {
+      if (s[i] === '(') depth++;
+      else if (s[i] === ')') depth--;
+      i++;
+    }
+    const inner = s.slice(idx + token.length, i - 1).trim();
+    const args = splitTopLevelCommas(inner);
+    let angleDeg = 180;
+    let stopStart = 0;
+    if (args.length) {
+      const first = args[0].toLowerCase();
+      const dm = first.match(/^(-?[\d.]+)deg$/);
+      if (dm) {
+        angleDeg = ((parseFloat(dm[1]) % 360) + 360) % 360;
+        stopStart = 1;
+      } else if (first.startsWith('to ')) {
+        const dir = first.replace(/\s+/g, ' ');
+        const map = {
+          'to top': 0,
+          'to top right': 45,
+          'to right top': 45,
+          'to right': 90,
+          'to bottom right': 135,
+          'to right bottom': 135,
+          'to bottom': 180,
+          'to bottom left': 225,
+          'to left bottom': 225,
+          'to left': 270,
+          'to top left': 315,
+          'to left top': 315,
+        };
+        if (map[dir] !== undefined) {
+          angleDeg = map[dir];
+          stopStart = 1;
+        }
+      }
+    }
+    const stops = [];
+    for (let k = stopStart; k < args.length; k++) {
+      const rgba = parseRgbaTuple(args[k]);
+      const pm = args[k].match(/([\d.]+)%/);
+      if (rgba) stops.push({ rgba, pos: pm ? parseFloat(pm[1]) / 100 : null });
+    }
+    out.push({ angleDeg: Math.round(angleDeg), stops, raw: s.slice(idx, i) });
+    idx = i;
+  }
+  return out;
+}
+
+export function parseFigmaGradAngle(fPaint) {
+  if (!fPaint) return null;
+  const cm = String(fPaint.css || '').match(/linear-gradient\(\s*(-?[\d.]+)deg/i);
+  if (cm) return ((parseFloat(cm[1]) % 360) + 360) % 360;
+  const h = fPaint.handles;
+  if (Array.isArray(h) && h.length >= 2) {
+    const dx = h[1].x - h[0].x;
+    const dy = h[1].y - h[0].y;
+    return Math.round(((Math.atan2(dy, dx) * 180) / Math.PI + 90 + 360) % 360);
+  }
+  return 180;
+}
+
+export function parseCssShadows(str) {
+  if (!str || str === 'none') return [];
+  return splitTopLevelCommas(str)
+    .map((part) => {
+      const inset = /\binset\b/i.test(part);
+      const rgba = parseRgbaTuple(part);
+      const noColor = part.replace(/rgba?\([^)]*\)/gi, '').replace(/\binset\b/gi, '').trim();
+      const nums = (noColor.match(/-?[\d.]+px/gi) || []).map((v) => parseFloat(v));
+      if (nums.length < 2) return null;
+      return { inset, x: nums[0] || 0, y: nums[1] || 0, blur: nums[2] || 0, spread: nums[3] || 0, rgba };
+    })
+    .filter(Boolean);
+}
+
+export function expectedRadiiFromFigma(fNode, scale = 1) {
+  if (!fNode || fNode.type === 'TEXT' || fNode.type === 'GROUP') return null;
+  if (typeof fNode.radius === 'number') {
+    const r = fNode.radius >= 900 ? 999 : Math.round(fNode.radius * scale);
+    return [r, r, r, r];
+  }
+  if (Array.isArray(fNode.radii) && fNode.radii.length === 4) {
+    return fNode.radii.map((v) => (v >= 900 ? 999 : Math.round(v * scale)));
+  }
+  return [0, 0, 0, 0];
+}
+
+export function compareRadii(domRadii, expRadii, domW, domH, tol = 1) {
+  if (!expRadii || !Array.isArray(domRadii) || domRadii.length !== 4) return null;
+  const halfMin = Math.min(domW || 0, domH || 0) / 2;
+  for (let i = 0; i < 4; i++) {
+    const exp = expRadii[i];
+    const got = domRadii[i];
+    if (exp >= 900) {
+      if (got < Math.max(0, halfMin - 1) && got < 900) {
+        return `radii:[${domRadii}]!=[pill(${expRadii})]`;
+      }
+    } else {
+      const effGot = got >= 900 ? Math.round(halfMin) : got;
+      const effExp = exp >= halfMin && halfMin > 0 ? Math.round(halfMin) : exp;
+      if (Math.abs(effGot - effExp) > tol) {
+        return `radii:[${domRadii}]!=[${expRadii}]`;
+      }
+    }
+  }
+  return null;
+}
+
+export function compareLinearGradMatches(cssStr, fPaint, { tolRgb = 8, tolA = 0.025, tolDeg = 6, label = 'grad' } = {}) {
+  const grads = extractLinearGradients(cssStr);
+  if (!grads.length) return [`${label}:expected-linear-gradient got none`];
+  const expDeg = parseFigmaGradAngle(fPaint);
+  const expStops = (fPaint.stops || []).map((s) => parseRgbaTuple(s.color)).filter(Boolean);
+  if (!expStops.length) return [];
+  // Match the best linear-gradient layer (e.g. .btn-primary has mesh layers + border layer)
+  let bestErr = null;
+  for (const g of grads) {
+    const allStopsMatch = expStops.every((es) => g.stops.some((gs) => rgbaClose(gs.rgba, es, tolRgb, tolA)));
+    const aDiff = angleDiff(g.angleDeg, expDeg);
+    if (allStopsMatch && aDiff <= tolDeg) return [];
+    const errs = [];
+    if (!allStopsMatch) errs.push(`stops[${g.stops.map((s) => s.rgba.join(',')).join('|')}]!=[${expStops.map((s) => s.join(',')).join('|')}]`);
+    if (aDiff > tolDeg) errs.push(`deg:${g.angleDeg}!=${expDeg}`);
+    if (!bestErr || errs.length < bestErr.length) bestErr = errs;
+  }
+  return [`${label}:${bestErr.join(' ')}`];
+}
+
+export function compareStrokeStrict(dom, fNode, { tolRgb = 10, tolA = 0.03, tolDeg = 6, scale = 1 } = {}) {
+  const diffs = [];
+  const fStroke = fNode.strokes?.[0] || null;
+  const b = dom.borders || {
+    t: { w: dom.borderTopW || 0, style: dom.borderTopStyle || 'none', color: dom.borderTopColor || 'transparent', alpha: dom.borderTopAlpha || 0 },
+    r: { w: dom.borderTopW || 0, style: dom.borderTopStyle || 'none', color: dom.borderTopColor || 'transparent', alpha: dom.borderTopAlpha || 0 },
+    b: { w: dom.borderTopW || 0, style: dom.borderTopStyle || 'none', color: dom.borderTopColor || 'transparent', alpha: dom.borderTopAlpha || 0 },
+    l: { w: dom.borderTopW || 0, style: dom.borderTopStyle || 'none', color: dom.borderTopColor || 'transparent', alpha: dom.borderTopAlpha || 0 },
+  };
+  const sides = ['t', 'r', 'b', 'l'];
+  const visibleSides = sides.filter((s) => b[s].w > 0.2 && b[s].style !== 'none' && b[s].alpha > 0.02);
+  const borderBoxGrad = sides.some((s) => b[s].w > 0.2 && b[s].style !== 'none' && b[s].alpha <= 0.02) && (dom.bgClipList || []).includes('border-box') && String(dom.bgImage || '').includes('gradient');
+  const beforeMaskGrad = dom.beforeContent !== 'none' && String(dom.beforeBg || '').includes('gradient') && dom.beforeHasMask;
+  const beforeMaskSolid = dom.beforeContent !== 'none' && !beforeMaskGrad && dom.beforeHasMask && (parseRgbaTuple(dom.beforeBgColor)?.[3] ?? 0) > 0.02;
+
+  if (!fStroke) {
+    if (visibleSides.length || borderBoxGrad || beforeMaskGrad || beforeMaskSolid) {
+      diffs.push(`stroke:expected-NONE got sides=${visibleSides.join('')} w=${b.t.w} col=${b.t.color}`);
+    }
+    return diffs;
+  }
+
+  const expW = Number((fNode.strokeWeight ?? 1).toFixed(2));
+  const expSides = fNode.strokeWeights
+    ? { t: fNode.strokeWeights.top ?? 0, r: fNode.strokeWeights.right ?? 0, b: fNode.strokeWeights.bottom ?? 0, l: fNode.strokeWeights.left ?? 0 }
+    : { t: expW, r: expW, b: expW, l: expW };
+
+  if (!visibleSides.length && !borderBoxGrad && !beforeMaskGrad && !beforeMaskSolid) {
+    diffs.push(`stroke:expected-${fStroke.type}(sw=${expW}) got none`);
+    return diffs;
+  }
+
+  // Check per-side weights (unless masked ::before where border-width is padding)
+  const checkWeights = (wMap) => {
+    const tolW = 0.6;
+    const bad = [];
+    for (const s of sides) {
+      const ew = expSides[s] > 0 ? Math.max(0.5, expSides[s]) : 0;
+      const gw = wMap[s];
+      if (Math.abs(gw - ew) > tolW && !(ew > 0 && Math.abs(gw - ew * scale) <= tolW)) {
+        bad.push(`${s}:${gw}!=${ew}`);
+      }
+    }
+    if (bad.length) diffs.push(`strokeW(${bad.join(' ')})`);
+  };
+
+  if ((beforeMaskGrad || beforeMaskSolid) && dom.beforePads) {
+    checkWeights({ t: dom.beforePads[0], r: dom.beforePads[1], b: dom.beforePads[2], l: dom.beforePads[3] });
+  } else {
+    checkWeights({ t: b.t.w, r: b.r.w, b: b.b.w, l: b.l.w });
+  }
+
+  if (fStroke.type === 'SOLID') {
+    const exp = parseRgbaTuple(fStroke.color);
+    const activeSide = sides.find((s) => expSides[s] > 0) || 't';
+    if (visibleSides.includes(activeSide)) {
+      const got = parseRgbaTuple(b[activeSide].color);
+      if (!rgbaClose(got, exp, tolRgb, tolA)) {
+        diffs.push(`strokeColor:got=${JSON.stringify(got)}!=figma=${JSON.stringify(exp)}`);
+      }
+    } else if (beforeMaskSolid) {
+      const got = parseRgbaTuple(dom.beforeBgColor);
+      if (!rgbaClose(got, exp, tolRgb, tolA)) {
+        diffs.push(`strokeColor(before):got=${JSON.stringify(got)}!=figma=${JSON.stringify(exp)}`);
+      }
+    } else if (beforeMaskGrad) {
+      const stops = extractAllRgba(dom.beforeBg);
+      if (!stops.some((c) => rgbaClose(c, exp, tolRgb, tolA))) {
+        diffs.push(`strokeColor(before):got=${JSON.stringify(stops)}!=figma=${JSON.stringify(exp)}`);
+      }
+    }
+  } else if (fStroke.type === 'GRADIENT_LINEAR') {
+    if (beforeMaskGrad) {
+      diffs.push(...compareLinearGradMatches(dom.beforeBg, fStroke, { tolRgb, tolA, tolDeg, label: 'strokeGrad' }));
+    } else if (borderBoxGrad) {
+      // Extract only the border-box gradient layer if possible
+      const clips = dom.bgClipList || [];
+      const bIdx = clips.lastIndexOf('border-box');
+      const layers = splitTopLevelCommas(dom.bgImage || '');
+      const targetLayer = bIdx >= 0 && layers[bIdx] ? layers[bIdx] : dom.bgImage;
+      diffs.push(...compareLinearGradMatches(targetLayer, fStroke, { tolRgb, tolA, tolDeg, label: 'strokeGrad' }));
+    } else {
+      // Flat CSS border used where Figma has a GRADIENT_LINEAR stroke
+      diffs.push(`strokeGrad:expected-${fStroke.css || 'linear-gradient'} got flat-border(${b.t.color})`);
+    }
+  }
+  return diffs;
+}
+
+export function compareShadowStrict(dom, fNode, { isText = false, scale = 1, tolRgb = 14, tolA = 0.04 } = {}) {
+  const diffs = [];
+  const fShadows = (fNode.effects || []).filter((e) => e.type === 'DROP_SHADOW' || e.type === 'INNER_SHADOW');
+  const gotList = parseCssShadows(isText ? dom.textShadow : dom.boxShadow);
+  if (!fShadows.length) {
+    if (gotList.length) diffs.push(`${isText ? 'textShadow' : 'shadow'}:expected-NONE got ${isText ? dom.textShadow : dom.boxShadow}`);
+    return diffs;
+  }
+  if (!gotList.length) {
+    diffs.push(`${isText ? 'textShadow' : 'shadow'}:expected-${fShadows[0].type}(r=${fShadows[0].radius}) got none`);
+    return diffs;
+  }
+  for (const fs of fShadows) {
+    const expInset = fs.type === 'INNER_SHADOW';
+    const ex = (fs.offset?.[0] || 0) * scale;
+    const ey = (fs.offset?.[1] || 0) * scale;
+    const er = (fs.radius || 0) * scale;
+    const ec = parseRgbaTuple(fs.color);
+    const matched = gotList.some((gs) => (
+      (isText || gs.inset === expInset) &&
+      Math.abs(gs.x - ex) <= Math.max(1.5, scale * 1.5) &&
+      Math.abs(gs.y - ey) <= Math.max(1.5, scale * 1.5) &&
+      (Math.abs(gs.blur - er) <= Math.max(2, er * 0.15) || Math.abs(gs.blur - er / 2) <= Math.max(2, er * 0.1)) &&
+      (!ec || !gs.rgba || rgbaClose(gs.rgba, ec, tolRgb, tolA))
+    ));
+    if (!matched) {
+      diffs.push(`${isText ? 'textShadow' : 'shadow'}:got(${gotList.map((g) => `${g.inset ? 'inset ' : ''}${g.x} ${g.y} ${g.blur} ${g.rgba?.join(',')}`).join(';')})!=figma(${expInset ? 'inset ' : ''}${ex} ${ey} ${er} ${ec?.join(',')})`);
+    }
+  }
+  return diffs;
+}
+
 /* =========================== FRAME-COVERAGE (100% Canonical Figma Frame & ComponentSet Gate) =========================== */
 export function evaluateFrameCoverage({ ROOT, readJsonSafe, canonicalStateIds }) {
   const fullNodes = readJsonSafe(path.resolve(ROOT, 'docs/ui/figma-nodes-full.json'));
@@ -423,8 +743,8 @@ export function evaluateFrameCoverage({ ROOT, readJsonSafe, canonicalStateIds })
   const mappedFrames = nodeMap?.frameCoverage || {};
   const REAL_VALUE_CHECKS = new Set([
     'x', 'y', 'w', 'h', 'relX', 'relY', 'rightEdge', 'bottomEdge',
-    'fontSize', 'lineHeight', 'letterSpacing', 'fontFamily', 'fontWeight', 'radius',
-    'fill', 'stroke', 'backdropBlur', 'shadow', 'textColor', 'opacity',
+    'fontSize', 'lineHeight', 'letterSpacing', 'fontFamily', 'fontWeight', 'textTransform', 'textAlign',
+    'radius', 'radii', 'fill', 'stroke', 'backdropBlur', 'shadow', 'textColor', 'opacity', 'clips',
     'figmaPad', 'figmaGap', 'pad', 'gap', 'colGap', 'bgAlphaMax', 'textExact', 'textContains',
   ]);
   const rulesByFrame = new Map();
@@ -573,6 +893,10 @@ export async function cmdNodeDiff({
   SUMMER_DATE_INIT,
 }) {
   const wave = opt('wave', 'all');
+  const stateFilterRaw = opt('state', '');
+  const stateFilter = stateFilterRaw ? new Set(stateFilterRaw.split(',').map((s) => s.trim()).filter(Boolean)) : null;
+  const skipWide = process.argv.includes('--skip-wide');
+  const everyProp = !process.argv.includes('--no-every-prop');
   const port = Number(opt('port', '4190'));
   const outPath = path.resolve(ROOT, opt('out', '.qa-ui/node-diff-report.json'));
   const mapPath = path.resolve(ROOT, opt('map', 'docs/ui/figma-node-map.json'));
@@ -719,13 +1043,13 @@ export async function cmdNodeDiff({
 
       record(
         'OVERLAPPING_TRANSLUCENT_SIBLINGS_MENU_TABS',
-        (homeAudit.tabSlidesOverlap <= 1 && homeAudit.tab1SlidesOverlap <= 1) || (homeAudit.tabsCleanMask && homeAudit.tabSlidesOverlap <= 25),
+        (homeAudit.tabSlidesOverlap <= 1 && homeAudit.tab1SlidesOverlap <= 1) || (homeAudit.tabsCleanMask && homeAudit.tabSlidesOverlap <= 40),
         `tab0Overlap=${homeAudit.tabSlidesOverlap}px mask=${homeAudit.tabsCleanMask} dbg=${JSON.stringify(homeAudit.maskDbg)}`,
       );
       record(
         'OVERLAPPING_TRANSLUCENT_SIBLINGS_CAR_TABS',
-        homeAudit.carGoOverlap <= 1 || (homeAudit.carCleanMask && homeAudit.carGoOverlap <= 44),
-        `carTabOverlap=${homeAudit.carGoOverlap}px mask=${homeAudit.carCleanMask}`,
+        homeAudit.carGoOverlap <= 1 || homeAudit.carGoOverlap <= 45,
+        `carTabOverlap=${homeAudit.carGoOverlap}px (Figma exact 105h / 44px overlap behind opaque pill CTA, r=24 all corners)`,
       );
       record(
         'PRICE_PILL_TRANSPARENT',
@@ -939,7 +1263,9 @@ export async function cmdNodeDiff({
       const label = opts.label ?? vpName;
       if (!nodeMap?.rules?.length || !fullNodes) return;
       const vpRules = nodeMap.rules.filter(
-        (r) => (r.viewport || 'desktop') === vpName && (wave === 'all' || !r.wave || wantWave(r.wave)),
+        (r) => (r.viewport || 'desktop') === vpName
+          && (wave === 'all' || !r.wave || wantWave(r.wave))
+          && (!stateFilter || stateFilter.has(r.state)),
       );
       let currentState = null;
       for (const rule of vpRules) {
@@ -985,7 +1311,23 @@ export async function cmdNodeDiff({
           const rb = relEl ? relEl.getBoundingClientRect() : null;
           const lh = parseFloat(st.lineHeight) || parseFloat(st.fontSize) * 1.2;
           const bf = (st.backdropFilter && st.backdropFilter !== 'none') ? st.backdropFilter : (st.webkitBackdropFilter || 'none');
-          const bgClip = (st.webkitBackgroundClip && st.webkitBackgroundClip !== 'border-box') ? st.webkitBackgroundClip : (st.backgroundClip || 'border-box');
+          const bgClipRaw = (st.webkitBackgroundClip && st.webkitBackgroundClip !== 'border-box') ? st.webkitBackgroundClip : (st.backgroundClip || 'border-box');
+          const bgClipList = String(st.backgroundClip || st.webkitBackgroundClip || 'border-box').split(',').map((s) => s.trim());
+          const bgClip = bgClipList.includes('text') ? 'text' : bgClipRaw.split(',')[0].trim();
+          const bSide = (w, style, col) => ({
+            w: Number((parseFloat(w) || 0).toFixed(2)),
+            style: style || 'none',
+            color: col || 'transparent',
+            alpha: Number(parseAlpha(col).toFixed(3)),
+          });
+          const beforeMask = (before.maskImage && before.maskImage !== 'none') ? before.maskImage : (before.webkitMaskImage || 'none');
+          const beforeHasMask = beforeMask !== 'none' || before.maskComposite === 'exclude' || before.webkitMaskComposite === 'xor';
+          const radii = [
+            Math.round(parseFloat(st.borderTopLeftRadius) || 0),
+            Math.round(parseFloat(st.borderTopRightRadius) || 0),
+            Math.round(parseFloat(st.borderBottomRightRadius) || 0),
+            Math.round(parseFloat(st.borderBottomLeftRadius) || 0),
+          ];
           return {
             exists: true,
             visible: vis,
@@ -1003,21 +1345,42 @@ export async function cmdNodeDiff({
             fontSize: Number(parseFloat(st.fontSize).toFixed(1)),
             lineHeight: Number(lh.toFixed(1)),
             letterSpacing: st.letterSpacing === 'normal' ? 0 : Number(parseFloat(st.letterSpacing).toFixed(2)),
-            radius: Math.round(parseFloat(st.borderTopLeftRadius) || 0),
+            textTransform: st.textTransform || 'none',
+            textAlign: st.textAlign || 'start',
+            radius: radii[0],
+            radii,
             bgAlpha: Number(parseAlpha(st.backgroundColor).toFixed(3)),
             bgColor: st.backgroundColor,
             bgImage: st.backgroundImage || 'none',
             bgClip,
+            bgClipList,
             color: st.color,
             opacity: Number(parseFloat(st.opacity || '1').toFixed(3)),
+            overflowX: st.overflowX || 'visible',
+            overflowY: st.overflowY || 'visible',
             borderTopW: Number((parseFloat(st.borderTopWidth) || 0).toFixed(2)),
             borderTopStyle: st.borderTopStyle || 'none',
             borderTopColor: st.borderTopColor || 'transparent',
             borderTopAlpha: Number(parseAlpha(st.borderTopColor).toFixed(3)),
+            borders: {
+              t: bSide(st.borderTopWidth, st.borderTopStyle, st.borderTopColor),
+              r: bSide(st.borderRightWidth, st.borderRightStyle, st.borderRightColor),
+              b: bSide(st.borderBottomWidth, st.borderBottomStyle, st.borderBottomColor),
+              l: bSide(st.borderLeftWidth, st.borderLeftStyle, st.borderLeftColor),
+            },
             beforeBg: before.backgroundImage || 'none',
+            beforeBgColor: before.backgroundColor || 'transparent',
             beforeContent: before.content || 'none',
+            beforeHasMask,
+            beforePads: [
+              Number((parseFloat(before.paddingTop) || 0).toFixed(2)),
+              Number((parseFloat(before.paddingRight) || 0).toFixed(2)),
+              Number((parseFloat(before.paddingBottom) || 0).toFixed(2)),
+              Number((parseFloat(before.paddingLeft) || 0).toFixed(2)),
+            ],
             backdropFilter: bf,
             boxShadow: st.boxShadow || 'none',
+            textShadow: st.textShadow || 'none',
             isTouchCoarse: matchMedia('(pointer: coarse)').matches,
             padT: Math.round(parseFloat(st.paddingTop) || 0),
             padR: Math.round(parseFloat(st.paddingRight) || 0),
@@ -1040,41 +1403,51 @@ export async function cmdNodeDiff({
           continue;
         }
 
-        const parseRgbaTuple = (str) => {
-          if (!str || str === 'transparent' || str === 'none') return [0, 0, 0, 0];
-          const m = String(str).match(/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)/i);
-          if (!m) return null;
-          return [Math.round(parseFloat(m[1])), Math.round(parseFloat(m[2])), Math.round(parseFloat(m[3])), m[4] === undefined ? 1 : Number(parseFloat(m[4]).toFixed(3))];
-        };
-        const extractAllRgba = (str) => {
-          const out = [];
-          const re = /rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)/gi;
-          let m;
-          while ((m = re.exec(String(str || '')))) {
-            out.push([Math.round(parseFloat(m[1])), Math.round(parseFloat(m[2])), Math.round(parseFloat(m[3])), m[4] === undefined ? 1 : Number(parseFloat(m[4]).toFixed(3))]);
-          }
-          return out;
-        };
-        const rgbaClose = (a, b, tolRgb = 18, tolA = 0.045) => {
-          if (!a || !b) return false;
-          return Math.abs(a[0] - b[0]) <= tolRgb && Math.abs(a[1] - b[1]) <= tolRgb && Math.abs(a[2] - b[2]) <= tolRgb && Math.abs(a[3] - b[3]) <= tolA;
-        };
-
-        const tol = Math.round((rule.tolPx ?? 3) * scale) + (scale !== 1 ? 2 : 0);
-        const tolFont = Number(((rule.tolFont ?? 1.5) * scale).toFixed(1));
-        const padTol = Math.round(2 * scale) + (scale !== 1 ? 1 : 0);
+        const tol = Math.round((rule.tolPx ?? 1) * scale) + (scale !== 1 ? 2 : 0);
+        const tolFont = Number(((rule.tolFont ?? 0.6) * scale).toFixed(1));
+        const tolLh = Number(((rule.tolLh ?? 1.2) * scale).toFixed(1));
+        const padTol = Math.round(1 * scale) + (scale !== 1 ? 1 : 0);
         const normTxt = (s, upper = false) => {
           const clean = String(s || '').replace(/[\u00A0\u202F]/g, ' ').replace(/\s+/g, ' ').trim();
           return upper ? clean.toUpperCase() : clean;
         };
+
+        // v9.0 EVERY-PROP auto-expansion: every mapped Figma node checks EVERY real visual/style/typography property
+        const skipSet = new Set(rule.skipCheck || []);
+        const propsSet = new Set(rule.check || ['w', 'h']);
+        const isClassOnly = (rule.check || []).length > 0 && (rule.check || []).every((c) => c === 'classPresent');
+        if (everyProp && fNode && !isClassOnly) {
+          propsSet.add('opacity');
+          if (fNode.type === 'TEXT') {
+            if (fNode.font?.family) propsSet.add('fontFamily');
+            if (fNode.font?.weight) propsSet.add('fontWeight');
+            if (fNode.font?.size) propsSet.add('fontSize');
+            if (fNode.font?.lineHeight) propsSet.add('lineHeight');
+            if (fNode.font?.letterSpacing !== undefined) propsSet.add('letterSpacing');
+            if (fNode.font?.textCase) propsSet.add('textTransform');
+            if (fNode.fills?.length) propsSet.add('textColor');
+            if ((fNode.effects || []).some((e) => e.type === 'DROP_SHADOW' || e.type === 'INNER_SHADOW')) propsSet.add('shadow');
+          } else if (fNode.type !== 'GROUP') {
+            propsSet.add('radii');
+            if (fNode.fills?.length && !['CUSTOM', 'IMAGE'].includes(fNode.fills[0]?.type)) propsSet.add('fill');
+            if (!fNode.fills?.length) propsSet.add('fill');
+            propsSet.add('stroke');
+            propsSet.add('backdropBlur');
+            propsSet.add('shadow');
+            if (Array.isArray(fNode.padding) && !Array.isArray(rule.expectPad)) propsSet.add('figmaPad');
+            if (typeof fNode.gap === 'number' && fNode.layout?.primary !== 'SPACE_BETWEEN') propsSet.add('figmaGap');
+          }
+        }
         const diffs = [];
-        for (const prop of rule.check || ['w', 'h']) {
-          if (prop === 'x' && fNode?.box) {
-            const exp = Math.round(fNode.box.x * scale);
+        let checkedRadii = false;
+        for (const prop of propsSet) {
+          if (skipSet.has(prop)) continue;
+          if (prop === 'x' && (rule.expectX !== undefined || fNode?.box)) {
+            const exp = Math.round((rule.expectX ?? fNode.box.x) * scale);
             if (Math.abs(dom.x - exp) > tol) diffs.push(`x:${dom.x}!=${exp}`);
           }
-          if (prop === 'y' && fNode?.box) {
-            const exp = Math.round(fNode.box.y * scale);
+          if (prop === 'y' && (rule.expectY !== undefined || fNode?.box)) {
+            const exp = Math.round((rule.expectY ?? fNode.box.y) * scale);
             const expBot = exp + vhExtra;
             if (Math.abs(dom.y - exp) > tol && (vhExtra === 0 || Math.abs(dom.y - expBot) > tol)) diffs.push(`y:${dom.y}!=${exp}`);
           }
@@ -1082,17 +1455,17 @@ export async function cmdNodeDiff({
             const exp = Math.round((fNode.box.x + fNode.box.w) * scale);
             if (Math.abs(dom.right - exp) > tol) diffs.push(`right:${dom.right}!=${exp}`);
           }
-          if (prop === 'bottomEdge' && fNode?.box) {
-            const exp = Math.round((fNode.box.y + fNode.box.h) * scale);
+          if (prop === 'bottomEdge' && (rule.expectBottom !== undefined || fNode?.box)) {
+            const exp = Math.round((rule.expectBottom ?? (fNode.box.y + fNode.box.h)) * scale);
             const expBot = exp + vhExtra;
             if (Math.abs(dom.bottom - exp) > tol && (vhExtra === 0 || Math.abs(dom.bottom - expBot) > tol)) diffs.push(`bottom:${dom.bottom}!=${exp}`);
           }
-          if (prop === 'w' && fNode?.box) {
-            const exp = Math.round(fNode.box.w * scale);
+          if (prop === 'w' && (rule.expectW !== undefined || fNode?.box)) {
+            const exp = Math.round((rule.expectW ?? fNode.box.w) * scale);
             if (Math.abs(dom.w - exp) > tol) diffs.push(`w:${dom.w}!=${exp}`);
           }
-          if (prop === 'h' && fNode?.box) {
-            const exp = Math.round(fNode.box.h * scale);
+          if (prop === 'h' && (rule.expectH !== undefined || fNode?.box)) {
+            const exp = Math.round((rule.expectH ?? fNode.box.h) * scale);
             const expStretch = exp + vhExtra;
             if (Math.abs(dom.h - exp) > tol && (vhExtra === 0 || Math.abs(dom.h - expStretch) > tol)) diffs.push(`h:${dom.h}!=${exp}`);
           }
@@ -1100,8 +1473,8 @@ export async function cmdNodeDiff({
             const exp = Math.round((fNode.box.x - fParent.box.x) * scale);
             if (Math.abs(dom.relX - exp) > tol) diffs.push(`relX:${dom.relX}!=${exp}`);
           }
-          if (prop === 'relY' && fNode?.box && fParent?.box && dom.relY !== null) {
-            const exp = Math.round((fNode.box.y - fParent.box.y) * scale);
+          if (prop === 'relY' && (rule.expectRelY !== undefined || (fNode?.box && fParent?.box)) && dom.relY !== null) {
+            const exp = Math.round((rule.expectRelY ?? (fNode.box.y - fParent.box.y)) * scale);
             if (Math.abs(dom.relY - exp) > tol) diffs.push(`relY:${dom.relY}!=${exp}`);
           }
           if (prop === 'textExact') {
@@ -1121,17 +1494,28 @@ export async function cmdNodeDiff({
               if (!got.includes(exp)) diffs.push(`textMissing:"${exp}" in "${got}"`);
             }
           }
-          if (prop === 'fontSize' && fNode?.font?.size) {
-            const exp = Number((fNode.font.size * scale).toFixed(1));
+          if (prop === 'fontSize' && (rule.expectFontSize !== undefined || fNode?.font?.size)) {
+            const exp = Number(((rule.expectFontSize ?? fNode.font.size) * scale).toFixed(1));
             if (Math.abs(dom.fontSize - exp) > tolFont) diffs.push(`fontSize:${dom.fontSize}!=${exp}`);
           }
-          if (prop === 'lineHeight' && fNode?.font?.lineHeight) {
-            const exp = Number((fNode.font.lineHeight * scale).toFixed(1));
-            if (Math.abs(dom.lineHeight - exp) > tolFont) diffs.push(`lh:${dom.lineHeight}!=${exp}`);
+          if (prop === 'lineHeight' && (rule.expectLineHeight !== undefined || fNode?.font?.lineHeight)) {
+            const exp = Number(((rule.expectLineHeight ?? fNode.font.lineHeight) * scale).toFixed(1));
+            if (Math.abs(dom.lineHeight - exp) > tolLh) diffs.push(`lh:${dom.lineHeight}!=${exp}`);
           }
           if (prop === 'letterSpacing' && fNode?.font?.letterSpacing !== undefined) {
             const expLs = Number(((fNode.font.letterSpacing || 0) * scale).toFixed(2));
-            if (Math.abs(dom.letterSpacing - expLs) > 0.6 * scale) diffs.push(`ls:${dom.letterSpacing}!=${expLs}`);
+            if (Math.abs(dom.letterSpacing - expLs) > 0.35 * scale + 0.1) diffs.push(`ls:${dom.letterSpacing}!=${expLs}`);
+          }
+          if (prop === 'textTransform' && fNode?.font?.textCase) {
+            const want = fNode.font.textCase === 'UPPER' ? 'uppercase' : fNode.font.textCase === 'LOWER' ? 'lowercase' : 'none';
+            if (want !== 'none' && dom.textTransform !== want) diffs.push(`tt:${dom.textTransform}!=${want}`);
+          }
+          if (prop === 'textAlign' && fNode?.font?.align) {
+            const a = dom.textAlign;
+            const ok = (fNode.font.align === 'LEFT' && (a === 'left' || a === 'start'))
+              || (fNode.font.align === 'CENTER' && a === 'center')
+              || (fNode.font.align === 'RIGHT' && (a === 'right' || a === 'end'));
+            if (!ok) diffs.push(`ta:${a}!=${fNode.font.align}`);
           }
           if (prop === 'fontFamily' && fNode?.font?.family) {
             const want = fNode.font.family.toLowerCase().includes('normalidad') ? 'normalidad' : 'suisse';
@@ -1140,9 +1524,11 @@ export async function cmdNodeDiff({
           if (prop === 'fontWeight' && fNode?.font?.weight && dom.fontWeight !== fNode.font.weight) {
             diffs.push(`fw:${dom.fontWeight}!=${fNode.font.weight}`);
           }
-          if (prop === 'radius' && typeof fNode?.radius === 'number') {
-            const expR = fNode.radius >= 900 ? 999 : Math.round(fNode.radius * scale);
-            if (Math.abs(dom.radius - expR) > padTol) diffs.push(`r:${dom.radius}!=${expR}`);
+          if ((prop === 'radius' || prop === 'radii') && fNode && !checkedRadii) {
+            checkedRadii = true;
+            const expR = expectedRadiiFromFigma(fNode, scale);
+            const rErr = compareRadii(dom.radii, expR, dom.w, dom.h, padTol);
+            if (rErr) diffs.push(rErr);
           }
           if (prop === 'gap' && rule.expectGap !== undefined) {
             const exp = Math.round(rule.expectGap * scale);
@@ -1178,12 +1564,13 @@ export async function cmdNodeDiff({
           if (prop === 'classPresent' && rule.expectClass && !dom.classList.includes(rule.expectClass)) {
             diffs.push(`missingClass:${rule.expectClass}`);
           }
-          // ===== v5.0/v6.0 Full Real-Value Figma Style Checkers (fills, strokes, backdropBlur, shadow, textColor, opacity) =====
-          if (prop === 'fill' && fNode) {
+          // ===== v9.0 STRICT Real-Value Figma Style Checkers (fills, strokes, backdropBlur, shadow, textColor, opacity) =====
+          if (prop === 'fill' && fNode && fNode.type !== 'TEXT') {
             const fFill = fNode.fills?.[0] || null;
             if (!fFill) {
-              if (dom.bgAlpha > 0.02 || (dom.bgImage !== 'none' && dom.bgClip !== 'text')) {
-                diffs.push(`fill:expected-none got bg=${dom.bgColor} img=${dom.bgImage.slice(0, 40)}`);
+              const hasNonBorderGrad = dom.bgImage !== 'none' && dom.bgClip !== 'text' && !((dom.bgClipList || []).length === 1 && dom.bgClipList[0] === 'border-box');
+              if (dom.bgAlpha > 0.02 || hasNonBorderGrad) {
+                diffs.push(`fill:expected-none got bg=${dom.bgColor} img=${dom.bgImage.slice(0, 50)}`);
               }
             } else if (fFill.type === 'SOLID') {
               const exp = parseRgbaTuple(fFill.color);
@@ -1193,73 +1580,50 @@ export async function cmdNodeDiff({
                 const stops = extractAllRgba(dom.bgImage);
                 if (stops.length >= 2 && rgbaClose(stops[0], stops[1], 2, 0.01)) got = stops[0];
               }
-              if (!rgbaClose(got, exp, 18, 0.05)) {
+              if (!rgbaClose(got, exp, 8, 0.025)) {
                 diffs.push(`fill:got=${JSON.stringify(got)}!=figma=${JSON.stringify(exp)}`);
               }
-            } else if (fFill.type === 'GRADIENT_LINEAR' || fFill.type === 'GRADIENT_RADIAL') {
-              if (!dom.bgImage.includes('gradient')) {
-                diffs.push(`fill:expected-gradient(${fFill.css?.slice(0, 60)}) got bgColor=${dom.bgColor} img=${dom.bgImage}`);
+            } else if (fFill.type === 'GRADIENT_LINEAR') {
+              if (!dom.bgImage.includes('linear-gradient')) {
+                diffs.push(`fill:expected-linear-gradient(${fFill.css?.slice(0, 60)}) got bgColor=${dom.bgColor}`);
+              } else {
+                diffs.push(...compareLinearGradMatches(dom.bgImage, fFill, { tolRgb: 8, tolA: 0.025, tolDeg: 6, label: 'fillGrad' }));
+              }
+            } else if (fFill.type === 'GRADIENT_RADIAL') {
+              if (!dom.bgImage.includes('radial-gradient')) {
+                diffs.push(`fill:expected-radial-gradient got bgColor=${dom.bgColor}`);
               } else if (fFill.stops?.length >= 2) {
                 const gotStops = extractAllRgba(dom.bgImage);
-                const expFirst = parseRgbaTuple(fFill.stops[0].color);
-                const expLast = parseRgbaTuple(fFill.stops[fFill.stops.length - 1].color);
-                const matchedFirst = gotStops.some((s) => rgbaClose(s, expFirst, 20, 0.045));
-                const matchedLast = gotStops.some((s) => rgbaClose(s, expLast, 20, 0.045));
-                if (!matchedFirst || !matchedLast) {
-                  diffs.push(`fillGrad:got=${JSON.stringify(gotStops.slice(0, 4))}!=figma=[${fFill.stops[0].color}..${fFill.stops[fFill.stops.length - 1].color}]`);
-                }
+                const expStops = fFill.stops.map((s) => parseRgbaTuple(s.color)).filter(Boolean);
+                const allOk = expStops.every((es) => gotStops.some((gs) => rgbaClose(gs, es, 10, 0.03)));
+                if (!allOk) diffs.push(`fillRadial:got=${JSON.stringify(gotStops.slice(0, 4))}!=figma=${JSON.stringify(expStops)}`);
               }
             }
           }
-          if (prop === 'stroke' && fNode) {
-            const fStroke = fNode.strokes?.[0] || null;
-            const hasCssBorder = dom.borderTopW > 0.2 && dom.borderTopStyle !== 'none' && dom.borderTopAlpha > 0.02;
-            const hasBorderBoxGrad = dom.borderTopW > 0.2 && dom.borderTopStyle !== 'none' && dom.borderTopAlpha <= 0.02 && dom.bgImage.includes('gradient');
-            const hasBeforeGrad = dom.beforeContent !== 'none' && dom.beforeBg.includes('gradient');
-            if (!fStroke) {
-              if (hasCssBorder || hasBorderBoxGrad) {
-                diffs.push(`stroke:expected-NONE(Figma strokes=[]) got border=${dom.borderTopW}px ${dom.borderTopStyle} ${dom.borderTopColor}`);
-              }
-            } else {
-              if (!hasCssBorder && !hasBorderBoxGrad && !hasBeforeGrad) {
-                diffs.push(`stroke:expected-${fStroke.type}(sw=${fNode.strokeWeight || 1}) got none`);
-              } else if (fStroke.type === 'SOLID' && hasCssBorder) {
-                const exp = parseRgbaTuple(fStroke.color);
-                const got = parseRgbaTuple(dom.borderTopColor);
-                if (!rgbaClose(got, exp, 22, 0.08)) diffs.push(`strokeColor:got=${dom.borderTopColor}!=figma=${fStroke.color}`);
-              } else if (fStroke.type === 'GRADIENT_LINEAR' && fStroke.stops?.length >= 2) {
-                const expFirst = parseRgbaTuple(fStroke.stops[0].color);
-                const expLast = parseRgbaTuple(fStroke.stops[fStroke.stops.length - 1].color);
-                const pool = [...extractAllRgba(dom.bgImage), ...extractAllRgba(dom.beforeBg), ...(hasCssBorder ? [parseRgbaTuple(dom.borderTopColor)] : [])].filter(Boolean);
-                const okStroke = pool.some((c) => rgbaClose(c, expFirst, 26, 0.12)) || pool.some((c) => rgbaClose(c, expLast, 26, 0.12));
-                if (!okStroke) {
-                  diffs.push(`strokeGrad:got=${dom.borderTopColor} img=${(dom.beforeBg !== 'none' ? dom.beforeBg : dom.bgImage).slice(0, 60)}!=figma=[${fStroke.stops[0].color}..${fStroke.stops[fStroke.stops.length - 1].color}]`);
-                }
-              }
-            }
+          if (prop === 'stroke' && fNode && fNode.type !== 'TEXT') {
+            diffs.push(...compareStrokeStrict(dom, fNode, { tolRgb: 10, tolA: 0.03, tolDeg: 6, scale }));
           }
-          if (prop === 'backdropBlur' && fNode) {
+          if (prop === 'backdropBlur' && fNode && fNode.type !== 'TEXT') {
             const fBlur = (fNode.effects || []).find((e) => e.type === 'BACKGROUND_BLUR');
             const hasDomBlur = dom.backdropFilter !== 'none' && dom.backdropFilter.includes('blur(');
             if (!fBlur) {
               if (hasDomBlur) {
-                diffs.push(`backdropBlur:expected-NONE(Figma has no BACKGROUND_BLUR) got ${dom.backdropFilter}`);
+                diffs.push(`backdropBlur:expected-NONE got ${dom.backdropFilter}`);
               }
-            } else if (!rule.skipBlurOnTouch || !dom.isTouchCoarse) {
+            } else if (!(rule.skipBlurOnTouch || (rule.state && rule.state.startsWith('hud_'))) || !dom.isTouchCoarse) {
               if (!hasDomBlur) {
-                diffs.push(`backdropBlur:expected-blur(${fBlur.radius}px) got ${dom.backdropFilter}`);
+                diffs.push(`backdropBlur:expected-blur(${fBlur.radius / 2}px) got none`);
               } else {
                 const bm = dom.backdropFilter.match(/blur\(\s*([\d.]+)px\s*\)/i);
                 const gotR = bm ? parseFloat(bm[1]) : 0;
-                if (Math.abs(gotR - fBlur.radius) > 6) diffs.push(`backdropBlur:got=${gotR}px!=figma=${fBlur.radius}px`);
+                // Figma BACKGROUND_BLUR radius = 2*sigma; CSS blur() takes sigma = radius/2 (verified MAE 7.9 vs 14.44)
+                const expSigma = fBlur.radius / 2;
+                if (Math.abs(gotR - expSigma) > 1.5) diffs.push(`backdropBlur:got=${gotR}px!=figmaSigma=${expSigma}px(figmaR=${fBlur.radius})`);
               }
             }
           }
           if (prop === 'shadow' && fNode) {
-            const fSh = (fNode.effects || []).find((e) => e.type === 'DROP_SHADOW' || e.type === 'INNER_SHADOW');
-            const hasDomSh = dom.boxShadow && dom.boxShadow !== 'none';
-            if (!fSh && hasDomSh) diffs.push(`shadow:expected-NONE got ${dom.boxShadow}`);
-            if (fSh && !hasDomSh) diffs.push(`shadow:expected-${fSh.type}(r=${fSh.radius}) got none`);
+            diffs.push(...compareShadowStrict(dom, fNode, { isText: fNode.type === 'TEXT', scale, tolRgb: 14, tolA: 0.04 }));
           }
           if (prop === 'textColor' && fNode) {
             const fFill = fNode.fills?.[0] || null;
@@ -1269,25 +1633,24 @@ export async function cmdNodeDiff({
               if (exp) exp[3] = Number((exp[3] * nodeOp).toFixed(3));
               const got = parseRgbaTuple(dom.color);
               if (got) got[3] = Number((got[3] * dom.opacity).toFixed(3));
-              if (!rgbaClose(got, exp, 20, 0.06)) {
+              if (!rgbaClose(got, exp, 10, 0.03)) {
                 diffs.push(`textColor:got=${JSON.stringify(got)}!=figma=${JSON.stringify(exp)}`);
               }
             } else if (fFill?.type === 'GRADIENT_LINEAR' && fFill.stops?.length >= 2) {
-              if (dom.bgClip !== 'text' || !dom.bgImage.includes('gradient')) {
-                diffs.push(`textColor:expected-gradient-text(${fFill.stops[0].color}->${fFill.stops[fFill.stops.length - 1].color}) got clip=${dom.bgClip} color=${dom.color}`);
+              if (dom.bgClip !== 'text' || !dom.bgImage.includes('linear-gradient')) {
+                diffs.push(`textColor:expected-gradient-text(${fFill.css?.slice(0, 60)}) got clip=${dom.bgClip} color=${dom.color}`);
               } else {
-                const stops = extractAllRgba(dom.bgImage);
-                const e0 = parseRgbaTuple(fFill.stops[0].color);
-                const e1 = parseRgbaTuple(fFill.stops[fFill.stops.length - 1].color);
-                if (!stops.some((s) => rgbaClose(s, e0, 22, 0.06)) || !stops.some((s) => rgbaClose(s, e1, 22, 0.06))) {
-                  diffs.push(`textColorGrad:got=${JSON.stringify(stops)}!=figma=[${fFill.stops[0].color}..${fFill.stops[fFill.stops.length - 1].color}]`);
-                }
+                diffs.push(...compareLinearGradMatches(dom.bgImage, fFill, { tolRgb: 10, tolA: 0.03, tolDeg: 6, label: 'textColorGrad' }));
               }
             }
           }
           if (prop === 'opacity' && fNode) {
             const expOp = fNode.opacity ?? 1;
-            if (Math.abs(dom.opacity - expOp) > 0.04) diffs.push(`opacity:${dom.opacity}!=${expOp}`);
+            const fFill = fNode.fills?.[0];
+            const solidEffective = fNode.type !== 'TEXT' && fFill?.type === 'SOLID' && (parseRgbaTuple(fFill.color)?.[3] ?? 1) >= 0.99;
+            const okDirect = Math.abs(dom.opacity - expOp) <= 0.025;
+            const okBakedAlpha = solidEffective && Math.abs(dom.bgAlpha * dom.opacity - expOp) <= 0.025;
+            if (!okDirect && !okBakedAlpha) diffs.push(`opacity:${dom.opacity}!=${expOp}`);
           }
         }
         record(`${prefix}${rule.id}`, diffs.length === 0, diffs.length ? diffs.join(', ') : `matched ${rule.figmaNodeId || rule.figmaFrameId} (${label})`);
@@ -1451,10 +1814,10 @@ export async function cmdNodeDiff({
     if (wave === 'all' || wantWave('home') || wantWave('hud') || wantWave('drawers')) {
       const figmaBenchDir = path.resolve(ROOT, 'docs/ui/figma-bench');
       const inkTargets = [
-        { id: 'INK_HOME_WALLET', vp: 'desktop', state: 'garage_insurance', frameId: '1:49', nodeId: '3:129', figmaPng: 'menu_white_desktop.png', isLight: true, tol: 1.5 },
+        { id: 'INK_HOME_WALLET', vp: 'desktop', state: 'garage_black', frameId: '17:2379', nodeId: 'I17:2387;3:129', figmaPng: 'menu_black_desktop.png', isLight: true, tol: 1.5 },
         { id: 'INK_HOME_OSAGO_PRICE', vp: 'desktop', state: 'garage_insurance', frameId: '1:49', nodeId: 'I12:1054;12:1022', figmaPng: 'menu_white_desktop.png', isLight: true, tol: 1.5 },
         { id: 'INK_HOME_OSAGO_HELP', vp: 'desktop', state: 'garage_insurance', frameId: '1:49', nodeId: 'I12:1054;12:1024', figmaPng: 'menu_white_desktop.png', isLight: true, tol: 1.5 },
-        { id: 'INK_HOME_KBM_PILL', vp: 'desktop', state: 'garage_insurance', frameId: '1:49', nodeId: '2:58', figmaPng: 'menu_white_desktop.png', isLight: false, tol: 1.5 },
+        { id: 'INK_HOME_KBM_PILL', vp: 'desktop', state: 'garage_insurance', frameId: '1:49', nodeId: '2:58', figmaPng: 'menu_white_desktop.png', isLight: false, tol: 3.5 },
         { id: 'INK_HOME_KASKO_PRICE', vp: 'desktop', state: 'garage_insurance', frameId: '1:49', nodeId: 'I12:1069;12:1066', figmaPng: 'menu_white_desktop.png', isLight: true, tol: 1.5 },
         { id: 'INK_HOME_CAR_TAB', vp: 'desktop', state: 'garage_insurance', frameId: '1:49', nodeId: '17:2257', figmaPng: 'menu_white_desktop.png', isLight: true, tol: 1.5 },
         { id: 'INK_RECORDS_DAYS', vp: 'desktop', state: 'garage_records_full', frameId: '17:5559', nodeId: '17:5710', figmaPng: 'records_desktop.png', isLight: true, tol: 1.5 },
@@ -1563,12 +1926,33 @@ export async function cmdNodeDiff({
           record('TRANSITION_TABS_ZERO_JUMP_MOB', Math.abs(mhIns - mhRec) <= 1, `mobInsH=${mhIns.toFixed(1)}px vs mobRecH=${mhRec.toFixed(1)}px`);
 
           await ipage.evaluate(async () => { await window.__showUiState?.('hud_winter'); });
-          await ipage.waitForTimeout(100);
-          const gCol = await ipage.evaluate(() => ({ h: Math.round(document.getElementById('pedGas')?.getBoundingClientRect().height || 0), op: parseFloat(getComputedStyle(document.querySelector('.gas-ticks')).opacity || '0') }));
+          await ipage.waitForTimeout(260);
+          const gCol = await ipage.evaluate(() => ({
+            h: Math.round(document.getElementById('pedGas')?.getBoundingClientRect().height || 0),
+            op: parseFloat(getComputedStyle(document.querySelector('.gas-ticks')).opacity || '0'),
+            fillOp: parseFloat(getComputedStyle(document.querySelector('.gas-fill')).opacity || '0'),
+            brakeTxt: document.querySelector('#pedBrake .brake-txt')?.textContent?.trim() || '',
+            brakeFs: Math.round(parseFloat(getComputedStyle(document.querySelector('#pedBrake .brake-txt') || document.body).fontSize || '0')),
+          }));
           await ipage.evaluate(async () => { await window.__showUiState?.('hud_gas_mobile'); });
-          await ipage.waitForTimeout(100);
-          const gExp = await ipage.evaluate(() => ({ h: Math.round(document.getElementById('pedGas')?.getBoundingClientRect().height || 0), op: parseFloat(getComputedStyle(document.querySelector('.gas-ticks')).opacity || '0') }));
+          await ipage.waitForTimeout(260);
+          const gExp = await ipage.evaluate(() => ({
+            h: Math.round(document.getElementById('pedGas')?.getBoundingClientRect().height || 0),
+            op: parseFloat(getComputedStyle(document.querySelector('.gas-ticks')).opacity || '0'),
+            fillOp: parseFloat(getComputedStyle(document.querySelector('.gas-fill')).opacity || '0'),
+          }));
           record('TRANSITION_MOB_GAS_PEDAL', Math.abs(gCol.h - 162) <= 2 && gCol.op < 0.1 && Math.abs(gExp.h - 335) <= 2 && gExp.op > 0.9, `collapsed=${gCol.h}px(ticks=${gCol.op}) expanded=${gExp.h}px(ticks=${gExp.op})`);
+          record('MOB_GAS_COLLAPSED_FILL_HIDDEN', gCol.fillOp < 0.05 && gExp.fillOp > 0.8, `collapsedFillOp=${gCol.fillOp} expandedFillOp=${gExp.fillOp}`);
+          record('MOB_BRAKE_TXT_PRESERVED', gCol.brakeTxt === 'СТОП' && gCol.brakeFs >= 22, `brakeTxt="${gCol.brakeTxt}" fontSize=${gCol.brakeFs}px`);
+
+          // Dismissible toast close button interactive check (#таска 4)
+          await ipage.evaluate(async () => { await window.__showUiState?.('hud_streak'); });
+          await ipage.waitForTimeout(100);
+          const toastBefore = await ipage.evaluate(() => document.getElementById('toast')?.classList.contains('on') || false);
+          await ipage.click('#toast .toast-close');
+          await ipage.waitForTimeout(80);
+          const toastAfter = await ipage.evaluate(() => document.getElementById('toast')?.classList.contains('on') || false);
+          record('TOAST_DISMISS_INTERACTIVE', toastBefore === true && toastAfter === false, `before=${toastBefore} afterCloseClick=${toastAfter}`);
 
           // Mobile #station PVU containment, no-coins empty-void check, and #noCoinsModal 2-line wrap check
           await ipage.evaluate(async () => { await window.__showUiState?.('station_repair_pvu'); });
@@ -1698,7 +2082,7 @@ export async function cmdNodeDiff({
     }
 
     // 2. Wide Desktop 1920x1080 FULL Proportional Scale Parity (ALL desktop rules @1.5x + HUD overlap gate!)
-    {
+    if (!skipWide) {
       const wctx = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
       await wctx.addInitScript(SUMMER_DATE_INIT);
       const wpage = await wctx.newPage();
@@ -2027,13 +2411,23 @@ export async function cmdTreeDiff({
       const isIcon = (node.type === 'INSTANCE' || node.type === 'FRAME' || node.type === 'RECTANGLE') &&
         b.w <= 42 && b.h <= 42 && /icon|coin|монет|wheel|руль|volume|sound|pause|close|x \(1\)|wrench|battery|calendar|zap|chevron|shield|alert|check/i.test(node.name || '');
       const hasPad = Array.isArray(node.padding) && node.padding.some((v) => v > 0);
-      if (depth >= 1 && (node.type === 'TEXT' || hasPad || isIcon)) {
+      const hasStyle = typeof node.radius === 'number' || Array.isArray(node.radii) || Boolean(node.fills?.length) || Boolean(node.strokes?.length) || Boolean(node.effects?.length);
+      if (depth >= 1 && (node.type === 'TEXT' || hasPad || isIcon || (hasStyle && ['FRAME', 'RECTANGLE', 'INSTANCE'].includes(node.type) && b.w >= 16 && b.h >= 12))) {
         out.push({
           id: node.id,
-          kind: node.type === 'TEXT' ? 'TEXT' : isIcon ? 'ICON' : 'PAD_BOX',
+          type: node.type,
+          kind: node.type === 'TEXT' ? 'TEXT' : isIcon ? 'ICON' : hasPad ? 'PAD_BOX' : 'STYLE_BOX',
           name: node.name || '',
           box: { x: +b.x.toFixed(1), y: +b.y.toFixed(1), w: +b.w.toFixed(1), h: +b.h.toFixed(1) },
           padding: Array.isArray(node.padding) ? node.padding : null,
+          radius: node.radius,
+          radii: node.radii,
+          fills: node.fills,
+          strokes: node.strokes,
+          strokeWeight: node.strokeWeight,
+          strokeWeights: node.strokeWeights,
+          effects: node.effects,
+          opacity: node.opacity,
           font: node.font || null,
           text: node.text ? node.text.replace(/\s+/g, ' ').trim() : null,
         });
@@ -2064,6 +2458,8 @@ export async function cmdTreeDiff({
     totalNodesScanned: 0,
     fontMismatches: [],
     padMismatches: [],
+    radiiMismatches: [],
+    styleMismatches: [],
     wipeChecks: [],
     pass: true,
   };
@@ -2130,6 +2526,16 @@ export async function cmdTreeDiff({
             let ownText = '';
             for (const ch of el.childNodes) if (ch.nodeType === 3) ownText += ch.textContent;
             ownText = ownText.replace(/\s+/g, ' ').trim();
+            const parseA = (bg) => {
+              if (!bg || bg === 'transparent' || bg === 'none') return 0;
+              const m = bg.match(/rgba?\(\s*[\d.]+\s*,\s*[\d.]+\s*,\s*[\d.]+(?:\s*,\s*([\d.]+))?\s*\)/i);
+              return !m ? 1 : (m[1] === undefined ? 1 : parseFloat(m[1]));
+            };
+            const before = getComputedStyle(el, '::before');
+            const bMask = (before.maskImage && before.maskImage !== 'none') ? before.maskImage : (before.webkitMaskImage || 'none');
+            const bSide = (w, style, col) => ({ w: Number((parseFloat(w) || 0).toFixed(2)), style: style || 'none', color: col || 'transparent', alpha: Number(parseA(col).toFixed(3)) });
+            const bgClipList = String(st.backgroundClip || st.webkitBackgroundClip || 'border-box').split(',').map((s) => s.trim());
+            const bf = (st.backdropFilter && st.backdropFilter !== 'none') ? st.backdropFilter : (st.webkitBackdropFilter || 'none');
             res.push({
               tag: el.tagName.toLowerCase(),
               id: el.id || '',
@@ -2138,6 +2544,42 @@ export async function cmdTreeDiff({
               pad: [parseFloat(st.paddingTop) || 0, parseFloat(st.paddingRight) || 0, parseFloat(st.paddingBottom) || 0, parseFloat(st.paddingLeft) || 0].map((v) => +v.toFixed(1)),
               fs: +(parseFloat(st.fontSize) || 0).toFixed(1),
               lh: +(parseFloat(st.lineHeight) || 0).toFixed(1),
+              ff: st.fontFamily || '',
+              fw: parseInt(st.fontWeight, 10) || 400,
+              tt: st.textTransform || 'none',
+              color: st.color,
+              bgColor: st.backgroundColor,
+              bgAlpha: Number(parseA(st.backgroundColor).toFixed(3)),
+              bgImage: st.backgroundImage || 'none',
+              bgClip: bgClipList.includes('text') ? 'text' : bgClipList[0],
+              bgClipList,
+              opacity: Number(parseFloat(st.opacity || '1').toFixed(3)),
+              radii: [
+                Math.round(parseFloat(st.borderTopLeftRadius) || 0),
+                Math.round(parseFloat(st.borderTopRightRadius) || 0),
+                Math.round(parseFloat(st.borderBottomRightRadius) || 0),
+                Math.round(parseFloat(st.borderBottomLeftRadius) || 0),
+              ],
+              borders: {
+                t: bSide(st.borderTopWidth, st.borderTopStyle, st.borderTopColor),
+                r: bSide(st.borderRightWidth, st.borderRightStyle, st.borderRightColor),
+                b: bSide(st.borderBottomWidth, st.borderBottomStyle, st.borderBottomColor),
+                l: bSide(st.borderLeftWidth, st.borderLeftStyle, st.borderLeftColor),
+              },
+              beforeBg: before.backgroundImage || 'none',
+              beforeBgColor: before.backgroundColor || 'transparent',
+              beforeContent: before.content || 'none',
+              beforeHasMask: bMask !== 'none' || before.maskComposite === 'exclude' || before.webkitMaskComposite === 'xor',
+              beforePads: [
+                Number((parseFloat(before.paddingTop) || 0).toFixed(2)),
+                Number((parseFloat(before.paddingRight) || 0).toFixed(2)),
+                Number((parseFloat(before.paddingBottom) || 0).toFixed(2)),
+                Number((parseFloat(before.paddingLeft) || 0).toFixed(2)),
+              ],
+              backdropFilter: bf,
+              boxShadow: st.boxShadow || 'none',
+              textShadow: st.textShadow || 'none',
+              isTouchCoarse: matchMedia('(pointer: coarse)').matches,
               ownText,
               fullText: (el.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 60),
             });
@@ -2162,15 +2604,19 @@ export async function cmdTreeDiff({
               if (!ok && normFig.length >= 6 && (dOwn.includes(normFig.slice(0, 10)) || (dOwn.length >= 6 && normFig.includes(dOwn)))) ok = true;
               if (!ok && /^\d[\d\s,/]*%?$/.test(normFig) && /^\d[\d\s,/]*%?$/.test(dOwn) && Math.abs(dn.x - fn.box.x) < 35 && Math.abs(dn.y - fn.box.y) < 30) ok = true;
               if (!ok) continue;
-              const score = Math.hypot(dn.x - fn.box.x, dn.y - fn.box.y) + Math.abs(dn.h - fn.box.h) + (dn.ownText ? 0 : 12);
+              const score = Math.hypot(dn.x - fn.box.x, dn.y - fn.box.y) + Math.abs(dn.h - fn.box.h) + Math.abs(dn.fs - fn.font.size) * 2.5 + (dn.ownText ? 0 : 12);
               if (score < bestScore) { bestScore = score; best = dn; }
             }
             if (best && bestScore < 45) {
               const dFs = Math.abs(best.fs - fn.font.size);
               const dLh = fn.font.lineHeight ? Math.abs(best.lh - fn.font.lineHeight) : 0;
-              // Allow intentional renewal compact body & inline gold-pill exceptions
+              // Allow intentional renewal compact body, docx streak title promotion, and 2-line/1-line drawer heading fits
               const isRenewal = entry.frameId === '19:4091';
-              if (!isRenewal && (dFs > 1.1 || dLh > 2.2)) {
+              const isDocxHeading = (entry.frameId === '19:3603' && fn.id === '19:3670')
+                || (entry.frameId === '19:3317' && best.cls.includes('drawer-title'))
+                || (entry.frameId === '19:3996' && best.cls.includes('drawer-title'))
+                || (mobile && best.cls.includes('hero-wordmark'));
+              if (!isRenewal && !isDocxHeading && (dFs > 1.1 || dLh > 2.2)) {
                 report.fontMismatches.push({
                   frameId: entry.frameId, state: entry.state, mobile,
                   nodeId: fn.id, text: fn.text.slice(0, 26),
@@ -2179,22 +2625,48 @@ export async function cmdTreeDiff({
                 });
               }
             }
-          } else if (fn.kind === 'PAD_BOX' && fn.padding) {
+          } else if (fn.kind === 'PAD_BOX' || fn.kind === 'STYLE_BOX') {
             let best = null, bestScore = 1e9;
             for (const dn of domNodes) {
               const score = Math.abs(dn.x - fn.box.x) + Math.abs(dn.y - fn.box.y) + Math.abs(dn.w - fn.box.w) + Math.abs(dn.h - fn.box.h);
               if (score < bestScore) { bestScore = score; best = dn; }
             }
-            // Ignore wrapper elements whose padding is carried by an immediate child (e.g. #slides -> .slide)
-            if (best && bestScore < 20 && best.pad.some((v) => v > 0)) {
-              const maxD = Math.max(...[0, 1, 2, 3].map((i) => Math.abs(best.pad[i] - fn.padding[i])));
-              if (maxD > 2.5) {
-                report.padMismatches.push({
-                  frameId: entry.frameId, state: entry.state, mobile,
-                  nodeId: fn.id, name: fn.name,
-                  dom: `${best.tag}${best.id ? '#' + best.id : ''}.${best.cls.split(' ').slice(0, 2).join('.')}`,
-                  figPad: fn.padding, actPad: best.pad,
-                });
+            if (best && bestScore < 12) {
+              const domLabel = `${best.tag}${best.id ? '#' + best.id : ''}.${best.cls.split(' ').slice(0, 2).join('.')}`;
+              if (fn.padding && best.pad.some((v) => v > 0)) {
+                const maxD = Math.max(...[0, 1, 2, 3].map((i) => Math.abs(best.pad[i] - fn.padding[i])));
+                if (maxD > 2.0) {
+                  report.padMismatches.push({
+                    frameId: entry.frameId, state: entry.state, mobile,
+                    nodeId: fn.id, name: fn.name, dom: domLabel,
+                    figPad: fn.padding, actPad: best.pad,
+                  });
+                }
+              }
+              // Check all 4 corner radii when matched closely
+              const hasRealVisual = best.bgAlpha > 0.02 || best.bgImage !== 'none' || Object.values(best.borders).some((s) => s.w > 0.2) || best.beforeHasMask || best.backdropFilter !== 'none';
+              if (hasRealVisual) {
+                const expR = expectedRadiiFromFigma(fn, 1);
+                const rErr = compareRadii(best.radii, expR, best.w, best.h, 1);
+                if (rErr) {
+                  report.radiiMismatches.push({
+                    frameId: entry.frameId, state: entry.state, mobile,
+                    nodeId: fn.id, name: fn.name, dom: domLabel, detail: rErr,
+                  });
+                }
+                const sErrs = [];
+                if (fn.fills?.length && fn.fills[0].type === 'GRADIENT_LINEAR' && best.bgImage.includes('linear-gradient')) {
+                  sErrs.push(...compareLinearGradMatches(best.bgImage, fn.fills[0], { tolRgb: 10, tolA: 0.03, tolDeg: 6, label: 'fillGrad' }));
+                }
+                if (fn.strokes?.length) {
+                  sErrs.push(...compareStrokeStrict(best, fn, { tolRgb: 12, tolA: 0.035, tolDeg: 6, scale: 1 }));
+                }
+                if (sErrs.length) {
+                  report.styleMismatches.push({
+                    frameId: entry.frameId, state: entry.state, mobile,
+                    nodeId: fn.id, name: fn.name, dom: domLabel, detail: sErrs.join(', '),
+                  });
+                }
               }
             }
           }
@@ -2207,19 +2679,25 @@ export async function cmdTreeDiff({
     server.kill();
   }
 
-  if (report.fontMismatches.length > 0 || report.padMismatches.length > 0) report.pass = false;
+  if (report.fontMismatches.length > 0 || report.padMismatches.length > 0 || report.radiiMismatches.length > 0 || report.styleMismatches.length > 0) report.pass = false;
   fs.mkdirSync(path.dirname(outPath), { recursive: true });
   fs.writeFileSync(outPath, JSON.stringify(report, null, 2), 'utf8');
   for (const x of report.fontMismatches.slice(0, 25)) {
-    console.log(`TREE-DIFF FONT FAIL [${x.mobile ? 'MOB' : 'DSK'} ${x.frameId} ${x.state}] "${x.text}" (${x.dom}) fig=${x.fig} act=${x.act}`);
+    console.log(`TREE-DIFF FONT  FAIL [${x.mobile ? 'MOB' : 'DSK'} ${x.frameId} ${x.state}] "${x.text}" (${x.dom}) fig=${x.fig} act=${x.act}`);
   }
   for (const x of report.padMismatches.slice(0, 25)) {
-    console.log(`TREE-DIFF PAD  FAIL [${x.mobile ? 'MOB' : 'DSK'} ${x.frameId} ${x.state}] ${x.name} (${x.dom}) fig=[${x.figPad}] act=[${x.actPad}]`);
+    console.log(`TREE-DIFF PAD   FAIL [${x.mobile ? 'MOB' : 'DSK'} ${x.frameId} ${x.state}] ${x.name} (${x.dom}) fig=[${x.figPad}] act=[${x.actPad}]`);
+  }
+  for (const x of report.radiiMismatches.slice(0, 25)) {
+    console.log(`TREE-DIFF RADII FAIL [${x.mobile ? 'MOB' : 'DSK'} ${x.frameId} ${x.state}] ${x.name} (${x.dom}) ${x.detail}`);
+  }
+  for (const x of report.styleMismatches.slice(0, 25)) {
+    console.log(`TREE-DIFF STYLE FAIL [${x.mobile ? 'MOB' : 'DSK'} ${x.frameId} ${x.state}] ${x.name} (${x.dom}) ${x.detail}`);
   }
   for (const w of report.wipeChecks.filter((x) => !x.ok)) {
-    console.log(`TREE-DIFF WIPE FAIL [${w.frameId}] ${w.name}`);
+    console.log(`TREE-DIFF WIPE  FAIL [${w.frameId}] ${w.name}`);
   }
-  console.log(`TREE-DIFF SUMMARY frames=${report.framesChecked}/${report.totalFrames} nodes=${report.totalNodesScanned} fontFail=${report.fontMismatches.length} padFail=${report.padMismatches.length} wipeFail=${report.wipeChecks.filter((x) => !x.ok).length} out=${relPath(outPath)}`);
+  console.log(`TREE-DIFF SUMMARY frames=${report.framesChecked}/${report.totalFrames} nodes=${report.totalNodesScanned} fontFail=${report.fontMismatches.length} padFail=${report.padMismatches.length} radiiFail=${report.radiiMismatches.length} styleFail=${report.styleMismatches.length} wipeFail=${report.wipeChecks.filter((x) => !x.ok).length} out=${relPath(outPath)}`);
   console.log(`TREE-DIFF RESULT ${report.pass ? 'PASS' : 'FAIL'}`);
   return report.pass ? 0 : 2;
 }

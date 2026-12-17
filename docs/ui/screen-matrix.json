@@ -2,9 +2,9 @@
   "generatedAt": "2026-12-08T19:18:00.000Z",
   "figmaUrl": "https://www.figma.com/design/LVaaTfXmhUMrrbMHX09sqg/%D0%9E%D0%A1%D0%90%D0%93%D0%9E-Game?node-id=0-1",
   "summary": {
-    "totalStates": 35,
+    "totalStates": 36,
     "inFigma": 28,
-    "extrapolated": 7,
+    "extrapolated": 8,
     "unclassified": 0
   },
   "states": [
@@ -17,7 +17,13 @@
       "figmaNodeId": "3:710",
       "figmaRef": "docs/ui/figma-bench/loading_wheel_desktop.png",
       "figmaRefMobile": "docs/ui/figma-bench/loading_wheel_mobile.png",
-      "anchorFrames": ["3:228", "3:313", "3:390", "3:710", "3:795"],
+      "anchorFrames": [
+        "3:228",
+        "3:313",
+        "3:390",
+        "3:710",
+        "3:795"
+      ],
       "extrapolationRecipe": ""
     },
     {
@@ -29,7 +35,14 @@
       "figmaNodeId": "1:49",
       "figmaRef": "docs/ui/figma-bench/menu_white_desktop.png",
       "figmaRefMobile": "docs/ui/figma-bench/menu_white_mobile.png",
-      "anchorFrames": ["1:49", "12:1145", "12:1318", "12:1411", "17:1599", "1:51"],
+      "anchorFrames": [
+        "1:49",
+        "12:1145",
+        "12:1318",
+        "12:1411",
+        "17:1599",
+        "1:51"
+      ],
       "extrapolationRecipe": ""
     },
     {
@@ -41,7 +54,11 @@
       "figmaNodeId": "12:1145",
       "figmaRef": "docs/ui/figma-bench/menu_osago_desktop.png",
       "figmaRefMobile": null,
-      "anchorFrames": ["12:1145", "1:49", "1:51"],
+      "anchorFrames": [
+        "12:1145",
+        "1:49",
+        "1:51"
+      ],
       "extrapolationRecipe": ""
     },
     {
@@ -53,7 +70,10 @@
       "figmaNodeId": "17:2511",
       "figmaRef": "docs/ui/figma-bench/menu_black_desktop.png",
       "figmaRefMobile": "docs/ui/figma-bench/menu_black_mobile.png",
-      "anchorFrames": ["17:2379", "17:2511"],
+      "anchorFrames": [
+        "17:2379",
+        "17:2511"
+      ],
       "extrapolationRecipe": ""
     },
     {
@@ -65,7 +85,10 @@
       "figmaNodeId": "19:4091",
       "figmaRef": "docs/ui/figma-bench/renewal_desktop.png",
       "figmaRefMobile": "docs/ui/figma-bench/menu_white_mobile.png",
-      "anchorFrames": ["19:4091", "17:1599"],
+      "anchorFrames": [
+        "19:4091",
+        "17:1599"
+      ],
       "extrapolationRecipe": "Uses exact renewal frame 19:4091 over live 3D highway with dark-glass repair bar inside KASKO row when body is damaged."
     },
     {
@@ -77,7 +100,10 @@
       "figmaNodeId": null,
       "figmaRef": null,
       "figmaRefMobile": null,
-      "anchorFrames": ["17:5559", "18:624"],
+      "anchorFrames": [
+        "17:5559",
+        "18:624"
+      ],
       "extrapolationRecipe": "Uses dark-glass tabbed card from 17:5559 with active РЕЙТИНГ tab and centered muted Golos Text empty-state copy."
     },
     {
@@ -89,7 +115,10 @@
       "figmaNodeId": "17:5559",
       "figmaRef": "docs/ui/figma-bench/records_desktop.png",
       "figmaRefMobile": "docs/ui/figma-bench/records_mobile.png",
-      "anchorFrames": ["17:5559", "18:624"],
+      "anchorFrames": [
+        "17:5559",
+        "18:624"
+      ],
       "extrapolationRecipe": ""
     },
     {
@@ -101,7 +130,11 @@
       "figmaNodeId": "18:807",
       "figmaRef": "docs/ui/figma-bench/hud_desktop.png",
       "figmaRefMobile": "docs/ui/figma-bench/hud_mobile.png",
-      "anchorFrames": ["18:807", "18:809", "19:1378"],
+      "anchorFrames": [
+        "18:807",
+        "18:809",
+        "19:1378"
+      ],
       "extrapolationRecipe": ""
     },
     {
@@ -113,7 +146,10 @@
       "figmaNodeId": "18:807",
       "figmaRef": "docs/ui/figma-bench/hud_desktop.png",
       "figmaRefMobile": "docs/ui/figma-bench/hud_mobile.png",
-      "anchorFrames": ["18:807", "18:809"],
+      "anchorFrames": [
+        "18:807",
+        "18:809"
+      ],
       "extrapolationRecipe": ""
     },
     {
@@ -125,7 +161,11 @@
       "figmaNodeId": "19:2517",
       "figmaRef": "docs/ui/figma-bench/hud_dps_banner_desktop.png",
       "figmaRefMobile": "docs/ui/figma-bench/hud_dps_banner_mobile.png",
-      "anchorFrames": ["19:2517", "19:2576", "19:3528"],
+      "anchorFrames": [
+        "19:2517",
+        "19:2576",
+        "19:3528"
+      ],
       "extrapolationRecipe": ""
     },
     {
@@ -137,7 +177,10 @@
       "figmaNodeId": "19:2798",
       "figmaRef": "docs/ui/figma-bench/hud_service_soon.png",
       "figmaRefMobile": null,
-      "anchorFrames": ["19:2798", "19:2871"],
+      "anchorFrames": [
+        "19:2798",
+        "19:2871"
+      ],
       "extrapolationRecipe": ""
     },
     {
@@ -149,7 +192,9 @@
       "figmaNodeId": "19:3679",
       "figmaRef": "docs/ui/figma-bench/hud_service_open.png",
       "figmaRefMobile": null,
-      "anchorFrames": ["19:3679"],
+      "anchorFrames": [
+        "19:3679"
+      ],
       "extrapolationRecipe": ""
     },
     {
@@ -161,7 +206,9 @@
       "figmaNodeId": "19:2682",
       "figmaRef": "docs/ui/figma-bench/hud_damage_banner.png",
       "figmaRefMobile": null,
-      "anchorFrames": ["19:2682"],
+      "anchorFrames": [
+        "19:2682"
+      ],
       "extrapolationRecipe": ""
     },
     {
@@ -173,7 +220,9 @@
       "figmaNodeId": "19:3603",
       "figmaRef": "docs/ui/figma-bench/hud_streak_banner.png",
       "figmaRefMobile": null,
-      "anchorFrames": ["19:3603"],
+      "anchorFrames": [
+        "19:3603"
+      ],
       "extrapolationRecipe": ""
     },
     {
@@ -185,7 +234,10 @@
       "figmaNodeId": "19:3856",
       "figmaRef": "docs/ui/figma-bench/hud_charge_toast.png",
       "figmaRefMobile": null,
-      "anchorFrames": ["19:3856", "19:3924"],
+      "anchorFrames": [
+        "19:3856",
+        "19:3924"
+      ],
       "extrapolationRecipe": ""
     },
     {
@@ -197,7 +249,11 @@
       "figmaNodeId": "18:1088",
       "figmaRef": "docs/ui/figma-bench/pause_desktop.png",
       "figmaRefMobile": "docs/ui/figma-bench/pause_mobile.png",
-      "anchorFrames": ["18:1088", "19:1265", "19:1453"],
+      "anchorFrames": [
+        "18:1088",
+        "19:1265",
+        "19:1453"
+      ],
       "extrapolationRecipe": ""
     },
     {
@@ -209,7 +265,9 @@
       "figmaNodeId": "19:3317",
       "figmaRef": "docs/ui/figma-bench/police_check_desktop.png",
       "figmaRefMobile": null,
-      "anchorFrames": ["19:3317"],
+      "anchorFrames": [
+        "19:3317"
+      ],
       "extrapolationRecipe": ""
     },
     {
@@ -221,7 +279,9 @@
       "figmaNodeId": null,
       "figmaRef": null,
       "figmaRefMobile": null,
-      "anchorFrames": ["19:3317"],
+      "anchorFrames": [
+        "19:3317"
+      ],
       "extrapolationRecipe": "Right white drawer (606px, #afe6ff info glow) matching 19:3317: UPPERCASE H1 ДОКУМЕНТЫ В ПОРЯДКЕ, muted body paragraph, bottom glossy primary CTA В путь."
     },
     {
@@ -233,7 +293,10 @@
       "figmaNodeId": null,
       "figmaRef": null,
       "figmaRefMobile": null,
-      "anchorFrames": ["19:3757", "19:2190"],
+      "anchorFrames": [
+        "19:3757",
+        "19:2190"
+      ],
       "extrapolationRecipe": "Right white drawer (#ffc6af danger glow): UPPERCASE H1 ПРОТОКОЛ ДПС, white inner card with protocol number & fields (место, авто, статья КоАП 12.37), gold coin fine badge row, bottom primary CTA Подписать и оплатить."
     },
     {
@@ -245,7 +308,10 @@
       "figmaNodeId": null,
       "figmaRef": null,
       "figmaRefMobile": null,
-      "anchorFrames": ["19:3757", "17:1599"],
+      "anchorFrames": [
+        "19:3757",
+        "17:1599"
+      ],
       "extrapolationRecipe": "Same drawer as protocol_normal with coral-tinted debt callout note highlighting balance after deduction & CBR interest."
     },
     {
@@ -257,7 +323,9 @@
       "figmaNodeId": "19:3757",
       "figmaRef": "docs/ui/figma-bench/caught_fine_desktop.png",
       "figmaRefMobile": null,
-      "anchorFrames": ["19:3757"],
+      "anchorFrames": [
+        "19:3757"
+      ],
       "extrapolationRecipe": ""
     },
     {
@@ -269,7 +337,9 @@
       "figmaNodeId": "19:3996",
       "figmaRef": "docs/ui/figma-bench/caught_arrest_desktop.png",
       "figmaRefMobile": null,
-      "anchorFrames": ["19:3996"],
+      "anchorFrames": [
+        "19:3996"
+      ],
       "extrapolationRecipe": ""
     },
     {
@@ -281,7 +351,11 @@
       "figmaNodeId": "19:2938",
       "figmaRef": "docs/ui/figma-bench/station_desktop.png",
       "figmaRefMobile": "docs/ui/figma-bench/station_mobile.png",
-      "anchorFrames": ["19:2938", "19:3075", "22:4394"],
+      "anchorFrames": [
+        "19:2938",
+        "19:3075",
+        "22:4394"
+      ],
       "extrapolationRecipe": ""
     },
     {
@@ -293,7 +367,11 @@
       "figmaNodeId": "19:3075",
       "figmaRef": "docs/ui/figma-bench/station_nocoins_desktop.png",
       "figmaRefMobile": "docs/ui/figma-bench/station_mobile.png",
-      "anchorFrames": ["19:3075", "19:2938", "22:4394"],
+      "anchorFrames": [
+        "19:3075",
+        "19:2938",
+        "22:4394"
+      ],
       "extrapolationRecipe": ""
     },
     {
@@ -305,7 +383,10 @@
       "figmaNodeId": null,
       "figmaRef": null,
       "figmaRefMobile": null,
-      "anchorFrames": ["19:3757", "19:2190"],
+      "anchorFrames": [
+        "19:3757",
+        "19:2190"
+      ],
       "extrapolationRecipe": "Right white drawer (#ffc6af danger glow): UPPERCASE H1 МАШИНА НЕ НА ХОДУ, metric rows with gold coin badges (Монеты, Эвакуация, Минимальный ремонт), bottom primary CTA Вызвать эвакуатор + secondary link Закончить заезд."
     },
     {
@@ -317,7 +398,10 @@
       "figmaNodeId": null,
       "figmaRef": null,
       "figmaRefMobile": null,
-      "anchorFrames": ["19:2190", "19:2938"],
+      "anchorFrames": [
+        "19:2190",
+        "19:2938"
+      ],
       "extrapolationRecipe": "Same drawer as breakdown_paid with #afe6ff info glow and inner-card confirmation that KASKO covers tow + repair for 0 coins."
     },
     {
@@ -329,7 +413,9 @@
       "figmaNodeId": "19:2190",
       "figmaRef": "docs/ui/figma-bench/over_desktop.png",
       "figmaRefMobile": null,
-      "anchorFrames": ["19:2190"],
+      "anchorFrames": [
+        "19:2190"
+      ],
       "extrapolationRecipe": ""
     },
     {
@@ -341,7 +427,11 @@
       "figmaNodeId": "19:2324",
       "figmaRef": "docs/ui/figma-bench/over_nick_ok.png",
       "figmaRefMobile": null,
-      "anchorFrames": ["19:2190", "19:2324", "19:2417"],
+      "anchorFrames": [
+        "19:2190",
+        "19:2324",
+        "19:2417"
+      ],
       "extrapolationRecipe": ""
     },
     {
@@ -353,7 +443,10 @@
       "figmaNodeId": null,
       "figmaRef": null,
       "figmaRefMobile": null,
-      "anchorFrames": ["19:2190", "19:3757"],
+      "anchorFrames": [
+        "19:2190",
+        "19:3757"
+      ],
       "extrapolationRecipe": "Right white drawer (#afe6ff glow): UPPERCASE H1 СТРАХОВОЙ ГОД ЗАКРЫТ, inner summary card (365 дней позади), metric rows with gold badges + coral debt interest row + next year preview card + bottom cyan progress bar."
     },
     {
@@ -365,7 +458,16 @@
       "figmaNodeId": "3:1600",
       "figmaRef": "docs/ui/figma-bench/kbm_bt_desktop.png",
       "figmaRefMobile": "docs/ui/figma-bench/kbm_bt_mobile.png",
-      "anchorFrames": ["3:1600", "12:94", "12:242", "12:375", "12:508", "12:641", "12:774", "17:2098"],
+      "anchorFrames": [
+        "3:1600",
+        "12:94",
+        "12:242",
+        "12:375",
+        "12:508",
+        "12:641",
+        "12:774",
+        "17:2098"
+      ],
       "extrapolationRecipe": ""
     },
     {
@@ -377,7 +479,10 @@
       "figmaNodeId": "12:94",
       "figmaRef": "docs/ui/figma-bench/kbm_kt_desktop.png",
       "figmaRefMobile": null,
-      "anchorFrames": ["12:94", "3:1600"],
+      "anchorFrames": [
+        "12:94",
+        "3:1600"
+      ],
       "extrapolationRecipe": ""
     },
     {
@@ -389,7 +494,10 @@
       "figmaNodeId": "12:242",
       "figmaRef": "docs/ui/figma-bench/kbm_kbm_desktop.png",
       "figmaRefMobile": null,
-      "anchorFrames": ["12:242", "3:1600"],
+      "anchorFrames": [
+        "12:242",
+        "3:1600"
+      ],
       "extrapolationRecipe": ""
     },
     {
@@ -401,7 +509,10 @@
       "figmaNodeId": "12:774",
       "figmaRef": "docs/ui/figma-bench/kbm_ks_desktop.png",
       "figmaRefMobile": null,
-      "anchorFrames": ["12:774", "3:1600"],
+      "anchorFrames": [
+        "12:774",
+        "3:1600"
+      ],
       "extrapolationRecipe": ""
     },
     {
@@ -413,7 +524,9 @@
       "figmaNodeId": null,
       "figmaRef": null,
       "figmaRefMobile": null,
-      "anchorFrames": ["3:1600"],
+      "anchorFrames": [
+        "3:1600"
+      ],
       "extrapolationRecipe": "Right white drawer (6-col + 40u, #afe6ff glow) inside #kbm: UPPERCASE H1 ПОЧЕМУ ИЗМЕНИЛСЯ КБМ, inner card with explanation, bottom glossy primary CTA Понятно."
     },
     {
@@ -425,7 +538,25 @@
       "figmaNodeId": "17:1599",
       "figmaRef": "docs/ui/figma-bench/menu_nocoins_desktop.png",
       "figmaRefMobile": "docs/ui/figma-bench/menu_nocoins_mobile.png",
-      "anchorFrames": ["17:1599", "3:1492"],
+      "anchorFrames": [
+        "17:1599",
+        "3:1492"
+      ],
+      "extrapolationRecipe": ""
+    },
+    {
+      "id": "hud_ctrl_hint",
+      "screen": "hud",
+      "group": "hud",
+      "label": "HUD — Уведомление об управлении",
+      "coverage": "IN_FIGMA",
+      "figmaNodeId": "86:855",
+      "figmaRef": null,
+      "figmaRefMobile": null,
+      "anchorFrames": [
+        "86:855",
+        "86:972"
+      ],
       "extrapolationRecipe": ""
     }
   ]

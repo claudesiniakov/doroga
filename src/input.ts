@@ -11,6 +11,7 @@ export class Input {
   private hardBrakeHeld = false;
   private hardBrakeUntil = 0;
   private brakeEl: HTMLElement;
+  private brakeTxtEl: HTMLElement;
   /** Ползунок газа на сенсорном экране: 0…1, остаётся где поставили; тормоз сбрасывает в 0. */
   private gasLevel = 0;
   private resetGas = () => {};
@@ -20,6 +21,7 @@ export class Input {
 
   constructor(touchLayer: HTMLElement, gas: HTMLElement, brake: HTMLElement) {
     this.brakeEl = brake;
+    this.brakeTxtEl = brake.querySelector<HTMLElement>('.brake-txt') ?? brake;
     const registerBrakePress = () => {
       const now = performance.now();
       if (now - this.lastBrakeTapAt <= 380) {
@@ -153,8 +155,8 @@ export class Input {
     this.throttle = !this.enabled || this.brake ? 0 : k.has('ArrowUp') || k.has('KeyW') ? 1 : this.gasLevel;
     if (this.brake) this.resetGas();
     this.brakeEl.classList.toggle('hard', this.hardBrake);
-    const label = this.hardBrake ? 'В ПОЛ' : 'СТОП';
-    if (this.brakeEl.textContent !== label) this.brakeEl.textContent = label;
+    const label = this.hardBrake ? 'В\u00A0ПОЛ' : 'СТОП';
+    if (this.brakeTxtEl.textContent !== label) this.brakeTxtEl.textContent = label;
   }
 
   take(): number {
@@ -171,7 +173,7 @@ export class Input {
     this.hardBrakeHeld = false;
     this.hardBrakeUntil = 0;
     this.brakeEl.classList.remove('hard');
-    this.brakeEl.textContent = 'СТОП';
+    this.brakeTxtEl.textContent = 'СТОП';
     this.resetSteerTouch();
     this.resetGas();
   }

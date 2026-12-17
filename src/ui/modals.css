@@ -27,7 +27,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(180deg, #f8fafb 0%, #e5edf2 100%);
+  background: linear-gradient(147deg, #f8fafb 0%, #e5edf2 100%);
   border: 0;
   flex: none;
 }
@@ -199,6 +199,15 @@
   align-items: center;
   gap: calc(5 * var(--u));
 }
+.station-kasko-limit {
+  padding: calc(7 * var(--u)) calc(12 * var(--u));
+  border-radius: var(--r-sm);
+  background: rgba(250, 226, 99, 0.22);
+  border: 1px solid rgba(222, 138, 7, 0.35);
+  font-size: calc(13 * var(--u));
+  font-weight: 500;
+  color: #7a4b00;
+}
 .station-pvu-bar {
   display: flex;
   align-items: center;
@@ -296,7 +305,16 @@
     order: 3;
     width: 100%;
   }
-  .station-pvu-bar {
+  .station-kasko-limit {
+  padding: calc(7 * var(--u)) calc(12 * var(--u));
+  border-radius: var(--r-sm);
+  background: rgba(250, 226, 99, 0.22);
+  border: 1px solid rgba(222, 138, 7, 0.35);
+  font-size: calc(13 * var(--u));
+  font-weight: 500;
+  color: #7a4b00;
+}
+.station-pvu-bar {
     order: 4;
     flex-direction: column;
     align-items: stretch;
@@ -341,17 +359,29 @@
   line-height: calc(23.4 * var(--u));
 }
 #over.is-compact .drawer-title {
-  margin-bottom: calc(20 * var(--u));
+  margin-bottom: calc(14 * var(--u));
+  font-size: calc(44 * var(--u));
+  line-height: calc(46 * var(--u));
 }
 #over.is-compact .drawer-body {
-  gap: calc(14 * var(--u));
+  gap: calc(11 * var(--u));
 }
 #over.is-compact .over-metrics {
-  gap: calc(8 * var(--u));
+  gap: calc(6 * var(--u));
 }
 #over.is-compact .days-summary-card {
-  min-height: calc(54 * var(--u));
-  padding: calc(14 * var(--u)) calc(22 * var(--u));
+  min-height: calc(46 * var(--u));
+  padding: calc(11 * var(--u)) calc(20 * var(--u));
+}
+#over.is-compact .record-form {
+  gap: calc(5 * var(--u));
+}
+#over.is-compact .record-hint {
+  font-size: calc(11.5 * var(--u));
+  line-height: 1.28;
+}
+#over.is-compact .drawer-footer {
+  padding-top: calc(10 * var(--u));
 }
 .over-eyebrow {
   font-size: calc(13 * var(--u));
@@ -369,6 +399,14 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: calc(24 * var(--u));
+}
+.record-fields-grid.is-single {
+  grid-template-columns: 1fr;
+}
+.record-hint {
+  font-size: calc(12.5 * var(--u));
+  line-height: 1.35;
+  color: var(--fg-ink-muted);
 }
 .record-fields-grid .field-input {
   height: calc(43 * var(--u));
@@ -389,6 +427,16 @@
 }
 
 /* ---------- 4. Caught / Police / Protocol / Breakdown (Figma 19:3757 / 19:3996) ---------- */
+@media (min-width: 701px) and (min-height: 581px) {
+  #policeCheck .drawer-title {
+    font-size: calc(46 * var(--u));
+    line-height: calc(50 * var(--u));
+  }
+  #caught:not(.is-fine) .drawer-title {
+    font-size: calc(45 * var(--u));
+    line-height: calc(50 * var(--u));
+  }
+}
 #caught .drawer-title {
   margin-bottom: calc(40 * var(--u));
 }
@@ -505,26 +553,15 @@
   font-size: calc(14.5 * var(--u));
   font-weight: 500;
 }
-.year-progress {
-  width: 100%;
-  height: calc(5 * var(--u));
-  border-radius: var(--r-pill);
-  background: var(--fg-surface-muted);
-  overflow: hidden;
-  margin-top: auto;
-}
-.year-progress::after {
-  content: '';
+.kbm-why-line {
   display: block;
-  height: 100%;
-  width: 100%;
-  background: var(--grad-body);
-  transform-origin: left center;
-  animation: yearAutoBar 3s linear forwards;
+  margin-top: calc(10 * var(--u));
+  font-weight: 500;
+  color: var(--fg-ink-dark);
 }
-@keyframes yearAutoBar {
-  from { transform: scaleX(0); }
-  to { transform: scaleX(1); }
+.kbm-why-tail {
+  display: block;
+  margin-top: calc(12 * var(--u));
 }
 
 /* ---------- 6. OSAGO 7-Step Formula Lesson (#kbm — Figma 3:1600, 12:94..12:774, 17:2098) & #noCoinsModal (17:1599) ---------- */
@@ -556,7 +593,7 @@
 }
 
 .osago-formula-shell {
-  border-radius: var(--r-md);
+  border-radius: var(--r-md) var(--r-md) 0 0;
   background: var(--fg-surface-muted);
   display: flex;
   flex-direction: column;
@@ -579,6 +616,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: calc(10 * var(--u));
   flex: none;
   height: calc(27 * var(--u));
   padding: calc(8 * var(--u)) calc(9 * var(--u)) calc(7 * var(--u));
@@ -631,9 +669,10 @@
 
 /* Fixed-height content card (Figma 12:26: 526x209 steps 1-6, 526x143 step 7, rgba(255,255,255,0.60) — ZERO height jump! L-050) */
 .osago-card-box {
+  position: relative;
   border-radius: var(--r-md);
   background: rgba(255, 255, 255, 0.60);
-  border: 1px solid var(--fg-border-light);
+  border: 0;
   box-shadow: var(--sh-card);
   padding: calc(23 * var(--u)) calc(24 * var(--u)) calc(27 * var(--u));
   height: calc(209 * var(--u));
@@ -641,6 +680,19 @@
   flex-direction: column;
   justify-content: space-between;
   gap: calc(12 * var(--u));
+}
+.osago-card-box::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: var(--grad-stroke-card);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
 }
 .osago-card-box.is-final {
   height: calc(143 * var(--u));
@@ -854,7 +906,16 @@
     line-height: 16px;
     flex: none;
   }
-  #station .station-pvu-bar {
+  #station .station-kasko-limit {
+  padding: calc(7 * var(--u)) calc(12 * var(--u));
+  border-radius: var(--r-sm);
+  background: rgba(250, 226, 99, 0.22);
+  border: 1px solid rgba(222, 138, 7, 0.35);
+  font-size: calc(13 * var(--u));
+  font-weight: 500;
+  color: #7a4b00;
+}
+.station-pvu-bar {
     order: 0;
     flex-direction: row;
     align-items: center;

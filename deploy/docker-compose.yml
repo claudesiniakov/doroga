@@ -1,0 +1,82 @@
+name: doroga
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    mem_limit: 384m
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-doroga}
+      POSTGRES_USER: ${POSTGRES_USER:-doroga}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-doroga_secret}
+      TZ: Europe/Moscow
+    volumes:
+      - doroga_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-doroga} -d ${POSTGRES_DB:-doroga}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  doroga-api:
+    build:
+      context: ../backend-java
+    restart: unless-stopped
+    mem_limit: 512m
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DOROGA_API_PORT: 8094
+      DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-doroga}
+      DB_USER: ${POSTGRES_USER:-doroga}
+      DB_PASS: ${POSTGRES_PASSWORD:-doroga_secret}
+      INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN:-change-me-internal-secret}
+      DOROGA_COOKIE_SECURE: ${DOROGA_COOKIE_SECURE:-true}
+      TZ: Europe/Moscow
+    ports:
+      - "127.0.0.1:8094:8094"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8094/actuator/health | grep -q UP || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 25s
+
+  doroga-admin:
+    build:
+      context: ../admin-orchid
+    restart: unless-stopped
+    mem_limit: 384m
+    depends_on:
+      postgres:
+        condition: service_healthy
+      doroga-api:
+        condition: service_healthy
+    environment:
+      APP_NAME: "Автогод Админка"
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_KEY: ${APP_KEY}
+      APP_URL: ${ADMIN_APP_URL:-https://72.56.126.248:8093}
+      ASSET_URL: ${ADMIN_APP_URL:-https://72.56.126.248:8093}
+      SESSION_SECURE_COOKIE: "true"
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_DATABASE: ${POSTGRES_DB:-doroga}
+      DB_USERNAME: ${POSTGRES_USER:-doroga}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-doroga_secret}
+      DOROGA_JAVA_API_URL: http://doroga-api:8094
+      INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN:-change-me-internal-secret}
+      DOROGA_LEADERBOARD_URL: /leaderboard
+      ORCHID_ADMIN_NAME: ${ORCHID_ADMIN_NAME:-admin}
+      ORCHID_ADMIN_EMAIL: ${ORCHID_ADMIN_EMAIL:-admin@absolutins.ru}
+      ORCHID_ADMIN_PASSWORD: ${ORCHID_ADMIN_PASSWORD:-ChangeMeStrong123!}
+      ORCHID_PORT: 8095
+      TZ: Europe/Moscow
+    ports:
+      - "127.0.0.1:8095:8095"
+
+volumes:
+  doroga_pg_data:

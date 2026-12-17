@@ -1,3 +1,5 @@
+import { getOsagoStartPrice } from './drive-rules';
+
 /**
  * КБМ (бонус-малус) ОСАГО: коэффициенты и
  * переходы между классами за год — по числу страховых случаев (0, 1, 2, 3, 4+).
@@ -27,7 +29,14 @@ export const KBM: KbmRow[] = [
 export const KBM_START = 4; // класс 3 — новичок
 export const OSAGO_BASE = 8.5; // при стартовом классе 3 (КБМ 1,17) даёт ровно 10 монет
 
-export const osagoFactors = (idx: number) => [OSAGO_BASE, 1, KBM[idx].k, 1, 1, 1, 1];
+/** Базовый тариф с учётом стартовой цены ОСАГО из админки (10 монет → 8,5). */
+export const getOsagoBase = () => {
+  const startPrice = getOsagoStartPrice();
+  if (startPrice === 10) return OSAGO_BASE;
+  return Math.round((startPrice / KBM[KBM_START].k) * 10) / 10;
+};
+
+export const osagoFactors = (idx: number) => [getOsagoBase(), 1, KBM[idx].k, 1, 1, 1, 1];
 export const osagoPrice = (idx: number) => Math.max(1, Math.round(osagoFactors(idx).reduce((price, factor) => price * factor, 1)));
 export const kbmNext = (idx: number, claims: number) => KBM[idx].next[Math.min(4, Math.max(0, claims))];
 

@@ -110,7 +110,7 @@ if (cmd === 'capture') {
   });
   for (let i = 0; i < 30; i++) {
     try {
-      const r = await fetch(`http://127.0.0.1:${port}/proto.html`);
+      const r = await fetch(`http://127.0.0.1:${port}/`);
       if (r.ok) break;
     } catch {}
     await new Promise((r) => setTimeout(r, 250));
@@ -135,41 +135,28 @@ if (cmd === 'capture') {
       if (m.type() === 'error' && !m.text().includes('502')) errors.push(`console.error: ${m.text()}`);
     });
 
-    // 1. Studio angles (/proto.html) with & without Absolut livery
-    await page.goto(`http://127.0.0.1:${port}/proto.html?livery=1`, { waitUntil: 'networkidle' });
-    await page.waitForTimeout(1500);
-    await page.locator('button', { hasText: 'Спереди' }).click();
-    await page.waitForTimeout(700);
-    await page.screenshot({ path: path.join(outDir, '01_studio_front34_livery.png') });
-
-    await page.locator('button', { hasText: 'Сбоку' }).click();
-    await page.waitForTimeout(700);
-    await page.screenshot({ path: path.join(outDir, '02_studio_side_livery.png') });
-
-    await page.locator('button', { hasText: 'Сзади' }).click();
-    await page.waitForTimeout(700);
-    await page.screenshot({ path: path.join(outDir, '03_studio_rear34_livery.png') });
-
-    await page.locator('button', { hasText: 'Страховка' }).click();
-    await page.waitForTimeout(500);
-    await page.screenshot({ path: path.join(outDir, '04_studio_rear34_clean.png') });
-
-    await page.locator('button', { hasText: 'Спереди' }).click();
-    await page.waitForTimeout(700);
-    await page.screenshot({ path: path.join(outDir, '05_studio_front34_clean.png') });
-
-    // 2. REAL Home screen (/) in golden-hour summer with CASCO selected so hero car shows Absolut livery
+    // 1. Live garage/home + unobstructed 3D stills across ALL angles & light states (front, right side, rear cruise/brake/hardbrake+blinker, winter brake)
     await page.goto(`http://127.0.0.1:${port}/?seed=1337&snow=0&q=high`, { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('#go', { state: 'visible', timeout: 25000 });
-    await page.waitForTimeout(1000);
+    await page.waitForTimeout(700);
     await page.click('#insKasko');
-    await page.waitForTimeout(500);
-    await page.screenshot({ path: path.join(outDir, '06_home_desktop.png') });
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: path.join(outDir, '01_home_white_kasko.png') });
 
-    // 3. REAL Highway Rear Chase view WITH Absolut livery active!
-    await page.click('#go');
-    await page.waitForTimeout(5500); // wait for intro fly-around to settle squarely into rear chase cam!
-    await page.screenshot({ path: path.join(outDir, '07_highway_rear_summer.png') });
+    const stillPoses = [
+      ['02_front_34_drl.png', 'front_34', 0],
+      ['03_right_34_livery.png', 'right_34', 0],
+      ['04_rear_cruise_lights.png', 'rear_cruise', 0],
+      ['05_rear_braking_ruby.png', 'rear_brake', 0],
+      ['06_rear_hardbrake_blinker.png', 'rear_hardbrake', 0],
+      ['07_winter_rear_braking.png', 'winter_brake', 1],
+    ];
+    for (const [fname, pose, snow] of stillPoses) {
+      await page.goto(`http://127.0.0.1:${port}/?shot=vehstill&pose=${pose}&livery=1&snow=${snow}&seed=1337&q=high`, { waitUntil: 'domcontentloaded' });
+      await page.waitForFunction(() => window.__ready === true, null, { timeout: 25000 });
+      await page.waitForTimeout(350);
+      await page.screenshot({ path: path.join(outDir, fname) });
+    }
 
     // 4. Mesh geometry sanity check via built-in shot=nan
     let nanMsg = '';
@@ -179,7 +166,7 @@ if (cmd === 'capture') {
     meshReport.nan = nanMsg;
     await ctx.close();
 
-    // 5. Full Live Videos: REAL 360° Studio Turntable + Summer Highway + Winter Highway
+    // 5. Full Live Videos: REAL 360° 3D Turntable (Left + Rear Brake/Blinker + Right Side) + Summer Highway + Winter Highway
     if (withVideo) {
       const vidRaw = path.join(outDir, '_raw_vid');
       fs.mkdirSync(vidRaw, { recursive: true });
@@ -187,29 +174,11 @@ if (cmd === 'capture') {
         viewport: { width: 1280, height: 720 },
         recordVideo: { dir: vidRaw, size: { width: 1280, height: 720 } },
       });
+      await mockDate(vctx, '2026-07-15T12:00:00Z');
       const vp = await vctx.newPage();
-      await vp.goto(`http://127.0.0.1:${port}/proto.html?livery=1`, { waitUntil: 'networkidle' });
-      await vp.waitForTimeout(1000);
-      // Smooth full 360° drag rotation around the car in studio!
-      await vp.mouse.move(640, 360);
-      await vp.mouse.down();
-      for (let step = 0; step < 64; step++) {
-        await vp.mouse.move(640 + (step + 1) * 16.5, 360, { steps: 2 });
-        await vp.waitForTimeout(75);
-      }
-      await vp.mouse.up();
-      await vp.waitForTimeout(400);
-      // Toggle livery OFF for final clean rear/side pass
-      await vp.locator('button', { hasText: 'Страховка' }).click();
-      await vp.waitForTimeout(500);
-      await vp.mouse.move(900, 360);
-      await vp.mouse.down();
-      for (let step = 0; step < 28; step++) {
-        await vp.mouse.move(900 - (step + 1) * 18, 360, { steps: 2 });
-        await vp.waitForTimeout(70);
-      }
-      await vp.mouse.up();
-      await vp.waitForTimeout(400);
+      await vp.goto(`http://127.0.0.1:${port}/?shot=turntable&livery=1&snow=0&seed=1337&q=high`, { waitUntil: 'domcontentloaded' });
+      await vp.waitForFunction(() => window.__ready === true, null, { timeout: 25000 });
+      await vp.waitForTimeout(9200);
       await vp.close();
       const rawPath = await vp.video().path();
       await vctx.close();

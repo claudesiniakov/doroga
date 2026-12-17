@@ -4,33 +4,169 @@ set -euo pipefail
 repository=${DOROGA_REPOSITORY:-/root/doroga-bare.git}
 document_root=${DOROGA_DOCUMENT_ROOT:-/var/www/doroga}
 state=${STATE_DIRECTORY:-/var/lib/doroga-deploy}
-preview_url=${DOROGA_PREVIEW_URL:-https://127.0.0.1:8093/proto.html}
+stack_dir=${DOROGA_STACK_DIR:-/opt/doroga-stack}
+env_file=${DOROGA_ENV_FILE:-/etc/doroga/deploy.env}
+nginx_site=${DOROGA_NGINX_SITE:-/etc/nginx/sites-available/doroga}
+self_bin=/usr/local/libexec/doroga-publish
+preview_url=${DOROGA_PREVIEW_URL:-https://127.0.0.1:8093/leaderboard}
 
 mkdir -p "$state"
 exec 9>"$state/deploy.lock"
 flock 9
 
 revision=$(git --git-dir="$repository" rev-parse --verify 'refs/heads/main^{commit}')
-if [[ -f "$state/revision" && $(cat "$state/revision") == "$revision" ]]; then
+if [[ -f "$state/revision" && $(cat "$state/revision") == "$revision" && "${DOROGA_FORCE:-0}" != "1" ]]; then
   exit 0
 fi
 
 build=$(mktemp -d "$state/build.XXXXXXXX")
 trap 'rm -rf -- "$build"' EXIT
 git --git-dir="$repository" archive "$revision" | tar -xf - -C "$build"
+
+# 1. Самообновление publish.sh из репозитория (один re-exec на релиз)
+if [[ "${DOROGA_REEXEC:-0}" != "1" && -f "$build/deploy/publish.sh" && -f "$self_bin" ]]; then
+  sed -i 's/\r$//' "$build/deploy/publish.sh"
+  if ! cmp -s "$build/deploy/publish.sh" "$self_bin"; then
+    install -m 755 "$build/deploy/publish.sh" "$self_bin.tmp"
+    mv -f "$self_bin.tmp" "$self_bin"
+    printf 'doroga-publish self-updated from %s, re-executing...\n' "${revision:0:7}"
+    rm -rf -- "$build"
+    trap - EXIT
+    exec 9>&-
+    exec env DOROGA_REEXEC=1 "$self_bin" "$@"
+  fi
+fi
+
+# 2. Сборка и публикация фронта
 cd "$build"
 npm ci --no-audit --no-fund
 npm run build
 test -s dist/index.html
-test -s dist/proto.html
+test -s dist/leaderboard.html
 
 # Сначала публикуем ассеты, чтобы все версии HTML могли загрузить свои файлы.
+mkdir -p "$document_root/assets"
 rsync -a --chmod=D755,F644 dist/assets/ "$document_root/assets/"
 rsync -a --chmod=D755,F644 --exclude='/assets/' dist/ "$document_root/"
-curl --noproxy '*' --insecure --fail --silent --show-error --max-time 15 \
-  "$preview_url" --output served-proto.html
-cmp dist/proto.html served-proto.html
+
+# 3. Автообновление Nginx (с автоматическим откатом при ошибке)
+if [[ -f "$build/deploy/nginx.conf" ]]; then
+  if [[ ! -f "$nginx_site" ]] || ! cmp -s "$build/deploy/nginx.conf" "$nginx_site"; then
+    nginx_bak=$(mktemp)
+    if [[ -f "$nginx_site" ]]; then
+      cp -a -- "$nginx_site" "$nginx_bak"
+    fi
+    install -m 644 "$build/deploy/nginx.conf" "$nginx_site"
+    if nginx -t && systemctl reload nginx; then
+      rm -f -- "$nginx_bak"
+      printf 'Nginx config updated and reloaded\n'
+    else
+      if [[ -s "$nginx_bak" ]]; then
+        cp -a -- "$nginx_bak" "$nginx_site"
+      fi
+      rm -f -- "$nginx_bak"
+      printf 'Nginx config test failed, rolled back\n' >&2
+      exit 1
+    fi
+  fi
+fi
+
+# 4. Деплой PostgreSQL + Java API + Orchid Admin через Docker Compose (постоянный проект /opt/doroga-stack)
+if [[ -d "$build/backend-java" && -d "$build/admin-orchid" && -f "$build/deploy/docker-compose.yml" ]]; then
+  if [[ ! -f "$env_file" ]]; then
+    printf 'Missing %s — run bootstrap-server.sh first\n' "$env_file" >&2
+    exit 1
+  fi
+
+  mkdir -p "$stack_dir/deploy"
+  rsync -a --delete "$build/backend-java/" "$stack_dir/backend-java/"
+  rsync -a --delete "$build/admin-orchid/" "$stack_dir/admin-orchid/"
+  install -m 644 "$build/deploy/docker-compose.yml" "$stack_dir/deploy/docker-compose.yml"
+
+  # Освобождаем порт 8094 от legacy Node-сервера рекордов (SQLite сохраняется как бэкап)
+  if systemctl is-active --quiet doroga-records.service 2>/dev/null || systemctl is-enabled --quiet doroga-records.service 2>/dev/null; then
+    systemctl disable --now doroga-records.service || true
+    printf 'Disabled legacy doroga-records.service\n'
+  fi
+
+  dc() {
+    docker compose -p doroga --env-file "$env_file" -f "$stack_dir/deploy/docker-compose.yml" "$@"
+  }
+
+  hash_tree() {
+    (cd "$stack_dir" && find "$@" -type f | LC_ALL=C sort | xargs sha256sum) | sha256sum | awk '{print $1}'
+  }
+
+  java_hash=$(hash_tree backend-java deploy/docker-compose.yml)
+  admin_hash=$(hash_tree admin-orchid deploy/docker-compose.yml)
+  running_svcs=$(dc ps --status running --services 2>/dev/null || true)
+
+  need_pg=0
+  need_java=0
+  need_admin=0
+  grep -qx 'postgres' <<<"$running_svcs" || need_pg=1
+  if [[ ! -f "$state/java.hash" || $(cat "$state/java.hash") != "$java_hash" ]] || ! grep -qx 'doroga-api' <<<"$running_svcs"; then
+    need_java=1
+  fi
+  if [[ ! -f "$state/admin.hash" || $(cat "$state/admin.hash") != "$admin_hash" ]] || ! grep -qx 'doroga-admin' <<<"$running_svcs"; then
+    need_admin=1
+  fi
+
+  if [[ "$need_pg" == "1" ]]; then
+    dc up -d postgres
+  fi
+
+  if [[ "$need_java" == "1" ]]; then
+    printf 'Building & starting doroga-api (Java 17)...\n'
+    dc up -d --build postgres doroga-api
+    printf '%s\n' "$java_hash" > "$state/java.hash.tmp"
+    mv -f "$state/java.hash.tmp" "$state/java.hash"
+    # Промежуточная очистка build-кэша для экономии места на диске
+    docker image prune -f >/dev/null 2>&1 || true
+    docker builder prune -f --keep-storage=250MB >/dev/null 2>&1 || true
+  fi
+
+  if [[ "$need_admin" == "1" ]]; then
+    printf 'Building & starting doroga-admin (Laravel Orchid)...\n'
+    dc up -d --build doroga-admin
+    printf '%s\n' "$admin_hash" > "$state/admin.hash.tmp"
+    mv -f "$state/admin.hash.tmp" "$state/admin.hash"
+    docker image prune -f >/dev/null 2>&1 || true
+    docker builder prune -f --keep-storage=250MB >/dev/null 2>&1 || true
+  fi
+
+  # 5. Health-checks бэкенда и админки
+  curl --noproxy '*' --fail --silent --show-error --retry 30 --retry-all-errors --retry-delay 2 --max-time 5 \
+    http://127.0.0.1:8094/actuator/health >/dev/null
+  curl --noproxy '*' --insecure --fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 1 --max-time 10 \
+    https://127.0.0.1:8093/api/config >/dev/null
+  curl --noproxy '*' --insecure --fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 1 --max-time 10 \
+    https://127.0.0.1:8093/api/leaderboard >/dev/null
+  curl --noproxy '*' --fail --silent --show-error --retry 30 --retry-all-errors --retry-delay 2 --max-time 10 \
+    http://127.0.0.1:8095/admin/login >/dev/null
+  curl --noproxy '*' --insecure --fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 1 --max-time 10 \
+    https://127.0.0.1:8093/admin/login >/dev/null
+fi
+
+# 6. Проверка опубликованной статики
+curl --noproxy '*' --insecure --fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 1 --max-time 15 \
+  "$preview_url" --output served-leaderboard.html
+cmp dist/leaderboard.html served-leaderboard.html
 
 printf '%s\n' "$revision" > "$state/revision.tmp"
 mv -f "$state/revision.tmp" "$state/revision"
 printf 'Doroga deployed %s\n' "$revision"
+
+# Зеркало GitHub: сбой не отменяет выкладку.
+mirror_worktree=/root/doroga
+if [[ -d "$mirror_worktree/.git" ]]; then
+  if [[ -n "$(git -C "$mirror_worktree" status --porcelain 2>/dev/null)" ]]; then
+    echo "GitHub mirror skipped: $mirror_worktree has local changes" >&2
+  elif timeout 60 git -C "$mirror_worktree" fetch --quiet "$repository" main \
+    && timeout 60 git -C "$mirror_worktree" merge --ff-only --quiet FETCH_HEAD \
+    && timeout 90 git -C "$mirror_worktree" push --quiet origin main; then
+    echo "GitHub synced $revision"
+  else
+    echo "GitHub mirror failed (deploy ok)" >&2
+  fi
+fi

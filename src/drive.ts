@@ -14,7 +14,10 @@ import { createSeasonState, sampleSeason, dateToDayOfYear, MONTH_DAYS, YEAR_DAYS
 import { clamp, damp, lerp, smoothstep } from './noise';
 import { RoadCoins, type RoadPickup, type RoadPickupKind } from './road-coins';
 import { DriveVfx, type VfxQuality } from './vfx';
-import { START_COINS, DAYS_PER_SECOND, CHARGE_PER_KM, CHARGE_PRICE, REPAIR_PRICE, POLICE_FINE, CHASE_FINE_FIRST, CHASE_FINE_SECOND, ROADSIDE_ASSISTANCE_PRICE, MOTO_HEALTH_COMPENSATION } from './drive-rules';
+import {
+  START_COINS, DAYS_PER_SECOND, CHARGE_PER_KM, MOTO_HEALTH_COMPENSATION,
+  getChargePrice, getRepairPriceBase, getPoliceFine, getChaseFineFirst, getChaseFineSecond, getTowPrice,
+} from './drive-rules';
 
 export interface DriveInput {
   throttle: number;
@@ -150,6 +153,13 @@ export class DriveScene {
   private insuranceStartDay = 0;
   calendarDay = 1;
   coinsCollected = 0;
+  totalCoinsCollected = 0;
+  private runSpeedKmhSum = 0;
+  private runSpeedTimeSec = 0;
+  private yearSpeedKmhSum = 0;
+  private yearSpeedTimeSec = 0;
+  get avgSpeedKmh() { return this.runSpeedTimeSec > 0.05 ? Math.round((this.runSpeedKmhSum / this.runSpeedTimeSec) * 10) / 10 : 0; }
+  get yearAvgSpeedKmh() { return this.yearSpeedTimeSec > 0.05 ? Math.round((this.yearSpeedKmhSum / this.yearSpeedTimeSec) * 10) / 10 : 0; }
   payouts = { osago: 0, kasko: 0, ownVictims: 0, ownService: 0, hadOsago: false, hadKasko: false };
   private readonly roadCoins: RoadCoins;
   private previewing = false;
@@ -212,8 +222,13 @@ export class DriveScene {
         const bonus = step >= 5 ? 5 : step >= 3 ? 4 : step >= 2 ? 3 : 2;
         this.coins += bonus;
         this.coinsCollected += bonus;
+        this.totalCoinsCollected += bonus;
         this.onSafeStreak?.({ days, bonus });
       }
+      this.runSpeedKmhSum += this.speedKmh * elapsed;
+      this.runSpeedTimeSec += elapsed;
+      this.yearSpeedKmhSum += this.speedKmh * elapsed;
+      this.yearSpeedTimeSec += elapsed;
     }
     this.syncSeason();
   }
@@ -246,6 +261,8 @@ export class DriveScene {
     this.victimCrashes = 0;
     this.osagoRepairCredit = 0;
     this.coinsCollected = 0;
+    this.yearSpeedKmhSum = 0;
+    this.yearSpeedTimeSec = 0;
     this.kaskoRepairUsed = false;
     this.policeFine = 0;
     this.policePaid = 0;
@@ -385,7 +402,15 @@ export class DriveScene {
   get tank() { return 100; }
   // здоровье и страховки
   health = 100;
-  insurance = { kasko: false, osago: false, osagoPrice: 10 };
+  insurance: {
+    kasko: boolean;
+    osago: boolean;
+    osagoPrice: number;
+    kaskoPrice?: number;
+    kaskoAggregateLimit?: boolean;
+    kaskoLimitTotal?: number;
+    kaskoLimitLeft?: number;
+  } = { kasko: false, osago: false, osagoPrice: 10 };
   /** Причина конца заезда. */
   endReason: 'charge' | 'wreck' | 'year' | 'arrest' | null = null;
   onStation?: (kind: ExitKind) => void;
@@ -942,6 +967,11 @@ export class DriveScene {
     this.traffic.group.visible = true;
     this.roadCoins.reset(startS);
     this.coinsCollected = 0;
+    this.totalCoinsCollected = 0;
+    this.runSpeedKmhSum = 0;
+    this.runSpeedTimeSec = 0;
+    this.yearSpeedKmhSum = 0;
+    this.yearSpeedTimeSec = 0;
     this.month = 0;
     this.traffic.summer = false;
     this.traffic.motoSeason = false;
@@ -1494,10 +1524,11 @@ export class DriveScene {
         this.policeDebt = 0;
         this.onPoliceOk?.();
       } else {
+        const fine = getPoliceFine();
         const before = Math.max(0, this.coins);
-        this.policeFine = POLICE_FINE;
-        this.policePaid = Math.min(POLICE_FINE, before);
-        this.coins -= POLICE_FINE;
+        this.policeFine = fine;
+        this.policePaid = Math.min(fine, before);
+        this.coins -= fine;
         this.policeDebt = this.coins < 0 ? -this.coins : 0;
         this.onPolice?.();
       }
@@ -1519,6 +1550,7 @@ export class DriveScene {
     if (pickup.kind === 'coin') {
       this.coins += pickup.amount;
       this.coinsCollected += pickup.amount;
+      this.totalCoinsCollected += pickup.amount;
       this.onPickup?.(pickup.kind, pickup.amount);
       return;
     }
@@ -1900,10 +1932,11 @@ export class DriveScene {
       this.policeDebt = 0;
       this.onPoliceOk?.();
     } else {
+      const fine = getPoliceFine();
       const before = Math.max(0, this.coins);
-      this.policeFine = POLICE_FINE;
-      this.policePaid = Math.min(POLICE_FINE, before);
-      this.coins -= POLICE_FINE;
+      this.policeFine = fine;
+      this.policePaid = Math.min(fine, before);
+      this.coins -= fine;
       this.policeDebt = this.coins < 0 ? -this.coins : 0;
       this.onPolice?.();
     }
@@ -1952,8 +1985,8 @@ export class DriveScene {
     let chaseFine = 0;
     let noOsagoFine = 0;
     if (!arrested) {
-      chaseFine = catchNo === 1 ? CHASE_FINE_FIRST : CHASE_FINE_SECOND;
-      noOsagoFine = this.insurance.osago ? 0 : POLICE_FINE;
+      chaseFine = catchNo === 1 ? getChaseFineFirst() : getChaseFineSecond();
+      noOsagoFine = this.insurance.osago ? 0 : getPoliceFine();
       const total = chaseFine + noOsagoFine;
       this.coins -= total;
     }
@@ -2155,11 +2188,26 @@ export class DriveScene {
     return Math.min(this.osagoRepairCredit, Math.max(0, 100 - this.health));
   }
 
-  /** Цена ремонта на pct процентов (с КАСКО — бесплатно; сначала списывается направление ОСАГО). */
+  /** Остаток агрегатного лимита каско в монетах (Infinity, если каско без агрегатного лимита; 0, если каско нет). */
+  get kaskoLimitRemaining(): number {
+    if (!this.insurance.kasko) return 0;
+    if (!this.insurance.kaskoAggregateLimit) return Infinity;
+    return Math.max(0, Math.floor(this.insurance.kaskoLimitLeft ?? 0));
+  }
+
+  /** Есть ли ещё доступное покрытие каско (безлимитное или остаток агрегатного лимита > 0). */
+  get hasKaskoCoverage(): boolean {
+    return this.insurance.kasko && this.kaskoLimitRemaining > 0;
+  }
+
+  /** Цена ремонта на pct процентов с учётом направления ОСАГО и (агрегатного) лимита КАСКО. */
   repairCost(pct: number) {
-    if (this.insurance.kasko) return 0;
     const paidPct = Math.max(0, pct - this.availablePvuRepair);
-    return paidPct <= 0 ? 0 : this.repairValue(paidPct);
+    if (paidPct <= 0) return 0;
+    const rawValue = this.repairValue(paidPct);
+    if (!this.insurance.kasko) return rawValue;
+    if (!this.insurance.kaskoAggregateLimit) return 0;
+    return Math.max(0, rawValue - this.kaskoLimitRemaining);
   }
 
   /** Расход заряда на км с учётом скорости: выше 90 км/ч — дороже. */
@@ -2169,18 +2217,19 @@ export class DriveScene {
 
   /** Цена ремонта за 10 % с учётом года: с каждым годом дороже. */
   get repairPrice() {
-    return REPAIR_PRICE + (this.yearNo - 1);
+    return getRepairPriceBase() + (this.yearNo - 1);
   }
 
   /** Цена зарядки на pct процентов в автосервисе. */
-  chargeCost(pct: number) { return Math.ceil(pct / 10 - 1e-6) * CHARGE_PRICE; }
+  chargeCost(pct: number) { return Math.ceil(pct / 10 - 1e-6) * getChargePrice(); }
 
   /** Зарядить батарею до pct процентов (шагами по 10 %, сколько хватит монет). Возвращает добавленные %. */
   charge(pct: number): number {
     let want = Math.min(pct, 100 - this.fuel);
     if (want <= 0) return 0;
     const spendable = Math.max(0, this.coins);
-    want = Math.min(want, Math.floor(spendable / CHARGE_PRICE) * 10);
+    const price = getChargePrice();
+    want = Math.min(want, Math.floor(spendable / price) * 10);
     if (want <= 0) return 0;
     const value = this.chargeCost(want);
     this.coins -= value;
@@ -2189,7 +2238,7 @@ export class DriveScene {
     return want;
   }
 
-  /** Отремонтировать до pct процентов (сначала по направлению ОСАГО, затем КАСКО или монеты). Возвращает восстановленные %. */
+  /** Отремонтировать до pct процентов (сначала по направлению ОСАГО, затем КАСКО в пределах лимита или монеты). */
   repair(pct: number): number {
     const need = Math.max(0, 100 - this.health);
     let want = Math.min(pct, need);
@@ -2197,9 +2246,16 @@ export class DriveScene {
     const pvuMax = this.availablePvuRepair;
     const pvuUse = Math.min(want, pvuMax);
     let rest = want - pvuUse;
-    if (!this.insurance.kasko && rest > 0) {
+    if (rest > 0) {
       const spendable = Math.max(0, this.coins);
-      rest = Math.min(rest, Math.floor(spendable / this.repairPrice) * 10);
+      const limitLeft = this.kaskoLimitRemaining;
+      if (!this.insurance.kasko) {
+        rest = Math.min(rest, Math.floor(spendable / this.repairPrice) * 10);
+      } else if (this.insurance.kaskoAggregateLimit) {
+        const totalBudget = limitLeft + spendable;
+        const maxSteps = Math.floor(totalBudget / this.repairPrice);
+        rest = Math.min(rest, maxSteps * 10);
+      }
     }
     const total = pvuUse + rest;
     if (total <= 0) return 0;
@@ -2210,8 +2266,22 @@ export class DriveScene {
     if (rest > 0) {
       const value = this.repairValue(rest);
       if (this.insurance.kasko) {
-        this.payouts.kasko += value;
-        this.kaskoRepairUsed = true;
+        if (this.insurance.kaskoAggregateLimit) {
+          const covered = Math.min(value, this.kaskoLimitRemaining);
+          const ownPay = value - covered;
+          if (covered > 0) {
+            this.insurance.kaskoLimitLeft = Math.max(0, (this.insurance.kaskoLimitLeft ?? 0) - covered);
+            this.payouts.kasko += covered;
+            this.kaskoRepairUsed = true;
+          }
+          if (ownPay > 0) {
+            this.coins -= ownPay;
+            this.payouts.ownService += ownPay;
+          }
+        } else {
+          this.payouts.kasko += value;
+          this.kaskoRepairUsed = true;
+        }
       } else {
         this.coins -= value;
         this.payouts.ownService += value;
@@ -2246,10 +2316,19 @@ export class DriveScene {
     return { ok: true, cost: q.cost, pvuUsed: q.pvuPct };
   }
 
-  get assistanceCost() { return this.insurance.kasko ? 0 : ROADSIDE_ASSISTANCE_PRICE; }
+  get assistanceCost() {
+    const tow = getTowPrice();
+    if (!this.insurance.kasko) return tow;
+    if (!this.insurance.kaskoAggregateLimit) return 0;
+    return Math.max(0, tow - this.kaskoLimitRemaining);
+  }
 
   get assistanceMinimumCost() {
-    return this.assistanceCost + this.repairCost(10);
+    const tow = getTowPrice();
+    const minRepairRaw = this.availablePvuRepair >= 10 ? 0 : this.repairPrice;
+    if (!this.insurance.kasko) return tow + minRepairRaw;
+    if (!this.insurance.kaskoAggregateLimit) return 0;
+    return Math.max(0, tow + minRepairRaw - this.kaskoLimitRemaining);
   }
 
   get assistanceDestination() { return this.world.path.nearestExit(this.s); }
@@ -2259,12 +2338,27 @@ export class DriveScene {
     if (this.phase !== 'stopped' || this.endReason !== 'wreck') return false;
     if (this.assistanceMinimumCost > 0 && this.coins < this.assistanceMinimumCost) return false;
     const exit = this.assistanceDestination;
+    const tow = getTowPrice();
     if (this.insurance.kasko) {
-      this.payouts.kasko += ROADSIDE_ASSISTANCE_PRICE;
-      this.kaskoRepairUsed = true;
+      if (this.insurance.kaskoAggregateLimit) {
+        const covered = Math.min(tow, this.kaskoLimitRemaining);
+        const ownPay = tow - covered;
+        if (covered > 0) {
+          this.insurance.kaskoLimitLeft = Math.max(0, (this.insurance.kaskoLimitLeft ?? 0) - covered);
+          this.payouts.kasko += covered;
+          this.kaskoRepairUsed = true;
+        }
+        if (ownPay > 0) {
+          this.coins -= ownPay;
+          this.payouts.ownService += ownPay;
+        }
+      } else {
+        this.payouts.kasko += tow;
+        this.kaskoRepairUsed = true;
+      }
     } else {
-      this.coins -= ROADSIDE_ASSISTANCE_PRICE;
-      this.payouts.ownService += ROADSIDE_ASSISTANCE_PRICE;
+      this.coins -= tow;
+      this.payouts.ownService += tow;
     }
     this.pitExit = exit;
     this.s = exit.sStop;

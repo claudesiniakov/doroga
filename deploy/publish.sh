@@ -160,8 +160,13 @@ if [[ -d "$build/backend-java" && -d "$build/admin-orchid" && -f "$build/deploy/
     https://127.0.0.1:8093/api/config >/dev/null
   curl --noproxy '*' --insecure --fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 1 --max-time 10 \
     https://127.0.0.1:8093/api/leaderboard >/dev/null
-  curl --noproxy '*' --fail --silent --show-error --retry 30 --retry-all-errors --retry-delay 2 --max-time 10 \
-    http://127.0.0.1:8095/admin/login >/dev/null
+  if ! curl --noproxy '*' --fail --silent --show-error --retry 20 --retry-all-errors --retry-delay 2 --max-time 10 \
+    http://127.0.0.1:8095/admin/login >/dev/null; then
+    echo "=== doroga-admin failed /admin/login healthcheck ===" >&2
+    dc logs --tail 60 doroga-admin >&2 || true
+    dc exec -T doroga-admin sh -c 'tail -n 40 /var/www/html/storage/logs/laravel.log 2>/dev/null || true' >&2 || true
+    exit 1
+  fi
   curl --noproxy '*' --insecure --fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 1 --max-time 10 \
     https://127.0.0.1:8093/admin/login >/dev/null
 fi

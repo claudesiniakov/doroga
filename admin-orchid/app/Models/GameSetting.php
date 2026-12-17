@@ -5,14 +5,18 @@ declare(strict_types=1);
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Orchid\Screen\AsSource;
 
 class GameSetting extends Model
 {
+    use AsSource;
+
     protected $table = 'game_settings';
     public $timestamps = false;
     public $incrementing = false;
 
     protected $fillable = [
+        'id',
         'osago_start_price',
         'kasko_start_price',
         'fine_no_osago',

@@ -29,7 +29,7 @@ public interface GameRunRepository extends JpaRepository<GameRunEntity, Long> {
     List<GameRunEntity> findEligibleForSnapshot(@Param("cutoff") Instant cutoff);
 
     /** Склеивает более ранние незаполненные заезды той же session_cookie с указанным email. */
-    @Modifying
+    @Modifying(flushAutomatically = true, clearAutomatically = false)
     @Query("""
             UPDATE GameRunEntity r
             SET r.emailRaw = :emailRaw, r.emailNormalized = :emailNorm

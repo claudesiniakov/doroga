@@ -161,6 +161,42 @@ if [[ -d "$build/backend-java" && -d "$build/admin-orchid" && -f "$build/deploy/
     https://127.0.0.1:8093/api/config >/dev/null
   curl --noproxy '*' --insecure --fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 1 --max-time 10 \
     https://127.0.0.1:8093/api/leaderboard >/dev/null
+
+  # 5a. Проверка полного цикла сохранения заезда: start -> finish -> submit -> повторный submit (+ очистка)
+  rec_cj=$(mktemp)
+  rec_body=$(mktemp)
+  rec_fail=0
+  rec_host='https://72.56.126.248:8093'
+  rec_curl() {
+    curl --noproxy '*' --insecure --silent --resolve 72.56.126.248:8093:127.0.0.1 -c "$rec_cj" -b "$rec_cj" -H 'Content-Type: application/json' "$@"
+  }
+  rec_code=$(rec_curl -o "$rec_body" -w '%{http_code}' -X POST -d '{"action":"start"}' "${rec_host}/api/records?metric=time" || echo '000')
+  rec_tok=$(node -e "try{const d=JSON.parse(require('fs').readFileSync(0,'utf8'));process.stdout.write(d.run||'')}catch{}" < "$rec_body" 2>/dev/null || true)
+  printf 'Records smoke start -> HTTP %s\n' "$rec_code"
+  if [[ "$rec_code" != "201" || -z "$rec_tok" ]]; then
+    rec_fail=1
+  else
+    rec_tel='{"endReason":"arrest","crashesTotal":1,"atFaultCrashes":1,"avgSpeedKmh":60.5,"coinsCollected":5,"kbmStartClass":"3","kbmEndClass":"1","yearsCompleted":0,"years":[{"yearNo":1,"hadOsago":true,"hadKasko":false,"kaskoAggregateLimit":false,"kaskoLimitCoins":0,"osagoPrice":10,"kaskoPrice":0,"crashes":1,"atFaultCrashes":1,"kbmClassStart":"3","kbmClassEnd":"1","avgSpeedKmh":60.5,"coinsCollected":5}]}'
+    fin_code=$(rec_curl -o "$rec_body" -w '%{http_code}' -X POST -d "{\"action\":\"finish\",\"run\":\"${rec_tok}\",\"durationMs\":3000,\"telemetry\":${rec_tel}}" "${rec_host}/api/records?metric=time" || echo '000')
+    printf 'Records smoke finish -> HTTP %s\n' "$fin_code"
+    [[ "$fin_code" == "200" ]] || rec_fail=1
+    sub_code=$(rec_curl -o "$rec_body" -w '%{http_code}' -X POST -d "{\"action\":\"submit\",\"run\":\"${rec_tok}\",\"email\":\"smoke-check@example.invalid\",\"telemetry\":${rec_tel}}" "${rec_host}/api/records?metric=time" || echo '000')
+    printf 'Records smoke submit -> HTTP %s\n' "$sub_code"
+    if [[ "$sub_code" != "201" ]] || ! grep -q '"delayed":true' "$rec_body"; then
+      printf '  body: %s\n' "$(head -c 240 "$rec_body")" >&2
+      rec_fail=1
+    fi
+    sub2_code=$(rec_curl -o "$rec_body" -w '%{http_code}' -X POST -d "{\"action\":\"submit\",\"run\":\"${rec_tok}\",\"email\":\"smoke-check@example.invalid\",\"telemetry\":${rec_tel}}" "${rec_host}/api/records?metric=time" || echo '000')
+    printf 'Records smoke re-submit -> HTTP %s\n' "$sub2_code"
+    [[ "$sub2_code" == "201" ]] || rec_fail=1
+    dc exec -T -e REC_TOK="$rec_tok" postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1 -c "DELETE FROM game_runs WHERE run_token = '\''${REC_TOK}'\'';"' >/dev/null 2>&1 || true
+  fi
+  rm -f "$rec_cj" "$rec_body"
+  if [[ "$rec_fail" != "0" ]]; then
+    echo "=== doroga-api records smoke test FAILED; recent logs ===" >&2
+    dc logs --tail 60 doroga-api 2>&1 | tail -n 60 >&2 || true
+    exit 1
+  fi
   if ! curl --noproxy '*' --fail --silent --show-error --retry 20 --retry-all-errors --retry-delay 2 --max-time 10 \
     http://127.0.0.1:8095/admin/login >/dev/null; then
     echo "=== doroga-admin failed /admin/login healthcheck ===" >&2

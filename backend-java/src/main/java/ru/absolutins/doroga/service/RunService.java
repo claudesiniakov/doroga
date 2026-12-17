@@ -6,8 +6,11 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.HexFormat;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -109,6 +112,7 @@ public class RunService {
         );
     }
 
+    @Transactional
     public Map<String, Object> handleAction(RunActionRequest req, String sessionCookie, String clientIp) {
         if (req == null || req.action() == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "invalid_action");
@@ -146,12 +150,22 @@ public class RunService {
         run.setKbmEndClass(trimTo(t.kbmEndClass(), 8));
         run.setYearsCompleted(Math.max(0, t.yearsCompleted()));
         if (t.years() != null && !t.years().isEmpty()) {
-            run.getYears().clear();
+            // Upsert по yearNo на месте, чтобы Hibernate не нарушал UNIQUE (run_id, year_no)
+            // при повторном finish/submit (clear + add флашит INSERT раньше DELETE).
+            Map<Integer, GameRunYearEntity> existing = new HashMap<>();
+            for (GameRunYearEntity e : run.getYears()) {
+                existing.put(e.getYearNo(), e);
+            }
+            Set<Integer> seen = new HashSet<>();
             for (YearPolicyStatDto y : t.years()) {
-                if (y.yearNo() < 1 || y.yearNo() > 100) continue;
-                GameRunYearEntity entity = new GameRunYearEntity();
-                entity.setRun(run);
-                entity.setYearNo(y.yearNo());
+                if (y.yearNo() < 1 || y.yearNo() > 100 || !seen.add(y.yearNo())) continue;
+                GameRunYearEntity entity = existing.get(y.yearNo());
+                if (entity == null) {
+                    entity = new GameRunYearEntity();
+                    entity.setRun(run);
+                    entity.setYearNo(y.yearNo());
+                    run.getYears().add(entity);
+                }
                 entity.setHadOsago(y.hadOsago());
                 entity.setHadKasko(y.hadKasko());
                 entity.setKaskoAggregateLimit(y.kaskoAggregateLimit());
@@ -164,8 +178,8 @@ public class RunService {
                 entity.setKbmClassEnd(trimTo(y.kbmClassEnd(), 8));
                 entity.setAvgSpeedKmh(toDecimal(y.avgSpeedKmh()));
                 entity.setCoinsCollected(Math.max(0, y.coinsCollected()));
-                run.getYears().add(entity);
             }
+            run.getYears().removeIf(e -> !seen.contains(e.getYearNo()));
         }
     }
 

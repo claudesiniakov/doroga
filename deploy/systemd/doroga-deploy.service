@@ -7,7 +7,7 @@ Requires=docker.service
 [Service]
 Type=oneshot
 StateDirectory=doroga-deploy
-Environment=PATH=/usr/local/bin:/usr/bin:/bin
+Environment=PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 Environment=HOME=/root
 ExecStart=/usr/local/libexec/doroga-publish
 TimeoutStartSec=20min

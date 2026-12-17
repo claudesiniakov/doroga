@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 
 repository=${DOROGA_REPOSITORY:-/root/doroga-bare.git}
 document_root=${DOROGA_DOCUMENT_ROOT:-/var/www/doroga}
@@ -9,6 +10,7 @@ env_file=${DOROGA_ENV_FILE:-/etc/doroga/deploy.env}
 nginx_site=${DOROGA_NGINX_SITE:-/etc/nginx/sites-available/doroga}
 self_bin=/usr/local/libexec/doroga-publish
 preview_url=${DOROGA_PREVIEW_URL:-https://127.0.0.1:8093/leaderboard}
+log_file="$state/last.log"
 
 mkdir -p "$state"
 exec 9>"$state/deploy.lock"
@@ -18,6 +20,12 @@ revision=$(git --git-dir="$repository" rev-parse --verify 'refs/heads/main^{comm
 if [[ -f "$state/revision" && $(cat "$state/revision") == "$revision" && "${DOROGA_FORCE:-0}" != "1" ]]; then
   exit 0
 fi
+
+# Дублируем лог последнего деплоя в читаемый файл (секреты не печатаются)
+: > "$log_file"
+chmod 644 "$log_file"
+exec > >(tee -a "$log_file") 2>&1
+printf '[%s] Starting deploy of %s\n' "$(date -u +%H:%M:%SZ)" "$revision"
 
 build=$(mktemp -d "$state/build.XXXXXXXX")
 trap 'rm -rf -- "$build"' EXIT
@@ -37,8 +45,18 @@ if [[ "${DOROGA_REEXEC:-0}" != "1" && -f "$build/deploy/publish.sh" && -f "$self
   fi
 fi
 
+# 1b. Самообновление systemd unit (если изменился)
+if [[ -f "$build/deploy/systemd/doroga-deploy.service" ]]; then
+  if ! cmp -s "$build/deploy/systemd/doroga-deploy.service" /etc/systemd/system/doroga-deploy.service; then
+    install -m 644 "$build/deploy/systemd/doroga-deploy.service" /etc/systemd/system/doroga-deploy.service
+    systemctl daemon-reload
+    printf 'doroga-deploy.service updated\n'
+  fi
+fi
+
 # 2. Сборка и публикация фронта
 cd "$build"
+printf '%s\n' "$revision" > revision.txt
 npm ci --no-audit --no-fund
 npm run build
 test -s dist/index.html
@@ -57,7 +75,7 @@ if [[ -f "$build/deploy/nginx.conf" ]]; then
       cp -a -- "$nginx_site" "$nginx_bak"
     fi
     install -m 644 "$build/deploy/nginx.conf" "$nginx_site"
-    if nginx -t && systemctl reload nginx; then
+    if /usr/sbin/nginx -t && systemctl reload nginx; then
       rm -f -- "$nginx_bak"
       printf 'Nginx config updated and reloaded\n'
     else

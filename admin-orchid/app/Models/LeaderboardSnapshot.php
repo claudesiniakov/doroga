@@ -6,13 +6,11 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Orchid\Screen\AsSource;
 
 class LeaderboardSnapshot extends Model
 {
-    use AsSource;
-
     protected $table = 'leaderboard_snapshots';
+
     public $timestamps = false;
 
     protected $casts = [

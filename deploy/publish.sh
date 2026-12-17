@@ -146,7 +146,7 @@ if [[ -d "$build/backend-java" && -d "$build/admin-orchid" && -f "$build/deploy/
   fi
 
   if [[ "$need_admin" == "1" ]]; then
-    printf 'Building & starting doroga-admin (Laravel Orchid)...\n'
+    printf 'Building & starting doroga-admin (dskripchenko/laravel-admin)...\n'
     dc up -d --build doroga-admin
     printf '%s\n' "$admin_hash" > "$state/admin.hash.tmp"
     mv -f "$state/admin.hash.tmp" "$state/admin.hash"
@@ -171,41 +171,97 @@ if [[ -d "$build/backend-java" && -d "$build/admin-orchid" && -f "$build/deploy/
   curl --noproxy '*' --insecure --fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 1 --max-time 10 \
     https://127.0.0.1:8093/admin/login >/dev/null
 
-  # 5b. Проверка входа в Orchid и всех 4 экранов (секреты не выводятся)
+  # 5b. Проверка SPA-оболочки, ассетов, входа и всех JSON-API эндпоинтов админки (секреты не выводятся)
   adm_email=$(grep '^ORCHID_ADMIN_EMAIL=' "$env_file" | head -n 1 | cut -d= -f2- | tr -d '\r' | sed 's/^["'\'']//;s/["'\'']$//' || true)
   adm_pw=$(grep '^ORCHID_ADMIN_PASSWORD=' "$env_file" | head -n 1 | cut -d= -f2- | tr -d '\r' | sed 's/^["'\'']//;s/["'\'']$//' || true)
   if [[ -n "$adm_email" && -n "$adm_pw" ]]; then
     cj=$(mktemp)
     lp=$(mktemp)
-    ph=$(mktemp)
-    curl --noproxy '*' --insecure --silent --resolve 72.56.126.248:8093:127.0.0.1 \
-      -c "$cj" https://72.56.126.248:8093/admin/login -o "$lp" || true
-    tok=$(grep -oE 'name="_token"[^>]*value="[^"]+"' "$lp" | head -n 1 | sed 's/.*value="//;s/"//' || true)
-    curl --noproxy '*' --insecure --silent --resolve 72.56.126.248:8093:127.0.0.1 \
-      -b "$cj" -c "$cj" -D "$ph" -o /dev/null \
-      -X POST \
-      -H 'Origin: https://72.56.126.248:8093' \
-      -H 'Referer: https://72.56.126.248:8093/admin/login' \
-      --data-urlencode "_token=$tok" \
-      --data-urlencode "email=$adm_email" \
-      --data-urlencode "password=$adm_pw" \
-      https://72.56.126.248:8093/admin/login || true
-    printf 'Admin login POST -> %s\n' "$(grep -i '^location:' "$ph" | tr -d '\r' | head -n 1 || echo 'no-location')"
+    lb=$(mktemp)
+    rb=$(mktemp)
     adm_fail=0
-    for u in /admin/main /admin/settings /admin/runs /admin/leaderboard /admin/profile; do
-      code=$(curl --noproxy '*' --insecure --silent --resolve 72.56.126.248:8093:127.0.0.1 \
-        -b "$cj" -o /dev/null -w '%{http_code}' "https://72.56.126.248:8093${u}" || echo '000')
-      printf 'Admin smoke %s -> HTTP %s\n' "$u" "$code"
-      if [[ "$code" != "200" ]]; then
+    adm_host='https://72.56.126.248:8093'
+    adm_curl() {
+      curl --noproxy '*' --insecure --silent --resolve 72.56.126.248:8093:127.0.0.1 "$@"
+    }
+
+    shell_code=$(adm_curl -c "$cj" -b "$cj" -o "$lp" -w '%{http_code}' "${adm_host}/admin/login" || echo '000')
+    printf 'Admin SPA /admin/login -> HTTP %s\n' "$shell_code"
+    if [[ "$shell_code" != "200" ]] || grep -q 'Фронтенд админки не найден' "$lp"; then
+      printf 'Admin SPA shell check FAILED\n' >&2
+      adm_fail=1
+    fi
+
+    asset_js=$(grep -oE '/vendor/admin/assets/[^"'\'']+\.js' "$lp" | head -n 1 || true)
+    asset_css=$(grep -oE '/vendor/admin/assets/[^"'\'']+\.css' "$lp" | head -n 1 || true)
+    for a in "$asset_js" "$asset_css"; do
+      if [[ -z "$a" ]]; then
+        printf 'Admin SPA missing prebuilt asset reference in shell HTML\n' >&2
+        adm_fail=1
+      else
+        ac=$(adm_curl -o /dev/null -w '%{http_code}' "${adm_host}${a}" || echo '000')
+        printf 'Admin asset %s -> HTTP %s\n' "$a" "$ac"
+        [[ "$ac" == "200" ]] || adm_fail=1
+      fi
+    done
+
+    xsrf=$(awk '$6 == "XSRF-TOKEN" {print $7}' "$cj" | tail -n 1 | node -e "const fs=require('fs');const s=fs.readFileSync(0,'utf8').trim();process.stdout.write(s?decodeURIComponent(s):'')" 2>/dev/null || true)
+    login_json=$(ADM_EMAIL="$adm_email" ADM_PW="$adm_pw" node -e "process.stdout.write(JSON.stringify({email:process.env.ADM_EMAIL,password:process.env.ADM_PW}))")
+    login_code=$(adm_curl -b "$cj" -c "$cj" -o "$lb" -w '%{http_code}' \
+      -X POST \
+      -H "X-XSRF-TOKEN: ${xsrf}" \
+      -H 'Accept: application/json' \
+      -H 'Content-Type: application/json' \
+      -H "Origin: ${adm_host}" \
+      -H "Referer: ${adm_host}/admin/login" \
+      --data "$login_json" \
+      "${adm_host}/api/admin/auth/login" || echo '000')
+    printf 'Admin API login -> HTTP %s\n' "$login_code"
+    if [[ "$login_code" != "200" ]] || ! grep -q '"success":true' "$lb"; then
+      printf 'Admin API login FAILED: %s\n' "$(head -c 300 "$lb")" >&2
+      adm_fail=1
+    fi
+
+    # Обновляем XSRF после логина (сессия могла перегенерироваться)
+    xsrf=$(awk '$6 == "XSRF-TOKEN" {print $7}' "$cj" | tail -n 1 | node -e "const fs=require('fs');const s=fs.readFileSync(0,'utf8').trim();process.stdout.write(s?decodeURIComponent(s):'')" 2>/dev/null || true)
+
+    for u in \
+      /api/admin/system/me \
+      /api/admin/system/manifest \
+      '/api/admin/dashboard/get?key=overview' \
+      '/api/admin/dashboard/widgets?key=overview' \
+      /api/admin/game-settings/state \
+      /api/admin/leaderboard/state; do
+      code=$(adm_curl -b "$cj" -H 'Accept: application/json' -o "$rb" -w '%{http_code}' "${adm_host}${u}" || echo '000')
+      printf 'Admin smoke GET %s -> HTTP %s\n' "$u" "$code"
+      if [[ "$code" != "200" ]] || ! grep -q '"success":true' "$rb"; then
+        printf '  body: %s\n' "$(head -c 260 "$rb")" >&2
         adm_fail=1
       fi
     done
-    rm -f "$cj" "$lp" "$ph"
+
+    for u in \
+      /api/admin/game-runs/search \
+      /api/admin/leaderboard-entries/search; do
+      code=$(adm_curl -b "$cj" -X POST \
+        -H "X-XSRF-TOKEN: ${xsrf}" \
+        -H 'Accept: application/json' \
+        -H 'Content-Type: application/json' \
+        -H "Origin: ${adm_host}" \
+        -H "Referer: ${adm_host}/admin" \
+        --data '{"per_page":5}' \
+        -o "$rb" -w '%{http_code}' "${adm_host}${u}" || echo '000')
+      printf 'Admin smoke POST %s -> HTTP %s\n' "$u" "$code"
+      if [[ "$code" != "200" ]] || ! grep -q '"success":true' "$rb"; then
+        printf '  body: %s\n' "$(head -c 260 "$rb")" >&2
+        adm_fail=1
+      fi
+    done
+
+    rm -f "$cj" "$lp" "$lb" "$rb"
     if [[ "$adm_fail" != "0" ]]; then
       echo "=== doroga-admin smoke test FAILED; error excerpts ===" >&2
       dc logs doroga-admin 2>&1 | grep -E 'production\.ERROR|#0 |#1 |#2 |#3 |#4 |Exception' | tail -n 30 >&2 || true
-      echo "=== doroga-admin app/Orchid files ===" >&2
-      dc exec -T doroga-admin sh -c 'find /var/www/html/app/Orchid -maxdepth 3 -type f 2>/dev/null | sort' >&2 || true
       exit 1
     fi
   fi

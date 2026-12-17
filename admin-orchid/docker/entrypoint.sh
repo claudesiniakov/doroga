@@ -25,10 +25,12 @@ until php -r 'try { new PDO("pgsql:host=".getenv("DB_HOST").";port=".getenv("DB_
   sleep 2
 done
 
-# Миграции Laravel/Orchid (игровые таблицы создаёт Flyway в doroga-api)
+# Миграции Laravel и dskripchenko/laravel-admin (игровые таблицы создаёт Flyway в doroga-api)
 php artisan migrate --force
 
-# Автосоздание/синхронизация первичного администратора Orchid из переменных окружения
+# Автосоздание/синхронизация первичного суперадминистратора из переменных окружения
+# (переиспользуем ORCHID_ADMIN_* из /etc/doroga/deploy.env без ручной правки на сервере;
+#  пароль существующего пользователя не перезаписывается).
 if [ -n "${ORCHID_ADMIN_EMAIL:-}" ] && [ -n "${ORCHID_ADMIN_PASSWORD:-}" ]; then
   php -r '
     require "vendor/autoload.php";
@@ -37,30 +39,27 @@ if [ -n "${ORCHID_ADMIN_EMAIL:-}" ] && [ -n "${ORCHID_ADMIN_PASSWORD:-}" ]; then
     $email = trim((string) getenv("ORCHID_ADMIN_EMAIL"));
     $name = trim((string) (getenv("ORCHID_ADMIN_NAME") ?: "admin"));
     $pw = (string) getenv("ORCHID_ADMIN_PASSWORD");
-    $fallbackPerms = ["platform.index" => true, "platform.systems.roles" => true, "platform.systems.users" => true];
-    $perms = $fallbackPerms;
-    try {
-      if (class_exists(Orchid\Support\Facades\Dashboard::class)) {
-        $raw = Orchid\Support\Facades\Dashboard::getAllowAllPermission();
-        $arr = is_object($raw) && method_exists($raw, "toArray") ? $raw->toArray() : (is_array($raw) ? $raw : []);
-        if (!empty($arr)) $perms = $arr;
-      }
-    } catch (Throwable $e) {
-      fwrite(STDERR, "Warning: getAllowAllPermission failed: " . $e->getMessage() . "\n");
-    }
-    $u = App\Models\User::where("email", $email)->first();
+    $modelClass = (string) config("admin.auth.model", Dskripchenko\LaravelAdmin\Models\AdminUser::class);
+    $role = Dskripchenko\LaravelAdmin\Permission\Models\Role::query()->firstOrCreate(
+      ["slug" => "super-admin"],
+      ["name" => "Super Admin", "permissions" => ["*"], "is_system" => true]
+    );
+    $u = $modelClass::query()->where("email", $email)->first();
     if (!$u) {
-      $u = new App\Models\User();
-      $u->email = $email;
-      $u->name = $name;
-      $u->password = Illuminate\Support\Facades\Hash::make($pw);
-      $u->permissions = $perms;
-      $u->save();
-      echo "Created Orchid admin: {$email}\n";
-    } elseif (empty($u->permissions)) {
-      $u->permissions = $perms;
-      $u->save();
-      echo "Updated Orchid admin permissions: {$email}\n";
+      $u = new $modelClass();
+      $u->forceFill([
+        "name" => $name,
+        "email" => $email,
+        "password" => Illuminate\Support\Facades\Hash::make($pw),
+        "is_active" => true,
+        "locale" => "ru",
+        "theme" => "light",
+      ])->save();
+      echo "Created admin user: {$email}\n";
+    }
+    if (method_exists($u, "assignRole")) {
+      $u->assignRole($role);
+      echo "Ensured super-admin role for: {$email}\n";
     }
   '
 fi
@@ -70,8 +69,7 @@ php artisan config:cache
 
 # НЕ используем `php artisan serve`: в Laravel 11/12 ServeCommand фильтрует переменные окружения
 # по белому списку ($passthroughVariables), из-за чего HTTP-воркер теряет APP_KEY/DB_*/APP_NAME
-# из Docker Compose и откатывается к дефолтному .env (или падает с 500 при пустом .env).
-# Запускаем встроенный PHP-сервер напрямую с тем же router-поведением, что и server.php Laravel.
+# из Docker Compose. Запускаем встроенный PHP-сервер напрямую с тем же router-поведением.
 cat > /tmp/doroga-router.php <<'PHP'
 <?php
 $public = '/var/www/html/public';

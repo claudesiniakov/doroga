@@ -6,13 +6,11 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Orchid\Screen\AsSource;
 
 class GameRunYear extends Model
 {
-    use AsSource;
-
     protected $table = 'game_run_years';
+
     public $timestamps = false;
 
     protected $casts = [

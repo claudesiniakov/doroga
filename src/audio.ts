@@ -836,6 +836,26 @@ export class GameAudio {
     });
   }
 
+  /** Короткий мягкий сигнал сирены (~0,55 с), когда патруль ДПС начинает подъезжать к остановившемуся игроку. */
+  playPoliceChirp() {
+    if (this.disabled || !this.ctx || this._muted || !this.sfxBus) return;
+    const buf = this.buffers.get('siren_loop');
+    if (!buf) return;
+    if (this.ctx.state === 'suspended') void this.ctx.resume().catch(() => undefined);
+    const now = this.ctx.currentTime;
+    const src = this.ctx.createBufferSource();
+    src.buffer = buf;
+    src.playbackRate.setValueAtTime(1.06, now);
+    const gain = this.ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(0.14, now + 0.08);
+    gain.gain.setValueAtTime(0.14, now + 0.36);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.56);
+    src.connect(gain);
+    gain.connect(this.sfxBus);
+    src.start(now, 0, 0.58);
+  }
+
   playService() {
     this.playOneShot('service', 'ui', 0.72, 1.0);
   }

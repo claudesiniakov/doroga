@@ -319,6 +319,26 @@ export class Traffic {
     this.place(v, 0, 0);
   }
 
+  /** Удаляет стоящие на аварийке машины в диапазоне [sMin, sMax] (чтобы не блокировать зону остановки ДПС). */
+  clearHazardsInRange(sMin: number, sMax: number) {
+    for (let i = this.list.length - 1; i >= 0; i--) {
+      const v = this.list[i];
+      if (v.hazard && v.s >= sMin && v.s <= sMax) {
+        this.release(v);
+        this.list.splice(i, 1);
+      }
+    }
+  }
+
+  /** Проверяет, есть ли машина на аварийке ближе `margin` метров к точке `s`. */
+  hasHazardNear(s: number, margin: number): boolean {
+    for (let i = 0; i < this.list.length; i++) {
+      const v = this.list[i];
+      if (v.hazard && Math.abs(v.s - s) < margin) return true;
+    }
+    return false;
+  }
+
   /** Для тестов и спавна: поставить сломанную машину на аварийке на обочину со знаком аварийной остановки. */
   debugPlaceHazard(kind: TrafficKind, s: number, side: -1 | 1, shoulderOffset?: number, dir?: 1 | -1) {
     const layout = this.path.layoutAt(s);
@@ -709,7 +729,7 @@ export class Traffic {
         this.nextHazardS = hs + 480 + this.rnd() * 280;
         const hLayout = this.path.layoutAt(hs);
         const nearExit = this.path.exitNear(hs, 160) !== null || this.path.extraAt(hs) > 0.05;
-        const nearPolice = p.policeS != null && Math.abs(hs - p.policeS) < 170;
+        const nearPolice = p.policeS != null && Math.abs(hs - p.policeS) < 200;
         const side: -1 | 1 = hLayout.mode === 'oneway3'
           ? (this.rnd() < 0.72 ? 1 : -1)
           : (this.rnd() < 0.58 ? 1 : -1);

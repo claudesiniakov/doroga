@@ -16,6 +16,35 @@ import trafficPackMeta from './traffic-pack-meta.json';
 import { VAN, vanShape, vanGreenhouse, vanBodyClassify } from './van-shape';
 import { applyInsuranceStripes, brandTextures } from './brand/insurance-livery';
 
+export interface PoliceRig {
+  vis: TrafficVisual<'sedan'>;
+  body: THREE.Group;
+  red: THREE.MeshStandardMaterial;
+  blue: THREE.MeshStandardMaterial;
+  redGlow: THREE.Sprite;
+  blueGlow: THREE.Sprite;
+  head: THREE.MeshStandardMaterial;
+  tail: THREE.MeshStandardMaterial;
+  officer?: THREE.Group;
+}
+
+let cachedBeaconGlowTex: THREE.CanvasTexture | undefined;
+function getBeaconGlowTexture(): THREE.CanvasTexture {
+  if (cachedBeaconGlowTex) return cachedBeaconGlowTex;
+  const c = document.createElement('canvas');
+  c.width = 128; c.height = 128;
+  const g = c.getContext('2d')!;
+  const rad = g.createRadialGradient(64, 64, 2, 64, 64, 62);
+  rad.addColorStop(0.0, 'rgba(255,255,255,1.0)');
+  rad.addColorStop(0.22, 'rgba(255,255,255,0.85)');
+  rad.addColorStop(0.52, 'rgba(255,255,255,0.28)');
+  rad.addColorStop(1.0, 'rgba(255,255,255,0.0)');
+  g.fillStyle = rad;
+  g.fillRect(0, 0, 128, 128);
+  cachedBeaconGlowTex = new THREE.CanvasTexture(c);
+  return cachedBeaconGlowTex;
+}
+
 let cachedDpsGltfPromise: Promise<GLTF> | undefined;
 let resolvedDpsGltf: GLTF | undefined;
 let cachedDpsOfficerPromise: Promise<GLTF> | undefined;
@@ -975,7 +1004,7 @@ export class TrafficAssets {
   }
 
   /** Патрульная машина ДПС на базе скульпченной 3D-модели (public/models/dps-patrol.glb) с российской ливреей, LED-мигалкой и инспектором. */
-  createPolice(withInspector = true) {
+  createPolice(withInspector = true): PoliceRig {
     const root = new THREE.Group();
     root.name = 'dps_patrol';
     const body = new THREE.Group();
@@ -1017,6 +1046,25 @@ vec3 dpsLivery(vec3 p, vec3 n, vec3 base) {
     const tailMat = new THREE.MeshStandardMaterial({ color: 0x700202, emissive: 0xd80404, emissiveIntensity: 1.4 });
     const red = new THREE.MeshStandardMaterial({ color: 0x450000, emissive: 0xff160c, emissiveIntensity: 0.25, roughness: 0.15 });
     const blue = new THREE.MeshStandardMaterial({ color: 0x001048, emissive: 0x1a5cff, emissiveIntensity: 0.25, roughness: 0.15 });
+    // Аддитивные дневные ореолы LED-мигалки (L-062): читаются на ярком солнце и снегу без лишних теней
+    const glowTex = getBeaconGlowTexture();
+    const makeBeaconSprite = (hex: number, x: number) => {
+      const mat = new THREE.SpriteMaterial({
+        map: glowTex,
+        color: hex,
+        transparent: true,
+        opacity: 0.0,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+      });
+      const sp = new THREE.Sprite(mat);
+      sp.position.set(x, 1.44, -0.30);
+      sp.scale.set(1.25, 0.85, 1);
+      body.add(sp);
+      return sp;
+    };
+    const redGlow = makeBeaconSprite(0xff2a1a, 0.36);
+    const blueGlow = makeBeaconSprite(0x2878ff, -0.36);
     const matMap: Record<string, THREE.Material> = {
       PolicePaint: paintMat,
       PoliceGlass: glassMat,
@@ -1143,7 +1191,7 @@ vec3 dpsLivery(vec3 p, vec3 n, vec3 base) {
       root, body, axles: [], tail: dummyTail, blinkL: dummyTail, blinkR: dummyTail,
       shadowCasters, template,
     };
-    return { vis, red, blue, officer };
+    return { vis, body, red, blue, redGlow, blueGlow, head: headMat, tail: tailMat, officer };
   }
 
   /** Новый экземпляр машины трафика. */

@@ -137,10 +137,16 @@ export async function runShot(kind: string, ctx: {
     for (let k = 0; k < 30; k++) { await ctx.startDrive(true, 300); if (d.policeS !== null) without++; }
     log.push(`без ОСАГО: патрулей в 30 заездах = ${without}`);
     await ctx.startDrive(true, 300);
-    d.policeS = d.s + 400;
+    d.policeS = d.s + 160;
     const c0 = d.coins;
     let t = 0;
-    const step = () => { t += 1 / 60; d.update(1 / 60, { throttle: 0, brake: 0, laneShift: 0 }, t); };
+    const step = () => {
+      t += 1 / 60;
+      const rel = d.policeS === null ? 0 : d.s - d.policeS;
+      const shift = d.phase === 'drive' && rel > -80 && d.lane !== 4 ? 1 : 0;
+      const brk = d.phase === 'drive' && rel >= -34 && rel <= -8 ? 1 : 0;
+      d.update(1 / 60, { throttle: 0, brake: brk, laneShift: shift }, t);
+    };
     while (d.phase !== 'protocol' && t < 60) step();
     const car = (d.scene.getObjectByName('car') as THREE.Object3D).position;
     const pf = d.world.path.frame(d.policeS!);
@@ -155,6 +161,97 @@ export async function runShot(kind: string, ctx: {
     for (let i = 0; i < 60 * 30; i++) step();
     log.push(`повторно в том же заезде: phase=${d.phase}, списано ${c1 - d.coins}`);
     console.warn('POLICE ' + log.join(' | '));
+  } else if (kind === 'policestopdemo') {
+    const d = ctx.drive;
+    const mode = (p.get('mode') || 'front') as 'rear' | 'front' | 'miss' | 'banner';
+    const winter = p.get('winter') === '1';
+    const hideUi = p.get('hideui') === '1';
+    const stay = p.get('stay') === '1';
+    await ctx.startDrive(true, 420);
+    (d as any).policeDays = [];
+    d.setSnow(winter);
+    d.traffic.clear();
+    const ps = d.s + (mode === 'rear' ? 115 : mode === 'front' ? 95 : mode === 'banner' ? 150 : 85);
+    d.policeS = ps;
+    d.chase.offered = false;
+    d.v = mode === 'rear' ? 24 : mode === 'front' ? 26 : mode === 'banner' ? 61 : 34;
+    d.lane = 1;
+    d.d = 3.5;
+    if (ctx.input) ctx.input.enabled = true;
+    const tapRight = () => {
+      window.dispatchEvent(new KeyboardEvent('keydown', { code: 'ArrowRight' }));
+      window.dispatchEvent(new KeyboardEvent('keyup', { code: 'ArrowRight' }));
+    };
+    const setBrakeKey = (down: boolean) => {
+      window.dispatchEvent(new KeyboardEvent(down ? 'keydown' : 'keyup', { code: 'ArrowDown' }));
+    };
+    let shiftedToShoulder = false;
+    let brakeHeld = false;
+    let demoT = 0;
+    let phaseDoneT = 0;
+    for (let i = 0; i < 6; i++) ctx.frame(1 / 60);
+    const loop = () => {
+      demoT += 1 / 60;
+      const rel = d.policeS === null ? 999 : d.s - d.policeS;
+      if (mode === 'rear') {
+        if (!shiftedToShoulder && rel > -68 && d.phase === 'drive') { shiftedToShoulder = true; tapRight(); }
+        if (!brakeHeld && rel > -21 && d.phase === 'drive' && d.onRightShoulder) { brakeHeld = true; setBrakeKey(true); }
+      } else if (mode === 'front') {
+        if (!shiftedToShoulder && rel > 18 && d.phase === 'drive') { shiftedToShoulder = true; tapRight(); }
+        if (!brakeHeld && rel > 46 && d.phase === 'drive' && d.onRightShoulder) { brakeHeld = true; setBrakeKey(true); }
+      }
+      if (brakeHeld && d.phase !== 'drive') { brakeHeld = false; setBrakeKey(false); }
+      ctx.frame(1 / 60);
+      if (hideUi && (d.phase === 'protocol' || d.phase === 'caught')) {
+        for (const id of ['protocol', 'policeCheck', 'policeOk', 'caught']) document.getElementById(id)?.classList.remove('show');
+      }
+      if (stay && mode === 'rear' && d.policeZoneState === 'in_zone_brake') {
+        (window as any).__ready = true;
+        return;
+      }
+      if (d.phase === 'protocol' || (mode === 'miss' && d.chase.active)) {
+        phaseDoneT += 1 / 60;
+        if (phaseDoneT > 2.2) (window as any).__demoDone = true;
+      }
+      if (demoT < 18) requestAnimationFrame(loop);
+      else (window as any).__demoDone = true;
+    };
+    (window as any).__demoState = () => ({
+      mode,
+      phase: d.phase,
+      zone: d.policeZoneState,
+      s: Number(d.s.toFixed(1)),
+      policeS: d.policeS === null ? null : Number(d.policeS.toFixed(1)),
+      v: Number(d.v.toFixed(1)),
+      chase: d.chase.active,
+      pullUp: { ...(d as any).dpsPullUp },
+      done: Boolean((window as any).__demoDone),
+    });
+    if (stay) {
+      await new Promise<void>((resolveStay) => {
+        const stepStay = () => {
+          demoT += 1 / 60;
+          const rel = d.policeS === null ? 999 : d.s - d.policeS;
+          if (mode === 'rear' && !shiftedToShoulder && rel > -68 && d.phase === 'drive') { shiftedToShoulder = true; tapRight(); }
+          ctx.frame(1 / 60);
+          const hitStay = mode === 'rear'
+            ? (d.policeZoneState === 'in_zone_brake' && rel > -17)
+            : mode === 'banner'
+              ? Boolean(document.getElementById('banner')?.classList.contains('on'))
+              : (rel > -32);
+          if (hitStay || demoT > 8) {
+            resolveStay();
+            return;
+          }
+          requestAnimationFrame(stepStay);
+        };
+        requestAnimationFrame(stepStay);
+      });
+      (window as any).__ready = true;
+      return;
+    }
+    (window as any).__ready = true;
+    requestAnimationFrame(loop);
   } else if (kind === 'policedemo') {
     const d = ctx.drive;
     await ctx.startDrive(true, 420);
@@ -1501,6 +1598,109 @@ export async function runShot(kind: string, ctx: {
     const touchPass = nonInteractiveOk && controlsOk && blockedProbe === 0 && totalProbe >= 20
       && tapL === -1 && tapR === 1 && swipeL === -1 && swipeR === 1 && afterCancel === -1;
     log.push(`HUD_TOUCH_PASSTHROUGH: pass=${touchPass} pfPE=${pfStyle}/${pfChildStyle} blocked=${blockedProbe}/${totalProbe} controlsOk=${controlsOk} tap=${tapL}/${tapR} swipe=${swipeL}/${swipeR} afterCancel=${afterCancel}`);
+
+    // 20. Самостоятельная остановка ДПС без попапов (задняя зона, передняя с доездом патруля, проезд мимо -> погоня, сброс)
+    {
+      const phaseOf = () => d.phase as string;
+      const osBtn = document.getElementById('insOsago')!;
+      if (osBtn.classList.contains('on')) osBtn.click(); // без ОСАГО — чтобы проверить полный цикл протокола
+      // 20a0. Баннер приближения: скрыт при >5 днях (450 м на 61 м/с ≈ 15 дней) и появляется за <=5 дней с текстом «Вас останавливает ДПС»
+      await ctx.startDrive(true, 1200);
+      (d as any).policeDays = [];
+      d.traffic.clear();
+      d.lane = 0; d.d = 0; d.v = 61;
+      d.policeS = d.s + 450;
+      d.chase.offered = false;
+      ctx.frame(1 / 60);
+      const bEl = document.getElementById('banner')!;
+      const bannerHiddenFar = !bEl.classList.contains('on') || !(bEl.textContent || '').includes('ДПС');
+      d.policeS = d.s + 148;
+      d.v = 61;
+      ctx.frame(1 / 60);
+      const bTextNear = bEl.textContent || '';
+      const bannerShownNear = bEl.classList.contains('on') && bTextNear.includes('Вас останавливает ДПС') && bTextNear.includes('ЧЕРЕЗ 5 ДНЕЙ');
+      // 20a. Задняя зона: съезд на обочину + тормоз -> protocol
+      await ctx.startDrive(true, 1600);
+      (d as any).policeDays = [];
+      d.traffic.clear();
+      d.lane = 1; d.d = 3.5; d.v = 22;
+      const rearPs = d.s + 72;
+      d.policeS = rearPs;
+      d.chase.offered = false;
+      let tM = 0;
+      let rearZoneSeen = false;
+      let rearPopupOpened = false;
+      for (let i = 0; i < 600 && phaseOf() !== 'protocol'; i++) {
+        tM += 1 / 60;
+        const rel = d.s - rearPs;
+        const shift = phaseOf() === 'drive' && rel > -48 && !d.onRightShoulder ? 1 : 0;
+        const brk = phaseOf() === 'drive' && rel >= -21 && rel <= -9 && d.onRightShoulder ? 1 : 0;
+        d.update(1 / 60, { throttle: 0, brake: brk, laneShift: shift }, tM);
+        if (d.policeZoneState === 'in_zone_brake') rearZoneSeen = true;
+        if (document.getElementById('policeCheck')?.classList.contains('show')) rearPopupOpened = true;
+      }
+      const rearGap = d.policeS === null ? -1 : d.policeS - d.s;
+      const rearOk = phaseOf() === 'protocol' && rearGap >= 8.5 && rearGap <= 21 && !rearPopupOpened;
+      // 20b. Передняя зона: проезд мимо патруля, съезд на обочину у +48м + тормоз -> патруль доезжает сзади
+      await ctx.startDrive(true, 2200);
+      (d as any).policeDays = [];
+      d.traffic.clear();
+      d.lane = 1; d.d = 3.5; d.v = 24;
+      const frontPs = d.s + 40;
+      d.policeS = frontPs;
+      d.chase.offered = false;
+      let sawOfficerHidden = false;
+      let pullUpMaxV = 0;
+      let frontPopupOpened = false;
+      for (let i = 0; i < 900 && phaseOf() !== 'protocol'; i++) {
+        tM += 1 / 60;
+        const rel = d.s - frontPs;
+        const shift = phaseOf() === 'drive' && rel > 18 && !d.onRightShoulder ? 1 : 0;
+        const brk = phaseOf() === 'drive' && rel >= 46 && rel <= 74 && d.onRightShoulder ? 1 : 0;
+        d.update(1 / 60, { throttle: 0, brake: brk, laneShift: shift }, tM);
+        const pol = (d as any).police;
+        const pu = (d as any).dpsPullUp;
+        if (pu?.moving && !pu?.arrived && pol?.officer && !pol.officer.visible) sawOfficerHidden = true;
+        if (pu?.maxV > pullUpMaxV) pullUpMaxV = pu.maxV;
+        if (document.getElementById('policeCheck')?.classList.contains('show')) frontPopupOpened = true;
+      }
+      const frontGap = d.policeS === null ? -1 : d.s - d.policeS;
+      const offAfter = (d as any).police?.officer;
+      const offFrontOk = Boolean(offAfter && offAfter.visible && offAfter.position.z > 2.5);
+      // Выезд после передней остановки
+      if (phaseOf() === 'protocol') d.leavePolice();
+      for (let i = 0; i < 360 && phaseOf() !== 'drive'; i++) {
+        tM += 1 / 60;
+        d.update(1 / 60, { throttle: 0, brake: 0, laneShift: 0 }, tM);
+      }
+      const frontLeaveOk = phaseOf() === 'drive';
+      const frontOk = frontGap >= 7.8 && frontGap <= 10.2 && sawOfficerHidden && pullUpMaxV >= 10 && offFrontOk && frontLeaveOk && !frontPopupOpened;
+      // 20c. Проезд мимо без тормоза -> автоматическая погоня без попапа и без дубля патруля
+      await ctx.startDrive(true, 2800);
+      (d as any).policeDays = [];
+      d.traffic.clear();
+      d.lane = 0; d.d = 0; d.v = 34;
+      const missPs = d.s + 30;
+      d.policeS = missPs;
+      d.chase.offered = false;
+      let missPopup = false;
+      for (let i = 0; i < 360 && !d.chase.active; i++) {
+        tM += 1 / 60;
+        d.update(1 / 60, { throttle: 0.4, brake: 0, laneShift: 0 }, tM);
+        if (document.getElementById('policeCheck')?.classList.contains('show')) missPopup = true;
+      }
+      const dupParkedVis = Boolean((d as any).police?.vis?.root?.visible);
+      const pfVisMiss = !document.getElementById('policeFlash')!.hidden;
+      const missChased = d.chase.active;
+      const missOk = missChased && !missPopup && !dupParkedVis && pfVisMiss && d.policeS === null;
+      // 20d. Полный сброс при рестарте
+      await ctx.startDrive(true, 300);
+      const zoneVisReset = Boolean((d as any).policeZone?.group?.visible);
+      const offResetZ = Number(((d as any).police?.officer?.position?.z ?? -4.15).toFixed(2));
+      const resetOk = !zoneVisReset && d.policeS === null && d.policeZoneState === 'none' && !(d as any).dpsPullUp?.active && offResetZ < 0;
+      const manualPass = bannerHiddenFar && bannerShownNear && rearOk && frontOk && missOk && resetOk;
+      log.push(`MANUAL_POLICE_STOP: pass=${manualPass} banner=(farHid=${bannerHiddenFar},near5d=${bannerShownNear}) rear=(ok=${rearOk},gap=${rearGap.toFixed(1)},zSeen=${rearZoneSeen}) front=(ok=${frontOk},gap=${frontGap.toFixed(1)},maxV=${pullUpMaxV.toFixed(1)},offHid=${sawOfficerHidden},offFront=${offFrontOk},left=${frontLeaveOk}) miss=(ok=${missOk},chase=${missChased},pop=${missPopup},dup=${dupParkedVis},pf=${pfVisMiss}) reset=(ok=${resetOk},zVis=${zoneVisReset},offZ=${offResetZ})`);
+    }
 
     console.warn('FIXES ' + log.join(' | '));
   } else if (kind === 'demo7') {

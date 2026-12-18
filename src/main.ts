@@ -173,6 +173,8 @@ async function main() {
   let comboTimer = 0;
   let comboCoinsTimer = 0;
   const SERVICE_SOON_DAYS = 9;
+  const POLICE_SOON_DAYS = 5;
+  let announcedPoliceS: number | null = null;
   let dismissedBannerKey = '';
   let activeBannerTag: '' | 'service-soon' = '';
   let activeBannerExitIndex: number | null = null;
@@ -412,7 +414,7 @@ async function main() {
       scene.setReducedMotion(softShake);
       scene.resize(innerWidth / innerHeight);
       Object.assign(scene, {
-        onStation, onPolice, onPoliceCheck, onPoliceOk, onCaught, onPickup, onDamage,
+        onStation, onPolice, onPoliceCheck, onPoliceOk, onChase, onPolicePullUp, onCaught, onPickup, onDamage,
         onEmpty, onCrash, onYearEnd, onPassBy, onSafeStreak, onLaneShift, onOncomingWarn,
       });
       drive = scene;
@@ -1477,15 +1479,20 @@ async function main() {
     toast.querySelector('.toast-row')?.append(makeToastCloseBtn(dismissToast));
     toast.classList.add('on', 'is-chase');
   };
+  const onChase: NonNullable<DriveScene['onChase']> = () => {
+    $('policeFlash').hidden = false;
+    clearTimeout(toastTimer);
+    showChaseBanner('Вас преследует ДПС!', 'Вы не\u00A0остановились по\u00A0требованию инспектора');
+  };
+  const onPolicePullUp: NonNullable<DriveScene['onPolicePullUp']> = () => {
+    audio.playPoliceChirp();
+  };
   $('policeFlee').addEventListener('click', () => {
     if (state !== 'policeCheck') return;
     state = 'drive';
     input.enabled = true;
     show('hud');
     drive.startChase();
-    $('policeFlash').hidden = false;
-    clearTimeout(toastTimer);
-    showChaseBanner();
   });
   $('caughtAction').addEventListener('click', () => {
     if (state !== 'caught') return;
@@ -2160,7 +2167,7 @@ if (!SHOT) {
     if (html) banner.innerHTML = html;
   };
   const neonBanner = (iconHtml: string, title: string, sub = '', badge = '') =>
-    `<span class="banner-ic">${iconHtml}</span><div class="banner-content"><div class="banner-head"><span class="banner-title">${title}</span>${badge ? `<span class="white-pill">${badge}</span>` : ''}</div>${sub ? `<div class="banner-sub">${sub}</div>` : ''}</div>`;
+    `<span class="banner-ic">${iconHtml}</span><div class="banner-content"><div class="banner-head${badge && title.length > 18 ? ' is-compact' : ''}"><span class="banner-title">${title}</span>${badge ? `<span class="white-pill">${badge}</span>` : ''}</div>${sub ? `<div class="banner-sub">${sub}</div>` : ''}</div>`;
   const updateHud = () => {
     const f = drive.fuel / drive.tank;
     const fuelPct = Math.round(f * 1000) / 10;
@@ -2235,14 +2242,34 @@ if (!SHOT) {
     const nextEx = drive.world.path.nextExit(drive.s);
     const toExit = nextEx.s0 - drive.s, toStation = nextEx.sStop - drive.s;
     const toPolice = drive.policeS !== null && drive.policeFine === 0 && !drive.chase.offered ? drive.policeS - drive.s : Infinity;
-    if (ph === 'policeIn' || ph === 'protocol') {
+    const pz = drive.policeZoneState;
+    const toPoliceDays = Number.isFinite(toPolice) ? daysFor(toPolice) : Infinity;
+    if (drive.policeS === null || pz === 'none') announcedPoliceS = null;
+    else if (pz === 'approach' && toPolice > 0 && toPoliceDays <= POLICE_SOON_DAYS) announcedPoliceS = drive.policeS;
+    if (pz === 'protocol' || ph === 'protocol') {
       setBanner(neonBanner(ICON.siren, 'Проверка ДПС', 'Инспектор проверяет документы'), true);
-    } else if (ph === 'drive' && toPolice > 0 && toPolice < 450) {
+    } else if (pz === 'waiting_dps') {
+      setBanner(neonBanner(ICON.siren, 'Ждём патруль ДПС', 'Патруль подъезжает для проверки'), true);
+    } else if (pz === 'stopping_rear' || ph === 'policeIn') {
+      setBanner(neonBanner(ICON.siren, 'Останавливаемся', 'Проверка документов ДПС'), true);
+    } else if (ph === 'drive' && pz === 'in_zone_brake') {
       setBanner(neonBanner(
         ICON.siren,
-        'Впереди пост ДПС',
-        'Приготовьте полис ОСАГО',
-        inDaysBadge(daysFor(toPolice)),
+        'Нажмите тормоз!',
+        touchControls.matches ? 'Нажмите кнопку «СТОП»' : 'Нажмите S, ↓ или Пробел',
+      ), false, true);
+    } else if (ph === 'drive' && pz === 'near_off_shoulder') {
+      setBanner(neonBanner(
+        ICON.siren,
+        'Остановитесь у\u00A0ДПС',
+        'Перестройтесь на\u00A0правую обочину в\u00A0зону',
+      ), true);
+    } else if (ph === 'drive' && pz === 'approach' && toPolice > 0 && (toPoliceDays <= POLICE_SOON_DAYS || announcedPoliceS === drive.policeS)) {
+      setBanner(neonBanner(
+        ICON.siren,
+        'Вас останавливает ДПС',
+        'Съезжайте на\u00A0обочину и\u00A0тормозите',
+        inDaysBadge(toPoliceDays),
       ), true);
     } else if (ph === 'pitIn' || (ph === 'drive' && drive.lane === 2)) {
       setBanner(neonBanner(ICON.zap, 'Заезжаем в\u00A0сервис', `${touchControls.matches ? 'Смахните влево' : 'Нажмите ←'}, чтобы вернуться на\u00A0обочину`), false);
@@ -2325,7 +2352,7 @@ if (!SHOT) {
   $('odoGoal').textContent = 'дн.';
   const frame = (dt: number) => {
     time += dt;
-    if (state === 'pause' || state === 'over' || state === 'yearReport' || state === 'renewal' || state === 'policeCheck' || state === 'policeOk' || state === 'caught') {
+    if (state === 'pause' || state === 'over' || state === 'yearReport' || state === 'renewal' || state === 'policeCheck' || state === 'caught') {
       if (audio.isDrivingActive) audio.setPaused(true);
       if (renderedBackdrop !== state || renderer.hasPendingResize()) {
         renderer.render(drive.scene, drive.camera, time);
@@ -2346,7 +2373,7 @@ if (!SHOT) {
       }
       return;
     }
-    if (state === 'station' || state === 'protocol' || state === 'breakdown') {
+    if (state === 'station' || state === 'protocol' || state === 'policeOk' || state === 'breakdown') {
       // мир живёт: трафик едет мимо, машина стоит
       audio.setPaused(true);
       drive.update(dt, { throttle: 0, brake: 0, laneShift: 0 }, time);

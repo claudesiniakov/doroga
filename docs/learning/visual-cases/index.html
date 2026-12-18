@@ -21,7 +21,7 @@
 </head>
 <body>
   <h1>Wall of Shame vs Gold Standard — Выученные уроки (doroga)</h1>
-  <p>Всего уроков: 60. Обновлено: 2026-12-17T07:58:37.706Z</p>
+  <p>Всего уроков: 62. Обновлено: 2026-12-17T12:17:02.450Z</p>
   
       <section class="card status-proven">
         <header>
@@ -875,6 +875,36 @@
         <div class="pair">
           <div class="col bad"><h4>BAD (Забраковано)</h4><img src="L-060_bad.png" alt="BAD"></div>
           <div class="col good"><h4>GOOD (Эталон)</h4><img src="L-060_good.png" alt="GOOD"></div>
+        </div>
+      </section>
+
+      <section class="card status-proven">
+        <header>
+          <span class="id">L-061</span>
+          <span class="domain">ui / police-stop-zone-winter-contrast</span>
+          <span class="badge">PROVEN (x1)</span>
+        </header>
+        <p><strong>Симптом:</strong> Winter stop-zone pale mint fill and white dashed border wash out against bright white/blue snow</p>
+        <p><strong>Правило:</strong> On snowy surfaces (uSnow &gt; 0.3), darken ground-zone fill to deep saturated cobalt/emerald (alpha 0.38-0.52), replace near-white rim with vivid saturated border, and raise dark navy outer halo to &gt;=0.85 so edges pop at highway speed</p>
+        <p><strong>Гейт:</strong> <code>shot=policestopdemo winter=1 + Blind Video Critic R2 SHIP (8.9/10, 0 blockers, 0 majors)</code></p>
+        <div class="pair">
+          <div class="col bad"><h4>BAD (Забраковано)</h4><img src="L-061_bad.png" alt="BAD"></div>
+          <div class="col good"><h4>GOOD (Эталон)</h4><img src="L-061_good.png" alt="GOOD"></div>
+        </div>
+      </section>
+
+      <section class="card status-proven">
+        <header>
+          <span class="id">L-062</span>
+          <span class="domain">video / police-front-stop-officer-pop-and-framing</span>
+          <span class="badge">PROVEN (x1)</span>
+        </header>
+        <p><strong>Симптом:</strong> Front-stop officer pops instantaneously at z=+4.15 behind player rear spoiler; rear-stop desktop protocol hides player car behind right drawer; daylight lightbar looks flat</p>
+        <p><strong>Правило:</strong> On front police stops, smoothly step and fade the officer out from the DPS passenger door (z=1.25-&gt;3.05, x=-0.95-&gt;-1.28) into the open gap clear of the player spoiler, shift both front and rear desktop protocol camera look targets into the clear left half, and attach additive red/blue glow sprites to the DPS lightbar for daylight visibility</p>
+        <p><strong>Гейт:</strong> <code>shot=fixes MANUAL_POLICE_STOP (pass=true) + Blind Video Critic R2 SHIP (8.9/10, 0 blockers, 0 majors)</code></p>
+        <div class="pair">
+          <div class="col bad"><h4>BAD (Забраковано)</h4><img src="L-062_bad.png" alt="BAD"></div>
+          <div class="col good"><h4>GOOD (Эталон)</h4><img src="L-062_good.png" alt="GOOD"></div>
         </div>
       </section>
 </body>

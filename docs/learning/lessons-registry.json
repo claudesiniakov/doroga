@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "updated_at": "2026-12-17T07:58:37.693Z",
+  "updated_at": "2026-12-17T12:17:02.397Z",
   "lessons": [
     {
       "id": "L-001",
@@ -961,6 +961,38 @@
       "recurrence_count": 1,
       "created_at": "2026-12-17T07:22:19.568Z",
       "updated_at": "2026-12-17T07:58:37.689Z"
+    },
+    {
+      "id": "L-061",
+      "domain": "ui",
+      "tag": "police-stop-zone-winter-contrast",
+      "source": "Blind Video Critic R1 (FIX_FIRST 7.4/10)",
+      "symptom": "Winter stop-zone pale mint fill and white dashed border wash out against bright white/blue snow",
+      "cause": "Ground zone shader used translucent pale colors and low outerHalo alpha (0.52) with near-white rim on snow",
+      "rule": "On snowy surfaces (uSnow > 0.3), darken ground-zone fill to deep saturated cobalt/emerald (alpha 0.38-0.52), replace near-white rim with vivid saturated border, and raise dark navy outer halo to >=0.85 so edges pop at highway speed",
+      "bad_image": "docs/learning/visual-cases/L-061_bad.png",
+      "good_image": "docs/learning/visual-cases/L-061_good.png",
+      "automated_check": "shot=policestopdemo winter=1 + Blind Video Critic R2 SHIP (8.9/10, 0 blockers, 0 majors)",
+      "status": "PROVEN",
+      "recurrence_count": 1,
+      "created_at": "2026-12-17T11:26:12.015Z",
+      "updated_at": "2026-12-17T12:17:02.344Z"
+    },
+    {
+      "id": "L-062",
+      "domain": "video",
+      "tag": "police-front-stop-officer-pop-and-framing",
+      "source": "Blind Video Critic R1 (FIX_FIRST 7.4/10)",
+      "symptom": "Front-stop officer pops instantaneously at z=+4.15 behind player rear spoiler; rear-stop desktop protocol hides player car behind right drawer; daylight lightbar looks flat",
+      "cause": "Static officer GLB toggled visible on arrival frame without exit step-out or spoiler-clearance check; rear-stop look vector did not shift left for desktop drawer; lightbar had no additive glow sprites",
+      "rule": "On front police stops, smoothly step and fade the officer out from the DPS passenger door (z=1.25->3.05, x=-0.95->-1.28) into the open gap clear of the player spoiler, shift both front and rear desktop protocol camera look targets into the clear left half, and attach additive red/blue glow sprites to the DPS lightbar for daylight visibility",
+      "bad_image": "docs/learning/visual-cases/L-062_bad.png",
+      "good_image": "docs/learning/visual-cases/L-062_good.png",
+      "automated_check": "shot=fixes MANUAL_POLICE_STOP (pass=true) + Blind Video Critic R2 SHIP (8.9/10, 0 blockers, 0 majors)",
+      "status": "PROVEN",
+      "recurrence_count": 1,
+      "created_at": "2026-12-17T11:26:13.339Z",
+      "updated_at": "2026-12-17T12:17:02.396Z"
     }
   ]
 }
